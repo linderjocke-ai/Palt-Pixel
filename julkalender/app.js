@@ -2,7 +2,15 @@
 const C=window.claude||{use:async()=>null};
 const A=window.ART;
 /* ===================== grunddata ===================== */
-const DAYS=["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+const ALLD=["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23"];
+const LASTS=["2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23"],NCH=14;
+let DAYS=ALLD.slice(0,14);
+function setDays(){if(!LASTS.includes(S.last))S.last="2026-12-18";DAYS=ALLD.filter(d=>d<=S.last)}
+/* vilka kapitel som öppnas en viss skoldag, och vilken dag ett kapitel öppnas */
+const chapsOn=d=>{const N=DAYS.length;if(d<0)return[];if(N>=NCH)return d<NCH?[d]:[];if(d<N-1)return[d];if(d===N-1){const a=[];for(let j=N-1;j<NCH;j++)a.push(j);return a}return[]};
+const chapMax=d=>{const N=DAYS.length;if(d<0)return-1;return N>=NCH?Math.min(d,NCH-1):(d>=N-1?NCH-1:d)};
+const chapDay=j=>Math.min(j,DAYS.length-1);
+const lastLabel=iso=>{const d=new Date(iso+"T12:00");return WD[d.getDay()]+" "+d.getDate()+" december"};
 const WD=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
 const dLabel=i=>{const d=new Date(DAYS[i]+"T12:00");return WD[d.getDay()]+" "+d.getDate()+" december"};
 const dNum=i=>+DAYS[i].slice(8);
@@ -15,12 +23,13 @@ const CTYPES=[
  {id:"kluring",name:"Kluringar",sub:"Gåtor, logik och matte – med svar att visa",ex:"Vad blir blötare och blötare ju mer den torkar?",col:"#5f4b8b",icon:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>'},
  {id:"blandat",name:"Blandat",sub:"Lite av allt – snällhet, rörelse och kluringar",ex:"Varje dag blir en överraskning.",col:"#c9762b",icon:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>'}];
 const CHIP={"Snällhet":"#c23a2b","Rastutmaning":"#2d5e48","Kluring":"#5f4b8b","Matte":"#8a4a6a","Svenska":"#a8452f","SO":"#34506e","NO":"#3f6f5a"};
-const DEF={v:2,onboarded:false,grade:null,n:22,names:[],theme:"byn",ctype:"blandat",opened:{},testDay:null,edits:{},picks:{}};
+const DEF={v:2,onboarded:false,grade:null,n:22,names:[],theme:"byn",ctype:"blandat",opened:{},testDay:null,edits:{},picks:{},last:"2026-12-18"};
 let S=JSON.parse(JSON.stringify(DEF));
 let STORY=null,LIB=null,TID=null,db=null,uid=null,tts=null,dl=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 try{const c=JSON.parse(localStorage.getItem("julkalender-v1")||"null");if(c)S={...DEF,...c,edits:c.edits||{},picks:c.picks||{},testDay:null}}catch(e){}
+setDays();
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ===================== skalning ===================== */
@@ -54,14 +63,14 @@ let _day=nowISO();setInterval(()=>{if(nowISO()!==_day){_day=nowISO();if(S.onboar
 function dayInfo(){
   if(S.testDay!=null&&S.testDay!=="")return{idx:+S.testDay,isSchool:true,test:true};
   const t=nowISO();let idx=-1;DAYS.forEach((d,i)=>{if(d<=t)idx=i});
-  return{idx,isSchool:DAYS.includes(t),before:t<DAYS[0],after:t>DAYS[13]};
+  return{idx,isSchool:DAYS.includes(t),before:t<DAYS[0],after:t>DAYS[DAYS.length-1]};
 }
 
 /* ===================== luckor ===================== */
 function buildLuckor(){
-  const n=Math.max(1,Math.min(40,S.n|0)),base=Math.floor(n/14),extra=n%14,L=[];let k=0;
-  for(let d=0;d<14;d++){
-    const c=base+(Math.floor((d+1)*extra/14)>Math.floor(d*extra/14)?1:0);
+  const n=Math.max(1,Math.min(40,S.n|0)),N=DAYS.length,base=Math.floor(n/N),extra=n%N,L=[];let k=0;
+  for(let d=0;d<N;d++){
+    const c=base+(Math.floor((d+1)*extra/N)>Math.floor(d*extra/N)?1:0);
     if(c===0){L.push({id:"k"+d,day:d,name:"Hela klassen",idx:null,whole:true});continue}
     for(let j=0;j<c;j++,k++){const nm=(S.names[k]||"").trim();L.push({id:"s"+k,day:d,name:nm||("Lucka "+(k+1)),idx:k,named:!!nm})}
   }
@@ -146,15 +155,18 @@ function topUI(L,D){
   const todays=L.filter(l=>l.day===D.idx);let line="";
   if(D.before&&!D.test){const days=Math.ceil((new Date(DAYS[0]+"T00:00")-new Date())/864e5);line=`Kalendern öppnar <b>tisdag 1 december</b> · om ${days} ${days===1?"dag":"dagar"}`}
   else if(D.after&&!D.test)line="<b>God jul och trevligt lov!</b>";
-  else if(!D.isSchool&&!D.test)line=`Ingen skoldag i dag · nästa lucka öppnas <b>${D.idx<13?dLabel(D.idx+1):""}</b>`;
+  else if(!D.isSchool&&!D.test)line=`Ingen skoldag i dag · nästa lucka öppnas <b>${D.idx<DAYS.length-1?dLabel(D.idx+1):""}</b>`;
   else{const nm=todays.map(l=>"<b>"+esc(l.name)+"</b>");line=cap(dLabel(D.idx))+" · I dag öppnar "+(nm.length>1?nm.slice(0,-1).join(", ")+" och "+nm.slice(-1):nm[0]||"")}
-  const left=(()=>{let n=0;const d=new Date(nowISO()+"T12:00"),end=new Date(DAYS[13]+"T12:00");for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)n++}return n})();
+  const left=(()=>{let n=0;const d=new Date(nowISO()+"T12:00"),end=new Date(DAYS[DAYS.length-1]+"T12:00");for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)n++}return n})();
   let ban="";
   if(nowISO()<DAYS[0])ban=`<button class="peek" id="peekBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Tjuvkika i luckorna och alla kapitel i förväg</button>`;
   return`<div class="top"><div class="ttl"><h1>Julkalendern</h1><div class="d">${line}</div></div>
   <div class="tools"><div class="count"><b>${left===1&&D.isSchool?"Sista":left}</b><span>${left===1&&D.isSchool?"dagen!":left===1?"skoldag kvar":"skoldagar kvar"}</span></div><button class="tbtn" id="kopBtn">${ICO.print}Kopieringsmaterial</button><button class="tbtn sq" id="gearBtn" aria-label="Inställningar">${ICO.gear}</button></div></div>${ban}`;
 }
-function chapLabel(D){const i=Math.max(0,D.idx),ch=STORY&&STORY.kapitel[i];return D.idx<0?"Kapitel 1 öppnas 1 december":ch?`Kapitel ${i+1}: ${ch.rubrik}`:""}
+function chapLabel(D){if(D.idx<0)return"Kapitel 1 öppnas 1 december";if(!STORY)return"";const t=chapsOn(D.idx);
+  if(!t.length&&D.idx>=NCH)return"Sagan är slut · läs hela boken";
+  if(t.length>1)return`Kapitel ${t[0]+1}–${t[t.length-1]+1} i dag`;
+  const i=t.length?t[0]:chapMax(D.idx),ch=STORY.kapitel[i];return ch?`Kapitel ${i+1}: ${ch.rubrik}`:""}
 function render(){try{cardCleanup();cardCleanup=()=>{}}catch(e){}
 
   if(!S.onboarded){renderOnbBg();return}
@@ -343,20 +355,20 @@ const X=`<button class="x" data-close aria-label="Stäng">${ICO.x}</button>`;
 /* ===================== läsaren ===================== */
 let rf=30;
 function openReader(i,preview){
-  const D=dayInfo();const max=preview?13:(D.before&&!D.test?-1:D.idx);
+  const D=dayInfo();const max=preview?NCH-1:(D.before&&!D.test?-1:chapMax(D.idx));
   if(!STORY){toast("Berättelsen laddas…");return}
   if(max<0){toast("Första kapitlet öppnas tisdag 1 december");return}
-  const cur=i!=null?i:max,k=STORY.kapitel[cur],g=S.grade;trk("saga",{ch:cur+1,pv:!!preview});
+  const cur=i!=null?i:(chapsOn(D.idx)[0]??max),k=STORY.kapitel[cur],g=S.grade;trk("saga",{ch:cur+1,pv:!!preview});
   overlay(`<div class="panel reader">${X}
    <div class="rhead"><div class="rt"><b>${esc(STORY.titel)}</b><span>${gName(g)}${preview?" · förhandsgranskning":""}</span></div>
    <div class="chs">${STORY.kapitel.map((c,j)=>`<button class="chb ${j===cur?"on":""} ${j>max?"lock":""}" data-ch="${j}" aria-label="Kapitel ${j+1}${j>max?", låst":""}">${j>max?ICO.lock:j+1}</button>`).join("")}</div></div>
    <div class="rbody"><div class="rleft">${NOPIC.has(String(g))?`<div class="pic nopic"><div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><b>Bilder till sagan kommer snart</b><span>De målas just nu och finns på plats senast den 30 november.</span></div></div>`:`<div class="pic${A.isPhoto(g)?" wide":""}">${A.chapterSVG(g,cur)}</div>`}
-     <div class="rk">Kapitel ${cur+1} av 14 · ${dLabel(cur)}</div><h2 data-p="-1" id="rh">${esc(k.rubrik)}</h2>
+     <div class="rk">Kapitel ${cur+1} av 14 · ${dLabel(chapDay(cur))}</div><h2 data-p="-1" id="rh">${esc(k.rubrik)}</h2>
      <div class="rbar"><div class="lplay"><button id="lyssna" class="lbtn" aria-label="Lyssna på kapitlet">${ICO.play}<span>Lyssna</span></button><div class="lbar"><i id="lfill"></i></div><span id="ltime" class="ltime"></span><span class="aitag" title="Uppläsningen är en AI-röst, inte en människa">AI-röst</span></div><div class="size"><button id="fm" aria-label="Mindre text">A−</button><button id="fp" aria-label="Större text">A+</button></div></div>
      <button class="btn light" id="toKop">${ICO.print}Arbetsblad till kapitlet</button></div>
    <div class="rtext" id="rtext"><div id="paras" style="--rf:${rf}px">${k.text.map((p,j)=>`<p data-p="${j}">${esc(p)}</p>`).join("")}</div>
      <div class="rnav">${cur>0?'<button class="btn light" id="prevCh">Förra kapitlet</button>':"<span></span>"}${cur<max?'<button class="btn main" id="nextCh">Nästa kapitel</button>':""}</div></div></div></div>`,"rd");
-  document.querySelectorAll(".chb").forEach(b=>b.onclick=()=>{const j=+b.dataset.ch;if(j>max){toast("Kapitel "+(j+1)+" öppnas "+dLabel(j));return}stopAudio();openReader(j,preview)});
+  document.querySelectorAll(".chb").forEach(b=>b.onclick=()=>{const j=+b.dataset.ch;if(j>max){toast("Kapitel "+(j+1)+" öppnas "+dLabel(chapDay(j)));return}stopAudio();openReader(j,preview)});
   $("fm").onclick=()=>{rf=Math.max(22,rf-3);$("paras").style.setProperty("--rf",rf+"px")};
   $("fp").onclick=()=>{rf=Math.min(46,rf+3);$("paras").style.setProperty("--rf",rf+"px")};
   $("toKop").onclick=()=>{stopAudio();openKop(cur)};
@@ -377,7 +389,7 @@ function openKop(hl){
   const card=(file,title,sub,big,today)=>`<button class="kcard ${big?"big":""} ${today?"today":""}" data-f="${file}" data-n="${esc(title)}"><img src="kopiering/${g}/${file}.jpg" alt="Miniatyr av ${esc(title)}" loading="lazy"><b>${esc(title)}</b><span>${esc(sub)}</span><span class="pdf">PDF · ladda ner</span></button>`;
   let cards=`<button class="kcard big bokc" id="bokCard"><img src="bok/${g}.jpg" alt="Bokens framsida"><b>Boken</b><span>Hela berättelsen som A5-bok${"F123".includes(g)?", med plats att rita":""}</span><span class="pdf">Skriv ut som bok</span></button>`;
   cards+=card("alla-arbetsblad","Alla arbetsblad","Kapitel 1–14 i en fil",true)+card("facit","Facit","Svar till alla frågor",true);
-  if(STORY)STORY.kapitel.forEach((k,i)=>{cards+=card("kapitel-"+String(i+1).padStart(2,"0"),"Kapitel "+(i+1),k.rubrik,false,hl!=null?i===hl:i===D.idx)});
+  if(STORY)STORY.kapitel.forEach((k,i)=>{cards+=card("kapitel-"+String(i+1).padStart(2,"0"),"Kapitel "+(i+1),k.rubrik,false,hl!=null?i===hl:chapsOn(D.idx).includes(i))});
   const ex=(EXTRA[g]||[]).map(e=>card(e[0],e[1],e[2],false)).join("");
   overlay(`<div class="panel kop">${X}<h2>Kopieringsmaterial</h2><div class="sub">Läsförståelse till <b>${esc(t)}</b> · ${gName(g)}. Klicka på ett blad för att ladda ner det som PDF och skriva ut.</div><div class="kscroll"><div class="kgrid">${cards}</div>${ex?`<h3 class="kh3">Pyssel och gör-det-själv</h3><div class="sub">Instruktioner och mallar till sådant som görs i berättelsen.</div><div class="kgrid">${ex}</div>`:""}</div></div>`);
   document.querySelectorAll(".kcard[data-f]").forEach(b=>b.onclick=()=>getPdf(b.dataset.f,b.dataset.n));
@@ -439,8 +451,11 @@ async function getPdf(f,name){
 
 /* ===================== inställningar ===================== */
 let setTab="klass";
+function lastPills(){return`<div class="lastp" role="radiogroup" aria-label="Sista skoldag före jullovet">${LASTS.map(d=>`<button role="radio" aria-checked="${S.last===d}" class="${S.last===d?"on":""}" data-last="${d}"><b>${+d.slice(8)} dec</b><span>${WD[new Date(d+"T12:00").getDay()]}</span></button>`).join("")}</div>`}
+function lastInfo(){const N=DAYS.length;return N===NCH?`${N} skoldagar med lucka och ett kapitel varje dag.`:N<NCH?`${N} skoldagar med lucka. Sista dagen läser ni de ${NCH-N+1} sista kapitlen, så att sagan slutar på sista skoldagen.`:`${N} skoldagar med lucka. Sagan har ${NCH} kapitel och är slut ${dLabel(NCH-1)}. ${N-NCH===1?"Den sista dagen":"De sista "+(N-NCH)+" dagarna"} finns bara luckor.`}
+function setLast(d){S.last=d;setDays();save()}
 function perDayText(){const t=perDayBase();return S.n>28&&S.ctype!=="blandat"?t+" Varje innehållstyp har 28 olika luckor, så med fler elever börjar de om. Välj Blandat för 84 olika.":t}
-function perDayBase(){const n=S.n;const b=Math.floor(n/14),e=n%14;if(n<14)return`${n} luckor fördelas över 14 skoldagar. Dagar utan elevlucka får en lucka för hela klassen.`;return e?`${e} dagar öppnas ${b+1} luckor, ${14-e} dagar öppnas ${b} ${b===1?"lucka":"luckor"}.`:`Varje dag öppnas ${b} ${b===1?"lucka":"luckor"}.`}
+function perDayBase(){const n=S.n,N=DAYS.length;const b=Math.floor(n/N),e=n%N;if(n<N)return`${n} luckor fördelas över ${N} skoldagar. Dagar utan elevlucka får en lucka för hela klassen.`;return e?`${e} dagar öppnas ${b+1} luckor, ${N-e} dagar öppnas ${b} ${b===1?"lucka":"luckor"}.`:`Varje dag öppnas ${b} ${b===1?"lucka":"luckor"}.`}
 function themeCards(){return`<button class="tcard ${S.theme==="byn"?"on":""}" data-th="byn"><span class="pv">${A.miniByn()}</span><b>Byn i snön</b><span class="ds">En isometrisk miniatyrby som svävar under norrskenet. Varje fönster är en lucka – kameran zoomar in när den öppnas.</span></button>
   <button class="tcard ${S.theme==="byn2"?"on":""}" data-th="byn2"><span class="pv">${A.miniByn2()}</span><b>Byn i snön (målad)</b><span class="ds">Handmålade trähus i snön under norrskenet. Mörka fönster är stängda luckor – när en lucka öppnas tänds fönstret.</span></button>
   <button class="tcard ${S.theme==="filt"?"on":""}" data-th="filt"><span class="pv">${A.miniFilt()}</span><b>Filtfickorna</b><span class="ds">Målat som en sagobok: tovade fickor på snören mot en varm trävägg. Fickan dras fram och vänds när den öppnas.</span></button>`}
@@ -457,7 +472,9 @@ function openSettings(tab){
     sb.innerHTML=`<h2>Klassen</h2><p>Årskursen styr vilken julberättelse, vilka luckor och vilket kopieringsmaterial ni får.</p>
     <div class="gmini">${GRADES.map(g=>`<button class="${S.grade===g[0]?"on":""}" data-g="${g[0]}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join("")}</div>
     <h2 class="h2s">Antal elever</h2><p>Varje elev får en egen lucka. Antalet styr hur många luckor som öppnas varje dag.</p>
-    <div class="stepper dark"><button id="sm" aria-label="Färre">−</button><span class="num" id="sn">${S.n}</span><button id="sp" aria-label="Fler">+</button></div><p id="perDay"></p>`;
+    <div class="stepper dark"><button id="sm" aria-label="Färre">−</button><span class="num" id="sn">${S.n}</span><button id="sp" aria-label="Fler">+</button></div><p id="perDay"></p>
+    <h2 class="h2s">Sista skoldag före jullovet</h2><p>Kalendern har luckor varje skoldag från 1 december till och med den här dagen.</p>${lastPills()}<p id="lastInfo">${lastInfo()}</p>`;
+    sb.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{setLast(b.dataset.last);toast("Sista skoldag: "+lastLabel(S.last));const top=sb.scrollTop;openSettings();$("sbody").scrollTop=top});
     sb.querySelectorAll("[data-g]").forEach(b=>b.onclick=async()=>{S.grade=b.dataset.g;save();await loadStory();openSettings()});
     const upd=()=>{$("sn").textContent=S.n;$("perDay").textContent=perDayText();save()};
     $("sm").onclick=()=>{S.n=Math.max(1,S.n-1);if(S.names.length>S.n)S.names=S.names.slice(0,S.n);upd()};
@@ -537,6 +554,7 @@ function showOnb(){
   if(onbStep===1){
     h=`${dots}<h1>Hur många elever går i klassen?</h1><p class="lead">Varje elev får en egen lucka. Antalet styr hur många luckor som öppnas varje dag.</p>
     <div class="stepper"><button id="sm" aria-label="Färre">−</button><div class="sv"><span class="num" id="sn">${S.n}</span><span class="lab">elever</span></div><button id="sp" aria-label="Fler">+</button></div>
+    <div class="olast"><span class="olab">Sista skoldag före jullovet</span>${lastPills()}</div>
     <div class="choice"><button id="cNow" class="${nameMode==="now"?"on":""}">${ICO.pen}<span><b>Skriv in namnen nu</b><span>Namnen syns på luckorna</span></span></button><button id="cLater" class="${nameMode==="later"?"on":""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Gör det senare</b><span>Under Inställningar, när du vill</span></span></button></div>
     ${nameMode==="now"?`<div class="names"><textarea id="nm" placeholder="Skriv ett namn per rad&#10;Alva&#10;Hugo">${esc(S.names.join("\n"))}</textarea><div class="info" id="nmInfo">${S.names.length?S.names.length+" namn – antalet elever följer namnlistan":"Ett namn per rad. Antalet elever räknas automatiskt."}</div></div>`:""}
     <div class="foot"><button class="back" id="back">Tillbaka</button><button class="go" id="next" ${nameMode?"":"disabled"}>Nästa</button></div>`}
@@ -560,6 +578,7 @@ function showOnb(){
     const upd=()=>{$("sn").textContent=S.n;save()};
     $("sm").onclick=()=>{S.n=Math.max(1,S.n-1);if(S.names.length>S.n)S.names=S.names.slice(0,S.n);upd();if($("nm"))$("nm").value=S.names.join("\n")};
     $("sp").onclick=()=>{S.n=Math.min(40,S.n+1);upd()};
+    o.querySelectorAll("[data-last]").forEach(b=>b.onclick=()=>{setLast(b.dataset.last);showOnb()});
     $("cNow").onclick=()=>{nameMode="now";showOnb();setTimeout(()=>$("nm")&&$("nm").focus(),50)};
     $("cLater").onclick=()=>{nameMode="later";showOnb()};
     if($("nm"))$("nm").oninput=e=>{S.names=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,40);if(S.names.length)S.n=S.names.length;$("sn").textContent=S.n;$("nmInfo").textContent=S.names.length?S.names.length+" namn – antalet elever följer namnlistan":"Ett namn per rad. Antalet elever räknas automatiskt.";save()};
@@ -583,7 +602,7 @@ window.__JK={get S(){return S},render,openReader,openSettings,openKop,previewLuc
     if(db&&user&&user.id){uid=await user.id();
       const ref=db.collection("data/users/"+uid).doc("kalender");
       const snap=await ref.get();const v=snap&&(typeof snap.data==="function"?snap.data():snap);
-      if(v&&v.v){S={...DEF,...v,edits:v.edits||{}};try{localStorage.setItem("julkalender-v1",JSON.stringify(S))}catch(e){}await loadStory();if(!$("ovl").innerHTML)render();showOnb()}
+      if(v&&v.v){S={...DEF,...v,edits:v.edits||{}};setDays();try{localStorage.setItem("julkalender-v1",JSON.stringify(S))}catch(e){}await loadStory();if(!$("ovl").innerHTML)render();showOnb()}
       else if(S.onboarded)save();
     }
   }catch(e){}
