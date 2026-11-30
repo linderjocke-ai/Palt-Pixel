@@ -231,21 +231,48 @@
     else startaSynk();
   }
 
-  /* ---------- Startsidan: visa inloggningsstatus i menyn ---------- */
+  /* ---------- Sidhuvudet: "Logga in" eller knappen till kontot ---------- */
+  function ritaKontoknapp(lank, epost) {
+    if (!lank) return;
+    if (epost) {
+      lank.className = "konto-knapp";
+      lank.innerHTML = '<span class="avatar" aria-hidden="true"></span><span>Mitt konto</span>';
+      lank.firstChild.textContent = (epost[0] || "?").toUpperCase();
+      lank.setAttribute("aria-label", "Mitt konto, inloggad som " + epost);
+      lank.title = "Inloggad som " + epost;
+    } else {
+      lank.className = "logga-in";
+      lank.textContent = "Logga in";
+      lank.removeAttribute("aria-label");
+      lank.removeAttribute("title");
+    }
+  }
   function uppdateraMeny() {
     var lank = document.getElementById("konto-lank");
+    // Visa direkt hur det var förra gången, så att knappen inte blinkar
+    var minne = null;
+    try { minne = localStorage.getItem("pp_inloggad"); } catch (e) { }
+    ritaKontoknapp(lank, minne);
+    if (lank) lank.addEventListener("click", function () {
+      if (lank.className !== "logga-in") return;
+      try { if (!/^\/konto/.test(location.pathname)) sessionStorage.setItem("pp_tillbaka", location.pathname); } catch (e) { }
+    });
     session().then(function (x) {
       // Kom man hit efter inloggning från en annan sida (t.ex. Matteträning)? Gå tillbaka dit.
       var tillbaka = null;
       try { tillbaka = sessionStorage.getItem("pp_tillbaka"); } catch (e) { }
-      if (x && tillbaka && tillbaka !== location.pathname && /^\/[\w\-\/]*$/.test(tillbaka)) {
+      if (x && tillbaka && tillbaka !== location.pathname && /^\/[\w\-\/]*$/.test(tillbaka) && !/^\/konto/.test(location.pathname)) {
         try { sessionStorage.removeItem("pp_tillbaka"); } catch (e) { }
         location.replace(tillbaka); return;
       }
-      if (x && lank) {
-        lank.textContent = "Mitt konto";
-        lank.setAttribute("aria-label", "Mitt konto, inloggad som " + (x.s.user.email || ""));
+      var epost = x ? (x.s.user.email || "?") : null;
+      try { if (epost) localStorage.setItem("pp_inloggad", epost); else localStorage.removeItem("pp_inloggad"); } catch (e) { }
+      ritaKontoknapp(lank, epost);
+      var valkommen = null;
+      if (!/^\/konto/.test(location.pathname)) {
+        try { valkommen = sessionStorage.getItem("pp_valkommen"); sessionStorage.removeItem("pp_valkommen"); } catch (e) { }
       }
+      if (x && valkommen) toast("Välkommen! Du är inloggad. Dina framsteg sparas nu på ditt konto.");
     });
   }
   if (!SPEL) {

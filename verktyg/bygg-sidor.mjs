@@ -6,7 +6,7 @@ import path from "path";
 const ROT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const alla = JSON.parse(fs.readFileSync(path.join(ROT, "projects.json"), "utf8")).projekt;
 const projekt = alla.filter((p) => !p.dold);
-const V = "6";
+const V = "7";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TYP = { spel: "Spel", app: "App" };
 const PLATTFORM = { frontlinjen: "Webbläsare – bäst på dator eller surfplatta", julkalender: "Dator, Chromebook och storskärm (inte mobil)", godmorgon: "Storskärm, dator och Chromebook (inte mobil)" };

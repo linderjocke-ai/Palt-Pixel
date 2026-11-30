@@ -30,6 +30,51 @@ h2 { font-size: 26px; }
 .meny a[aria-current="page"] { background: var(--gron-ljus); color: var(--gron-mork); }
 .logga-in { padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--kant); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; }
 .logga-in:hover { border-color: var(--gron); }
+.konto-knapp { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 5px; border-radius: 999px; background: var(--gron-ljus); color: var(--gron-mork); text-decoration: none; font-weight: 600; font-size: 15px; }
+.konto-knapp:hover { background: #D6E8DD; }
+.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gron); color: #fff; font: 700 15px/1 var(--rubrik); flex-shrink: 0; }
+.avatar-stor { width: 72px; height: 72px; font-size: 32px; box-shadow: 0 0 0 6px var(--gron-ljus); }
+
+/* Kontosidan */
+.kontosida { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; min-height: calc(100vh - 70px); }
+.kontosida h1 { font-size: clamp(34px, 5vw, 46px); }
+.konto-laddar { color: var(--dampad); }
+.konto-kort { background: var(--yta); border: 1px solid var(--kant); border-radius: 22px; padding: 28px; box-shadow: 0 10px 30px -18px rgba(31,42,36,.25); }
+.konto-kort h2 { font-size: 22px; }
+.konto-smal { max-width: 480px; margin: 0 auto; }
+.konto-smal .ingress { font-size: 17px; }
+.konto-hej { display: flex; align-items: center; gap: 22px; margin-bottom: 30px; }
+.konto-hej .ingress { margin-top: 6px; }
+.konto-rutnat { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+.konto-hjalp { color: var(--dampad); font-size: 15px; margin: 8px 0 18px; }
+.sparningar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sparningar li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--kant); }
+.sparningar li div { display: flex; flex-direction: column; line-height: 1.35; }
+.sparningar li span { color: var(--dampad); font-size: 14px; }
+.sparningar li.tom { display: block; color: var(--dampad); font-size: 15px; }
+.uppgifter { margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.uppgifter div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--kant); }
+.uppgifter dt { color: var(--dampad); font-size: 15px; }
+.uppgifter dd { margin: 0; font-weight: 600; font-size: 15px; text-align: right; word-break: break-all; }
+.kontosida .knapprad { margin-top: 18px; }
+.inloggning { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.inlogg-knapp { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--kant); background: var(--yta); font: 600 16px var(--brod); color: var(--text); cursor: pointer; }
+.inlogg-knapp:hover { border-color: var(--gron); }
+.inlogg-knapp svg { width: 20px; height: 20px; }
+.eller { display: flex; align-items: center; gap: 12px; color: var(--dampad); font-size: 14px; margin: 8px 0; }
+.eller::before, .eller::after { content: ""; flex: 1; height: 1px; background: var(--kant); }
+.epost { display: flex; flex-direction: column; gap: 10px; }
+.epost label { font-weight: 600; font-size: 15px; }
+.epost input { min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--kant); font: 16px var(--brod); background: var(--yta); }
+.epost input:focus { outline: none; border-color: var(--gron); }
+.fel { color: var(--lingon); margin: 0; font-size: 15px; }
+.klar { background: var(--gron-ljus); color: var(--gron-mork); padding: 14px 16px; border-radius: 14px; margin: 0; }
+.liten-text { color: var(--dampad); font-size: 14px; margin-top: 18px; }
+@media (max-width: 760px) {
+  .konto-rutnat { grid-template-columns: 1fr; }
+  .konto-hej { gap: 16px; } .avatar-stor { width: 56px; height: 56px; font-size: 24px; }
+  .kontosida { padding-top: 28px; }
+}
 
 /* Knappar och småsaker */
 .knapp {
@@ -171,3 +216,4 @@ h2 { font-size: 26px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+[hidden] { display: none !important; }

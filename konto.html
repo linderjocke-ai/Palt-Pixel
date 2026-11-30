@@ -4,57 +4,96 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mitt konto – Palt &amp; pixel</title>
-  <meta name="theme-color" content="#0E1526">
+  <meta name="theme-color" content="#FBF8F2">
+  <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/typsnitt.css">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/typsnitt.css">
+  <link rel="stylesheet" href="/assets/css/ljus.css?v=7">
   <script src="/assets/js/konfig.js"></script>
-  <script src="/assets/js/konto.js"></script>
+  <script src="/assets/js/konto.js?v=7"></script>
 </head>
-<body class="kontosida">
-  <header class="enkel-topp">
-    <a class="varumarke" href="/" aria-label="Palt & pixel, till startsidan">
-      <img src="/assets/logo.svg" alt="" width="55" height="44">
-      <span>Palt <em>&amp;</em> pixel</span>
-    </a>
+<body>
+  <a class="hoppa" href="#innehall">Hoppa till innehållet</a>
+  <header class="sidhuvud">
+    <div class="sidhuvud-inre">
+      <a class="marke" href="/" aria-label="Palt & pixel, till startsidan">
+        <img src="/assets/logo.svg" alt="" width="40" height="32"><span>Palt <em>&amp;</em> pixel</span>
+      </a>
+      <nav class="meny" aria-label="Huvudmeny">
+        <a href="/alla/">Allt</a>
+        <a href="/spel/">Spel</a>
+        <a href="/appar/">Appar</a>
+        <a href="/om/">Om</a>
+      </nav>
+      <a class="logga-in" href="/konto/" id="konto-lank" aria-current="page">Logga in</a>
+    </div>
   </header>
 
-  <main class="konto">
-    <p class="kicker">Mitt konto</p>
+  <main class="kontosida" id="innehall">
+    <p class="konto-laddar" id="laddar">Ett ögonblick …</p>
 
     <section id="ej-aktiv" hidden>
       <h1>Inloggningen är inte påslagen än.</h1>
-      <p class="ingress">Spelen fungerar som vanligt och sparar på den här enheten. Snart kan du logga in och spara dina framsteg på ett konto i stället.</p>
+      <p class="ingress">Spelen fungerar som vanligt och sparar på den här enheten.</p>
+      <div class="knapprad"><a class="knapp" href="/">Till startsidan</a></div>
     </section>
 
-    <section id="utloggad" hidden>
-      <h1>Logga in och spara dina framsteg.</h1>
-      <p class="ingress">Med ett konto följer dina väggar och baser med dig mellan mobilen, surfplattan och datorn.</p>
+    <section id="utloggad" class="konto-kort konto-smal" hidden>
+      <h1>Logga in</h1>
+      <p class="ingress">Med ett konto följer dina framsteg i spelen med dig mellan datorn, surfplattan och mobilen.</p>
       <div class="inloggning">
-        <button class="logga-in" type="button" data-provider="google">Fortsätt med Google</button>
-        <button class="logga-in" type="button" data-provider="azure">Fortsätt med Microsoft</button>
-        <button class="logga-in" type="button" data-provider="apple">Fortsätt med Apple</button>
+        <button class="inlogg-knapp" type="button" data-provider="google">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h6a5.1 5.1 0 0 1-2.2 3.4v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.2z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.4-2.7l-3.6-2.8c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14a6.6 6.6 0 0 1 0-4.2V7H2a11 11 0 0 0 0 9.9l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.2-3.2A11 11 0 0 0 2 7l3.7 2.9C6.6 7.3 9.1 5.4 12 5.4z"/></svg>
+          Fortsätt med Google</button>
+        <button class="inlogg-knapp" type="button" data-provider="azure">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>
+          Fortsätt med Microsoft</button>
+        <button class="inlogg-knapp" type="button" data-provider="apple">Fortsätt med Apple</button>
         <div class="eller" aria-hidden="true"><span>eller</span></div>
         <form id="epost-form" class="epost" novalidate>
-          <label for="epost">E-postadress</label>
+          <label for="epost">Få en inloggningslänk till din e-post</label>
           <input id="epost" name="epost" type="email" autocomplete="email" placeholder="namn@exempel.se" required>
-          <button type="submit">Skicka inloggningslänk</button>
+          <button class="knapp" type="submit">Skicka länken</button>
           <p class="fel" id="epost-fel" role="alert" hidden></p>
         </form>
         <p class="klar" id="epost-klar" role="status" hidden></p>
       </div>
-      <p class="liten-text">Vi sparar bara din e-postadress och dina spelframsteg. När du loggar in godkänner du det. <a href="/integritet/">Läs integritetspolicyn</a>.</p>
+      <p class="liten-text">Vi sparar bara din e-postadress och dina framsteg i spelen. <a href="/integritet/">Läs integritetspolicyn</a>.</p>
     </section>
 
     <section id="inloggad" hidden>
-      <h1>Hej!</h1>
-      <p class="ingress">Du är inloggad som <strong id="anvandare"></strong>. Dina framsteg i spelen sparas på kontot.</p>
-      <h2>Sparade spel</h2>
-      <ul class="sparningar" id="sparningar"></ul>
-      <button class="chip" type="button" id="logga-ut">Logga ut</button>
+      <div class="konto-hej">
+        <span class="avatar avatar-stor" id="avatar" aria-hidden="true"></span>
+        <div>
+          <h1>Hej!</h1>
+          <p class="ingress">Du är inloggad som <strong id="anvandare"></strong>.</p>
+        </div>
+      </div>
+
+      <div class="konto-rutnat">
+        <section class="konto-kort">
+          <h2>Dina sparade spel</h2>
+          <p class="konto-hjalp">Det du spelar sparas här automatiskt och följer med till andra enheter när du är inloggad.</p>
+          <ul class="sparningar" id="sparningar"></ul>
+        </section>
+
+        <section class="konto-kort">
+          <h2>Dina uppgifter</h2>
+          <dl class="uppgifter">
+            <div><dt>E-post</dt><dd id="u-epost"></dd></div>
+            <div><dt>Inloggad med</dt><dd id="u-satt"></dd></div>
+            <div><dt>Konto sedan</dt><dd id="u-skapad"></dd></div>
+          </dl>
+          <p class="konto-hjalp">Vill du ta bort ditt konto och allt som sparats? <a href="mailto:linderjocke@gmail.com">Mejla oss</a> så gör vi det.</p>
+          <div class="knapprad">
+            <a class="knapp" href="/">Till startsidan</a>
+            <button class="knapp knapp-ljus" type="button" id="logga-ut">Logga ut</button>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
-  <script src="/assets/js/konto-sida.js" defer></script>
+  <script src="/assets/js/konto-sida.js?v=7" defer></script>
 </body>
 </html>
