@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robotvägen – Palt & pixel</title>
+<title>Kodstigen – Pixels paltjakt · Palt & pixel</title>
 <meta name="description" content="Programmera roboten Pixel fram till palten. För åk 1–3.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -54,6 +54,7 @@
   .start-pixel { display: grid; place-items: center; gap: 14px; text-align: center; }
   .start-pixel svg { width: 200px; height: 200px; filter: drop-shadow(0 12px 18px rgba(31,42,36,.18)); animation: gunga 3s ease-in-out infinite; }
   .start-pixel h2 { font-family: var(--rubrik); font-size: 40px; margin: 0; letter-spacing: -.02em; }
+  .start-pixel .under { font-family: var(--rubrik); font-size: 22px; font-weight: 700; color: var(--lingon); margin-top: -10px; }
   .start-pixel p { margin: 0; color: var(--dampad); font-size: 17px; line-height: 1.45; }
   .spela {
     margin-top: 6px; background: var(--gron); color: #fff; font-weight: 700; font-size: 22px;
@@ -95,6 +96,8 @@
   .kort.F { background: var(--fram); }
   .kort.B { background: var(--bak); }
   .kort.V, .kort.H { background: var(--sving); color: #3A2A00; }
+  .kort.U, .pkort.U { background: #2E8B57; } .kort.D, .pkort.D { background: #2F6DB5; }
+  .kort.L, .pkort.L { background: #8A5CC7; } .kort.R, .pkort.R { background: #D9662B; }
   .kort.tips, .kor.tips { animation: tips 1s ease-in-out infinite; }
   @keyframes tips { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(224,161,0,.35), 0 5px 0 rgba(0,0,0,.22); } }
 
@@ -206,7 +209,7 @@
 <body>
   <header class="topp">
     <a href="/" id="tillbaka">← Palt & pixel</a>
-    <h1 id="titel">Robotvägen</h1>
+    <h1 id="titel">Kodstigen</h1>
     <span class="bannamn" id="bannamn"></span>
     <div class="hoger">
       <button class="rund" id="fart" title="Hastighet" aria-label="Byt hastighet">🐢</button>
@@ -219,7 +222,8 @@
     <div class="start-inre">
       <div class="start-pixel">
         <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#pixel-fram"/></svg>
-        <h2>Robotvägen</h2>
+        <h2>Kodstigen</h2>
+        <p class="under">Pixels paltjakt</p>
         <p>Hjälp roboten Pixel att hitta palten.<br>Ge Pixel kommandon med pilarna.</p>
         <button class="spela" id="spelaKnapp">Spela ▶</button>
       </div>
@@ -227,7 +231,7 @@
         <h3>Värld 1: Gården</h3>
         <p>Pixel är hungrig. Någonstans på gården ligger en palt!</p>
         <div class="banval" id="banval"></div>
-        <div class="forklaring"><span class="f1">Pixel går direkt</span><span class="f2">Lägg alla kort, tryck på Kör</span></div>
+        <div class="forklaring"><span class="f1">Pixel går direkt</span><span class="f2">Lägg alla pilar, tryck på Kör</span></div>
       </section>
     </div>
   </main>
