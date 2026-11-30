@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotvägen – Palt & pixel</title>
+<meta name="description" content="Programmera roboten Pixel fram till palten. För åk 1–3.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/typsnitt.css">
+<style>
+  :root {
+    --bg: #FBF8F2; --yta: #FFFFFF; --mjuk: #F3EEE3; --kant: #E8E1D3;
+    --text: #1F2A24; --dampad: #55625B;
+    --gron: #2F6B4F; --gron-mork: #24563F; --gron-ljus: #E6F0EA;
+    --smor: #FFF1CC; --smor-text: #6B4A00; --lingon: #C4384A;
+    --fram: #2E8B57; --bak: #2F6DB5; --sving: #E0A100; --sving-mork: #8A6200;
+    --rubrik: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    --brod: "Inter", system-ui, sans-serif;
+    --ruta: 80px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--brod);
+    height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto 1fr;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  button:focus-visible { outline: 3px solid var(--gron); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* Sidhuvud */
+  .topp { display: flex; align-items: center; gap: 12px; padding: 10px 18px; }
+  .topp a { color: var(--dampad); text-decoration: none; font-weight: 500; font-size: 15px; }
+  .topp a:hover { color: var(--text); }
+  .topp h1 { font-family: var(--rubrik); font-size: 22px; margin: 0 0 0 6px; letter-spacing: -.01em; }
+  .topp .bannamn { color: var(--dampad); font-weight: 600; font-size: 16px; }
+  .topp .hoger { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .rund {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--yta);
+    border: 1px solid var(--kant); display: grid; place-items: center; font-size: 20px;
+  }
+  .rund:hover { background: var(--mjuk); }
+  .knapp-text {
+    height: 44px; padding: 0 16px; border-radius: 22px; background: var(--yta);
+    border: 1px solid var(--kant); font-weight: 600; font-size: 15px;
+  }
+  .knapp-text:hover { background: var(--mjuk); }
+
+  /* Startsidan */
+  .start { display: grid; place-items: center; padding: 10px 20px 24px; overflow: hidden; }
+  .start-inre { width: min(980px, 100%); display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; }
+  .start-pixel { display: grid; place-items: center; gap: 14px; text-align: center; }
+  .start-pixel svg { width: 200px; height: 200px; filter: drop-shadow(0 12px 18px rgba(31,42,36,.18)); animation: gunga 3s ease-in-out infinite; }
+  .start-pixel h2 { font-family: var(--rubrik); font-size: 40px; margin: 0; letter-spacing: -.02em; }
+  .start-pixel p { margin: 0; color: var(--dampad); font-size: 17px; line-height: 1.45; }
+  .spela {
+    margin-top: 6px; background: var(--gron); color: #fff; font-weight: 700; font-size: 22px;
+    padding: 16px 38px; border-radius: 999px; box-shadow: 0 6px 0 var(--gron-mork);
+  }
+  .spela:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gron-mork); }
+  .varld { background: var(--yta); border: 1px solid var(--kant); border-radius: 24px; padding: 22px; box-shadow: 0 10px 30px rgba(31,42,36,.06); }
+  .varld h3 { margin: 0 0 4px; font-family: var(--rubrik); font-size: 22px; }
+  .varld > p { margin: 0 0 16px; color: var(--dampad); }
+  .banval { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .banknapp {
+    aspect-ratio: 1.25; border-radius: 18px; background: var(--gron-ljus); border: 2px solid transparent;
+    display: grid; place-items: center; align-content: center; gap: 4px; font-family: var(--rubrik);
+    font-size: 28px; font-weight: 700; color: var(--gron-mork); position: relative;
+  }
+  .banknapp:hover { border-color: var(--gron); }
+  .banknapp .stj { font-size: 15px; letter-spacing: 1px; color: #D9CDB4; }
+  .banknapp .stj b { color: #E6A700; font-weight: 400; }
+  .banknapp.prova { background: var(--smor); color: var(--smor-text); }
+  .banknapp.nasta { border-color: var(--gron); box-shadow: 0 0 0 4px rgba(47,107,79,.15); }
+  .banknapp:disabled { background: var(--mjuk); color: #B9B0A0; cursor: default; border-color: transparent; }
+  .banknapp:disabled::after { content: "🔒"; position: absolute; font-size: 16px; right: 8px; top: 6px; }
+  .forklaring { display: flex; gap: 18px; margin-top: 14px; color: var(--dampad); font-size: 14px; }
+  .forklaring span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+  .forklaring .f1::before { background: var(--smor); }
+  .forklaring .f2::before { background: var(--gron-ljus); }
+
+  /* Spelet */
+  .spel { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+  .mitt { display: grid; grid-template-columns: 210px 1fr; gap: 18px; padding: 0 18px; min-height: 0; }
+  .palett { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .kort {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px;
+    color: #fff; font-weight: 700; font-size: 19px; min-height: 76px; text-align: left;
+    box-shadow: 0 5px 0 rgba(0,0,0,.22); transition: transform .08s;
+  }
+  .kort svg { width: 50px; height: 50px; flex: none; }
+  .kort:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .kort.F { background: var(--fram); }
+  .kort.B { background: var(--bak); }
+  .kort.V, .kort.H { background: var(--sving); color: #3A2A00; }
+  .kort.tips, .kor.tips { animation: tips 1s ease-in-out infinite; }
+  @keyframes tips { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(224,161,0,.35), 0 5px 0 rgba(0,0,0,.22); } }
+
+  .scen { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-height: 0; }
+  .prat {
+    display: flex; align-items: center; gap: 12px; background: var(--yta); border: 1px solid var(--kant);
+    border-radius: 18px; padding: 10px 12px 10px 18px; font-size: 19px; font-weight: 500; line-height: 1.35; min-height: 62px;
+  }
+  .prat p { margin: 0; flex: 1; }
+  .prat.oj { background: #FFF4E5; border-color: #F2C894; }
+  .prat.bra { background: var(--gron-ljus); border-color: #BFD8C8; }
+  .lyssna { width: 46px; height: 46px; border-radius: 50%; background: var(--mjuk); font-size: 20px; flex: none; }
+  .lyssna:hover { background: var(--kant); }
+  .tipsknapp { height: 46px; padding: 0 16px; border-radius: 23px; background: var(--smor); color: var(--smor-text); font-weight: 700; flex: none; }
+  .bradyta { display: grid; place-items: center; min-height: 0; }
+  .brada {
+    position: relative; border-radius: 22px; padding: 10px; background: #A9CF98;
+    box-shadow: 0 14px 0 #86B072, 0 26px 40px rgba(31,42,36,.18);
+  }
+  .rutnat { position: relative; }
+  .ruta { position: absolute; width: var(--ruta); height: var(--ruta); padding: 3px; }
+  .ruta > div { width: 100%; height: 100%; border-radius: 12px; background: #CFE6C2; position: relative; }
+  .ruta.alt > div { background: #C5DFB7; }
+  .ruta.vatten > div { background: #7FC0E0; }
+  .ruta svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ruta.mal > div { box-shadow: inset 0 0 0 4px rgba(255,241,204,.9); }
+  .ruta.krock > div { animation: blink .5s 2; }
+  @keyframes blink { 50% { box-shadow: inset 0 0 0 5px #F29A3A; } }
+  .pixel {
+    position: absolute; left: 0; top: 0; width: var(--ruta); height: var(--ruta);
+    transition: transform var(--fart, .45s) ease-in-out; z-index: 3; pointer-events: none;
+  }
+  .pixel .kropp { width: 100%; height: 100%; transition: transform var(--fart, .45s) ease-in-out; }
+  .pixel svg { width: 100%; height: 100%; transform: scale(1.12); filter: drop-shadow(0 5px 4px rgba(31,42,36,.3)); }
+  .pixel.stuts .kropp svg { animation: stuts .45s ease-in-out; }
+  @keyframes stuts { 30% { transform: translateY(-14%) rotate(-6deg); } 60% { transform: translateY(4%) rotate(5deg); } }
+  .pixel.hopp svg { animation: hopp .6s ease-in-out 2; }
+  @keyframes hopp { 40% { transform: scale(1.18); } }
+  .palt { position: absolute; left: 0; top: 0; width: var(--ruta); height: var(--ruta); z-index: 2; pointer-events: none; transition: transform .5s, opacity .5s; }
+  .palt.uppaten { transform: scale(.2); opacity: 0; }
+
+  /* Programraden */
+  .botten { padding: 12px 18px 16px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+  .program {
+    min-height: 84px; overflow: visible !important; background: var(--yta); border: 2px dashed var(--kant); border-radius: 20px;
+    padding: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; overflow: hidden;
+  }
+  .program .tom { color: var(--dampad); font-size: 17px; padding-left: 8px; }
+  .pkort {
+    width: 58px; height: 60px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,.2); position: relative; transition: transform .15s;
+  }
+  .pkort svg { width: 38px; height: 38px; }
+  .pkort.F { background: var(--fram); } .pkort.B { background: var(--bak); }
+  .pkort.V, .pkort.H { background: var(--sving); }
+  .pkort.nu { transform: scale(1.1); box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--text); }
+  .pkort.fel { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #F29A3A; animation: skaka .4s 2; }
+  .pkort.klar { opacity: .55; }
+  @keyframes skaka { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .program.smal .pkort { width: 44px; height: 50px; } .program.smal .pkort svg { width: 30px; height: 30px; }
+  .styr { display: flex; gap: 10px; align-items: center; }
+  .kor {
+    height: 76px; padding: 0 30px 0 24px; border-radius: 38px; background: var(--gron); color: #fff;
+    font-weight: 800; font-size: 24px; display: flex; align-items: center; gap: 10px; box-shadow: 0 5px 0 var(--gron-mork);
+  }
+  .kor:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gron-mork); }
+  .kor:disabled { opacity: .5; cursor: default; }
+  .styr .liten {
+    height: 60px; min-width: 60px; padding: 0 14px; border-radius: 30px; background: var(--yta); border: 1px solid var(--kant);
+    font-weight: 600; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+  }
+  .styr .liten span { font-size: 22px; }
+  .styr .liten:hover { background: var(--mjuk); }
+  .styr .liten:disabled { opacity: .4; cursor: default; }
+
+  /* Klart-rutan */
+  .klart { position: fixed; inset: 0; background: rgba(31,42,36,.35); display: grid; place-items: center; z-index: 20; animation: tona .3s; }
+  @keyframes tona { from { opacity: 0; } }
+  .klart-ruta {
+    background: var(--yta); border-radius: 28px; padding: 30px 40px; text-align: center; width: min(460px, 92vw);
+    box-shadow: 0 30px 60px rgba(0,0,0,.2); animation: poppa .45s cubic-bezier(.3,1.6,.5,1);
+  }
+  @keyframes poppa { from { transform: scale(.7); opacity: 0; } }
+  .klart-ruta h2 { font-family: var(--rubrik); font-size: 34px; margin: 0 0 6px; }
+  .klart-ruta p { color: var(--dampad); margin: 0 0 8px; font-size: 17px; }
+  .stjarnor { font-size: 58px; letter-spacing: 6px; margin: 4px 0 8px; }
+  .stjarnor span { display: inline-block; color: #E4DCCB; }
+  .stjarnor span.fa { color: #F2B705; animation: poppa .5s cubic-bezier(.3,1.6,.5,1) backwards; }
+  .stjarnor span:nth-child(2) { animation-delay: .15s !important; } .stjarnor span:nth-child(3) { animation-delay: .3s !important; }
+  .klart-knappar { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .klart-knappar .spela { margin: 0; font-size: 20px; padding: 14px 30px; }
+
+  @keyframes gunga { 50% { transform: translateY(-8px) rotate(-2deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-duration: .01s !important; } }
+  @media (max-width: 820px) {
+    .start-inre { grid-template-columns: 1fr; gap: 16px; } .start-pixel svg { width: 120px; height: 120px; }
+    .start-pixel h2 { font-size: 30px; }
+    .mitt { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .palett { flex-direction: row; flex-wrap: wrap; }
+    .kort { min-height: 56px; font-size: 15px; padding: 6px 10px; } .kort svg { width: 34px; height: 34px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topp">
+    <a href="/" id="tillbaka">← Palt & pixel</a>
+    <h1 id="titel">Robotvägen</h1>
+    <span class="bannamn" id="bannamn"></span>
+    <div class="hoger">
+      <button class="rund" id="fart" title="Hastighet" aria-label="Byt hastighet">🐢</button>
+      <button class="rund" id="ljud" title="Ljud på eller av" aria-label="Ljud på eller av">🔊</button>
+      <button class="knapp-text" id="tillKarta" hidden>Alla banor</button>
+    </div>
+  </header>
+
+  <main class="start" id="start">
+    <div class="start-inre">
+      <div class="start-pixel">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#pixel-fram"/></svg>
+        <h2>Robotvägen</h2>
+        <p>Hjälp roboten Pixel att hitta palten.<br>Ge Pixel kommandon med pilarna.</p>
+        <button class="spela" id="spelaKnapp">Spela ▶</button>
+      </div>
+      <section class="varld">
+        <h3>Värld 1: Gården</h3>
+        <p>Pixel är hungrig. Någonstans på gården ligger en palt!</p>
+        <div class="banval" id="banval"></div>
+        <div class="forklaring"><span class="f1">Pixel går direkt</span><span class="f2">Lägg alla kort, tryck på Kör</span></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="spel" id="spel" hidden>
+    <div class="mitt">
+      <div class="palett" id="palett"></div>
+      <div class="scen">
+        <div class="prat" id="prat">
+          <p id="pratText"></p>
+          <button class="tipsknapp" id="tips">💡 Tips</button>
+          <button class="lyssna" id="lyssna" aria-label="Läs upp">🔈</button>
+        </div>
+        <div class="bradyta" id="bradyta">
+          <div class="brada"><div class="rutnat" id="rutnat"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="botten" id="botten">
+      <div class="program" id="program"></div>
+      <div class="styr">
+        <button class="liten" id="angra" title="Ta bort sista kortet"><span>⌫</span>Ta bort</button>
+        <button class="liten" id="ettSteg" title="Kör ett kort i taget"><span>⏯</span>Ett steg</button>
+        <button class="liten" id="borjaOm" title="Ställ Pixel på start igen"><span>↺</span>Börja om</button>
+        <button class="kor" id="kor">▶ Kör</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="klart" id="klart" hidden>
+    <div class="klart-ruta" role="dialog" aria-live="polite">
+      <div class="stjarnor" id="stjarnor"></div>
+      <h2 id="klartRubrik">Mums!</h2>
+      <p id="klartText"></p>
+      <div class="klart-knappar">
+        <button class="knapp-text" id="igen">↺ Spela igen</button>
+        <button class="spela" id="nasta">Nästa bana ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bilder som ritas med SVG -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Pixel sedd uppifrån, tittar uppåt. Ögonen visar vart Pixel går. -->
+      <g id="pixel-uppifran">
+        <rect x="-38" y="-24" width="10" height="48" rx="5" fill="#3A4A42"/>
+        <rect x="28" y="-24" width="10" height="48" rx="5" fill="#3A4A42"/>
+        <circle r="32" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+        <circle r="24" fill="#F3EEE3"/>
+        <path d="M-22 -14 Q0 -36 22 -14 L18 -6 Q0 -22 -18 -6 Z" fill="#2F6B4F"/>
+        <rect x="-20" y="-30" width="40" height="22" rx="10" fill="#24563F"/>
+        <g class="ogon">
+          <circle cx="-9" cy="-20" r="5" fill="#FFE27A"/><circle cx="9" cy="-20" r="5" fill="#FFE27A"/>
+        </g>
+        <path d="M-7 -42 L0 -50 L7 -42 Z" fill="#E0A100" stroke="#1F2A24" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="0" cy="8" r="6" fill="#C4384A"/>
+      </g>
+      <!-- Pixel framifrån, för startsidan -->
+      <g id="pixel-fram">
+        <line x1="0" y1="-38" x2="0" y2="-46" stroke="#1F2A24" stroke-width="3"/>
+        <circle cx="0" cy="-47" r="5" fill="#C4384A"/>
+        <rect x="-34" y="-38" width="68" height="56" rx="18" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+        <rect x="-26" y="-30" width="52" height="38" rx="12" fill="#24563F"/>
+        <circle cx="-11" cy="-12" r="6" fill="#FFE27A"/><circle cx="11" cy="-12" r="6" fill="#FFE27A"/>
+        <path d="M-9 0 Q0 7 9 0" fill="none" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"/>
+        <rect x="-26" y="18" width="52" height="16" rx="6" fill="#F3EEE3" stroke="#1F2A24" stroke-width="3"/>
+        <circle cx="-22" cy="40" r="8" fill="#3A4A42"/><circle cx="22" cy="40" r="8" fill="#3A4A42"/>
+      </g>
+      <g id="palt">
+        <ellipse cx="0" cy="10" rx="30" ry="9" fill="rgba(31,42,36,.18)"/>
+        <ellipse cx="0" cy="0" rx="28" ry="24" fill="#8C7B69"/>
+        <ellipse cx="-6" cy="-6" rx="18" ry="13" fill="#A69582"/>
+        <rect x="-8" y="-12" width="16" height="12" rx="3" fill="#FFE27A" stroke="#E0B640" stroke-width="1.5"/>
+        <circle cx="20" cy="16" r="5" fill="#C4384A"/><circle cx="27" cy="9" r="4.5" fill="#C4384A"/><circle cx="14" cy="22" r="4" fill="#A82B3C"/>
+      </g>
+      <g id="trad">
+        <ellipse cx="0" cy="30" rx="24" ry="6" fill="rgba(31,42,36,.2)"/>
+        <rect x="-4" y="20" width="8" height="12" rx="2" fill="#6B4423"/>
+        <polygon points="0,-6 28,24 -28,24" fill="#24573A"/>
+        <polygon points="0,-6 0,24 -28,24" fill="#2F6E49"/>
+        <polygon points="0,-22 23,8 -23,8" fill="#24573A"/>
+        <polygon points="0,-22 0,8 -23,8" fill="#2F6E49"/>
+        <polygon points="0,-36 17,-8 -17,-8" fill="#24573A"/>
+        <polygon points="0,-36 0,-8 -17,-8" fill="#3A8458"/>
+      </g>
+      <g id="sten">
+        <path d="M-28 10 Q-30 -12 -10 -22 Q10 -30 24 -14 Q34 0 24 16 Q8 28 -12 24 Q-26 22 -28 10 Z" fill="#9A9C98" stroke="#6F716D" stroke-width="2"/>
+        <path d="M-14 -10 Q0 -18 12 -10" fill="none" stroke="#C9CBC6" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g id="vagor">
+        <path d="M-28 -12 q7 -6 14 0 t14 0 t14 0 t14 0 M-28 10 q7 -6 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#B9E0F2" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="bro">
+        <rect x="-40" y="-40" width="80" height="80" fill="#7FC0E0"/>
+        <rect x="-30" y="-40" width="60" height="80" fill="#B07A45"/>
+        <path d="M-30 -24 H30 M-30 -8 H30 M-30 8 H30 M-30 24 H30" stroke="#8A5A2E" stroke-width="3"/>
+        <path d="M-30 -40 V40 M30 -40 V40" stroke="#6E4422" stroke-width="5"/>
+      </g>
+      <!-- Pilar -->
+      <path id="pil-F" d="M24 4 L42 24 H31 V44 H17 V24 H6 Z"/>
+      <path id="pil-H" d="M10 44 V26 Q10 12 24 12 H30 V3 L45 17 L30 31 V22 H25 Q21 22 21 26 V44 Z"/>
+    </defs>
+  </svg>
+
+  <script src="motor.js"></script>
+  <script src="banor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
