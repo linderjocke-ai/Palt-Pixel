@@ -561,11 +561,14 @@ F:[
 "2":[{},{},{s:1},{},{},{},{},{},{s:1},{},{},{s:1},{},{s:1}],
 "3":[{},{},{},{},{},{sa:[[.03,.04,.97,.95]]},{},{},{},{},{},{},{},{sa:[[.03,.04,.97,.95]]}],
 "4":[{},{},{},{},{s:1},{},{s:1},{},{},{s:1},{},{},{s:1},{s:1}],
-"5":[{s:1},{},{},{s:1},{},{},{},{},{},{},{},{},{s:1},{}]
+"5":[{s:1},{},{},{s:1},{},{},{},{},{},{},{},{},{s:1},{}],
+"6":[{},{},{},{},{},{},{},{},{}]
 };
+const COV=new Set(["F","1","2","3","4","5"]);
 A.isPhoto=g=>!!PH[g];
 A.photoURL=(g,i)=>`img/${g}/${String(i+1).padStart(2,"0")}.jpg`;
-A.coverURL=g=>PH[g]?`img/${g}/omslag.jpg`:null;
+A.coverURL=g=>COV.has(String(g))?`img/${g}/omslag.jpg`:null;
+A.hasPic=(g,i)=>!!(PH[g]&&i<PH[g].length);
 function photoSVG(g,i,still){
   const c=PH[g][i]||{},W=1600,H=893;let o=`<image href="${A.photoURL(g,i)}" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
   if(still)return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
@@ -580,7 +583,7 @@ function photoSVG(g,i,still){
   return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${d}</defs>${o}</svg>`}
 A.photoSVG=photoSVG;
 A.chapterSVG=function(g,i){
-  if(PH[g])return photoSVG(g,i);
+  if(PH[g]&&i<PH[g].length)return photoSVG(g,i);
   let body;try{const SS={"1":S1,F:SF,"2":S2,"3":S3,"4":S4,"5":S5,"6":S6}[g];body=SS&&SS[i]?SS[i]():MATURE[g]?MATURE[g]():(COVER[g]||COVER.F)()}catch(e){console.error("art",g,i,e);body=sky("dusk")}
   return`<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${defsB()}${body}${grain(800,600)}</svg>`};
 A.hasOwnImages=g=>true;
