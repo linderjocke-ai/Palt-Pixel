@@ -154,6 +154,12 @@
   .pkort.fel { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #F29A3A; animation: skaka .4s 2; }
   .pkort.klar { opacity: .55; }
   @keyframes skaka { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .pkort, #palett .kort { touch-action: none; }
+  button.pkort { cursor: grab; }
+  .pkort.plats { background: var(--gron-ljus); border: 3px dashed var(--gron); box-shadow: none; }
+  .program.tar-emot { border-color: var(--gron); background: #F7FBF8; }
+  .spoke { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; box-shadow: 0 14px 24px rgba(31,42,36,.3); transition: opacity .15s; }
+  .spoke.bort { opacity: .45; }
   .program.smal .pkort { width: 44px; height: 50px; } .program.smal .pkort svg { width: 30px; height: 30px; }
   .styr { display: flex; gap: 10px; align-items: center; }
   .kor {

@@ -205,7 +205,7 @@
     const lista = direkt ? drag : program;
     p.classList.toggle("smal", lista.length > 12);
     if (!lista.length) {
-      p.innerHTML = `<span class="tom">${direkt ? "Här syns stegen som Pixel har gått." : "Tryck på pilarna för att lägga kort här."}</span>`;
+      p.innerHTML = `<span class="tom">${direkt ? "Här syns stegen som Pixel har gått." : "Tryck på pilarna eller dra dem hit."}</span>`;
       return;
     }
     p.innerHTML = lista.map((c, i) => {
@@ -216,9 +216,92 @@
     }).join("");
   }
   $("program").addEventListener("click", (e) => {
+    if (bortKlick) return;
     const b = e.target.closest("button.pkort"); if (!b || kor || klar) return;
     program.splice(+b.dataset.i, 1); ljud.sving(); andrat();
   });
+
+
+  // ---------- Dra och släpp ----------
+  // Korten i programraden kan dras till en ny plats, eller dras bort ur raden för att tas bort.
+  // Korten i paletten kan dras in på en viss plats i raden.
+  let dr = null, bortKlick = false;
+
+  function startaDrag(e) {
+    if (e.button > 0 || kor || klar || BANOR[nr].lage !== "program") return;
+    const ur = e.target.closest("#program button.pkort");
+    const ny = e.target.closest("#palett .kort");
+    const el = ur || ny; if (!el) return;
+    dr = { el, kalla: ur ? "program" : "palett", index: ur ? +ur.dataset.i : -1, kort: ur ? program[+ur.dataset.i] : ny.dataset.k,
+           x0: e.clientX, y0: e.clientY, aktiv: false, mal: -1, ute: false };
+  }
+
+  function malPlats(x, y) {
+    const rad = $("program").getBoundingClientRect();
+    const inne = x > rad.left - 40 && x < rad.right + 40 && y > rad.top - 50 && y < rad.bottom + 50;
+    if (!inne) return -1;
+    const kort = [...$("program").querySelectorAll(".pkort:not(.plats)")];
+    let i = 0;
+    for (const k of kort) { const r = k.getBoundingClientRect(); if (x > r.left + r.width / 2) i++; }
+    return i;
+  }
+
+  function ritaDrag() {
+    const lista = program.slice();
+    if (dr.kalla === "program") lista.splice(dr.index, 1);
+    const p = $("program");
+    const bitar = lista.map((c) => `<div class="pkort ${c}" style="color:${c === "V" || c === "H" ? "#3A2A00" : "#fff"}">${pil(c)}</div>`);
+    if (dr.mal >= 0) bitar.splice(dr.mal, 0, '<div class="pkort plats"></div>');
+    p.classList.toggle("smal", lista.length + 1 > 12);
+    p.classList.toggle("tar-emot", dr.mal >= 0);
+    p.innerHTML = bitar.join("") || '<span class="tom">Släpp kortet här.</span>';
+  }
+
+  function flyttaDrag(e) {
+    if (!dr) return;
+    const dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
+    if (!dr.aktiv) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (dr.kalla === "palett" && program.length >= MAX_KORT) { dr = null; prata("Nu är programraden full. Tryck på Kör!", "oj"); return; }
+      dr.aktiv = true;
+      const r = dr.el.getBoundingClientRect();
+      const g = document.createElement("div");
+      g.className = "pkort " + dr.kort + " spoke";
+      g.style.color = dr.kort === "V" || dr.kort === "H" ? "#3A2A00" : "#fff";
+      g.innerHTML = pil(dr.kort);
+      document.body.appendChild(g);
+      dr.spoke = g; dr.dx = 29; dr.dy = 30;
+      document.querySelectorAll(".kort.tips").forEach((t) => t.classList.remove("tips"));
+      if (stegNr !== null || lag.x !== k.start.x || lag.y !== k.start.y || lag.d !== k.start.d) stallPaStart();
+      if (pratTyp) prata(BANOR[nr].text);
+      dr.mal = dr.kalla === "program" ? dr.index : -1; ritaDrag();
+    }
+    e.preventDefault();
+    dr.spoke.style.transform = `translate(${e.clientX - dr.dx}px, ${e.clientY - dr.dy}px) rotate(-4deg) scale(1.12)`;
+    const mal = malPlats(e.clientX, e.clientY);
+    dr.ute = mal < 0;
+    dr.spoke.classList.toggle("bort", dr.ute && dr.kalla === "program");
+    if (mal !== dr.mal) { dr.mal = mal; ritaDrag(); }
+  }
+
+  function slappDrag() {
+    if (!dr) return;
+    const d = dr; dr = null;
+    if (!d.aktiv) return;
+    d.spoke.remove();
+    $("program").classList.remove("tar-emot");
+    bortKlick = true; setTimeout(() => (bortKlick = false), 0);
+    if (d.kalla === "program") {
+      program.splice(d.index, 1);
+      if (d.mal >= 0) { program.splice(d.mal, 0, d.kort); ljud.kort(); } else ljud.sving();
+    } else if (d.mal >= 0) { program.splice(d.mal, 0, d.kort); ljud.kort(); }
+    andrat();
+  }
+
+  document.addEventListener("pointerdown", startaDrag);
+  document.addEventListener("pointermove", flyttaDrag, { passive: false });
+  document.addEventListener("pointerup", slappDrag);
+  document.addEventListener("pointercancel", () => { if (dr && dr.aktiv) { dr.spoke.remove(); dr = null; ritaProgram(); } dr = null; });
 
   function laser(pa) {
     kor = pa;
@@ -310,6 +393,7 @@
 
   // ---------- Knappar ----------
   $("palett").addEventListener("click", (e) => {
+    if (bortKlick) return;
     const b = e.target.closest(".kort"); if (!b) return;
     BANOR[nr].lage === "direkt" ? direktKort(b.dataset.k) : laggTill(b.dataset.k);
   });
