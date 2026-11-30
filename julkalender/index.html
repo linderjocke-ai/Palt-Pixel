@@ -105,7 +105,8 @@ h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;margin:0;line-height:1.08;text
 [data-theme=byn] .count b{color:var(--gold2)}
 .bd{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
 .bd .no{width:var(--b);height:var(--b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-weight:700;font-size:calc(var(--b)*.5);background:rgba(255,255,255,.92);color:#1e2f5c;box-shadow:0 3px 0 rgba(0,0,0,.28);transition:transform .2s}
-.bd .nm{position:absolute;top:calc(var(--b) + 3px);font-size:15px;font-weight:700;border-radius:7px;padding:1px 8px;white-space:nowrap;background:rgba(20,30,60,.82);color:#fff;display:none}
+.bd .nm{position:absolute;top:calc(var(--b) + 3px);font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;background:rgba(20,30,60,.78);color:#fff;z-index:2}
+.bd:hover .nm{max-width:none;z-index:3}
 .bd.today .no{background:var(--gold2);animation:pl 2.4s ease-in-out infinite}
 .bd.today .nm{display:block;background:var(--gold2);color:var(--ink)}
 .bd.open .no{background:#ffe3a3;color:#8a4a12}
@@ -482,6 +483,7 @@ select{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:2
 #stage[data-v=byn2] #world svg.bg{overflow:visible}
 #bdrop.byn2{background:linear-gradient(#0b1533,#1d3366 35%,#dbe5f2 55%,#eef3fa)}
 .w2{fill:#16224a;opacity:.86}
+.w2.off{fill:#1b2850;opacity:.92}
 .w2.missed{fill:#2a3c74;opacity:.7}
 .w2.today{fill:#ffd36b;opacity:.55;animation:w2p 2.4s ease-in-out infinite}
 @keyframes w2p{50%{opacity:.15}}
@@ -506,7 +508,7 @@ select{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:2
   <div id="ovl2"></div>
   <div class="toast" id="toast" role="status"></div>
 </div>
-<script src="art.js?v=20261125n"></script>
+<script src="art.js?v=20261130a"></script>
 <script src="luckor.js?v=20261127a"></script>
 <script src="app.js?v=20261129a"></script>
 </body>

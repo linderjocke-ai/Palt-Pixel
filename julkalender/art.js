@@ -167,7 +167,8 @@ A.byn2SVG=function(L,preview){
     row.hs.forEach(h=>{const x0=h.x-h.w/2,y0=h.by-h.h;houses+=img("hus"+h.k+".webp",x0,y0,h.w,h.h);
       const [cx,cy]=h.t.ch;smoke+=`<g class="smk" transform="translate(${(x0+cx*h.s).toFixed(1)},${(y0+cy*h.s).toFixed(1)}) scale(${(h.s*1.6).toFixed(2)})"><circle r="9"/><circle r="12"/><circle r="15"/></g>`;
       h.t.win.forEach(([wx,wy,ww,wh])=>{const l=L[li];const X=x0+wx*h.s,Y=y0+wy*h.s,W=ww*h.s,Hh=wh*h.s;
-        const lit=!l||l.st==="open";if(lit)glow+=`<ellipse class="wglow" cx="${(X+W/2).toFixed(1)}" cy="${(Y+Hh/2).toFixed(1)}" rx="${(W*1.05).toFixed(1)}" ry="${(Hh*.95).toFixed(1)}" fill="url(#b2wg)" style="animation-delay:-${((X*7+Y)%5).toFixed(2)}s"/>`;
+        const lit=l&&l.st==="open";if(lit)glow+=`<ellipse class="wglow" cx="${(X+W/2).toFixed(1)}" cy="${(Y+Hh/2).toFixed(1)}" rx="${(W*1.05).toFixed(1)}" ry="${(Hh*.95).toFixed(1)}" fill="url(#b2wg)" style="animation-delay:-${((X*7+Y)%5).toFixed(2)}s"/>`;
+        if(!l)houses+=`<rect class="w2 off" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" rx="2"/>`;
         if(l){li++;const st=l.st;if(st!=="open")houses+=`<rect class="w2 ${st}" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" rx="2"/>`;
           cent.push({l,x:X+W/2,y:Y+Hh/2});bsz=Math.min(bsz,Math.min(W,Hh)*1.05)}})});
     /* lyktstolpar i mellanrummen framför bakre raden */
