@@ -1,9 +1,24 @@
-// Robotvägen – prototyp med värld 1 (Gården).
+// Kodstigen – Pixels paltjakt. Prototyp med värld 1 (Gården).
 (() => {
   const M = window.Motor, BANOR = window.BANOR;
   const $ = (id) => document.getElementById(id);
-  const NAMN = { F: "Framåt", B: "Bakåt", V: "Sväng vänster", H: "Sväng höger" };
-  const TANGENT = { ArrowUp: "F", ArrowDown: "B", ArrowLeft: "V", ArrowRight: "H" };
+  const NAMN = { F: "Framåt", B: "Bakåt", V: "Sväng vänster", H: "Sväng höger", U: "Upp", D: "Ner", L: "Vänster", R: "Höger" };
+  const TANGENT = { ArrowUp: "FU", ArrowDown: "BD", ArrowLeft: "VL", ArrowRight: "HR" };
+  const morkText = (c) => c === "V" || c === "H";
+  // Allt som Pixel säger. Texterna finns inspelade i ljud/ (se verktyg/robot-rost.py).
+  const FRAS = {
+    krock: "Oj! Där kan Pixel inte gå. Prova en annan pil.",
+    full: "Nu är programraden full. Tryck på Kör!",
+    tomt: "Lägg några pilar i raden först. Tryck på pilarna!",
+    krockProgram: "Oj! Pixel krockade. Byt eller ta bort pilen som blinkar och prova igen.",
+    inteFram: "Pixel kom inte ända fram. Lägg till fler pilar och tryck på Kör igen.",
+    slut: "Pilarna är slut men Pixel är inte framme. Lägg till fler pilar!",
+    tipsKrock: "Pilen som blinkar gör att Pixel krockar. Tryck på den för att ta bort den.",
+    tipsKlar: "Ditt program fungerar redan! Tryck på Kör.",
+    tipsNasta: "Prova med pilen som lyser.",
+    tipsOm: "Prova att ta bort några pilar och börja om.",
+    mums: "Mums! Pixel hittade palten!",
+  };
   const MAX_KORT = 20;
   const NYCKEL = "robotvagen-v1";
   const allaOppna = new URLSearchParams(location.search).has("alla");
@@ -34,16 +49,21 @@
   };
 
   // ---------- Uppläsning ----------
-  let rost = null;
+  // Inspelad röst (Piper, svenska NST) i ljud/. Saknas en inspelning används webbläsarens röst.
+  let inspelat = {}, rost = null, spelar = null;
+  fetch("ljud/index.json").then((r) => r.json()).then((j) => { inspelat = j; $("lyssna").hidden = false; }).catch(() => {});
   function hittaRost() {
     const r = (speechSynthesis.getVoices() || []).filter((v) => /^sv/i.test(v.lang));
     rost = r.find((v) => /google/i.test(v.name)) || r[0] || null;
-    $("lyssna").hidden = !rost;
+    if (rost) $("lyssna").hidden = false;
   }
-  if ("speechSynthesis" in window) { hittaRost(); speechSynthesis.onvoiceschanged = hittaRost; } else $("lyssna").hidden = true;
+  $("lyssna").hidden = true;
+  if ("speechSynthesis" in window) { hittaRost(); speechSynthesis.onvoiceschanged = hittaRost; }
   function lasUpp(text) {
+    if (spelar) { spelar.pause(); spelar = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (inspelat[text]) { spelar = new Audio("ljud/" + inspelat[text]); spelar.play().catch(() => {}); return; }
     if (!rost) return;
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.voice = rost; u.lang = rost.lang; u.rate = 0.95;
     speechSynthesis.speak(u);
   }
@@ -52,8 +72,8 @@
   const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
   const fart = () => (sparat.snabb ? 280 : 520);
   function pil(k) {
-    const t = { F: "", B: ' transform="rotate(180 24 24)"', H: "", V: ' transform="translate(48 0) scale(-1 1)"' }[k];
-    const id = k === "F" || k === "B" ? "pil-F" : "pil-H";
+    const t = { F: "", U: "", B: ' transform="rotate(180 24 24)"', D: ' transform="rotate(180 24 24)"', L: ' transform="rotate(-90 24 24)"', R: ' transform="rotate(90 24 24)"', H: "", V: ' transform="translate(48 0) scale(-1 1)"' }[k];
+    const id = k === "V" || k === "H" ? "pil-H" : "pil-F";
     return `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#${id}" fill="currentColor"${t}/></svg>`;
   }
 
@@ -152,6 +172,13 @@
   // ---------- Rörelse ----------
   async function utfor(kort) {
     const r = M.steg(k, lag, kort);
+    if ("UDLR".includes(kort) && r.lag.d !== lag.d) {
+      // Kartpil: Pixel vänder sig först åt pilens håll.
+      const diff = (r.lag.d - lag.d + 4) % 4;
+      rot += diff === 3 ? -90 : diff * 90;
+      lag = { ...lag, d: r.lag.d }; placera(); ljud.sving();
+      await vanta(fart() * 0.7);
+    }
     if (r.krock) {
       ljud.krock();
       const dx = (r.mot.x - lag.x) * 0.28, dy = (r.mot.y - lag.y) * 0.28;
@@ -177,7 +204,7 @@
       if (klar) return;
       document.querySelectorAll(".kort.tips").forEach((e) => e.classList.remove("tips"));
       const r = await utfor(kort);
-      if (r === "krock") { prata("Oj! Där kan Pixel inte gå. Prova en annan pil.", "oj"); return; }
+      if (r === "krock") { prata(FRAS.krock, "oj"); return; }
       drag.push(kort); ritaProgram();
       if (pratTyp === "oj") prata(BANOR[nr].text);
       if (r === "framme") vinst(drag.length);
@@ -187,7 +214,7 @@
   // ---------- Programläget ----------
   function laggTill(kort) {
     if (kor || klar) return;
-    if (program.length >= MAX_KORT) { prata("Nu är programraden full. Tryck på Kör!", "oj"); return; }
+    if (program.length >= MAX_KORT) { prata(FRAS.full, "oj"); return; }
     ljud.kort();
     document.querySelectorAll(".kort.tips").forEach((e) => e.classList.remove("tips"));
     program.push(kort); andrat();
@@ -211,8 +238,8 @@
     p.innerHTML = lista.map((c, i) => {
       const cls = ["pkort", c, i === nu ? "nu" : "", i === fel ? "fel" : "", i < klara ? "klar" : ""].join(" ");
       return direkt
-        ? `<div class="${cls}" style="color:${c === "V" || c === "H" ? "#3A2A00" : "#fff"}">${pil(c)}</div>`
-        : `<button class="${cls}" data-i="${i}" aria-label="${NAMN[c]}, tryck för att ta bort" style="color:${c === "V" || c === "H" ? "#3A2A00" : "#fff"}">${pil(c)}</button>`;
+        ? `<div class="${cls}" style="color:${morkText(c) ? "#3A2A00" : "#fff"}">${pil(c)}</div>`
+        : `<button class="${cls}" data-i="${i}" aria-label="${NAMN[c]}, tryck för att ta bort" style="color:${morkText(c) ? "#3A2A00" : "#fff"}">${pil(c)}</button>`;
     }).join("");
   }
   $("program").addEventListener("click", (e) => {
@@ -250,7 +277,7 @@
     const lista = program.slice();
     if (dr.kalla === "program") lista.splice(dr.index, 1);
     const p = $("program");
-    const bitar = lista.map((c) => `<div class="pkort ${c}" style="color:${c === "V" || c === "H" ? "#3A2A00" : "#fff"}">${pil(c)}</div>`);
+    const bitar = lista.map((c) => `<div class="pkort ${c}" style="color:${morkText(c) ? "#3A2A00" : "#fff"}">${pil(c)}</div>`);
     if (dr.mal >= 0) bitar.splice(dr.mal, 0, '<div class="pkort plats"></div>');
     p.classList.toggle("smal", lista.length + 1 > 12);
     p.classList.toggle("tar-emot", dr.mal >= 0);
@@ -262,12 +289,12 @@
     const dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
     if (!dr.aktiv) {
       if (Math.hypot(dx, dy) < 8) return;
-      if (dr.kalla === "palett" && program.length >= MAX_KORT) { dr = null; prata("Nu är programraden full. Tryck på Kör!", "oj"); return; }
+      if (dr.kalla === "palett" && program.length >= MAX_KORT) { dr = null; prata(FRAS.full, "oj"); return; }
       dr.aktiv = true;
       const r = dr.el.getBoundingClientRect();
       const g = document.createElement("div");
       g.className = "pkort " + dr.kort + " spoke";
-      g.style.color = dr.kort === "V" || dr.kort === "H" ? "#3A2A00" : "#fff";
+      g.style.color = morkText(dr.kort) ? "#3A2A00" : "#fff";
       g.innerHTML = pil(dr.kort);
       document.body.appendChild(g);
       dr.spoke = g; dr.dx = 29; dr.dy = 30;
@@ -310,35 +337,35 @@
 
   async function korProgram() {
     if (kor || klar) return;
-    if (!program.length) { prata("Lägg några kort i raden först. Tryck på pilarna!", "oj"); pulsaPalett(); return; }
+    if (!program.length) { prata(FRAS.tomt, "oj"); pulsaPalett(); return; }
     laser(true); stallPaStart(); placera(true); await vanta(120);
     for (let i = 0; i < program.length; i++) {
       ritaProgram(i, -1, i);
       const r = await utfor(program[i]);
       if (r === "krock") {
         ritaProgram(-1, i);
-        prata(`Oj! Pixel krockade vid kort ${i + 1}. Byt eller ta bort kortet som blinkar och prova igen.`, "oj");
+        prata(FRAS.krockProgram, "oj");
         laser(false); return;
       }
       if (r === "framme") { ritaProgram(-1, -1, i + 1); laser(false); vinst(i + 1); return; }
     }
     ritaProgram();
-    prata("Pixel kom inte ända fram. Lägg till fler kort och tryck på Kör igen.", "oj");
+    prata(FRAS.inteFram, "oj");
     laser(false);
   }
 
   async function ettSteg() {
     if (kor || klar) return;
-    if (!program.length) { prata("Lägg några kort i raden först. Tryck på pilarna!", "oj"); pulsaPalett(); return; }
+    if (!program.length) { prata(FRAS.tomt, "oj"); pulsaPalett(); return; }
     if (stegNr === null || stegNr >= program.length) { stallPaStart(); stegNr = 0; if (pratTyp) prata(BANOR[nr].text); }
     laser(true);
     const i = stegNr; ritaProgram(i, -1, i);
     const r = await utfor(program[i]);
     laser(false);
-    if (r === "krock") { ritaProgram(-1, i); prata(`Oj! Kort ${i + 1} gör att Pixel krockar. Byt eller ta bort det.`, "oj"); stegNr = null; return; }
+    if (r === "krock") { ritaProgram(-1, i); prata(FRAS.krockProgram, "oj"); stegNr = null; return; }
     if (r === "framme") { ritaProgram(-1, -1, i + 1); vinst(i + 1); return; }
     stegNr = i + 1;
-    if (stegNr >= program.length) { ritaProgram(); prata("Korten är slut men Pixel är inte framme. Lägg till fler kort!", "oj"); }
+    if (stegNr >= program.length) { ritaProgram(); prata(FRAS.slut, "oj"); }
     else ritaProgram(stegNr, -1, stegNr);
   }
 
@@ -353,17 +380,17 @@
       let l = { ...k.start };
       for (let i = 0; i < program.length; i++) {
         const r = M.steg(k, l, program[i]);
-        if (r.krock) { ritaProgram(-1, i); prata(`Kort ${i + 1} gör att Pixel krockar. Tryck på det blinkande kortet för att ta bort det.`, "oj"); return; }
+        if (r.krock) { ritaProgram(-1, i); prata(FRAS.tipsKrock, "oj"); return; }
         l = r.lag;
-        if (M.framme(k, l)) { prata("Ditt program fungerar redan! Tryck på Kör.", "bra"); $("kor").classList.add("tips"); setTimeout(() => $("kor").classList.remove("tips"), 3000); return; }
+        if (M.framme(k, l)) { prata(FRAS.tipsKlar, "bra"); $("kor").classList.add("tips"); setTimeout(() => $("kor").classList.remove("tips"), 3000); return; }
       }
       fran = l;
     }
     const vag = M.losning(k, fran);
-    if (!vag) { prata("Prova att ta bort några kort och börja om.", "oj"); return; }
+    if (!vag) { prata(FRAS.tipsOm, "oj"); return; }
     const knapp = $("palett").querySelector(`[data-k="${vag[0]}"]`);
     if (knapp) { knapp.classList.add("tips"); setTimeout(() => knapp.classList.remove("tips"), 4000); }
-    prata(`Prova med ”${NAMN[vag[0]]}” nu.`, "bra");
+    prata(FRAS.tipsNasta, "bra");
   }
   $("tips").onclick = tips;
 
@@ -376,7 +403,7 @@
     const s = direkt ? (over <= 2 ? 3 : over <= 6 ? 2 : 1) : (over <= 0 ? 3 : over <= 2 ? 2 : 1);
     sparat.stjarnor[nr] = Math.max(sparat.stjarnor[nr] || 0, s); spara();
     $("palten").classList.add("uppaten"); $("pixel").classList.add("hopp"); ljud.klart();
-    prata("Mums! Pixel hittade palten!", "bra");
+    prata(FRAS.mums, "bra");
     setTimeout(() => {
       $("stjarnor").innerHTML = [0, 1, 2].map((i) => `<span class="${i < s ? "fa" : ""}">★</span>`).join("");
       $("klartRubrik").textContent = ["", "Mums!", "Bra jobbat!", "Perfekt!"][s];
@@ -411,8 +438,8 @@
   document.addEventListener("keydown", (e) => {
     if (!$("klart").hidden) { if (e.key === "Enter") { e.preventDefault(); $("nasta").click(); } return; }
     if ($("spel").hidden || !k) return;
-    const kort = TANGENT[e.key];
-    if (kort && k.kort.includes(kort)) { e.preventDefault(); BANOR[nr].lage === "direkt" ? direktKort(kort) : laggTill(kort); }
+    const kort = (TANGENT[e.key] || "").split("").find((c) => k.kort.includes(c));
+    if (kort) { e.preventDefault(); BANOR[nr].lage === "direkt" ? direktKort(kort) : laggTill(kort); }
     else if ((e.key === " " || e.key === "Enter") && BANOR[nr].lage === "program" && !e.target.closest("button")) { e.preventDefault(); korProgram(); }
     else if (e.key === "Backspace" && BANOR[nr].lage === "program") { e.preventDefault(); $("angra").click(); }
   });

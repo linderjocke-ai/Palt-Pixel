@@ -22,8 +22,17 @@
   }
 
   // Utför ett kort. Svarar med nytt läge, eller krock: true om Pixel inte kan gå dit.
+  const KARTA = { U: 0, R: 1, D: 2, L: 3 };
+
   function steg(k, lag, kort) {
-    const { x, y, d } = lag;
+    const { x, y } = lag;
+    if (kort in KARTA) {
+      // Kartpil: Pixel vänder sig åt pilens håll och går ett steg.
+      const d = KARTA[kort], nx = x + DX[d], ny = y + DY[d];
+      if (!fri(k, nx, ny)) return { lag: { x, y, d }, krock: true, mot: { x: nx, y: ny } };
+      return { lag: { x: nx, y: ny, d } };
+    }
+    const d = lag.d;
     if (kort === "V") return { lag: { x, y, d: (d + 3) % 4 } };
     if (kort === "H") return { lag: { x, y, d: (d + 1) % 4 } };
     const s = kort === "F" ? 1 : -1;

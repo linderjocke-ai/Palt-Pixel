@@ -1,15 +1,17 @@
-// Banor för Robotvägen, värld 1: Gården.
+// Banor för Kodstigen – Pixels paltjakt, värld 1: Gården.
 // Tecken i kartan:  .  gräs   S  Pixel (start)   P  palten (mål)
 //                   T  träd   #  sten   ~  vatten   =  bro
-// riktning: 0 = upp, 1 = höger, 2 = ner, 3 = vänster
+// riktning: vart Pixel tittar från början. 0 = upp, 1 = höger, 2 = ner, 3 = vänster
 // lage: "direkt" = Pixel går direkt när man trycker på en pil
 //       "program" = lägg alla kort först, tryck sedan på Kör
-// kort: F = framåt, B = bakåt, V = sväng vänster, H = sväng höger
+// kort i värld 1 (kartpilar): U = upp, D = ner, L = vänster, R = höger
+//   Pixel vänder sig själv åt pilens håll och går ett steg.
+// Robotpilar (kommer i värld 2): F = framåt, B = bakåt, V = sväng vänster, H = sväng höger
 window.BANOR = [
   {
     namn: "Första steget",
-    lage: "direkt", kort: "F", riktning: 1,
-    text: "Hjälp Pixel till palten! Tryck på den gröna pilen.",
+    lage: "direkt", kort: "R", riktning: 1,
+    text: "Hjälp Pixel till palten! Tryck på pilen så går Pixel ett steg.",
     karta: [
       ".T..T",
       "S...P",
@@ -18,8 +20,8 @@ window.BANOR = [
   },
   {
     namn: "Uppför backen",
-    lage: "direkt", kort: "F", riktning: 0,
-    text: "Pixel tittar uppåt. Gå fram till palten.",
+    lage: "direkt", kort: "U", riktning: 0,
+    text: "Nu ligger palten högre upp. Tryck på pilen som pekar uppåt.",
     karta: [
       "T.P..",
       "....T",
@@ -28,9 +30,9 @@ window.BANOR = [
     ],
   },
   {
-    namn: "Backa!",
-    lage: "direkt", kort: "FB", riktning: 1,
-    text: "Palten ligger bakom Pixel. Prova den blå pilen – då backar Pixel.",
+    namn: "Åt andra hållet",
+    lage: "direkt", kort: "LR", riktning: 1,
+    text: "Palten ligger åt andra hållet. Vilken pil ska du välja?",
     karta: [
       "..T..",
       "P..S.",
@@ -38,9 +40,9 @@ window.BANOR = [
     ],
   },
   {
-    namn: "Första svängen",
-    lage: "direkt", kort: "FVH", riktning: 0,
-    text: "De gula pilarna vänder Pixel. Titta på ögonen – dit går Pixel.",
+    namn: "Första hörnet",
+    lage: "direkt", kort: "ULR", riktning: 0,
+    text: "Nu behövs två olika pilar. Först uppåt, sedan åt sidan.",
     karta: [
       "...P",
       ".T..",
@@ -49,7 +51,7 @@ window.BANOR = [
   },
   {
     namn: "Runt stenen",
-    lage: "direkt", kort: "FBVH", riktning: 1,
+    lage: "direkt", kort: "UDLR", riktning: 1,
     text: "En stor sten står i vägen. Gå runt den!",
     karta: [
       "S.#..",
@@ -59,8 +61,8 @@ window.BANOR = [
   },
   {
     namn: "Hela vägen på en gång",
-    lage: "program", kort: "F", riktning: 1,
-    text: "Nu lägger du alla kort först. Tryck sedan på Kör!",
+    lage: "program", kort: "UDLR", riktning: 1,
+    text: "Nu lägger du alla pilar först. Tryck sedan på Kör!",
     karta: [
       "..T...",
       "S...P.",
@@ -69,8 +71,8 @@ window.BANOR = [
   },
   {
     namn: "Hörnet",
-    lage: "program", kort: "FVH", riktning: 1,
-    text: "Lägg korten i rätt ordning. Tryck sedan på Kör.",
+    lage: "program", kort: "UDLR", riktning: 1,
+    text: "Lägg pilarna i rätt ordning. Tryck sedan på Kör.",
     karta: [
       "S..T",
       "T...",
@@ -79,7 +81,7 @@ window.BANOR = [
   },
   {
     namn: "Ladugården",
-    lage: "program", kort: "FVH", riktning: 0,
+    lage: "program", kort: "UDLR", riktning: 0,
     text: "Gå runt ladugårdens stenar till palten.",
     karta: [
       ".....",
@@ -89,9 +91,9 @@ window.BANOR = [
     ],
   },
   {
-    namn: "Baklänges",
-    lage: "program", kort: "FBVH", riktning: 0,
-    text: "Hitta en kort väg runt stenarna. Du får backa om du vill.",
+    namn: "Slingan",
+    lage: "program", kort: "UDLR", riktning: 0,
+    text: "Palten ligger på andra sidan stenarna. Hitta en kort väg!",
     karta: [
       "T...T",
       "..S..",
@@ -101,7 +103,7 @@ window.BANOR = [
   },
   {
     namn: "Bron",
-    lage: "program", kort: "FVH", riktning: 2,
+    lage: "program", kort: "UDLR", riktning: 2,
     text: "Pixel kan inte simma. Gå över bron!",
     karta: [
       "S.~..",
@@ -112,7 +114,7 @@ window.BANOR = [
   },
   {
     namn: "Trappan",
-    lage: "program", kort: "FVH", riktning: 1,
+    lage: "program", kort: "UDLR", riktning: 1,
     text: "Gå uppför trappan, steg för steg.",
     karta: [
       "T...P",
@@ -123,7 +125,7 @@ window.BANOR = [
   },
   {
     namn: "Kluringen",
-    lage: "program", kort: "FBVH", riktning: 1,
+    lage: "program", kort: "UDLR", riktning: 1,
     text: "Den sista banan på gården. Klarar du den?",
     karta: [
       "S..T..",
