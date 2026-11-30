@@ -48,6 +48,52 @@
       "utvald": true
     },
     {
+      "id": "godmorgon",
+      "namn": "God morgon världen!",
+      "text": "En interaktiv världskarta för morgonsamlingen: dagens barn väljer ett land och lär klassen att säga god morgon.",
+      "typ": "app",
+      "kategori": "Skola",
+      "ikon": "app",
+      "storlek": "bred",
+      "farg": "alvbla",
+      "bild": "assets/img/godmorgon.webp",
+      "alt": "God morgon världen!: faktakort om Japan med hälsningen ohayō gozaimasu bredvid kartan",
+      "lank": "/godmorgon/",
+      "ar": 2026,
+      "genre": "Morgonsamling för skolan",
+      "knapp": "Öppna",
+      "spelare": "Lärare och klasser i F–6",
+      "ingress": "Res till ett nytt land varje morgon och lär er säga god morgon på världens språk.",
+      "beskrivning": [
+        "God morgon världen! gör morgonsamlingen till en resa. Dagens barn väljer ett land på kartan, planet flyger dit från er hemstad och klassen får lära sig att säga god morgon på landets språk – uppläst med riktiga röster.",
+        "På faktakortet finns huvudstad, invånare, väder och årstid just nu, flaggan, fler ord som tack och siffrorna 1–3, och korta filmer från UR. Klassen samlar länder och världsdelar i ett resepass, och på fredagar finns ett quiz om veckans länder."
+      ],
+      "hojdpunkter": [
+        "Interaktiv världskarta gjord för storskärm",
+        "God morgon, tack och 1–3 på över 100 språk",
+        "Inspelade röster för 71 språk",
+        "Dagens barn, resepass och fredagsquiz",
+        "Anpassat för F–1, 2–3 och 4–6"
+      ],
+      "video": "/assets/video/godmorgon-promo.mp4",
+      "klipp": "/assets/video/godmorgon-kort.mp4",
+      "poster": "/assets/video/godmorgon-poster.jpg",
+      "sida": "/projekt/godmorgon/",
+      "tema": {
+        "topp": "#1E3A8A",
+        "botten": "#EAF2FE",
+        "ord": "#BFD6FB",
+        "ljus": "#F2F7FF",
+        "ink": "#0B1A44",
+        "knapp": "#F59E0B",
+        "knappText": "#2A1700"
+      },
+      "format": "bred",
+      "skarm": "/assets/video/godmorgon-stod.mp4",
+      "skarmbild": "/assets/video/godmorgon-stod.jpg",
+      "malgrupp": "För klassen · F–6"
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",
