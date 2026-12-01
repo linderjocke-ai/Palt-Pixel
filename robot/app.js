@@ -1,7 +1,10 @@
-// Kodstigen – Pixels paltjakt. Värld 1 (Gården) och värld 2 (Skogen).
+// Kodstigen – Pixels paltjakt. Värld 1 (Gården), värld 2 (Skogen) och värld 3 (Älven).
 (() => {
   const M = window.Motor, BANOR = window.BANOR, VARLDAR = window.VARLDAR;
   const varld = (i) => BANOR[i].varld || 1;
+  // Programläge: "program" och "laga" (färdigt program med fel). "gissa": eleven trycker där Pixel hamnar.
+  const prog = () => ["program", "laga"].includes(BANOR[nr].lage);
+  const gissa = () => BANOR[nr].lage === "gissa";
   const iVarld = (v) => BANOR.map((b, i) => i).filter((i) => varld(i) === v);
   const $ = (id) => document.getElementById(id);
   const NAMN = { F: "Framåt", B: "Bakåt", V: "Sväng vänster", H: "Sväng höger", U: "Upp", D: "Ner", L: "Vänster", R: "Höger" };
@@ -13,6 +16,7 @@
     full: "Nu är programraden full. Tryck på Kör!",
     tomt: "Lägg några pilar i raden först. Tryck på pilarna!",
     krockProgram: "Oj! Pixel krockade. Byt eller ta bort pilen som blinkar och prova igen.",
+    krockLaga: "Oj! Pixel krockade vid pilen som blinkar. Felet kan finnas lite tidigare i programmet.",
     inteFram: "Pixel kom inte ända fram. Lägg till fler pilar och tryck på Kör igen.",
     slut: "Pilarna är slut men Pixel är inte framme. Lägg till fler pilar!",
     tipsKrock: "Pilen som blinkar gör att Pixel krockar. Tryck på den för att ta bort den.",
@@ -20,6 +24,9 @@
     tipsNasta: "Prova med pilen som lyser.",
     tipsOm: "Prova att ta bort några pilar och börja om.",
     mums: "Mums! Pixel hittade palten!",
+    gissaFel: "Inte där. Följ pilarna en i taget och gissa igen.",
+    gissaRatt: "Rätt! Där gömde sig palten. Titta!",
+    tipsGissa: "Peka på Pixel med fingret. Flytta fingret en pil i taget.",
   };
   const MAX_KORT = 20;
   const NYCKEL = "robotvagen-v1";
@@ -81,6 +88,7 @@
 
   // ---------- Läge ----------
   let nr = 0, k = null, lag = null, rot = 0, program = [], drag = [], kor = false, stegNr = null, ruta = 80, klar = false;
+  let korningar = 0, gissningar = 0;
 
   // ---------- Startsidan ----------
   // Första banan i varje värld är alltid öppen, så att läraren kan börja i vilken värld som helst.
@@ -102,13 +110,19 @@
     const v = VARLDAR.find((w) => w.nr === visadVarld);
     $("flikar").innerHTML = VARLDAR.map((w) => {
       const klara = iVarld(w.nr).filter((i) => sparat.stjarnor[i]).length;
-      return `<button class="flik ${w.nr === visadVarld ? "vald" : ""}" data-v="${w.nr}" aria-pressed="${w.nr === visadVarld}">Värld ${w.nr}: ${w.namn}<span>${klara}/${iVarld(w.nr).length}</span></button>`;
+      return `<button class="flik ${w.nr === visadVarld ? "vald" : ""}" data-v="${w.nr}" aria-pressed="${w.nr === visadVarld}" aria-label="Värld ${w.nr}: ${w.namn}">${w.nr}. ${w.namn}<span>${klara}/${iVarld(w.nr).length}</span></button>`;
     }).join("");
     $("varldText").textContent = v.text;
+    const lagen = new Set(iVarld(visadVarld).map((i) => BANOR[i].lage));
+    $("forklaring").innerHTML = [
+      ["direkt", "f1", "Pixel går direkt"], ["program", "f2", "Lägg alla pilar, tryck på Kör"],
+      ["gissa", "f3", "Var hamnar Pixel?"], ["laga", "f4", "Laga programmet"],
+    ].filter(([l]) => lagen.has(l)).map(([, c, t]) => `<span class="${c}">${t}</span>`).join("");
     $("banval").innerHTML = iVarld(visadVarld).map((i, j) => {
       const b = BANOR[i], s = sparat.stjarnor[i] || 0;
       const stj = "<b>★</b>".repeat(s) + "★".repeat(3 - s);
-      return `<button class="banknapp ${b.lage === "direkt" ? "prova" : ""} ${i === n ? "nasta" : ""}" data-i="${i}" ${oppen(i) ? "" : "disabled"} aria-label="Bana ${j + 1}: ${b.namn}">${j + 1}<span class="stj">${stj}</span></button>`;
+      const typ = { direkt: "prova", gissa: "gissa", laga: "laga" }[b.lage] || "";
+      return `<button class="banknapp ${typ} ${i === n ? "nasta" : ""}" data-i="${i}" ${oppen(i) ? "" : "disabled"} aria-label="Bana ${j + 1}: ${b.namn}">${j + 1}<span class="stj">${stj}</span></button>`;
     }).join("");
   }
   $("flikar").addEventListener("click", (e) => { const f = e.target.closest(".flik"); if (f) { visadVarld = +f.dataset.v; ritaVarld(); } });
@@ -119,7 +133,14 @@
   // ---------- Banan ----------
   function startaBana(i) {
     nr = i; const bana = BANOR[i]; k = M.lasBana(bana);
-    program = []; drag = []; kor = false; stegNr = null; klar = false;
+    program = bana.program ? bana.program.split("") : []; drag = []; kor = false; stegNr = null; klar = false;
+    korningar = 0; gissningar = 0;
+    if (bana.lage === "gissa") {
+      // Målet är rutan där Pixels program slutar.
+      let l = { ...k.start };
+      for (const c of program) l = M.steg(k, l, c).lag;
+      k.mal = { x: l.x, y: l.y };
+    }
     $("start").hidden = true; $("spel").hidden = false; $("tillKarta").hidden = false; $("klart").hidden = true;
     const v = varld(i), iv = iVarld(v);
     visadVarld = v;
@@ -127,10 +148,15 @@
     $("brada").classList.toggle("skog", v === 2);
     history.replaceState(null, "", "#bana-" + (i + 1));
     const direkt = bana.lage === "direkt";
-    $("kor").hidden = $("angra").hidden = $("ettSteg").hidden = direkt;
+    const gi = bana.lage === "gissa";
+    $("kor").hidden = $("angra").hidden = $("ettSteg").hidden = direkt || gi;
     $("borjaOm").hidden = !direkt;
+    $("mitt").classList.toggle("utan-palett", gi);
+    $("brada").classList.toggle("alv", v === 3);
     $("palett").innerHTML = k.kort.map((c) => `<button class="kort ${c}" data-k="${c}">${pil(c)}<span>${NAMN[c]}</span></button>`).join("");
     ritaBrada();
+    $("rutnat").classList.toggle("gissa", gi);
+    $("palten").classList.toggle("gomd", gi);
     stallPaStart();
     prata(bana.text);
     ritaProgram();
@@ -176,7 +202,8 @@
 
   function stallPaStart() {
     lag = { ...k.start }; rot = lag.d * 90; stegNr = null;
-    $("palten").classList.remove("uppaten"); $("pixel").classList.remove("hopp");
+    $("palten").classList.remove("uppaten");
+    document.querySelectorAll(".ruta.gissad").forEach((r) => r.classList.remove("gissad")); $("pixel").classList.remove("hopp");
     placera(true);
   }
 
@@ -247,7 +274,7 @@
 
   function ritaProgram(nu = -1, fel = -1, klara = -1) {
     const p = $("program");
-    const direkt = BANOR[nr].lage === "direkt";
+    const direkt = BANOR[nr].lage === "direkt", last = direkt || gissa();
     const lista = direkt ? drag : program;
     p.classList.toggle("smal", lista.length > 12);
     if (!lista.length) {
@@ -256,7 +283,7 @@
     }
     p.innerHTML = lista.map((c, i) => {
       const cls = ["pkort", c, i === nu ? "nu" : "", i === fel ? "fel" : "", i < klara ? "klar" : ""].join(" ");
-      return direkt
+      return last
         ? `<div class="${cls}" style="color:${morkText(c) ? "#3A2A00" : "#fff"}">${pil(c)}</div>`
         : `<button class="${cls}" data-i="${i}" aria-label="${NAMN[c]}, tryck för att ta bort" style="color:${morkText(c) ? "#3A2A00" : "#fff"}">${pil(c)}</button>`;
     }).join("");
@@ -274,7 +301,7 @@
   let dr = null, bortKlick = false;
 
   function startaDrag(e) {
-    if (e.button > 0 || kor || klar || BANOR[nr].lage !== "program") return;
+    if (e.button > 0 || kor || klar || !prog()) return;
     const ur = e.target.closest("#program button.pkort");
     const ny = e.target.closest("#palett .kort");
     const el = ur || ny; if (!el) return;
@@ -357,13 +384,14 @@
   async function korProgram() {
     if (kor || klar) return;
     if (!program.length) { prata(FRAS.tomt, "oj"); pulsaPalett(); return; }
+    korningar++;
     laser(true); stallPaStart(); placera(true); await vanta(120);
     for (let i = 0; i < program.length; i++) {
       ritaProgram(i, -1, i);
       const r = await utfor(program[i]);
       if (r === "krock") {
         ritaProgram(-1, i);
-        prata(FRAS.krockProgram, "oj");
+        prata(BANOR[nr].lage === "laga" ? FRAS.krockLaga : FRAS.krockProgram, "oj");
         laser(false); return;
       }
       if (r === "framme") { ritaProgram(-1, -1, i + 1); laser(false); vinst(i + 1); return; }
@@ -376,12 +404,12 @@
   async function ettSteg() {
     if (kor || klar) return;
     if (!program.length) { prata(FRAS.tomt, "oj"); pulsaPalett(); return; }
-    if (stegNr === null || stegNr >= program.length) { stallPaStart(); stegNr = 0; if (pratTyp) prata(BANOR[nr].text); }
+    if (stegNr === null || stegNr >= program.length) { korningar++; stallPaStart(); stegNr = 0; if (pratTyp) prata(BANOR[nr].text); }
     laser(true);
     const i = stegNr; ritaProgram(i, -1, i);
     const r = await utfor(program[i]);
     laser(false);
-    if (r === "krock") { ritaProgram(-1, i); prata(FRAS.krockProgram, "oj"); stegNr = null; return; }
+    if (r === "krock") { ritaProgram(-1, i); prata(BANOR[nr].lage === "laga" ? FRAS.krockLaga : FRAS.krockProgram, "oj"); stegNr = null; return; }
     if (r === "framme") { ritaProgram(-1, -1, i + 1); vinst(i + 1); return; }
     stegNr = i + 1;
     if (stegNr >= program.length) { ritaProgram(); prata(FRAS.slut, "oj"); }
@@ -390,12 +418,33 @@
 
   function pulsaPalett() { const f = $("palett").firstElementChild; if (f) { f.classList.add("tips"); setTimeout(() => f.classList.remove("tips"), 3000); } }
 
+  // ---------- Gissa var Pixel hamnar ----------
+  $("rutnat").addEventListener("click", async (e) => {
+    if (!gissa() || kor || klar) return;
+    const r = e.target.closest(".ruta"); if (!r) return;
+    const x = +r.dataset.x, y = +r.dataset.y;
+    if ("#T~".includes(k.rader[y][x])) return;
+    gissningar++;
+    if (x !== k.mal.x || y !== k.mal.y) {
+      ljud.krock(); r.classList.remove("gissad"); void r.offsetWidth; r.classList.add("gissad");
+      prata(FRAS.gissaFel, "oj"); return;
+    }
+    laser(true); kor = true; ljud.kort();
+    $("palten").classList.remove("gomd");
+    prata(FRAS.gissaRatt, "bra");
+    await vanta(700);
+    for (let i = 0; i < program.length; i++) { ritaProgram(i, -1, i); await utfor(program[i]); }
+    ritaProgram(-1, -1, program.length);
+    kor = false; laser(false); vinst(program.length);
+  });
+
   // ---------- Tips ----------
   function tips() {
     if (kor || klar) return;
     document.querySelectorAll(".kort.tips").forEach((e) => e.classList.remove("tips"));
+    if (gissa()) { prata(FRAS.tipsGissa, "bra"); return; }
     let fran = lag;
-    if (BANOR[nr].lage === "program") {
+    if (prog()) {
       let l = { ...k.start };
       for (let i = 0; i < program.length; i++) {
         const r = M.steg(k, l, program[i]);
@@ -416,17 +465,23 @@
   // ---------- Klart ----------
   function vinst(antal) {
     klar = true;
-    const bast = M.losning(k, k.start).length;
+    const bast = (M.losning(k, k.start) || []).length;
     const over = antal - bast;
-    const direkt = BANOR[nr].lage === "direkt";
-    const s = direkt ? (over <= 2 ? 3 : over <= 6 ? 2 : 1) : (over <= 0 ? 3 : over <= 2 ? 2 : 1);
+    const lage = BANOR[nr].lage, direkt = lage === "direkt";
+    const s = lage === "gissa" ? Math.max(1, 4 - gissningar)
+      : lage === "laga" ? (korningar <= 2 ? 3 : korningar === 3 ? 2 : 1)
+      : direkt ? (over <= 2 ? 3 : over <= 6 ? 2 : 1) : (over <= 0 ? 3 : over <= 2 ? 2 : 1);
     sparat.stjarnor[nr] = Math.max(sparat.stjarnor[nr] || 0, s); spara();
     $("palten").classList.add("uppaten"); $("pixel").classList.add("hopp"); ljud.klart();
     prata(FRAS.mums, "bra");
     setTimeout(() => {
       $("stjarnor").innerHTML = [0, 1, 2].map((i) => `<span class="${i < s ? "fa" : ""}">★</span>`).join("");
       $("klartRubrik").textContent = ["", "Mums!", "Bra jobbat!", "Perfekt!"][s];
-      $("klartText").textContent = s === 3
+      $("klartText").textContent = lage === "gissa"
+        ? (gissningar === 1 ? "Du gissade rätt på första försöket!" : `Du gissade rätt på försök ${gissningar}.`)
+        : lage === "laga"
+        ? (s === 3 ? "Du lagade Pixels program!" : "Du lagade programmet! Kan du göra det med färre försök nästa gång?")
+        : s === 3
         ? (direkt ? "Pixel hittade palten!" : `Pixel hittade palten med bara ${antal} kort.`)
         : `Pixel hittade palten! Det går att klara med ${bast} ${direkt ? "steg" : "kort"} – vill du prova?`;
       const sista = nr === BANOR.length - 1;
@@ -459,9 +514,10 @@
     if (!$("klart").hidden) { if (e.key === "Enter") { e.preventDefault(); $("nasta").click(); } return; }
     if ($("spel").hidden || !k) return;
     const kort = (TANGENT[e.key] || "").split("").find((c) => k.kort.includes(c));
+    if (gissa()) return;
     if (kort) { e.preventDefault(); BANOR[nr].lage === "direkt" ? direktKort(kort) : laggTill(kort); }
-    else if ((e.key === " " || e.key === "Enter") && BANOR[nr].lage === "program" && !e.target.closest("button")) { e.preventDefault(); korProgram(); }
-    else if (e.key === "Backspace" && BANOR[nr].lage === "program") { e.preventDefault(); $("angra").click(); }
+    else if ((e.key === " " || e.key === "Enter") && prog() && !e.target.closest("button")) { e.preventDefault(); korProgram(); }
+    else if (e.key === "Backspace" && prog()) { e.preventDefault(); $("angra").click(); }
   });
 
   // ---------- Start ----------
