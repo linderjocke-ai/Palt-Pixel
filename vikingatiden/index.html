@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vikingatiden – pluggplan inför provet</title>
+<meta name="description" content="Plugga vikingatiden på två dagar: läs, öva och testa dig själv. Avsluta med ett vikingaspel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --natt:#0d1b2a; --natt2:#132a40; --hav:#1d3f5c; --guld:#f2b84b; --guld2:#ffd98a;
+  --pergament:#fbf4e4; --pergament2:#f1e3c2; --blek:#e9dcbc; --text:#2a2118; --dim:#6d5c45;
+  --gron:#2f9e6b; --rod:#d2543c; --norr1:#3ee8b5; --norr2:#7b6cff;
+  --r:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);
+  background:var(--natt);min-height:100vh;font-size:18px;line-height:1.55;
+}
+/* himmel */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;
+  background:radial-gradient(1200px 500px at 70% -10%, #2a4d6e 0%, transparent 60%),linear-gradient(#0b1726,#13293f 60%,#18344d)}
+.aurora{position:absolute;left:-20%;right:-20%;top:-10%;height:55%;filter:blur(40px);opacity:.55;
+  background:linear-gradient(100deg,transparent 10%,var(--norr1) 30%,transparent 45%,var(--norr2) 60%,transparent 80%);
+  animation:aur 18s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes aur{0%{transform:skewX(-12deg) translateX(-4%)}100%{transform:skewX(10deg) translateX(5%)}}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff8,transparent),radial-gradient(1px 1px at 120px 80px,#fff9,transparent),radial-gradient(1.5px 1.5px at 200px 20px,#fff7,transparent),radial-gradient(1px 1px at 300px 140px,#fff8,transparent);background-size:340px 220px;opacity:.7}
+.mountains{position:absolute;left:0;right:0;bottom:0;height:28vh;
+  background:
+   linear-gradient(transparent,#0a1420 90%),
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'><path d='M0 200 L0 120 L90 60 L170 110 L260 40 L360 120 L450 70 L540 130 L640 50 L760 125 L860 80 L960 140 L1060 70 L1200 120 L1200 200Z' fill='%230e2134'/><path d='M0 200 L0 160 L120 120 L230 165 L340 130 L470 170 L600 125 L720 170 L850 135 L980 172 L1100 140 L1200 165 L1200 200Z' fill='%230a1826'/></svg>") bottom/100% 100% no-repeat}
+
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 60px}
+header.top{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:18px}
+header.top .logo{width:52px;height:52px;flex:none}
+header.top h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,5vw,40px);margin:0;letter-spacing:.5px;line-height:1.1}
+header.top p{margin:2px 0 0;color:#c9d6e3;font-size:16px}
+.back{background:none;border:0;color:#cfe0f0;font:inherit;font-weight:800;cursor:pointer;padding:6px 0;display:inline-flex;gap:6px;align-items:center;font-size:17px}
+.back:hover{color:#fff}
+
+.card{background:var(--pergament);border-radius:var(--r);padding:24px;box-shadow:0 10px 30px #0006, inset 0 0 0 2px #e4d2a8;position:relative}
+.card + .card{margin-top:16px}
+.knot{height:14px;margin:-6px -6px 14px;border-radius:8px;
+  background:repeating-linear-gradient(45deg,#c99b3f 0 6px,#e9c46a 6px 12px);opacity:.55}
+
+/* hem */
+.hero{color:#fff;margin:6px 0 22px}
+.hero h2{font-family:'Cinzel',serif;font-size:clamp(22px,4vw,30px);margin:0 0 6px}
+.hero p{margin:0;color:#d5e2ee}
+.days{display:grid;gap:16px}
+.day{display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;cursor:pointer;border:0;text-align:left;font:inherit;width:100%;transition:transform .15s}
+.day:hover{transform:translateY(-3px)}
+.day .badge{width:86px;height:86px;border-radius:18px;display:grid;place-items:center;text-align:center;color:#fff;font-weight:900;line-height:1.1;font-size:15px}
+.day .badge b{font-family:'Cinzel',serif;font-size:30px;display:block}
+.b1{background:linear-gradient(145deg,#2f9e6b,#1f6f4c)}
+.b2{background:linear-gradient(145deg,#3d7cc9,#24508a)}
+.b3{background:linear-gradient(145deg,#d2543c,#9a3424)}
+.b4{background:linear-gradient(145deg,#8a5cd6,#5b3a99)}
+.day h3{margin:0 0 2px;font-size:22px}
+.day p{margin:0;color:var(--dim);font-size:16px}
+.day .go{font-size:28px;color:var(--dim)}
+.status{display:inline-block;margin-top:6px;font-size:14px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--pergament2);color:var(--dim)}
+.status.done{background:#d8f1e4;color:#1d7049}
+.status.now{background:#fff0c8;color:#8a5b00}
+.locked{opacity:.75}
+
+/* stegvy */
+.progress{display:flex;gap:6px;margin:6px 0 16px}
+.progress i{flex:1;height:10px;border-radius:99px;background:#ffffff22}
+.progress i.on{background:var(--guld)}
+.progress i.cur{background:linear-gradient(90deg,var(--guld),#fff3)}
+.stephead{color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stephead h2{font-family:'Cinzel',serif;margin:0;font-size:clamp(20px,3.6vw,28px)}
+.stephead span{color:#c9d6e3;font-weight:800;font-size:16px}
+.kind{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:14px;letter-spacing:.6px;text-transform:uppercase;color:#8a6a2c;margin-bottom:8px}
+.lead{font-size:20px}
+.card h3{font-size:24px;margin:0 0 10px}
+mark{background:linear-gradient(transparent 55%,#f6cf6f 55%);padding:0 2px;font-weight:800;color:inherit}
+.word{font-weight:900;color:#7a3b12}
+ul.facts{padding-left:0;list-style:none;margin:12px 0}
+ul.facts li{padding:8px 0 8px 36px;position:relative}
+ul.facts li:before{content:"ᚱ";position:absolute;left:4px;top:6px;width:24px;height:24px;border-radius:7px;background:#2a3d55;color:var(--guld2);display:grid;place-items:center;font-size:15px;font-weight:900}
+.tip{background:#fff7dc;border:2px dashed #e1b44f;border-radius:14px;padding:12px 16px;margin-top:14px;font-size:17px}
+.tip b{color:#8a5b00}
+.btnrow{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:900;font-size:19px;border:0;border-radius:14px;padding:14px 24px;cursor:pointer;background:var(--guld);color:#3a2500;box-shadow:0 4px 0 #b9812a;transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9812a}
+.btn[disabled]{background:#d9ccad;color:#8b7d61;box-shadow:0 4px 0 #b9aa88;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--dim);box-shadow:none;padding:10px 6px}
+.btn.green{background:var(--gron);color:#fff;box-shadow:0 4px 0 #1c6b46}
+.btn.blue{background:#3d7cc9;color:#fff;box-shadow:0 4px 0 #24508a}
+.speak{font:inherit;font-weight:800;font-size:15px;border:2px solid #d6c39a;background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--dim);float:right;margin:-4px 0 6px 10px}
+.speak:hover{background:#fff7dc}
+
+/* fråga */
+.q{margin-top:18px;padding-top:16px;border-top:2px dashed #e0cfa8}
+.q p.qt{font-weight:900;font-size:20px;margin:0 0 10px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-weight:700;text-align:left;padding:13px 16px;border-radius:12px;border:2px solid #dccaa0;background:#fff;cursor:pointer;font-size:18px;transition:background .1s}
+.opt:hover:not([disabled]){background:#fff7dc;border-color:#e1b44f}
+.opt.right{background:#d8f1e4;border-color:var(--gron);color:#134a31}
+.opt.wrong{background:#fbe0da;border-color:var(--rod);color:#6e2214}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;font-weight:800;min-height:1.5em}
+.fb.ok{color:#1d7049}.fb.no{color:#a33a24}
+
+/* ordkort */
+.flash{perspective:1200px;height:250px;margin:6px 0 14px;cursor:pointer}
+.flash .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .in{transform:rotateY(180deg)}
+.flash .f,.flash .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;text-align:center;padding:20px}
+.flash .f{background:linear-gradient(150deg,#22405f,#152c44);color:#fff}
+.flash .f b{font-family:'Cinzel',serif;font-size:clamp(28px,6vw,44px);color:var(--guld2)}
+.flash .f small{display:block;margin-top:10px;color:#b8cadb;font-size:15px}
+.flash .b{background:#fff;border:3px solid #e1b44f;transform:rotateY(180deg);font-size:21px;font-weight:700}
+.counter{text-align:center;color:var(--dim);font-weight:800}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* para ihop / sortera */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match .col{display:grid;gap:10px;align-content:start}
+.tile{font:inherit;font-weight:800;padding:12px 14px;border-radius:12px;border:2px solid #dccaa0;background:#fff;cursor:pointer;text-align:left;font-size:17px;min-height:54px;transition:all .12s}
+.tile.term{font-family:'Cinzel',serif;font-size:18px;text-align:center}
+.tile.sel{border-color:#3d7cc9;background:#e6f0fc;box-shadow:0 0 0 3px #3d7cc955}
+.tile.gone{opacity:0;pointer-events:none;transform:scale(.9)}
+.tile.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px;min-height:56px}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bucket{font:inherit;border:3px dashed #c9b27a;border-radius:16px;background:#fffaf0;padding:12px;min-height:150px;cursor:pointer;text-align:left}
+.bucket h4{margin:0 0 8px;font-size:19px;text-align:center}
+.bucket.armed{border-color:#3d7cc9;background:#eef5fd}
+.bucket .chip{display:block;background:#d8f1e4;border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:800;font-size:16px}
+.msg{min-height:1.5em;font-weight:800;text-align:center;margin-top:10px}
+
+/* berätta */
+.tell{display:grid;gap:10px;margin-top:10px}
+.tell label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #dccaa0;border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:700}
+.tell input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--gron)}
+
+/* karta */
+.routes{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:14px 0}
+.routes .side{border-radius:16px;padding:14px;color:#fff}
+.routes .west{background:linear-gradient(160deg,#c45a3c,#8f3523)}
+.routes .east{background:linear-gradient(160deg,#2f7fbf,#1d4f80)}
+.routes .mid{display:grid;place-items:center;text-align:center;background:#24384f;color:var(--guld2);border-radius:16px;padding:12px;font-family:'Cinzel',serif;font-weight:900}
+.routes h4{margin:0 0 6px;font-size:18px}
+.routes ol{margin:0;padding-left:20px;font-size:16px}
+.routes small{display:block;margin-top:8px;font-size:14px;opacity:.9}
+
+/* test */
+.score{text-align:center}
+.score .big{font-family:'Cinzel',serif;font-size:64px;font-weight:900;line-height:1;color:#7a3b12}
+.score .stars{font-size:40px;letter-spacing:6px;margin:8px 0}
+.review{margin-top:16px;display:grid;gap:10px}
+.review div{background:#fff;border-left:6px solid var(--rod);border-radius:10px;padding:10px 14px;font-size:16px}
+.review div b{display:block}
+.qnum{color:var(--dim);font-weight:800;font-size:15px}
+
+.gamecard{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:linear-gradient(120deg,#2b1d4a,#16324e);color:#fff;border-radius:var(--r);padding:20px;margin-top:22px;box-shadow:0 10px 30px #0006, inset 0 0 0 2px #f2b84b55}
+.gamecard h3{margin:0;font-family:'Cinzel',serif;font-size:24px;color:var(--guld2)}
+.gamecard p{margin:2px 0 0;color:#c9d6e3;font-size:16px}
+.gamecard .ship{font-size:46px}
+.parent{display:block;margin:14px auto 0;color:#9fb4c8;font-size:14px;background:none;border:0;cursor:pointer;text-decoration:underline;font:inherit;font-size:14px}
+.foot{text-align:center;color:#8aa0b5;font-size:14px;margin-top:26px}
+.foot a{color:#c9d6e3}
+
+@media (max-width:620px){
+  .day{grid-template-columns:64px 1fr}
+  .day .badge{width:64px;height:64px;font-size:12px}.day .badge b{font-size:22px}
+  .day .go{display:none}
+  .match,.buckets{grid-template-columns:1fr}
+  .routes{grid-template-columns:1fr}
+  .gamecard{grid-template-columns:1fr;text-align:center}
+  .card{padding:18px}
+}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sky"><div class="stars"></div><div class="aurora"></div><div class="mountains"></div></div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   INNEHÅLL – allt bygger på lärarens text "Vikingatiden 800–1050 e.Kr."
+   ========================================================= */
+const DAYS = {
+ 1: {
+  title: "Dag 1 – Livet hemma i Norden",
+  when: "Tisdag 1 december",
+  about: "Gården, långhuset, tinget och asatron",
+  minutes: 40,
+  steps: [
+   {type:"intro", title:"Så här gör du idag",
+    html:`<p class="lead">Idag lär du dig <b>första sidan</b> av texten: hur vikingarna levde hemma.</p>
+    <ul class="facts">
+      <li><b>Läs</b> korta kort – svara på en fråga efter varje kort.</li>
+      <li><b>Öva</b> med ordkort, para ihop och sortera.</li>
+      <li><b>Berätta</b> för någon hemma vad du lärt dig.</li>
+      <li><b>Dagens test</b> – 10 frågor. Klarar du det låses spelet upp!</li>
+    </ul>
+    <div class="tip"><b>Tips:</b> Ta en sak i taget. Det tar ungefär 40 minuter. Tryck på <b>Läs upp</b> om du vill höra texten.</div>`},
+   {type:"read", title:"Vikingatiden 800–1050", min:3,
+    html:`<p><b>Vikingatiden</b> var åren <mark>800–1050 e.Kr.</mark> – ungefär 250 år.</p>
+    <p>De flesta vikingar var <mark>bönder</mark>. De levde ett lugnt men hårt liv på landsbygden och bodde tillsammans i <b>byar</b>.</p>
+    <p>På varje gård bodde en familj. Till familjen räknades hela släkten – det kallas <span class="word">ätt</span>.</p>
+    <p>Det var livsviktigt att ätten höll ihop. Ätten gav <b>trygghet</b> när man blev sjuk eller gammal.</p>
+    <div class="tip"><b>Minnesknep:</b> <i>800 – vikingarna drar iväg. 1050 – vikingatiden är slut.</i></div>`,
+    q:{q:"Vad betyder ordet ätt?", a:["Hela släkten","Ett vikingaskepp","En gud","En by"], c:0, why:"Ätt = hela släkten. Ätten gav trygghet."}},
+   {type:"read", title:"Gården – där allt gjordes", min:4,
+    html:`<p>Man levde av sitt <b>jordbruk</b>. Man odlade <mark>havre, råg och korn</mark>.</p>
+    <p>På gården fanns <span class="word">boskapsdjur</span>: kor, grisar, får, getter, höns och gäss.</p>
+    <p>Fårens <b>ull</b> var extra viktig: ull → garn → vävdes till tyg → blev <b>kläder och segel</b>.</p>
+    <p>Bonden fiskade och jagade. <b>Järnmalm</b> hittade man i myrar, kärr och sjöar. <b>Smeden</b> smidde redskap och vapen: yxor, svärd, knivar och spjut.</p>
+    <p>Man gjorde allt själv på gården = <span class="word">självförsörjande</span>.</p>
+    <div class="tip"><b>Minnesknep för sädesslagen:</b> <i><b>H</b>ungriga <b>R</b>ävar <b>K</b>alasar</i> = <b>H</b>avre, <b>R</b>åg, <b>K</b>orn.</div>`,
+    q:{q:"Var hittade vikingarna järnmalm?", a:["I myrar, kärr och sjöar","I Birka","Uppe på bergen","Den köptes för pengar"], c:0, why:"Järnmalmen fanns främst i myrar, kärr och sjöar."}},
+   {type:"read", title:"Husfru och husbonde", min:3,
+    html:`<p><span class="word">Husfrun</span> var kvinnan som var gift med husbonden. Hon ansvarade för <mark>gårdens skötsel och hushållet</mark>.</p>
+    <p><span class="word">Husbonden</span> ansvarade för <mark>allt utomhusarbete</mark>, till exempel att plöja odlingsmarken och skogsbruk.</p>
+    <p>Båda var ”chefer” över sina områden och fördelade arbetet till alla som bodde på gården.</p>
+    <div class="tip"><b>Minnesknep:</b> Hus<b>frun</b> styr <b>inne</b> på gården och hushållet. Hus<b>bonden</b> styr <b>ute</b> på åkern och i skogen.</div>`,
+    q:{q:"Vem ansvarade för hushållet och gårdens skötsel?", a:["Husfrun","Husbonden","Lagmannen","Smeden"], c:0, why:"Husfrun ansvarade för gårdens skötsel och hushållet."}},
+   {type:"read", title:"Långhuset och byteshandel", min:3,
+    html:`<p>Vikingarnas typiska bostad var ett <span class="word">långhus</span> – en lång byggnad av <mark>trä, torv och sten</mark>.</p>
+    <p>I huset bodde <b>flera generationer</b>. Det var både <b>bostad och arbetsplats</b>.</p>
+    <p>Vikingarna bodde nära <b>vattenvägar</b>. Vattnet var transportväg för handel och gav mat (fisk).</p>
+    <p>Det fanns <b>inga pengar</b>. Man bytte saker med varandra = <span class="word">byteshandel</span>.</p>`,
+    q:{q:"Hur betalade vikingarna när de handlade?", a:["De bytte varor med varandra","Med kronor","Med guldmynt från kungen","De handlade aldrig"], c:0, why:"Det fanns inga pengar – man hade byteshandel."}},
+   {type:"read", title:"Duktiga båtbyggare", min:3,
+    html:`<p>Vikingarna var <mark>duktiga båtbyggare</mark>. Båtarna användes för att göra <b>räder</b> (plundra) och för <b>handel</b>.</p>
+    <p>Vikingarna var <b>handelsmän, upptäcktsresande och bosättare</b>. Nya samhällen byggdes och nya riken grundades.</p>
+    <p>De spred sin kultur till andra delar av världen – och tog hem nya tankar och idéer till Norden. De seglade längre än många andra folk och knöt ihop Norden med resten av världen.</p>`,
+    q:{q:"Vad använde vikingarna sina båtar till?", a:["Räder (plundring) och handel","Bara till att fiska","Bara till fester","Till att bygga långhus"], c:0, why:"Båtarna användes både för räder (plundring) och handel."}},
+   {type:"read", title:"Tinget och lagmannen", min:3,
+    html:`<p>Alla <b>fria män</b> samlades några gånger per år på möten som kallades <span class="word">ting</span>.</p>
+    <p>På tinget bestämde man om <b>lagar</b>, löste <b>bråk</b> och pratade om viktiga frågor för hela bygden.</p>
+    <p>Tinget var framför allt en <mark>domstol</mark>. Det leddes av en <span class="word">lagman</span>.</p>
+    <p>Lagmannen kunde alla lagar <b>utantill</b> – lagarna var inte nedskrivna någonstans!</p>`,
+    q:{q:"Varför behövde lagmannen kunna lagarna utantill?", a:["Lagarna var inte nedskrivna","Han var den enda som var fri","Han var präst","Han var kung"], c:0, why:"Lagarna fanns inte nedskrivna – därför kunde lagmannen dem utantill."}},
+   {type:"read", title:"Asatron – många gudar", min:3,
+    html:`<p>Vikingarna hade <span class="word">asatro</span>. De trodde på <mark>många olika gudar</mark>.</p>
+    <p>Gudarna hade olika egenskaper. Man bad till den gud som man trodde kunde hjälpa bäst. Gudarna styrde världen och levde i <b>Asgård</b>.</p>
+    <p>Vikingarna <b>offrade</b> = <span class="word">blotade</span> djur och ibland människor (ofria människor, krigsfångar, brottslingar).</p>
+    <p>Man blotade för att få gudarnas hjälp med strider, skörden och jakten – eller för att visa sin tacksamhet.</p>`,
+    q:{q:"Vad betyder att blota?", a:["Att offra till gudarna","Att segla iväg","Att smida ett svärd","Att döma på tinget"], c:0, why:"Blota = offra (djur och ibland människor) till gudarna."}},
+   {type:"flash", title:"Ordkort – dagens viktiga ord", min:6,
+    cards:[
+     ["Ätt","Hela släkten. Ätten gav trygghet när man blev sjuk eller gammal."],
+     ["Boskapsdjur","Djuren på gården: kor, grisar, får, getter, höns och gäss."],
+     ["Självförsörjande","Man gjorde allt själv på gården: kläder, skor, redskap och mat."],
+     ["Smed","Smidde redskap och vapen av järn: yxor, svärd, knivar, spjut."],
+     ["Husfru","Ansvarade för gårdens skötsel och hushållet."],
+     ["Husbonde","Ansvarade för utomhusarbetet: plöja åkern och skogsbruk."],
+     ["Långhus","Vikingarnas hus av trä, torv och sten. Bostad och arbetsplats för flera generationer."],
+     ["Byteshandel","Man bytte varor med varandra, för det fanns inga pengar."],
+     ["Ting","Möte för alla fria män. Lagar, bråk och viktiga frågor. Främst en domstol."],
+     ["Lagman","Ledde tinget och kunde alla lagar utantill."],
+     ["Asatro","Vikingarnas tro på många gudar som levde i Asgård."],
+     ["Blota","Att offra till gudarna – djur och ibland människor."]
+    ]},
+   {type:"match", title:"Para ihop", min:4,
+    text:"Tryck på ett ord och sedan på förklaringen som hör ihop med det.",
+    pairs:[
+     ["Ätt","Hela släkten"],["Ting","Möte där man dömde och bestämde lagar"],["Lagman","Kunde alla lagar utantill"],
+     ["Byteshandel","Byta varor utan pengar"],["Blota","Offra till gudarna"],["Långhus","Hus av trä, torv och sten"]
+    ]},
+   {type:"sort", title:"Sortera: Odlades eller djur?", min:2,
+    text:"Tryck på en sak och sedan på rätt låda.",
+    buckets:["🌾 Odlades på åkern","🐄 Boskapsdjur"],
+    items:[["Havre",0],["Råg",0],["Korn",0],["Kor",1],["Grisar",1],["Får",1],["Getter",1],["Höns",1],["Gäss",1]]},
+   {type:"sort", title:"Sortera: Husfru eller husbonde?", min:2,
+    text:"Vem ansvarade för vad? Tryck på en sak och sedan på rätt låda.",
+    buckets:["👩 Husfrun","👨 Husbonden"],
+    items:[["Hushållet",0],["Gårdens skötsel",0],["Plöja odlingsmarken",1],["Skogsbruket",1],["Allt utomhusarbete",1]]},
+   {type:"tell", title:"Berätta för någon hemma", min:4,
+    text:"Leta upp en vuxen eller ett syskon. Berätta med egna ord – utan att titta! Den som lyssnar bockar i.",
+    prompts:["Hur levde en vikingafamilj på gården? (ätt, långhus, boskapsdjur)","Vad betyder självförsörjande – och vad gjorde smeden?","Vad gjorde husfrun och vad gjorde husbonden?","Vad hände på tinget och vem var lagmannen?","Vad var asatro och vad betyder blota?"]},
+   {type:"test", title:"Dagens test", min:6, set:"d1"}
+  ]
+ },
+ 2: {
+  title: "Dag 2 – Vikingarna ute i världen",
+  when: "Onsdag 2 december",
+  about: "Kristendomen, Birka, resorna, orsaker, följder och källor",
+  minutes: 45,
+  steps: [
+   {type:"intro", title:"Så här gör du idag",
+    html:`<p class="lead">Idag lär du dig <b>andra sidan</b> av texten: när vikingarna reste ut i världen.</p>
+    <ul class="facts">
+      <li><b>Uppvärmning:</b> 5 snabba frågor från igår – så sitter det bättre!</li>
+      <li><b>Läs</b> korta kort med en fråga efter varje.</li>
+      <li><b>Öva</b> med ordkort och sortering.</li>
+      <li><b>Dagens test</b> – och sist <b>Stora provträningen</b> med frågor från båda dagarna.</li>
+    </ul>
+    <div class="tip"><b>Tips:</b> Det tar ungefär 45 minuter + provträningen. Ta gärna en kort paus innan provträningen.</div>`},
+   {type:"warmup", title:"Uppvärmning från igår", min:3, set:"warm"},
+   {type:"read", title:"Kristendomen kommer", min:3,
+    html:`<p>På sina handelsresor träffade vikingarna människor med andra religioner.</p>
+    <p>En <span class="word">missionär</span> undervisar, predikar eller samtalar om sin religion och bygger upp församlingar.</p>
+    <p>Den mest kända missionären var munken <mark>Ansgar</mark>. Missionärerna kom bland annat från <b>Tyskland och England</b> för att sprida <b>kristendomen</b> i Norden.</p>
+    <p>Det tog <b>lång tid</b> innan hela Norden blev kristet.</p>`,
+    q:{q:"Vem var den mest kända missionären?", a:["Munken Ansgar","Snorre Sturlasson","Ibn Fadlan","Lagmannen"], c:0, why:"Munken Ansgar är den mest kända missionären."}},
+   {type:"read", title:"Vem gillade den nya tron?", min:3,
+    html:`<p>Kristendomen lärde att det bara fanns <b>en Gud</b> i himlen. Det passade med idén om <b>en enda kung</b> på jorden.</p>
+    <p><span class="word">Hövdingarna</span> kunde använda det för att förklara varför just <b>de</b> skulle styra. De ville bli ”superkompis” med kyrkan för att få <mark>skrivkunniga rådgivare</mark> (som kunde latin) och hjälp att styra.</p>
+    <p>De <span class="word">fattiga och ofria</span> välkomnade den nya religionen, som pratade om att <mark>alla människor har lika värde</mark> inför Gud.</p>
+    <div class="tip"><b>Minnesknep:</b> Hövdingarna ville ha <b>makt</b>. De fattiga ville ha <b>lika värde</b>.</div>`,
+    q:{q:"Varför gillade de fattiga och ofria kristendomen?", a:["Den sa att alla människor har lika värde","Den gav dem pengar","De fick bli hövdingar","De slapp arbeta"], c:0, why:"Kristendomen pratade om människors lika värde inför Gud."}},
+   {type:"read", title:"Birka – Sveriges första stad", min:3,
+    html:`<p><span class="word">Birka</span> räknas som <mark>Sveriges första stad</mark>.</p>
+    <p>Birka låg på ön <b>Björkö i Mälaren</b>, ungefär 30 km väster om Stockholm.</p>
+    <p>Birka var en <b>livlig handelsplats</b>. Där handlade man med <b>järn, hudar, horn, pälsar och smycken</b>.</p>
+    <p>Köpmän och hantverkare kom från hela Europa och andra delar av världen.</p>
+    <div class="tip"><b>Minnesknep:</b> <b>B</b>irka på <b>B</b>jörkö – två B!</div>`,
+    q:{q:"Var låg Birka?", a:["På Björkö i Mälaren","I Konstantinopel","På Island","I England"], c:0, why:"Birka låg på ön Björkö i Mälaren."}},
+   {type:"route", title:"Österut och västerut", min:4,
+    html:`<p>Vikingarna från olika länder reste åt olika håll:</p>`,
+    q:{q:"Vart reste de svenska vikingarna?", a:["Österut – mot Ryssland och Konstantinopel","Västerut – mot England och Irland","Söderut – till Afrika","De reste aldrig"], c:0, why:"Svenska vikingar reste österut. Norska och danska reste västerut."}},
+   {type:"read", title:"Varför gav de sig av?", min:3,
+    html:`<p>Det fanns flera <b>orsaker</b> till att vikingarna reste:</p>
+    <ul class="facts">
+      <li><b>Bosätta sig</b> – befolkningen ökade och marken/maten räckte inte. Ofta tog äldsta sonen över gården, så syskonen fick flytta.</li>
+      <li><b>Frihet</b> – en del var i bråk med dem som hade makten och ville bestämma själva över sina liv.</li>
+      <li><b>Handel</b> – hitta varor som inte fanns i Norden.</li>
+      <li><b>Plundra</b> – stjäla och röva/erövra.</li>
+    </ul>
+    <div class="tip"><b>Minnesknep – B F H P:</b> <i><b>B</b>onden <b>F</b>ick <b>H</b>ämta <b>P</b>alt</i> = <b>B</b>osätta sig, <b>F</b>rihet, <b>H</b>andel, <b>P</b>lundra.</div>`,
+    q:{q:"Varför fick ofta de yngre syskonen flytta?", a:["Äldsta sonen tog över gården","De var rädda för gudarna","Tinget bestämde det","De ville lära sig latin"], c:0, why:"Ofta fick äldsta sonen ta över gården – syskonen behövde nya platser."}},
+   {type:"read", title:"Vad blev följderna?", min:3,
+    html:`<p>Vikingarnas resor fick <b>konsekvenser</b> (följder):</p>
+    <ul class="facts">
+      <li>Folk <b>förlorade mark och ägodelar</b>.</li>
+      <li>Gårdar, kyrkor och andra byggnader <b>brändes ned</b> vid plundring.</li>
+      <li><b>Städer byggdes</b> av vikingar.</li>
+      <li><b>Riken grundades</b> av vikingar.</li>
+      <li>Ord från de nordiska språken finns i <b>andra språk – främst engelska</b>.</li>
+    </ul>
+    <div class="tip"><b>Visste du?</b> Engelskans <i>knife</i> (kniv) och <i>sky</i> kommer från vikingarnas språk!</div>`,
+    q:{q:"Vilket språk har fått flest ord från de nordiska språken?", a:["Engelska","Kinesiska","Latin","Ryska"], c:0, why:"Nordiska ord finns i andra språk, främst engelska."}},
+   {type:"read", title:"Hur vet vi det här? – Källor", min:3,
+    html:`<p>En <span class="word">historisk källa</span> är något som berättar om hur det var förr. Om vikingatiden har vi:</p>
+    <ul class="facts">
+      <li><b>Saker vi hittat</b>: skelett, vapen och andra <b>arkeologiska fynd</b>, och <b>runstenar</b>.</li>
+      <li><b>Ibn Fadlans</b> reseberättelse.</li>
+      <li>Anteckningar från <b>munkar</b> som överlevde vikingarnas anfall.</li>
+      <li>De <b>isländska sagorna</b> – t.ex. <mark>Snorre Sturlassons Heimskringla</mark>.</li>
+    </ul>
+    <div class="tip"><b>Minnesknep:</b> Två sorters källor – <b>saker</b> (skelett, vapen, runstenar) och <b>texter</b> (Ibn Fadlan, munkar, sagor).</div>`,
+    q:{q:"Vem skrev Heimskringla?", a:["Snorre Sturlasson","Munken Ansgar","Ibn Fadlan","En lagman"], c:0, why:"Heimskringla är en isländsk saga av Snorre Sturlasson."}},
+   {type:"flash", title:"Ordkort – dagens viktiga ord", min:6,
+    cards:[
+     ["Missionär","Undervisar, predikar eller samtalar om sin religion och bygger upp församlingar."],
+     ["Ansgar","Den mest kända missionären. En munk som spred kristendomen."],
+     ["Kristendom","Tron på en enda Gud. Kom till Norden med missionärer från t.ex. Tyskland och England."],
+     ["Birka","Sveriges första stad. Låg på Björkö i Mälaren. Livlig handelsplats."],
+     ["Österut","Svenska vikingar: Ryssland, Konstantinopel, floden Volga, Kaspiska havet."],
+     ["Västerut","Norska och danska vikingar: England, Skottland, Irland och Frankrike."],
+     ["Konstantinopel","Stad som idag heter Istanbul och ligger i Turkiet."],
+     ["Trälar","Ofria människor som vikingarna bytte till sig österut."],
+     ["Lyxvaror","Kryddor och sidentyger från köpmän från Indien och Kina."],
+     ["Vikingatåg","Plundringsresor."],
+     ["Plundra","Stjäla och röva/erövra."],
+     ["Historisk källa","Något som berättar om förr: fynd, runstenar, Ibn Fadlan, munkars anteckningar, sagorna."]
+    ]},
+   {type:"sort", title:"Sortera: Österut eller västerut?", min:3,
+    text:"Tryck på en sak och sedan på rätt låda.",
+    buckets:["➡️ Österut (svenska vikingar)","⬅️ Västerut (norska & danska)"],
+    items:[["Ryssland",0],["Konstantinopel",0],["Floden Volga",0],["Kaspiska havet",0],["Kryddor och siden",0],["England",1],["Skottland",1],["Irland",1],["Frankrike",1],["Bytte skinn och timmer mot vete och tyger",1]]},
+   {type:"sort", title:"Sortera: Orsak eller konsekvens?", min:3,
+    text:"Orsak = varför de reste. Konsekvens = vad som hände sen.",
+    buckets:["❓ Orsak (varför?)","💥 Konsekvens (följd)"],
+    items:[["Hitta platser att bosätta sig på",0],["Frihet att bestämma själv",0],["Handel",0],["Plundra",0],["Folk förlorade mark",1],["Kyrkor brändes ned",1],["Städer byggdes",1],["Riken grundades",1],["Nordiska ord i engelskan",1]]},
+   {type:"tell", title:"Berätta för någon hemma", min:4,
+    text:"Berätta med egna ord – utan att titta! Den som lyssnar bockar i.",
+    prompts:["Hur kom kristendomen till Norden – och vem var Ansgar?","Varför gillade hövdingarna kristendomen? Och de fattiga?","Vad var Birka?","Vart reste svenska vikingar – och vart reste norska och danska?","Säg de fyra orsakerna (B F H P) och några konsekvenser.","Vilka historiska källor finns om vikingatiden?"]},
+   {type:"test", title:"Dagens test", min:6, set:"d2"}
+  ]
+ }
+};
+
+/* ---------- Frågebanker ---------- */
+const QB = {
+ d1:[
+  {q:"Vilka år var vikingatiden?", a:["800–1050 e.Kr.","500–800 e.Kr.","1050–1500 e.Kr.","100–400 e.Kr."], c:0, why:"Vikingatiden var 800–1050 e.Kr."},
+  {q:"Vad var de flesta vikingar?", a:["Bönder","Kungar","Präster","Smeder"], c:0, why:"Vikingarna var främst bönder."},
+  {q:"Varför var det livsviktigt att ätten höll ihop?", a:["Den gav trygghet när man blev sjuk eller gammal","Annars fick man inte segla","Annars blev gudarna arga","Man fick pengar av ätten"], c:0, why:"Ätten gav trygghet när man blev sjuk eller gammal."},
+  {q:"Vilka sädesslag odlades?", a:["Havre, råg och korn","Ris, majs och vete","Potatis och morötter","Bara vete"], c:0, why:"Man odlade havre, råg och korn (Hungriga Rävar Kalasar)."},
+  {q:"Vad gjorde man av fårens ull?", a:["Garn som vävdes till tyg för kläder och segel","Rep till båtarna","Smycken","Mat"], c:0, why:"Ull → garn → tyg → kläder och segel."},
+  {q:"Vad betyder självförsörjande?", a:["Man gjorde allt själv på gården","Man köpte allt i stan","Man levde på plundring","Man fick mat av kungen"], c:0, why:"Självförsörjande = man skapade allt själv på gården."},
+  {q:"Vad ansvarade husbonden för?", a:["Utomhusarbetet, t.ex. plöja och skogsbruk","Hushållet","Att leda tinget","Att blota"], c:0, why:"Husbonden hade ansvar för allt utomhusarbete."},
+  {q:"Vad var långhuset byggt av?", a:["Trä, torv och sten","Tegel och betong","Bara sten","Is och snö"], c:0, why:"Långhuset var byggt av trä, torv och sten."},
+  {q:"Vem fick vara med på tinget?", a:["Alla fria män","Alla som bodde i Norden","Bara kungen","Bara kvinnorna"], c:0, why:"Alla fria män samlades på tinget."},
+  {q:"Var levde asagudarna?", a:["I Asgård","I Birka","I Konstantinopel","I långhuset"], c:0, why:"Gudarna styrde världen och levde i Asgård."}
+ ],
+ d2:[
+  {q:"Vad gör en missionär?", a:["Undervisar och predikar om sin religion och bygger församlingar","Leder tinget","Smider vapen","Bygger båtar"], c:0, why:"En missionär sprider sin religion och bygger upp församlingar."},
+  {q:"Från vilka länder kom missionärerna?", a:["T.ex. Tyskland och England","Kina och Indien","Island och Grönland","Ryssland"], c:0, why:"Missionärerna kom från t.ex. Tyskland och England."},
+  {q:"Varför ville hövdingarna bli vänner med kyrkan?", a:["För att få skrivkunniga rådgivare och hjälp att styra","För att få blota mer","För att slippa betala skatt","För att få åka till Birka"], c:0, why:"Hövdingarna ville ha skrivkunniga rådgivare (latin) och hjälp att styra."},
+  {q:"Vad räknas Birka som?", a:["Sveriges första stad","Sveriges första kyrka","En gud","En saga"], c:0, why:"Birka räknas som Sveriges första stad."},
+  {q:"Vad bytte svenska vikingar till sig i Ryssland?", a:["Pälsar och trälar","Vete och tyger","Guld och silver","Hästar"], c:0, why:"De tog med järnmalm och vapen och bytte till sig pälsar och trälar."},
+  {q:"Vad heter Konstantinopel idag?", a:["Istanbul","Stockholm","Moskva","London"], c:0, why:"Konstantinopel heter idag Istanbul och ligger i Turkiet."},
+  {q:"Vilka lyxvaror fick man av köpmän från Indien och Kina?", a:["Kryddor och sidentyger","Järn och pälsar","Timmer och skinn","Korn och råg"], c:0, why:"Kryddor och sidentyger var lyxvaror."},
+  {q:"Vad kallas vikingarnas plundringsresor?", a:["Vikingatåg","Ting","Blot","Byteshandel"], c:0, why:"Plundringsresor = vikingatåg."},
+  {q:"Vilket är en KONSEKVENS av vikingarnas resor?", a:["Riken grundades","Befolkningen ökade hemma","Man ville ha frihet","Man ville handla"], c:0, why:"Att riken grundades var en följd. De andra är orsaker."},
+  {q:"Vilket är en historisk källa om vikingatiden?", a:["Runstenar","En film från idag","En tecknad serie","Wikipedia"], c:0, why:"Runstenar är en historisk källa från vikingatiden."}
+ ],
+ warm:[
+  {q:"Vad betyder ätt?", a:["Hela släkten","En gud","Ett skepp","En stad"], c:0, why:"Ätt = hela släkten."},
+  {q:"Vad betyder byteshandel?", a:["Man bytte varor med varandra","Man köpte med mynt","Man stal varor","Man sålde till kungen"], c:0, why:"Inga pengar fanns – man bytte varor."},
+  {q:"Vem ledde tinget?", a:["Lagmannen","Husfrun","Smeden","Missionären"], c:0, why:"Tinget leddes av en lagman."},
+  {q:"Vad hette vikingarnas tro?", a:["Asatro","Kristendom","Ättetro","Tingtro"], c:0, why:"Vikingarna hade asatro – många gudar."},
+  {q:"Vad gjorde smeden?", a:["Smidde redskap och vapen av järn","Vävde tyg","Byggde långhus","Ledde tinget"], c:0, why:"Smeden smidde redskap och vapen."}
+ ],
+ final:[
+  {q:"Vikingatiden varade mellan…", a:["800 och 1050 e.Kr.","800 och 1500 e.Kr.","1050 och 1300 e.Kr.","0 och 800 e.Kr."], c:0, why:"800–1050 e.Kr."},
+  {q:"Vilket ord betyder hela släkten?", a:["Ätt","Ting","Blot","By"], c:0, why:"Ätt = hela släkten."},
+  {q:"Vilka av dessa var boskapsdjur?", a:["Kor, får och gäss","Havre, råg och korn","Vargar och björnar","Hästar och kameler"], c:0, why:"Boskapsdjur: kor, grisar, får, getter, höns och gäss."},
+  {q:"Varför var fårens ull extra viktig?", a:["Den blev tyg till kläder och segel","Den var mat","Den användes som pengar","Den offrades till gudarna"], c:0, why:"Ull → garn → tyg → kläder och segel."},
+  {q:"Vad smidde smeden av järnmalmen?", a:["Redskap och vapen som yxor, svärd, knivar och spjut","Smycken av guld","Båtar","Mynt"], c:0, why:"Smeden smidde redskap och vapen."},
+  {q:"Husfrun ansvarade för…", a:["gårdens skötsel och hushållet","att plöja åkern","tinget","handelsresorna"], c:0, why:"Husfrun: gårdens skötsel och hushållet."},
+  {q:"Varför bodde vikingarna nära vattenvägar?", a:["Vatten var transportväg för handel och gav mat (fisk)","För att kunna bada","För att gudarna bodde där","För att det var varmare"], c:0, why:"Vattenvägar = transport för handel och mat (fiske)."},
+  {q:"Vad var tinget framför allt?", a:["En domstol","En kyrka","En marknad","Ett långhus"], c:0, why:"Tinget var framför allt en domstol."},
+  {q:"Vilka offrades ibland vid blot?", a:["Ofria människor, krigsfångar och brottslingar","Hövdingar","Lagmän","Missionärer"], c:0, why:"Man blotade djur och ibland ofria, krigsfångar och brottslingar."},
+  {q:"Vikingarna var handelsmän, upptäcktsresande och…", a:["bosättare","präster","kungar","riddare"], c:0, why:"Handelsmän, upptäcktsresande och bosättare."},
+  {q:"Vilken religion spred munken Ansgar?", a:["Kristendomen","Asatron","Islam","Ingen religion"], c:0, why:"Ansgar var missionär och spred kristendomen."},
+  {q:"Hur passade kristendomen hövdingarna?", a:["En Gud i himlen passade med idén om en enda kung på jorden","De fick fler gudar","De slapp tinget","De fick resa gratis"], c:0, why:"En Gud ↔ en kung – hövdingarna kunde motivera sin makt."},
+  {q:"Vad handlade man med i Birka?", a:["Järn, hudar, horn, pälsar och smycken","Bilar och datorer","Bara fisk","Kryddor och te"], c:0, why:"Järn, hudar, horn, pälsar och smycken."},
+  {q:"Hur långt från Stockholm låg Birka ungefär?", a:["Ca 30 km väster om Stockholm","Ca 300 km norr om Stockholm","Mitt i Stockholm","I Norge"], c:0, why:"Ungefär 30 km väster om Stockholm."},
+  {q:"Vilken flod följde vikingarna till Kaspiska havet?", a:["Volga","Nilen","Themsen","Dalälven"], c:0, why:"De följde floden Volga till Kaspiska havet."},
+  {q:"Vart reste norska och danska vikingar?", a:["England, Skottland, Irland och Frankrike","Ryssland och Konstantinopel","Indien och Kina","Afrika"], c:0, why:"Norska och danska vikingar reste västerut."},
+  {q:"Vad bytte vikingarna i väst skinn och timmer mot?", a:["Vete och tyger","Pälsar och trälar","Kryddor och siden","Järnmalm"], c:0, why:"De bytte skinn och timmer mot vete och tyger."},
+  {q:"Vilken är en ORSAK till att vikingarna reste?", a:["Befolkningen ökade och maten räckte inte","Städer byggdes","Kyrkor brändes ned","Nordiska ord kom in i engelskan"], c:0, why:"Att befolkningen ökade var en orsak. De andra är konsekvenser."},
+  {q:"Vad betyder plundra?", a:["Stjäla och röva/erövra","Byta varor","Bygga städer","Döma på tinget"], c:0, why:"Plundra = stjäla och röva/erövra."},
+  {q:"Vem skrev en känd reseberättelse om vikingarna?", a:["Ibn Fadlan","Ansgar","Snorre Sturlasson","Lagmannen"], c:0, why:"Ibn Fadlans reseberättelse är en historisk källa. (Snorre skrev sagan Heimskringla.)"}
+ ]
+};
+
+/* =========================================================
+   LAGRING (fungerar även om webbläsaren blockerar lagring)
+   ========================================================= */
+const KEY="vikingatiden-plugg-v1";
+let mem={};
+function load(){try{const s=localStorage.getItem(KEY);if(s)mem=JSON.parse(s)||{}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+load();
+function stepDone(d,i){mem["d"+d]=Math.max(mem["d"+d]||0,i+1);save()}
+function dayProgress(d){return mem["d"+d]||0}
+
+/* =========================================================
+   HJÄLPARE
+   ========================================================= */
+const $app=document.getElementById("app");
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==="class")e.className=attrs[k];else if(k==="html")e.innerHTML=attrs[k];else if(k.startsWith("on"))e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k])}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function speakText(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="sv-SE";u.rate=.95;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("sv"));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function speakBtn(getText){if(!("speechSynthesis" in window))return null;return h("button",{class:"speak",onclick:()=>speakText(getText())},"🔊 Läs upp")}
+function scrollTop(){window.scrollTo({top:0,behavior:"smooth"})}
+const logoSVG=`<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#e0973a"/></linearGradient></defs><path d="M8 40 Q32 54 56 40 L50 50 Q32 60 14 50Z" fill="#8a4b22"/><rect x="30" y="8" width="3" height="34" fill="#d9c7a0"/><path d="M33 10 L52 18 L33 34Z" fill="url(#lg)"/><path d="M33 14 L47 19 L33 30Z" fill="#c2412d" opacity=".8"/><path d="M8 40 Q4 30 10 26 Q12 32 8 40Z" fill="#8a4b22"/><path d="M56 40 Q60 30 54 26 Q52 32 56 40Z" fill="#8a4b22"/></svg>`;
+
+/* =========================================================
+   VYER
+   ========================================================= */
+function header(sub){
+  return h("header",{class:"top",html:`${logoSVG}<div><h1>Vikingatiden</h1><p>${sub}</p></div>`});
+}
+
+function home(){
+  stopSpeak();
+  $app.innerHTML="";
+  const d1=dayProgress(1), d2=dayProgress(2), n1=DAYS[1].steps.length, n2=DAYS[2].steps.length;
+  const t1=mem.best_d1!=null, t2=mem.best_d2!=null, tf=mem.best_final!=null;
+  const st=(done,started,label)=>done?h("span",{class:"status done"},"✔ Klar"):started?h("span",{class:"status now"},label||"Påbörjad – fortsätt"):h("span",{class:"status"},"Inte påbörjad");
+  const dayBtn=(n,badgeCls,big,small,title,desc,status,fn)=>h("button",{class:"card day fade",onclick:fn},
+     h("div",{class:"badge "+badgeCls,html:`<span>${small}<b>${big}</b></span>`}),
+     h("div",{},h("h3",{},title),h("p",{},desc),status),
+     h("div",{class:"go"},"›"));
+  $app.append(
+    header("Pluggplan inför provet på torsdag"),
+    h("div",{class:"hero fade",html:`<h2>Två dagar – sen är du redo! ⚔️</h2><p>Gör <b>Dag 1 idag</b> och <b>Dag 2 imorgon</b>. Följ stegen uppifrån och ner. När du klarat dagens test väntar ett vikingaspel.</p>`}),
+    h("div",{class:"days"},
+      dayBtn(1,"b1","1","TIS","Dag 1 – Livet hemma i Norden",`${DAYS[1].when} · ca ${DAYS[1].minutes} min · gården, långhuset, tinget, asatron`,st(t1,d1>0),()=>openDay(1)),
+      dayBtn(2,"b2","2","ONS","Dag 2 – Vikingarna ute i världen",`${DAYS[2].when} · ca ${DAYS[2].minutes} min · kristendomen, Birka, resorna, källor`,st(t2,d2>0),()=>openDay(2)),
+      dayBtn(3,"b3","!","ONS","Stora provträningen",`Efter Dag 2 · 20 frågor från båda dagarna`,tf?h("span",{class:"status done"},`✔ Bästa: ${mem.best_final}/20`):h("span",{class:"status"},t2?"Redo att köra!":"Gör den efter Dag 2"),()=>openTest("final")),
+      dayBtn(4,"b4","✓","TORS","Provmorgonen",`Torsdag · 5 minuter innan skolan`,h("span",{class:"status"},"Snabb repetition"),()=>openMorning())
+    ),
+    gameCard(),
+    h("p",{class:"foot",html:`Bygger på lärarens text <i>Vikingatiden 800–1050 e.Kr.</i> · <a href="/">Palt &amp; pixel</a>`})
+  );
+  scrollTop();
+}
+
+function gameUnlocked(){return mem.best_d1!=null||mem.best_d2!=null||mem.best_final!=null||mem.unlocked}
+function gameCard(){
+  const ok=gameUnlocked();
+  const box=h("div",{class:"gamecard fade"+(ok?"":" locked")},
+    h("div",{class:"ship"},ok?"⛵":"🔒"),
+    h("div",{},h("h3",{},"Spelet: Vikingafärden"),h("p",{},ok?"Du har pluggat – nu är det din tur att segla! Från gården till Konstantinopel.":"Låses upp när du har gjort ett dagstest. Kämpa på!")),
+    ok?h("a",{class:"btn",href:"/vikingatiden/spel/",style:"text-decoration:none"},"Spela ▶"):h("button",{class:"btn",disabled:true},"Låst")
+  );
+  const wrap=h("div",{},box);
+  if(!ok)wrap.append(h("button",{class:"parent",onclick:()=>{if(confirm("Lås upp spelet direkt? (För vuxna)")){mem.unlocked=true;save();home()}}},"Vuxen? Lås upp spelet"));
+  return wrap;
+}
+
+/* ---------- dag ---------- */
+let cur={day:1,i:0};
+function openDay(d){
+  const p=dayProgress(d), n=DAYS[d].steps.length;
+  cur={day:d,i:Math.min(p,n-1)};
+  if(p>=n)cur.i=0;
+  renderStep();
+}
+
+function renderStep(){
+  stopSpeak();
+  const D=DAYS[cur.day], S=D.steps[cur.i], n=D.steps.length;
+  $app.innerHTML="";
+  const prog=h("div",{class:"progress"},...D.steps.map((_,k)=>h("i",{class:k<cur.i?"on":k===cur.i?"cur":""})));
+  const head=h("div",{class:"stephead"},h("h2",{},S.title),h("span",{},`Steg ${cur.i+1} av ${n}`+(S.min?` · ca ${S.min} min`:"")));
+  const card=h("div",{class:"card fade"});
+  const next=h("button",{class:"btn",disabled:true,onclick:()=>{stepDone(cur.day,cur.i);if(cur.i<n-1){cur.i++;renderStep()}else home()}},cur.i<n-1?"Nästa steg ›":"Klar – till start");
+  const prev=h("button",{class:"btn ghost",onclick:()=>{if(cur.i>0){cur.i--;renderStep()}else home()}},"‹ Tillbaka");
+  const enable=()=>{next.disabled=false};
+  $app.append(
+    h("button",{class:"back",onclick:home},"‹ Till startsidan"),
+    h("div",{style:"color:#c9d6e3;font-weight:800;margin-top:6px"},D.title),
+    prog, head
+  );
+  const kinds={intro:"🧭 Planen",read:"📜 Läs",route:"🗺️ Läs & titta",flash:"🃏 Ordkort",match:"🔗 Para ihop",sort:"🧺 Sortera",tell:"🗣️ Berätta",test:"⭐ Test",warmup:"🔥 Uppvärmning"};
+  card.append(h("div",{class:"kind"},kinds[S.type]||""));
+  const R={intro:rIntro,read:rRead,route:rRoute,flash:rFlash,match:rMatch,sort:rSort,tell:rTell,test:rTestStep,warmup:rTestStep}[S.type];
+  R(card,S,enable,next);
+  $app.append(card);
+  if(S.type!=="test")$app.append(h("div",{class:"btnrow"},prev,next));
+  else $app.append(h("div",{class:"btnrow"},prev,h("span")));
+  scrollTop();
+}
+
+function rIntro(card,S,enable){card.append(h("div",{html:S.html}));enable()}
+
+function rRead(card,S,enable){
+  const body=h("div",{html:S.html});
+  const sb=speakBtn(()=>S.title+". "+body.innerText);
+  card.append(h("h3",{},S.title));
+  if(sb)card.prepend(sb);
+  card.append(body);
+  if(S.q)card.append(quickQ(S.q,enable));else enable();
+}
+
+function rRoute(card,S,enable){
+  card.append(h("h3",{},"Två håll i världen"));
+  const routes=h("div",{class:"routes",html:`
+   <div class="side west"><h4>⬅️ Västerut</h4><b>Norska och danska vikingar</b>
+     <ol><li>England</li><li>Skottland</li><li>Irland</li><li>Frankrike</li></ol>
+     <small>Bytte <b>skinn och timmer</b> mot <b>vete och tyger</b>. Plundrade också rikedomar och erövrade mark. Plundringsresor = <b>vikingatåg</b>.</small></div>
+   <div class="mid">NORDEN<br>⛵</div>
+   <div class="side east"><h4>Österut ➡️</h4><b>Svenska vikingar</b>
+     <ol><li>Ryssland – tog med järnmalm och vapen, bytte till sig <b>pälsar och trälar</b></li><li>Konstantinopel (idag Istanbul i Turkiet)</li><li>Floden Volga → Kaspiska havet</li></ol>
+     <small>Där träffade de köpmän från <b>Indien och Kina</b> med lyxvaror: <b>kryddor och sidentyger</b>.</small></div>`});
+  const sb=speakBtn(()=>"Västerut. Norska och danska vikingar reste till England, Skottland, Irland och Frankrike. De bytte skinn och timmer mot vete och tyger, och plundrade. Plundringsresor kallas vikingatåg. Österut. Svenska vikingar reste till Ryssland. De tog med järnmalm och vapen och bytte till sig pälsar och trälar. De fortsatte till Konstantinopel, som idag heter Istanbul i Turkiet. De följde floden Volga till Kaspiska havet där de träffade köpmän från Indien och Kina med kryddor och sidentyger.");
+  if(sb)card.prepend(sb);
+  card.append(h("div",{html:S.html}),routes,h("div",{class:"tip",html:`<b>Minnesknep:</b> <b>S</b>venskarna <b>S</b>eglade mot <b>S</b>olen som går upp i <b>öster</b>. Norrmän och danskar → <b>väster</b> till England.`}));
+  card.append(quickQ(S.q,enable));
+}
+
+function quickQ(Q,enable){
+  const box=h("div",{class:"q"}),fb=h("div",{class:"fb"});
+  box.append(h("p",{class:"qt"},"Snabbkoll: "+Q.q));
+  const opts=h("div",{class:"opts"});
+  const order=shuffle(Q.a.map((t,i)=>i));
+  order.forEach(i=>{
+    const b=h("button",{class:"opt",onclick:()=>{
+      if(i===Q.c){b.classList.add("right");[...opts.children].forEach(x=>x.disabled=true);fb.className="fb ok";fb.textContent="Rätt! "+Q.why;enable()}
+      else{b.classList.add("wrong");b.disabled=true;fb.className="fb no";fb.textContent="Inte riktigt – läs kortet igen och försök en gång till."}
+    }},Q.a[i]);
+    opts.append(b);
+  });
+  box.append(opts,fb);return box;
+}
+
+function rFlash(card,S,enable){
+  let queue=shuffle(S.cards.map((c,i)=>i)),known=0,total=S.cards.length;
+  card.append(h("p",{},"Läs ordet och säg förklaringen högt. Tryck på kortet för att vända. Var ärlig: kunde du det?"));
+  const area=h("div");card.append(area);
+  function show(){
+    area.innerHTML="";
+    if(!queue.length){area.append(h("div",{class:"tip",html:`<b>Snyggt! 🎉</b> Du kan alla ${total} ord. Gå vidare till nästa steg.`}));enable();return}
+    const i=queue[0],[w,d]=S.cards[i];
+    const fl=h("div",{class:"flash",onclick:()=>{fl.classList.toggle("flip");btns.style.visibility="visible"}},
+      h("div",{class:"in"},h("div",{class:"f",html:`<div><b>${w}</b><small>Tryck för att vända</small></div>`}),h("div",{class:"b"},d)));
+    const btns=h("div",{class:"twobtn",style:"visibility:hidden"},
+      h("button",{class:"btn blue",onclick:()=>{queue.push(queue.shift());show()}},"↻ Öva mer"),
+      h("button",{class:"btn green",onclick:()=>{queue.shift();known++;show()}},"✔ Jag kunde det"));
+    area.append(h("div",{class:"counter"},`Kan: ${known} av ${total}`),fl,btns);
+  }
+  show();
+}
+
+function rMatch(card,S,enable){
+  card.append(h("p",{},S.text));
+  const left=h("div",{class:"col"}),right=h("div",{class:"col"}),msg=h("div",{class:"msg"});
+  let selL=null,selR=null,left2=S.pairs.length;
+  const tryMatch=()=>{
+    if(selL==null||selR==null)return;
+    const a=selL,b=selR;
+    if(a.dataset.k===b.dataset.k){a.classList.add("gone");b.classList.add("gone");msg.style.color="#1d7049";msg.textContent="Rätt par! ✔";left2--;if(!left2){msg.textContent="Alla par klara! 🎉";enable()}}
+    else{a.classList.add("shake");b.classList.add("shake");msg.style.color="#a33a24";msg.textContent="Inte ett par – prova igen.";setTimeout(()=>{a.classList.remove("shake");b.classList.remove("shake")},400)}
+    a.classList.remove("sel");b.classList.remove("sel");selL=selR=null;
+  };
+  shuffle(S.pairs.map((p,i)=>i)).forEach(i=>left.append(h("button",{class:"tile term","data-k":i,onclick:e=>{left.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));selL=e.currentTarget;selL.classList.add("sel");tryMatch()}},S.pairs[i][0])));
+  shuffle(S.pairs.map((p,i)=>i)).forEach(i=>right.append(h("button",{class:"tile","data-k":i,onclick:e=>{right.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));selR=e.currentTarget;selR.classList.add("sel");tryMatch()}},S.pairs[i][1])));
+  card.append(h("div",{class:"match"},left,right),msg);
+}
+
+function rSort(card,S,enable){
+  card.append(h("p",{},S.text));
+  const pool=h("div",{class:"pool"}),msg=h("div",{class:"msg"});
+  let sel=null,left=S.items.length;
+  const bks=S.buckets.map((name,bi)=>{const list=h("div");const b=h("button",{class:"bucket",onclick:()=>place(bi,b,list)},h("h4",{},name),list);return b});
+  function place(bi,b,list){
+    if(!sel){msg.style.color="#6d5c45";msg.textContent="Välj först en sak ovanför.";return}
+    const it=S.items[+sel.dataset.i];
+    if(it[1]===bi){list.append(h("span",{class:"chip"},"✔ "+it[0]));sel.remove();sel=null;left--;msg.style.color="#1d7049";msg.textContent="Rätt!";if(!left){msg.textContent="Allt sorterat! 🎉";enable()}}
+    else{sel.classList.add("shake");const s=sel;setTimeout(()=>s.classList.remove("shake"),400);msg.style.color="#a33a24";msg.textContent="Fel låda – tänk efter och prova igen."}
+    bks.forEach(x=>x.classList.remove("armed"));
+  }
+  shuffle(S.items.map((x,i)=>i)).forEach(i=>pool.append(h("button",{class:"tile","data-i":i,onclick:e=>{pool.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));sel=e.currentTarget;sel.classList.add("sel");bks.forEach(x=>x.classList.add("armed"));msg.textContent=""}},S.items[i][0])));
+  card.append(pool,h("div",{class:"buckets"},...bks),msg);
+}
+
+function rTell(card,S,enable){
+  card.append(h("p",{class:"lead"},S.text));
+  const boxes=S.prompts.map(p=>{const c=h("input",{type:"checkbox",onchange:check});return h("label",{},c,h("span",{},p))});
+  function check(){if(boxes.every(l=>l.querySelector("input").checked))enable()}
+  card.append(h("div",{class:"tell"},...boxes),h("div",{class:"tip",html:`<b>Varför?</b> När du förklarar för någon annan märker du själv vad du kan – och vad du behöver titta på igen. Det är ett av de bästa sätten att plugga!`}));
+}
+
+/* ---------- test ---------- */
+function rTestStep(card,S,enable,next){
+  const qs=QB[S.set];
+  const isWarm=S.type==="warmup";
+  card.append(h("p",{class:"lead"},isWarm?`${qs.length} snabba frågor om det du lärde dig igår. Hjärnan minns bättre när den får plocka fram saker igen!`:`${qs.length} frågor om det du pluggat idag. Ta det lugnt och läs varje fråga noga.`));
+  const startBtn=h("button",{class:"btn green",onclick:()=>runQuiz(card,qs,S.set,isWarm,()=>{enable();
+      if(!isWarm){card.append(h("div",{class:"btnrow"},h("span"),h("button",{class:"btn",onclick:()=>{stepDone(cur.day,cur.i);home()}},"Klar – till startsidan ›")))}
+      else next.disabled=false;
+  })},isWarm?"Kör uppvärmningen ▶":"Starta testet ▶");
+  card.append(h("div",{class:"btnrow"},h("span"),startBtn));
+}
+
+function openTest(set){
+  stopSpeak();
+  $app.innerHTML="";
+  const card=h("div",{class:"card fade"});
+  $app.append(h("button",{class:"back",onclick:home},"‹ Till startsidan"),h("div",{class:"stephead",style:"margin:10px 0 14px"},h("h2",{},"Stora provträningen"),h("span",{},"20 frågor · båda dagarna")),card);
+  card.append(h("div",{class:"kind"},"⭐ Provträning"),h("p",{class:"lead"},"Det här är som en generalrepetition inför provet. Frågorna kommer från både Dag 1 och Dag 2."),
+   h("div",{class:"btnrow"},h("span"),h("button",{class:"btn green",onclick:()=>runQuiz(card,QB.final,"final",false,()=>card.append(h("div",{class:"btnrow"},h("span"),h("button",{class:"btn",onclick:home},"Till startsidan ›"))))},"Starta ▶")));
+  scrollTop();
+}
+
+function runQuiz(card,questions,set,isWarm,onFinish){
+  // behåll rubrik-raden
+  const kind=card.querySelector(".kind");
+  card.innerHTML="";if(kind)card.append(kind);
+  const area=h("div");card.append(area);
+  let list=shuffle(questions.map((q,i)=>i)),pos=0,wrong=[],firstRound=true,firstScore=0;
+  function ask(){
+    area.innerHTML="";
+    if(pos>=list.length)return result();
+    const Q=questions[list[pos]];
+    const fb=h("div",{class:"fb"}),opts=h("div",{class:"opts"});
+    const nxt=h("button",{class:"btn",style:"visibility:hidden",onclick:()=>{pos++;ask()}},pos<list.length-1?"Nästa fråga ›":"Se resultatet ›");
+    shuffle(Q.a.map((t,i)=>i)).forEach(i=>{
+      const b=h("button",{class:"opt",onclick:()=>{
+        [...opts.children].forEach(x=>{x.disabled=true;if(+x.dataset.i===Q.c)x.classList.add("right")});
+        if(i===Q.c){fb.className="fb ok";fb.textContent="Rätt! ✔"}
+        else{b.classList.add("wrong");fb.className="fb no";fb.textContent="Fel. "+Q.why;wrong.push(list[pos])}
+        nxt.style.visibility="visible";nxt.focus();
+      },"data-i":i},Q.a[i]);
+      opts.append(b);
+    });
+    const sb=speakBtn(()=>Q.q+" "+Q.a.join(". "));
+    area.append(h("div",{class:"qnum"},(firstRound?"Fråga ":"Öva på felen: ")+(pos+1)+" av "+list.length),sb||"",h("p",{class:"qt",style:"font-weight:900;font-size:22px;margin:6px 0 14px"},Q.q),opts,fb,h("div",{class:"btnrow"},h("span"),nxt));
+  }
+  function result(){
+    area.innerHTML="";
+    const total=list.length,score=total-wrong.length;
+    if(firstRound){
+      firstScore=score;
+      if(!isWarm){const k="best_"+set;mem[k]=Math.max(mem[k]||0,score);save()}
+      const pct=score/total,stars=pct===1?3:pct>=.7?2:pct>=.4?1:0;
+      const msg=pct===1?"Fullpott! Du är en riktig runmästare! 🏆":pct>=.7?"Riktigt bra jobbat! ⚔️":pct>=.4?"Bra kämpat! Öva på felen så sitter det.":"Ingen fara – titta på felen och kör igen.";
+      area.append(h("div",{class:"score"},h("div",{class:"big"},`${score}/${total}`),h("div",{class:"stars"},"★".repeat(stars)+"☆".repeat(3-stars)),h("p",{class:"lead"},msg)));
+      if(!isWarm&&set!=="final"&&gameUnlocked())area.append(h("div",{class:"tip",html:`<b>⛵ Spelet är upplåst!</b> Du hittar det på startsidan.`}));
+    }else{
+      area.append(h("div",{class:"score"},h("div",{class:"stars"},"✔"),h("p",{class:"lead"},wrong.length?`Nästan! ${wrong.length} kvar att öva på.`:"Nu kan du alla frågorna! 💪")));
+    }
+    if(wrong.length){
+      const rev=h("div",{class:"review"},...wrong.map(i=>h("div",{},h("b",{},questions[i].q),"Rätt svar: "+questions[i].a[questions[i].c])));
+      area.append(h("h3",{style:"margin-top:16px"},"Det här ska du titta på igen:"),rev,
+        h("div",{class:"btnrow"},h("span"),h("button",{class:"btn blue",onclick:()=>{list=shuffle(wrong);wrong=[];pos=0;firstRound=false;ask()}},"↻ Öva på felen")));
+    }
+    onFinish&&onFinish();onFinish=null;
+  }
+  ask();
+}
+
+/* ---------- provmorgonen ---------- */
+function openMorning(){
+  stopSpeak();
+  $app.innerHTML="";
+  const card=h("div",{class:"card fade"});
+  $app.append(h("button",{class:"back",onclick:home},"‹ Till startsidan"),h("div",{class:"stephead",style:"margin:10px 0 14px"},h("h2",{},"Provmorgonen – torsdag"),h("span",{},"ca 5 min")),card);
+  card.append(h("div",{class:"kind"},"✓ Sista kollen"),h("div",{html:`
+   <p class="lead">Du har redan pluggat. Nu ska du bara <b>väcka minnet</b>.</p>
+   <ul class="facts">
+    <li><b>800–1050 e.Kr.</b> – mest bönder, <b>ätt</b>, <b>långhus</b>, <b>självförsörjande</b>, <b>byteshandel</b>.</li>
+    <li>Husfru = <b>inne</b> (hushållet). Husbonde = <b>ute</b> (plöja, skog).</li>
+    <li><b>Ting</b> = domstol för fria män, leddes av <b>lagman</b> som kunde lagarna utantill.</li>
+    <li><b>Asatro</b> = många gudar i Asgård. <b>Blota</b> = offra.</li>
+    <li><b>Ansgar</b> = missionär, kristendomen. Hövdingar ville ha makt, fattiga ville ha lika värde.</li>
+    <li><b>Birka</b> på <b>Björkö</b> i Mälaren – Sveriges första stad.</li>
+    <li>Svenskar <b>österut</b> (Ryssland, Konstantinopel, Volga). Norrmän och danskar <b>västerut</b> (England, Skottland, Irland, Frankrike).</li>
+    <li>Orsaker <b>B F H P</b>: Bosätta, Frihet, Handel, Plundra.</li>
+    <li>Källor: <b>saker</b> (skelett, vapen, runstenar) och <b>texter</b> (Ibn Fadlan, munkar, Snorres Heimskringla).</li>
+   </ul>
+   <div class="tip"><b>På provet:</b> Läs varje fråga två gånger. Skriv det du kan först. Använd orden du lärt dig – <i>ätt, ting, självförsörjande, byteshandel, missionär</i>. Lycka till! ⚔️</div>`}));
+  const sb=speakBtn(()=>card.innerText);if(sb)card.prepend(sb);
+  card.append(h("div",{class:"btnrow"},h("span"),h("button",{class:"btn blue",onclick:()=>{
+    $app.innerHTML="";const c2=h("div",{class:"card fade"});
+    $app.append(h("button",{class:"back",onclick:home},"‹ Till startsidan"),h("div",{class:"stephead",style:"margin:10px 0 14px"},h("h2",{},"Alla ordkort"),h("span",{},"Dag 1 + Dag 2")),c2);
+    c2.append(h("div",{class:"kind"},"🃏 Ordkort"));
+    rFlash(c2,{cards:DAYS[1].steps.find(s=>s.type==="flash").cards.concat(DAYS[2].steps.find(s=>s.type==="flash").cards)},()=>c2.append(h("div",{class:"btnrow"},h("span"),h("button",{class:"btn",onclick:home},"Till startsidan ›"))));
+    scrollTop();
+  }},"Kör alla ordkort 🃏")));
+  scrollTop();
+}
+
+home();
+</script>
+</body>
+</html>

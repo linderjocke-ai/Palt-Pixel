@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vikingafärden – ett vikingaspel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#070d16;overflow:hidden;font-family:'Nunito',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#box{position:relative;aspect-ratio:480/272;width:min(100vw,calc(100vh*480/272));box-shadow:0 0 60px #000a}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;gap:2%;align-items:center;padding:1.2% 2%;font-weight:900;font-size:clamp(12px,2.4vw,22px);text-shadow:0 2px 0 #0008;pointer-events:none}
+.hud .pill{background:#0008;border-radius:99px;padding:.2em .7em;display:flex;gap:.4em;align-items:center;backdrop-filter:blur(2px)}
+.hud .lvl{margin-left:auto;font-family:'Cinzel',serif}
+.icon{width:1.1em;height:1.1em;image-rendering:pixelated}
+.btnicon{pointer-events:auto;cursor:pointer;border:0;font:inherit;color:#fff}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0d1b2acc,#050a12f0);padding:3%;text-align:center}
+.ov.hide{display:none}
+.panel{max-width:86%;}
+.ov h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,7vw,68px);margin:0;line-height:1;color:#ffd98a;text-shadow:0 4px 0 #7a3b12,0 0 30px #f2b84b66;letter-spacing:1px}
+.ov h2{font-family:'Cinzel',serif;font-size:clamp(18px,4.2vw,40px);margin:0 0 .3em;color:#ffd98a}
+.ov p{font-size:clamp(13px,2.3vw,21px);margin:.4em 0;color:#dbe6f0;line-height:1.4}
+.ov .sub{color:#9fd8ff;font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:clamp(11px,1.8vw,16px)}
+.b{font:inherit;font-weight:900;font-size:clamp(14px,2.6vw,24px);border:0;border-radius:.6em;padding:.55em 1.3em;cursor:pointer;background:#f2b84b;color:#3a2500;box-shadow:0 .2em 0 #b9812a;margin:.3em}
+.b:active{transform:translateY(.15em);box-shadow:0 .05em 0 #b9812a}
+.b.alt{background:#2b4b6b;color:#fff;box-shadow:0 .2em 0 #162b40}
+.b.lock{background:#3a4552;color:#8a97a5;box-shadow:0 .2em 0 #222b35;cursor:not-allowed}
+.levels{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em;margin-top:.6em}
+.rune{background:linear-gradient(#e9dcbc,#cbb88e);color:#2a2118;border-radius:14px;padding:4% 5%;box-shadow:0 0 0 4px #6b5a3e,0 0 40px #3ee8b555;max-width:80%}
+.rune .t{font-family:'Cinzel',serif;font-weight:900;color:#5b2b0e;font-size:clamp(14px,2.6vw,24px);margin-bottom:.3em}
+.rune p{color:#2a2118;font-weight:800;font-size:clamp(14px,2.5vw,23px)}
+.rune .glyph{font-size:clamp(20px,4vw,38px);color:#2f9e6b;letter-spacing:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.5em;margin:.6em 0}
+.opt{font:inherit;font-weight:800;font-size:clamp(12px,2.1vw,19px);padding:.6em;border-radius:.5em;border:3px solid #5a7896;background:#1b3049;color:#fff;cursor:pointer}
+.opt.ok{background:#1f7a52;border-color:#3ee8b5}.opt.no{background:#8a2d1d;border-color:#ff8a6a}
+.stars{font-size:clamp(22px,5vw,46px);color:#ffd98a;letter-spacing:.2em}
+.keys{font-size:clamp(11px,1.8vw,16px);color:#9fb4c8;margin-top:.8em}
+kbd{background:#223a54;border-radius:4px;padding:.05em .4em;border-bottom:2px solid #0d1b2a;color:#fff;font-family:inherit}
+/* touch */
+.touch{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:2%;pointer-events:none}
+.touch.on{display:flex}
+.touch div{display:flex;gap:3vw}
+.tb{pointer-events:auto;width:clamp(54px,12vw,96px);height:clamp(54px,12vw,96px);border-radius:50%;background:#ffffff26;border:2px solid #ffffff55;color:#fff;font-size:clamp(22px,5vw,40px);display:grid;place-items:center;touch-action:none}
+.tb.on{background:#ffffff55}
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#0009;padding:.3em 1em;border-radius:99px;font-weight:900;font-size:clamp(12px,2.2vw,20px);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+a.home{color:#9fb4c8;font-size:clamp(11px,1.8vw,16px)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="box">
+  <canvas id="c" width="480" height="272"></canvas>
+  <div class="hud" id="hud" style="display:none">
+    <div class="pill" id="hearts"></div>
+    <div class="pill"><canvas class="icon" id="goodsIcon" width="12" height="12"></canvas><span id="goods">0</span></div>
+    <div class="pill">ᚱ <span id="runes">0/4</span></div>
+    <div class="pill lvl" id="lvlname"></div>
+    <button class="pill btnicon" id="mute" title="Ljud">🔊</button>
+    <button class="pill btnicon" id="pauseBtn" title="Paus">⏸</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="touch" id="touch"><div><div class="tb" data-k="left">◀</div><div class="tb" data-k="right">▶</div></div><div><div class="tb" data-k="jump">▲</div></div></div>
+  <div class="ov" id="ov"></div>
+</div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   VIKINGAFÄRDEN – plattformsspel inspirerat av texten
+   "Vikingatiden 800–1050 e.Kr."
+   ============================================================ */
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+const VW=480,VH=272,T=16,ROWS=17;
+const $=id=>document.getElementById(id);
+
+/* ---------- lagring ---------- */
+const SKEY="vikingafarden-v1";
+let save={unlocked:1,stars:{}};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.unlocked)save=s}catch(e){}
+function store(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
+
+/* ---------- ljud ---------- */
+let AC=null,muted=false;
+function snd(type){
+  if(muted)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.connect(g);g.connect(AC.destination);
+    const S={jump:[["square",320,620,.12],.08],coin:[["square",880,1320,.09],.06],stomp:[["triangle",300,80,.15],.12],hurt:[["sawtooth",220,60,.3],.1],rune:[["triangle",520,1040,.35],.1],win:[["square",523,1046,.5],.08]}[type];
+    if(!S)return;const [[w,f1,f2,d],v]=S;
+    o.type=w;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.start(t);o.stop(t+d+.02);
+    if(type==="win"){setTimeout(()=>snd("coin"),180);setTimeout(()=>snd("rune"),360)}
+  }catch(e){}
+}
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
+
+/* ============================================================
+   NIVÅER
+   ============================================================ */
+function Builder(cols,theme){
+  const g=[];for(let y=0;y<ROWS;y++)g.push(new Array(cols).fill(0));
+  const L={cols,theme,g,items:[],runes:[],enemies:[],movers:[],deco:[],goal:null,start:{x:2,y:10}};
+  const set=(x,y,v)=>{if(x>=0&&x<cols&&y>=0&&y<ROWS)g[y][x]=v};
+  L.ground=(x0,x1,h)=>{for(let x=x0;x<x1;x++)for(let y=ROWS-h;y<ROWS;y++)set(x,y,1);return L};
+  L.water=(x0,x1,h=2)=>{for(let x=x0;x<x1;x++)for(let y=ROWS-h;y<ROWS;y++)set(x,y,3);return L};
+  L.plat=(x,y,w)=>{for(let i=0;i<w;i++)set(x+i,y,2);return L};
+  L.block=(x,y,w,h)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(x+i,y+j,1);return L};
+  L.item=(x,y)=>{L.items.push({x:x*T+8,y:y*T+8,got:false});return L};
+  L.row=(x,y,n,step=1)=>{for(let i=0;i<n;i++)L.item(x+i*step,y);return L};
+  L.arc=(x,y,n)=>{for(let i=0;i<n;i++){const k=i/(n-1);L.items.push({x:(x+i)*T+8,y:(y-Math.sin(k*Math.PI)*2.2)*T+8,got:false})}return L};
+  L.rune=(x,y,i)=>{L.runes.push({x:x*T,y:y*T,i,read:false});return L};
+  L.enemy=(type,x,y,range)=>{L.enemies.push({type,x:x*T,y:y*T,x0:x*T,x1:(x+range)*T,dir:-1,vx:0,vy:0,dead:0,t:Math.random()*6});return L};
+  L.mover=(x,y,w,dx,dy,dist,speed)=>{L.movers.push({ox:x*T,oy:y*T,x:x*T,y:y*T,w:w*T,dx,dy,dist:dist*T,speed,t:0,vx:0,vy:0});return L};
+  L.decor=(type,x,y)=>{L.deco.push({type,x:x*T,y:y*T});return L};
+  L.end=(x,y)=>{L.goal={x:x*T,y:y*T};return L};
+  return L;
+}
+
+const FACTS={
+ 1:[["Vikingatiden","Vikingatiden var 800–1050 e.Kr. De flesta vikingar var bönder. Hela släkten kallades ätt – och ätten gav trygghet."],
+    ["Gården","Man odlade havre, råg och korn. Boskapsdjuren var kor, grisar, får, getter, höns och gäss."],
+    ["Ullen","Fårens ull blev garn, som vävdes till tyg – till kläder och segel!"],
+    ["Långhuset","Långhuset byggdes av trä, torv och sten. Flera generationer bodde där – det var både hem och arbetsplats."]],
+ 2:[["Järnmalmen","Järnmalm hittade man i myrar, kärr och sjöar. Smeden smidde yxor, svärd, knivar och spjut."],
+    ["Självförsörjande","Man gjorde allt själv på gården. Pengar fanns inte – man hade byteshandel."],
+    ["Tinget","Alla fria män möttes på tinget. Där stiftades lagar och man dömde i bråk. Lagmannen kunde alla lagar utantill."],
+    ["Asatron","Vikingarna trodde på många gudar som bodde i Asgård. Att offra till gudarna kallades att blota."]],
+ 3:[["Birka","Birka räknas som Sveriges första stad. Den låg på ön Björkö i Mälaren."],
+    ["Handelsplatsen","I Birka handlade man med järn, hudar, horn, pälsar och smycken. Köpmän kom från hela Europa."],
+    ["Missionären","Munken Ansgar är den mest kända missionären. Han kom för att sprida kristendomen."],
+    ["Den nya tron","Hövdingarna ville ha kyrkans skrivkunniga rådgivare. De fattiga gillade tanken på allas lika värde."]],
+ 4:[["Österut","Svenska vikingar reste österut till Ryssland. De bytte järnmalm och vapen mot pälsar och trälar."],
+    ["Konstantinopel","Konstantinopel heter idag Istanbul och ligger i Turkiet."],
+    ["Volga","Längs floden Volga kom man till Kaspiska havet. Där fanns kryddor och siden från Indien och Kina."],
+    ["Västerut","Norska och danska vikingar reste västerut: England, Skottland, Irland, Frankrike. Plundringsresor = vikingatåg."]]
+};
+/* Slutförhör: en fråga per runsten (samma ordning som FACTS) */
+const QUIZ={
+ 1:[{q:"Vad kallades hela släkten?",a:["Ätt","Ting","Blot","Asgård"],c:0},
+    {q:"Vilka sädesslag odlade vikingarna?",a:["Havre, råg och korn","Ris och majs","Potatis och morötter","Bara vete"],c:0},
+    {q:"Vad blev fårens ull till?",a:["Garn och tyg till kläder och segel","Mynt att handla med","Smycken","Mat till grisarna"],c:0},
+    {q:"Vad var långhuset byggt av?",a:["Trä, torv och sten","Tegel och glas","Is och snö","Betong"],c:0}],
+ 2:[{q:"Var hittade man järnmalm?",a:["I myrar, kärr och sjöar","Uppe i träden","I Konstantinopel","Under långhuset"],c:0},
+    {q:"Hur handlade vikingarna, när det inte fanns pengar?",a:["De bytte varor – byteshandel","De betalade med kort","De fick allt av kungen","De handlade aldrig"],c:0},
+    {q:"Vem kunde alla lagar utantill?",a:["Lagmannen","Smeden","Husfrun","Missionären"],c:0},
+    {q:"Vad betyder att blota?",a:["Att offra till gudarna","Att segla iväg","Att smida ett svärd","Att döma på tinget"],c:0}],
+ 3:[{q:"Var låg Birka?",a:["På Björkö i Mälaren","På Island","I England","Vid Volga"],c:0},
+    {q:"Vad handlade man med i Birka?",a:["Järn, hudar, horn, pälsar och smycken","Bilar och cyklar","Kaffe och te","Bara fisk"],c:0},
+    {q:"Vem är den mest kända missionären?",a:["Munken Ansgar","Snorre Sturlasson","Ibn Fadlan","Lagmannen"],c:0},
+    {q:"Varför gillade de fattiga den nya tron?",a:["Den talade om allas lika värde","De fick pengar av kyrkan","De blev hövdingar","De slapp arbeta"],c:0}],
+ 4:[{q:"Vad bytte svenska vikingar till sig i Ryssland?",a:["Pälsar och trälar","Vete och tyger","Guld och silver","Hästar"],c:0},
+    {q:"Vad heter Konstantinopel idag?",a:["Istanbul","Moskva","Aten","Kiev"],c:0},
+    {q:"Vilken flod följde vikingarna till Kaspiska havet?",a:["Volga","Nilen","Themsen","Torne älv"],c:0},
+    {q:"Vart reste norska och danska vikingar?",a:["Västerut – England, Skottland, Irland, Frankrike","Österut – Ryssland","Till Kina","Till Indien"],c:0}]
+};
+const LEVELS={
+ 1:{name:"Gården",sub:"Nivå 1",goods:"ullnystan",intro:"Samla ull på gården – den ska bli garn, tyg, kläder och segel. Akta dig för de arga gässen!",
+   build(){const L=Builder(170,"farm");
+    L.ground(0,28,3).decor("house",3,14).row(7,12,5).rune(13,13,0).enemy("goose",19,13,7)
+     .ground(28,40,4).plat(31,10,4).row(31,9,4).decor("tree",36,13)
+     .ground(43,60,3).arc(39,11,5).block(48,13,2,1).enemy("goose",51,13,7).rune(57,13,1)
+     .ground(60,64,5).ground(64,70,7).row(64,8,6)
+     .plat(71,9,3).ground(75,96,4).item(72,8).item(73,8).decor("house",80,13).enemy("goose",84,12,8).plat(88,9,4).row(88,8,4).rune(93,12,2)
+     .water(96,100,2).plat(97,12,2).ground(100,122,3).decor("tree",103,14).enemy("goose",106,13,6).block(112,12,2,2).row(111,10,4).enemy("goose",115,13,6)
+     .ground(122,126,5).ground(126,130,7).plat(131,8,3).row(131,7,3).ground(135,150,4).rune(138,12,3).enemy("goose",142,12,6)
+     .ground(150,170,3).decor("house",158,14).end(164,14);
+    L.start={x:2,y:13};return L}},
+ 2:{name:"Myren",sub:"Nivå 2",goods:"järnmalm",intro:"I myren finns järnmalm till smeden. Gå inte i myrvattnet – och se upp för vargarna!",
+   build(){const L=Builder(180,"bog");
+    L.ground(0,20,3).decor("pine",4,14).row(6,12,5).rune(14,13,0).enemy("wolf",16,13,4)
+     .water(20,30,2).mover(21,12,3,1,0,4,.02).row(22,10,6).ground(30,44,4).enemy("wolf",34,12,8).decor("pine",40,13)
+     .ground(44,47,6).water(47,55,2).plat(47,10,3).plat(51,9,3).item(48,9).item(52,8).ground(55,70,4).rune(58,12,1).decor("forge",63,13).enemy("wolf",65,12,4)
+     .water(70,84,2).mover(71,11,3,1,0,8,.016).row(72,9,4).row(78,9,4).ground(84,100,3).enemy("wolf",88,13,9).decor("pine",95,14)
+     .ground(100,104,5).plat(105,9,3).row(105,8,3).ground(109,125,5).rune(111,11,2).decor("thing",116,11).enemy("wolf",120,11,4)
+     .water(125,136,2).mover(126,10,3,0,1,3,.03).mover(131,11,3,0,1,3,.03).item(127,8).item(132,9).ground(136,150,4).rune(138,12,3).enemy("wolf",141,12,8)
+     .ground(150,160,3).row(151,12,8).water(160,164,2).plat(160,11,4).ground(164,180,3).decor("pine",168,14).end(173,14);
+    L.start={x:2,y:13};return L}},
+ 3:{name:"Birka",sub:"Nivå 3",goods:"pälsar",intro:"Välkommen till Birka – Sveriges första stad! Hoppa mellan bryggor och båtar och samla pälsar att handla med.",
+   build(){const L=Builder(185,"birka");
+    L.ground(0,22,3).decor("tent",5,14).row(8,12,4).rune(14,13,0).enemy("pig",17,13,4)
+     .water(22,40,3).plat(22,12,3).mover(26,12,3,1,0,6,.018).plat(36,12,4).row(27,10,5).ground(40,58,4).decor("tent",44,13).enemy("raven",48,8,8).rune(53,12,1).enemy("pig",55,12,2)
+     .ground(58,62,6).plat(63,8,3).row(63,7,3).ground(67,80,4).decor("church",70,13).rune(74,12,2).enemy("pig",76,12,3)
+     .water(80,100,3).mover(81,12,3,1,0,6,.02).mover(91,11,3,0,1,3,.025).row(84,10,4).item(92,8).plat(96,12,4)
+     .ground(100,120,3).decor("tent",104,14).enemy("raven",108,9,10).enemy("pig",112,13,6).block(116,12,2,2).row(115,10,4)
+     .ground(120,126,5).water(126,140,3).mover(127,10,3,1,0,8,.02).row(129,8,5).ground(140,160,4).rune(144,12,3).enemy("raven",150,8,8).enemy("pig",152,12,5)
+     .ground(160,185,3).decor("ship",168,14).end(178,14);
+    L.start={x:2,y:13};return L}},
+ 4:{name:"Österleden",sub:"Nivå 4 – sista!",goods:"kryddor & siden",intro:"Res österut längs floden Volga! Hoppa mellan långskeppen. Målet: Konstantinopel och dess lyxvaror – kryddor och siden.",
+   build(){const L=Builder(200,"volga");
+    L.ground(0,18,3).row(6,12,4).rune(11,13,0).enemy("wolf",13,13,4)
+     .water(18,40,2).mover(19,12,4,1,0,7,.016).row(22,10,5).plat(31,12,3).mover(34,11,3,1,0,3,.03).ground(40,52,4).enemy("raven",43,8,8).rune(48,12,1)
+     .water(52,74,2).mover(53,12,3,1,0,6,.022).mover(62,10,3,0,1,3,.03).item(63,8).mover(67,12,3,1,0,4,.026).row(56,10,4).ground(74,90,3).enemy("wolf",78,13,9).decor("pine",86,14)
+     .ground(90,94,5).plat(95,9,3).row(95,8,3).ground(99,110,5).rune(102,11,2).enemy("raven",104,7,6)
+     .water(110,134,2).mover(111,12,4,1,0,8,.016).mover(124,12,3,1,0,6,.02).row(113,10,5).row(126,10,4).ground(134,150,4).enemy("wolf",137,12,9).rune(146,12,3)
+     .water(150,160,2).plat(150,12,3).plat(153,11,3).plat(157,12,3).item(154,10).ground(160,200,3).row(165,12,6).decor("city",182,14).end(188,14);
+    L.start={x:2,y:13};return L}}
+};
+
+/* ============================================================
+   GRAFIK – pixelsprites ritade med kod
+   ============================================================ */
+function mk(w,h,f){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");f(x);return c}
+const px=(x,c,X,Y,w=1,h=1)=>{x.fillStyle=c;x.fillRect(X,Y,w,h)};
+
+const THEMES={
+ farm:{sky:["#7fc8f0","#cde9f7"],top:"#5cb85c",top2:"#3e9a48",dirt:"#7a5230",dirt2:"#5e3d22",water:"#3a8fd0",plank:"#a5713f",far:"#7fa6b8",mid:"#5f8f5a",near:"#3f6f3d",sun:"#fff6c2"},
+ bog:{sky:["#2c1f4a","#e47a52"],top:"#557a3a",top2:"#3b5a2a",dirt:"#4a3a2c",dirt2:"#362a20",water:"#3f7a4e",plank:"#7a5a36",far:"#3a2d55",mid:"#2a2540",near:"#16152a",sun:"#ffb36b"},
+ birka:{sky:["#89b9e6","#f6d9b8"],top:"#69ad5a",top2:"#4d8d45",dirt:"#7a5a3a",dirt2:"#5d432a",water:"#2f74b0",plank:"#9a6a3c",far:"#8aa8c6",mid:"#6b8fa8",near:"#3f6a54",sun:"#fff1c9"},
+ volga:{sky:["#050b1c","#1b2f55"],top:"#c9b27a",top2:"#a58f5a",dirt:"#6b5536",dirt2:"#4f3e27",water:"#1f4f80",plank:"#8a5a2e",far:"#16264a",mid:"#101c38",near:"#0a1428",sun:"#f3efd2"}
+};
+let TILES={};
+function buildTiles(th){
+  const P=THEMES[th];
+  const noise=(x,s)=>{for(let i=0;i<22;i++)px(x,s,(Math.random()*16)|0,(Math.random()*16)|0,1+(Math.random()*2|0),1)};
+  TILES.top=mk(16,16,x=>{px(x,P.dirt,0,0,16,16);noise(x,P.dirt2);px(x,P.top,0,0,16,5);px(x,P.top2,0,4,16,2);
+    for(let i=0;i<16;i+=2)px(x,P.top2,i,5+(i*7%3),1,2);for(let i=1;i<16;i+=3)px(x,"#ffffff30",i,0,1,1);
+    if(th==="volga"){px(x,"#e3cf98",0,0,16,1)}});
+  TILES.fill=mk(16,16,x=>{px(x,P.dirt,0,0,16,16);noise(x,P.dirt2);if(Math.random()<.5)px(x,"#00000022",3,9,4,3)});
+  TILES.stone=mk(16,16,x=>{px(x,"#7d7f86",0,0,16,16);px(x,"#9a9ca4",1,1,7,6);px(x,"#9a9ca4",9,9,6,6);px(x,"#5c5e66",0,7,16,1);px(x,"#5c5e66",8,0,1,7)});
+  TILES.plank=mk(16,16,x=>{px(x,P.plank,0,0,16,5);px(x,"#00000040",0,4,16,1);px(x,"#ffffff30",0,0,16,1);px(x,"#00000055",4,0,1,4);px(x,"#00000055",12,0,1,4);px(x,P.plank,2,5,2,6);px(x,P.plank,12,5,2,6)});
+}
+/* sprite: viking (ingen horn på hjälmen – vikingarna hade inga hornhjälmar!) */
+function drawViking(x,X,Y,f,frame,air){
+  const s=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(f?X+11-a-w+1:X+a,Y+b,w,h)};
+  // sköld på ryggen
+  s("#c23b2b",-1,5,3,6);s("#f2d16b",-1,7,3,2);
+  // ben
+  const l=air?2:[0,1,0,-1][frame%4];
+  s("#4a3320",3,13+0,2,3);s("#4a3320",7,13,2,3);
+  if(!air){s("#4a3320",3+l,14,2,2);s("#4a3320",7-l,14,2,2)}
+  s("#2a1d12",2+(air?0:l),15,3,1);s("#2a1d12",6-(air?0:l),15,3,1);
+  // tunika
+  s("#2f6db5",2,7,8,6);s("#24568f",2,11,8,2);s("#7a4b22",2,10,8,1);s("#f2b84b",5,10,2,1);
+  // arm
+  s("#2f6db5",8,8,2,3);s("#f0c49a",9,10,2,2);
+  // huvud
+  s("#f0c49a",3,3,6,4);s("#d98b3a",3,6,6,2);s("#d98b3a",4,8,4,1);s("#222",7,4,1,1);
+  // hjälm (rund med nässkydd)
+  s("#9aa3ad",2,0,8,3);s("#c9d1d9",3,0,4,1);s("#6d7680",2,3,8,1);s("#6d7680",7,3,1,2);
+  // flätor
+  s("#d98b3a",2,4,1,3);
+}
+function drawEnemy(x,e,t){
+  const X=Math.round(e.x),Y=Math.round(e.y),f=e.dir>0;
+  const s=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(f?X+e.w-a-w:X+a,Y+b,w,h)};
+  if(e.type==="goose"){const b=(t*.2|0)%2;
+    s("#f4f4f0",3,5,9,5);s("#d8d8d0",4,8,7,2);s("#f4f4f0",1,1,3,6);s("#f4f4f0",0,0,3,3);s("#f08a24",-2,1,2,1);s("#111",1,1,1,1);
+    s("#f08a24",5,10,1,2+b);s("#f08a24",9,10,1,3-b);s("#e6e6dd",8,4,4,2)}
+  else if(e.type==="wolf"){const b=(t*.25|0)%2;
+    s("#6e7580",3,5,11,5);s("#8a929c",4,9,9,1);s("#6e7580",0,3,5,5);s("#6e7580",-2,5,3,2);s("#111",-2,5,1,1);s("#6e7580",1,1,1,2);s("#6e7580",3,1,1,2);s("#ffde59",1,4,1,1);
+    s("#5a6069",13,4,3,2);s("#5a6069",4,10,2,3-b);s("#5a6069",11,10,2,2+b);s("#5a6069",7,10,2,2+b)}
+  else if(e.type==="pig"){const b=(t*.25|0)%2;
+    s("#f2a3a8",1,3,12,7);s("#e48a92",1,8,12,2);s("#f7c0c4",0,5,2,3);s("#c96a74",-1,6,1,1);s("#111",3,4,1,1);s("#e48a92",4,1,2,2);
+    s("#c96a74",3,10,2,2+b);s("#c96a74",9,10,2,3-b)}
+  else if(e.type==="raven"){const w=(t*.3|0)%2;
+    s("#1b1b24",3,4,8,4);s("#1b1b24",0,3,4,3);s("#e0b030",-2,4,2,1);s("#fff",1,3,1,1);s("#1b1b24",10,5,3,2);
+    if(w){s("#2a2a38",4,0,6,4)}else{s("#2a2a38",4,8,6,3)}}
+}
+function drawGoodsIcon(x,lvl,X,Y,t){
+  const s=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(X+a,Y+b,w,h)};
+  if(lvl===1){s("#f6f0e0",2,2,8,8);s("#fff",3,3,3,2);s("#cfc5ad",3,6,6,1);s("#cfc5ad",4,8,5,1);s("#cfc5ad",8,3,1,5)}
+  else if(lvl===2){s("#8a4b2c",2,3,8,7);s("#b0603a",3,3,4,3);s("#5e2f1a",6,7,3,2);s("#e08a50",4,4,1,1);s("#c0c4cc",7,5,1,1)}
+  else if(lvl===3){s("#8b5a2b",1,3,10,6);s("#a8743e",3,2,6,8);s("#6e4520",1,2,2,2);s("#6e4520",9,2,2,2);s("#6e4520",1,8,2,2);s("#6e4520",9,8,2,2);s("#c9965a",5,4,2,4)}
+  else{if(((t||0)/30|0)%2){s("#8b3fd1",1,3,10,6);s("#b56ef0",1,3,10,2);s("#f2b84b",1,7,10,1)}else{s("#c96a2b",2,4,8,7);s("#e8a050",3,4,6,2);s("#8a3f1a",4,2,4,2);s("#ffd98a",5,1,2,1)}}
+}
+
+/* ---------- bakgrund ---------- */
+let BG={};
+function buildBG(th,cols){
+  const P=THEMES[th],W=VW;
+  BG.far=mk(W*2,VH,x=>{
+    // berg / horisont
+    x.fillStyle=P.far;x.beginPath();x.moveTo(0,VH);
+    for(let i=0;i<=W*2;i+=8){const y=110+Math.sin(i*.012)*24+Math.sin(i*.037)*10+(th==="birka"||th==="volga"?30:0);x.lineTo(i,y)}
+    x.lineTo(W*2,VH);x.fill();
+    if(th==="farm"||th==="birka"){x.fillStyle="#ffffff55";for(let i=0;i<W*2;i+=90){x.fillRect(i+20,118+Math.sin(i)*8,10,3)}}
+  });
+  BG.mid=mk(W*2,VH,x=>{
+    x.fillStyle=P.mid;
+    if(th==="bog"||th==="volga"){ // granar
+      for(let i=0;i<W*2;i+=14){const h=40+((i*7919)%37);const b=VH-50;x.beginPath();x.moveTo(i,b);x.lineTo(i+8,b-h);x.lineTo(i+16,b);x.fill();x.fillRect(i+7,b,2,50)}
+      x.fillRect(0,VH-50,W*2,50);
+    }else if(th==="farm"){ // kullar och åkrar
+      x.beginPath();x.moveTo(0,VH);for(let i=0;i<=W*2;i+=8)x.lineTo(i,170+Math.sin(i*.02)*14);x.lineTo(W*2,VH);x.fill();
+      for(let i=40;i<W*2;i+=170){x.fillStyle="#c9a54a";x.fillRect(i,176,60,5);x.fillStyle="#b08a36";x.fillRect(i,181,60,3);
+        x.fillStyle="#4a3a2a";x.fillRect(i+90,160,34,14);x.fillStyle="#5f8a3a";x.beginPath();x.moveTo(i+86,162);x.lineTo(i+107,148);x.lineTo(i+128,162);x.fill();x.fillStyle=P.mid}
+    }else{ // birka: vatten med segel
+      x.fillStyle="#3d7fb8";x.fillRect(0,175,W*2,VH-175);x.fillStyle="#ffffff30";for(let i=0;i<W*2;i+=23)x.fillRect(i,180+(i*13%40),12,1);
+      for(let i=30;i<W*2;i+=150){x.fillStyle="#5a3a1e";x.fillRect(i,172,40,5);x.fillRect(i+18,140,2,32);x.fillStyle=i%300<150?"#c23b2b":"#f2e4c0";x.fillRect(i+8,142,22,18);x.fillStyle="#f2e4c0";x.fillRect(i+8,148,22,3)}
+      x.fillStyle=P.near;x.beginPath();x.moveTo(0,VH);for(let i=0;i<=W*2;i+=8)x.lineTo(i,205+Math.sin(i*.03)*6);x.lineTo(W*2,VH);x.fill();
+    }
+  });
+}
+function drawSky(t,camX){
+  const P=THEMES[LV.theme],g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,P.sky[0]);g.addColorStop(1,P.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  if(LV.theme==="volga"||LV.theme==="bog"){ // stjärnor
+    ctx.fillStyle="#ffffff";for(let i=0;i<70;i++){const sx=((i*137.5-camX*.03)%VW+VW)%VW,sy=(i*53)%140;ctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.02+i));ctx.fillRect(sx|0,sy,1,1)}ctx.globalAlpha=1}
+  if(LV.theme==="volga"){ // norrsken
+    for(let k=0;k<3;k++){ctx.beginPath();for(let i=0;i<=VW;i+=6){const y=50+k*14+Math.sin(i*.015+t*.01+k)*18+Math.sin(i*.04-t*.02)*6;i?ctx.lineTo(i,y):ctx.moveTo(i,y)}
+      ctx.strokeStyle=k===1?"rgba(123,108,255,.35)":"rgba(62,232,181,.35)";ctx.lineWidth=10+k*4;ctx.stroke()}}
+  // sol / måne
+  const sx=360-camX*.02,sy=LV.theme==="bog"?150:50;ctx.fillStyle=P.sun;ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(sx,sy,30,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(sx,sy,LV.theme==="volga"?12:18,0,7);ctx.fill();
+  if(LV.theme==="volga"){ctx.fillStyle="#d9d4b8";ctx.fillRect(sx-5,sy-3,4,3);ctx.fillRect(sx+3,sy+3,3,3)}
+  // moln
+  if(LV.theme!=="volga"){ctx.fillStyle=LV.theme==="bog"?"#ffffff22":"#ffffffcc";for(let i=0;i<6;i++){const cx=((i*170-camX*.08-t*.05)%(VW+200)+VW+200)%(VW+200)-100,cy=30+(i*37)%60;
+    ctx.fillRect(cx,cy,40,8);ctx.fillRect(cx+8,cy-5,22,6);ctx.fillRect(cx-6,cy+3,52,4)}}
+  // parallax
+  const far=BG.far,mid=BG.mid,fx=-(camX*.15)%(far.width/2),mx=-(camX*.35)%(mid.width/2);
+  ctx.drawImage(far,fx|0,0);ctx.drawImage(far,(fx+far.width/2)|0,0);
+  ctx.drawImage(mid,mx|0,0);ctx.drawImage(mid,(mx+mid.width/2)|0,0);
+  // Konstantinopel i fjärran på sista nivån
+  if(LV.theme==="volga"){const cxp=LV.cols*T*.4-camX*.4+40;if(cxp<VW+100&&cxp>-200)drawCity(ctx,cxp,190,.7,"#2b3d66","#4a5f8f")}
+}
+function drawCity(x,X,Y,s,c1,c2){
+  x.save();x.translate(X,Y);x.scale(s,s);x.fillStyle=c1;
+  x.fillRect(0,-30,160,30);
+  const dome=(dx,w,h)=>{x.fillStyle=c2;x.beginPath();x.ellipse(dx,-30-h*.1,w,h,0,Math.PI,0);x.fill();x.fillStyle="#f2b84b";x.fillRect(dx-1,-30-h-8,2,8)};
+  dome(80,34,30);dome(30,16,16);dome(130,16,16);
+  x.fillStyle=c1;x.fillRect(4,-80,6,50);x.fillRect(150,-80,6,50);x.fillStyle="#f2b84b";x.fillRect(5,-86,4,6);x.fillRect(151,-86,4,6);
+  x.restore();
+}
+function drawDeco(d,t){
+  const X=Math.round(d.x-cam.x),Y=Math.round(d.y-cam.y);
+  if(X<-140||X>VW+140)return;
+  const P=THEMES[LV.theme];
+  if(d.type==="house"){ // långhus med torvtak
+    ctx.fillStyle="#6b4a2c";ctx.fillRect(X,Y-26,70,26);ctx.fillStyle="#57391f";for(let i=0;i<70;i+=6)ctx.fillRect(X+i,Y-26,1,26);
+    ctx.fillStyle="#4f8a3a";ctx.beginPath();ctx.moveTo(X-6,Y-24);ctx.quadraticCurveTo(X+35,Y-52,X+76,Y-24);ctx.fill();
+    ctx.fillStyle="#3c6e2c";ctx.fillRect(X-6,Y-26,82,3);ctx.fillStyle="#2a1a0e";ctx.fillRect(X+30,Y-16,10,16);
+    ctx.fillStyle="#c9a24a";ctx.fillRect(X+33,Y-46,2,8);if((t/12|0)%3)ctx.fillStyle="#ffffff55",ctx.fillRect(X+34+Math.sin(t*.05)*2,Y-56-(t%40)/4,3,3)}
+  else if(d.type==="tree"){ctx.fillStyle="#5a3a1e";ctx.fillRect(X+6,Y-20,4,20);ctx.fillStyle="#3e8a42";ctx.fillRect(X-4,Y-40,24,22);ctx.fillStyle="#57a55a";ctx.fillRect(X,Y-44,14,10)}
+  else if(d.type==="pine"){ctx.fillStyle="#3a2a1c";ctx.fillRect(X+7,Y-12,3,12);ctx.fillStyle="#22402c";for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(X-6+i*2,Y-10-i*10);ctx.lineTo(X+8,Y-30-i*10);ctx.lineTo(X+22-i*2,Y-10-i*10);ctx.fill()}}
+  else if(d.type==="forge"){ctx.fillStyle="#555b63";ctx.fillRect(X,Y-18,30,18);ctx.fillStyle="#333";ctx.fillRect(X+8,Y-10,12,10);ctx.fillStyle=(t/6|0)%2?"#ff8a2a":"#ffc04a";ctx.fillRect(X+10,Y-8,8,6);
+    ctx.fillStyle="#2a2a30";ctx.fillRect(X+34,Y-8,12,3);ctx.fillRect(X+38,Y-5,4,5);ctx.fillStyle="#ffffff";ctx.globalAlpha=.5;ctx.fillRect(X+12+Math.sin(t*.1)*3,Y-24-(t%30)/3,2,2);ctx.globalAlpha=1}
+  else if(d.type==="thing"){ // tingsplats: stenring
+    ctx.fillStyle="#8a8d95";for(let i=0;i<5;i++){ctx.fillRect(X+i*14,Y-10-(i%2)*3,8,10+(i%2)*3)}ctx.fillStyle="#c9d1d9";ctx.fillRect(X+28,Y-22,8,22);ctx.fillStyle="#2f9e6b";ctx.fillRect(X+30,Y-18,4,1);ctx.fillRect(X+30,Y-14,4,1)}
+  else if(d.type==="tent"){ctx.fillStyle="#7a4b22";ctx.fillRect(X,Y-22,2,22);ctx.fillRect(X+38,Y-22,2,22);ctx.fillStyle="#c23b2b";ctx.beginPath();ctx.moveTo(X-4,Y-20);ctx.lineTo(X+20,Y-34);ctx.lineTo(X+44,Y-20);ctx.fill();
+    ctx.fillStyle="#f2e4c0";for(let i=0;i<48;i+=8)ctx.fillRect(X-4+i,Y-20,4,4);ctx.fillStyle="#8b5a2b";ctx.fillRect(X+4,Y-8,32,8);ctx.fillStyle="#f2b84b";ctx.fillRect(X+8,Y-11,5,3);ctx.fillStyle="#c9965a";ctx.fillRect(X+18,Y-12,8,4)}
+  else if(d.type==="church"){ctx.fillStyle="#8a6a44";ctx.fillRect(X,Y-28,40,28);ctx.fillStyle="#5a3a1e";ctx.beginPath();ctx.moveTo(X-4,Y-28);ctx.lineTo(X+20,Y-46);ctx.lineTo(X+44,Y-28);ctx.fill();ctx.fillStyle="#f2e4c0";ctx.fillRect(X+19,Y-60,2,14);ctx.fillRect(X+15,Y-56,10,2);ctx.fillStyle="#2a1a0e";ctx.fillRect(X+16,Y-14,8,14)}
+  else if(d.type==="ship"){drawShip(ctx,X,Y-6,1.2,"#c23b2b",t)}
+  else if(d.type==="city"){drawCity(ctx,X-40,Y,1,"#c9b27a","#f2b84b")}
+}
+function drawShip(x,X,Y,s,sail,t){
+  x.save();x.translate(X,Y+Math.sin(t*.05)*1.5);x.scale(s,s);
+  x.fillStyle="#6b3f1c";x.beginPath();x.moveTo(-2,-8);x.lineTo(62,-8);x.lineTo(54,0);x.lineTo(6,0);x.fill();
+  x.fillStyle="#8a5a2e";x.fillRect(0,-8,60,2);x.fillStyle="#6b3f1c";x.fillRect(-4,-16,3,8);x.fillRect(61,-16,3,8);x.fillRect(-6,-18,4,3);x.fillRect(62,-18,4,3);
+  x.fillStyle="#e9dcbc";x.fillRect(29,-40,2,32);x.fillStyle=sail;x.fillRect(18,-38,24,20);x.fillStyle="#f2e4c0";for(let i=0;i<24;i+=8)x.fillRect(18+i,-38,4,20);
+  for(let i=0;i<5;i++){x.fillStyle=["#f2b84b","#c23b2b","#2f6db5"][i%3];x.beginPath();x.arc(8+i*11,-8,3,0,7);x.fill()}
+  x.restore();
+}
+
+/* ============================================================
+   SPELMOTORN
+   ============================================================ */
+let LV=null,lvlNum=1,P=null,cam={x:0,y:0},tick=0,state="title",goodsGot=0,goodsTotal=0,runesRead=0,hearts=3,check=null,particles=[],shake=0,levelTime=0;
+const keys={left:false,right:false,jump:false};
+let jumpPressed=false,paused=false;
+
+function loadLevel(n){
+  lvlNum=n;LV=LEVELS[n].build();
+  buildTiles(LV.theme);buildBG(LV.theme,LV.cols);
+  goodsGot=0;goodsTotal=LV.items.length;runesRead=0;hearts=3;particles=[];levelTime=0;
+  LV.enemies.forEach(e=>{e.w=e.type==="wolf"?16:e.type==="pig"?13:e.type==="raven"?13:13;e.h=e.type==="raven"?10:12;e.y=e.y-e.h+T;e.by=e.y});
+  check={x:LV.start.x*T,y:LV.start.y*T-14};
+  spawn();
+  $("lvlname").textContent=LEVELS[n].name;
+  const gi=$("goodsIcon").getContext("2d");gi.clearRect(0,0,12,12);drawGoodsIcon(gi,n,0,0,0);
+  hud();
+}
+function spawn(){P={x:check.x,y:check.y,w:10,h:14,vx:0,vy:0,ground:false,coy:0,buf:0,face:1,frame:0,inv:60,mover:null};cam.x=Math.max(0,P.x-VW/3)}
+function hud(){
+  const hh=Math.max(0,Math.min(3,hearts));$("hearts").innerHTML="❤️".repeat(hh)+"🖤".repeat(3-hh);
+  $("goods").textContent=goodsGot+"/"+goodsTotal;$("runes").textContent=runesRead+"/"+LV.runes.length;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1600)}
+
+const tileAt=(px_,py_)=>{const cx=Math.floor(px_/T),cy=Math.floor(py_/T);if(cx<0)return 1;if(cx>=LV.cols)return 1;if(cy<0||cy>=ROWS)return 0;return LV.g[cy][cx]};
+const solid=(x,y)=>tileAt(x,y)===1;
+
+function hurt(fell){
+  if(P.inv>0&&!fell)return;
+  hearts--;snd("hurt");shake=10;hud();
+  for(let i=0;i<14;i++)particles.push({x:P.x+5,y:P.y+7,vx:(Math.random()-.5)*4,vy:-Math.random()*3,l:30,c:"#ff6a5a"});
+  if(hearts<=0){state="dead";showDead();return}
+  if(fell){spawn()}else{P.inv=80;P.vy=-4;P.vx=-P.face*2.5}
+}
+
+function update(){
+  tick++;levelTime++;
+  // rörliga plattformar
+  for(const m of LV.movers){
+    m.t+=m.speed;const k=.5-.5*Math.cos(m.t*Math.PI);
+    const nx=m.ox+m.dx*m.dist*k,ny=m.oy+m.dy*m.dist*k;m.vx=nx-m.x;m.vy=ny-m.y;m.x=nx;m.y=ny;
+  }
+  // spelaren
+  const acc=P.ground?.55:.4,max=2.3;
+  if(keys.left&&!keys.right){P.vx=Math.max(P.vx-acc,-max);P.face=-1}
+  else if(keys.right&&!keys.left){P.vx=Math.min(P.vx+acc,max);P.face=1}
+  else{P.vx*=P.ground?.72:.92;if(Math.abs(P.vx)<.05)P.vx=0}
+  if(jumpPressed){P.buf=8;jumpPressed=false}
+  if(P.buf>0)P.buf--;
+  if(P.ground)P.coy=7;else if(P.coy>0)P.coy--;
+  if(P.buf>0&&P.coy>0){P.vy=-6.9;P.buf=0;P.coy=0;P.ground=false;P.mover=null;snd("jump");
+    for(let i=0;i<5;i++)particles.push({x:P.x+5,y:P.y+14,vx:(Math.random()-.5)*2,vy:-Math.random(),l:18,c:"#ffffffaa"})}
+  if(!keys.jump&&P.vy<-2.2)P.vy*=.6;
+  P.vy=Math.min(P.vy+.38,7.5);
+  if(P.mover){P.x+=P.mover.vx;P.y=P.mover.y-P.h}
+  // X
+  P.x+=P.vx;
+  if(P.vx>0){if(solid(P.x+P.w,P.y+1)||solid(P.x+P.w,P.y+P.h-1)||solid(P.x+P.w,P.y+P.h/2)){P.x=Math.floor((P.x+P.w)/T)*T-P.w-.01;P.vx=0}}
+  else if(P.vx<0){if(solid(P.x,P.y+1)||solid(P.x,P.y+P.h-1)||solid(P.x,P.y+P.h/2)){P.x=Math.floor(P.x/T)*T+T+.01;P.vx=0}}
+  // Y
+  const prevB=P.y+P.h;P.y+=P.vy;P.ground=false;
+  if(P.vy>=0){
+    const b=P.y+P.h,l=P.x+1,r=P.x+P.w-1;
+    const land=(ty)=>{P.y=ty-P.h;P.vy=0;P.ground=true};
+    const tl=tileAt(l,b),tr=tileAt(r,b),top=Math.floor(b/T)*T;
+    if(tl===1||tr===1)land(top);
+    else if((tl===2||tr===2)&&prevB<=top+.5)land(top);
+    P.mover=null;
+    for(const m of LV.movers){
+      if(P.x+P.w>m.x+1&&P.x<m.x+m.w-1&&prevB<=m.y-m.vy+1.5&&P.y+P.h>=m.y-1&&P.vy>=0){land(m.y);P.mover=m}
+    }
+  }else{
+    if(solid(P.x+1,P.y)||solid(P.x+P.w-1,P.y)){P.y=Math.floor(P.y/T)*T+T;P.vy=0}
+  }
+  if(P.x<0)P.x=0;
+  if(P.x>LV.cols*T-P.w)P.x=LV.cols*T-P.w;
+  if(P.ground&&Math.abs(P.vx)>.3)P.frame=(tick/6|0);
+  if(P.inv>0)P.inv--;
+  // vatten / fall
+  if(tileAt(P.x+P.w/2,P.y+P.h-3)===3){for(let i=0;i<12;i++)particles.push({x:P.x+5,y:P.y+12,vx:(Math.random()-.5)*3,vy:-Math.random()*3,l:26,c:THEMES[LV.theme].water});hurt(true);return}
+  if(P.y>ROWS*T+20){hurt(true);return}
+  // föremål
+  for(const it of LV.items){if(!it.got&&Math.abs(it.x-(P.x+5))<10&&Math.abs(it.y-(P.y+7))<12){it.got=true;goodsGot++;snd("coin");hud();
+    for(let i=0;i<6;i++)particles.push({x:it.x,y:it.y,vx:(Math.random()-.5)*2.5,vy:-Math.random()*2.5,l:20,c:"#ffd98a"})}}
+  // runstenar
+  for(const r of LV.runes){if(!r.read&&P.x+P.w>r.x&&P.x<r.x+16&&P.y+P.h>r.y-6&&P.y<r.y+16){r.read=true;runesRead++;hud();snd("rune");check={x:r.x+3,y:r.y-14+16-0};showRune(r)}}
+  // fiender
+  for(const e of LV.enemies){
+    if(e.dead){e.dead++;continue}
+    e.t+=1;
+    if(e.type==="raven"){e.x+=e.dir*.9;e.y=e.by+Math.sin(e.t*.05)*14;if(e.x<e.x0){e.x=e.x0;e.dir=1}if(e.x>e.x1){e.x=e.x1;e.dir=-1}}
+    else{
+      const sp=e.type==="wolf"?1.1:e.type==="pig"?.7:.6;e.x+=e.dir*sp;
+      const fx=e.dir>0?e.x+e.w:e.x, fy=e.y+e.h+2;
+      if(e.x<e.x0||e.x>e.x1||solid(fx,e.y+e.h-2)||tileAt(fx,fy)===0||tileAt(fx,fy)===3){e.dir*=-1;e.x+=e.dir*sp*2}
+    }
+    if(P.x+P.w>e.x+1&&P.x<e.x+e.w-1&&P.y+P.h>e.y+2&&P.y<e.y+e.h){
+      if(P.vy>0&&prevB<=e.y+6){e.dead=1;P.vy=-5.2;snd("stomp");shake=4;
+        for(let i=0;i<10;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*3,vy:-Math.random()*2.5,l:24,c:e.type==="goose"?"#ffffff":e.type==="raven"?"#333344":e.type==="pig"?"#f2a3a8":"#8a929c"})}
+      else hurt(false);
+      if(state!=="play")return;
+    }
+  }
+  // mål
+  if(LV.goal&&P.x>LV.goal.x){state="win";snd("win");setTimeout(showWin,500)}
+  // partiklar
+  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--}
+  particles=particles.filter(p=>p.l>0);
+  // kamera
+  const target=P.x-VW*.4+P.face*30;cam.x+=(target-cam.x)*.08;cam.x=Math.max(0,Math.min(cam.x,LV.cols*T-VW));cam.y=0;
+  if(shake>0)shake--;
+}
+
+function draw(){
+  ctx.save();
+  const sx=shake?(Math.random()-.5)*shake*.6:0,sy=shake?(Math.random()-.5)*shake*.6:0;
+  ctx.translate(sx|0,sy|0);
+  drawSky(tick,cam.x);
+  for(const d of LV.deco)drawDeco(d,tick);
+  // mål – runstensport med flagga
+  if(LV.goal){const X=Math.round(LV.goal.x-cam.x),Y=LV.goal.y;
+    ctx.fillStyle="#8a8d95";ctx.fillRect(X,Y-48,8,48);ctx.fillRect(X+30,Y-48,8,48);ctx.fillRect(X-2,Y-54,42,8);
+    ctx.fillStyle="#3ee8b5";ctx.globalAlpha=.25+.15*Math.sin(tick*.08);ctx.fillRect(X+8,Y-46,22,46);ctx.globalAlpha=1;
+    ctx.fillStyle="#2f9e6b";ctx.fillRect(X+2,Y-40,4,1);ctx.fillRect(X+2,Y-30,4,1);ctx.fillRect(X+32,Y-36,4,1);
+    ctx.fillStyle="#e9dcbc";ctx.fillRect(X+18,Y-74,2,22);ctx.fillStyle="#c23b2b";ctx.fillRect(X+20,Y-74+Math.sin(tick*.1),14,9);ctx.fillStyle="#f2b84b";ctx.fillRect(X+24,Y-71+Math.sin(tick*.1),5,3)}
+  // tiles
+  const c0=Math.max(0,Math.floor(cam.x/T)),c1=Math.min(LV.cols,c0+VW/T+2),wc=THEMES[LV.theme].water;
+  for(let y=0;y<ROWS;y++)for(let x=c0;x<c1;x++){
+    const v=LV.g[y][x],X=Math.round(x*T-cam.x),Y=y*T;
+    if(v===1){const above=y>0?LV.g[y-1][x]:0;ctx.drawImage(above===1?TILES.fill:TILES.top,X,Y)}
+    else if(v===2)ctx.drawImage(TILES.plank,X,Y);
+    else if(v===3){const above=y>0?LV.g[y-1][x]:0;ctx.fillStyle=wc;ctx.globalAlpha=.88;ctx.fillRect(X,Y+(above!==3?4:0),T,T-(above!==3?4:0));
+      if(above!==3){ctx.globalAlpha=1;ctx.fillStyle="#ffffffa0";ctx.fillRect(X,Y+4,T,1);ctx.fillStyle="#ffffff70";const o=(tick/8+x*3)%16;ctx.fillRect(X+(o|0),Y+4,4,1);ctx.fillRect(X+((o+8)%16|0),Y+6,3,1)}
+      ctx.globalAlpha=1}
+  }
+  // rörliga plattformar = små båtar / stockar
+  for(const m of LV.movers){const X=Math.round(m.x-cam.x),Y=Math.round(m.y);
+    if(LV.theme==="bog"){ctx.fillStyle="#6b4a2c";ctx.fillRect(X,Y,m.w,7);ctx.fillStyle="#8a6a44";ctx.fillRect(X,Y,m.w,2);ctx.fillStyle="#4a3320";for(let i=4;i<m.w;i+=10)ctx.fillRect(X+i,Y+3,1,3);ctx.fillStyle="#57391f";ctx.fillRect(X-2,Y+1,3,5);ctx.fillRect(X+m.w-1,Y+1,3,5)}
+    else{ctx.fillStyle="#6b3f1c";ctx.beginPath();ctx.moveTo(X-4,Y);ctx.lineTo(X+m.w+4,Y);ctx.lineTo(X+m.w-4,Y+8);ctx.lineTo(X+4,Y+8);ctx.fill();
+      ctx.fillStyle="#a5713f";ctx.fillRect(X-2,Y,m.w+4,2);ctx.fillStyle="#6b3f1c";ctx.fillRect(X-6,Y-6,3,6);ctx.fillRect(X+m.w+3,Y-6,3,6);
+      for(let i=6;i<m.w-2;i+=10){ctx.fillStyle=["#f2b84b","#c23b2b","#2f6db5"][(i/10|0)%3];ctx.fillRect(X+i,Y+2,5,4)}}}
+  // runstenar
+  for(const r of LV.runes){const X=Math.round(r.x-cam.x),Y=r.y;if(X<-20||X>VW+20)continue;
+    ctx.fillStyle=r.read?"#6d7078":"#9a9ca4";ctx.beginPath();ctx.moveTo(X+2,Y+16);ctx.lineTo(X+1,Y-4);ctx.quadraticCurveTo(X+8,Y-12,X+15,Y-4);ctx.lineTo(X+14,Y+16);ctx.fill();
+    ctx.fillStyle=r.read?"#c23b2b":"#3ee8b5";if(!r.read){ctx.globalAlpha=.6+.4*Math.sin(tick*.1)}
+    ctx.fillRect(X+7,Y-4,2,14);ctx.fillRect(X+5,Y-1,6,1);ctx.fillRect(X+5,Y+4,6,1);ctx.globalAlpha=1;
+    if(!r.read){ctx.fillStyle="#3ee8b5";ctx.globalAlpha=.15;ctx.beginPath();ctx.arc(X+8,Y+2,14+Math.sin(tick*.1)*2,0,7);ctx.fill();ctx.globalAlpha=1}}
+  // föremål
+  for(const it of LV.items){if(it.got)continue;const X=Math.round(it.x-cam.x-6),Y=Math.round(it.y-6+Math.sin(tick*.08+it.x)*1.5);if(X<-12||X>VW)continue;drawGoodsIcon(ctx,lvlNum,X,Y,tick+it.x)}
+  // fiender
+  for(const e of LV.enemies){if(e.dead>20)continue;if(e.x-cam.x<-30||e.x-cam.x>VW+30)continue;
+    ctx.save();ctx.translate(-cam.x,0);if(e.dead){ctx.globalAlpha=1-e.dead/20;ctx.translate(0,e.dead*.5)}drawEnemy(ctx,e,e.t);ctx.restore()}
+  // spelare
+  if(!(P.inv>0&&(tick/4|0)%2)){drawViking(ctx,Math.round(P.x-cam.x)-1,Math.round(P.y)-2,P.face<0,P.frame,!P.ground)}
+  // partiklar
+  for(const p of particles){ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.l/15);ctx.fillRect(Math.round(p.x-cam.x),Math.round(p.y),2,2)}ctx.globalAlpha=1;
+  // fukt i myren / eldflugor
+  if(LV.theme==="bog"){ctx.fillStyle="#d8ff7a";for(let i=0;i<14;i++){const fx=((i*97-cam.x*.6+Math.sin(tick*.02+i)*20)%VW+VW)%VW,fy=150+Math.sin(tick*.03+i*2)*40;ctx.globalAlpha=.5+.5*Math.sin(tick*.1+i);ctx.fillRect(fx|0,fy|0,2,2)}ctx.globalAlpha=1;
+    const g=ctx.createLinearGradient(0,200,0,VH);g.addColorStop(0,"rgba(180,160,220,0)");g.addColorStop(1,"rgba(180,160,220,.25)");ctx.fillStyle=g;ctx.fillRect(0,200,VW,VH-200)}
+  ctx.restore();
+}
+
+/* ---------- loop ---------- */
+let last=0,acc=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!last)last=ts;let dt=Math.min(100,ts-last);last=ts;
+  if(state==="play"&&!paused){acc+=dt;while(acc>=1000/60){update();acc-=1000/60;if(state!=="play")break}}
+  else acc=0;
+  if(LV)draw();else titleBG(ts);
+}
+/* titelbakgrund */
+function titleBG(ts){
+  const t=ts/16;const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,"#050b1c");g.addColorStop(1,"#1b2f55");ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle="#fff";for(let i=0;i<90;i++){ctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.02+i));ctx.fillRect((i*137)%VW,(i*53)%160,1,1)}ctx.globalAlpha=1;
+  for(let k=0;k<3;k++){ctx.beginPath();for(let i=0;i<=VW;i+=6){const y=60+k*14+Math.sin(i*.015+t*.01+k)*18+Math.sin(i*.04-t*.02)*6;i?ctx.lineTo(i,y):ctx.moveTo(i,y)}ctx.strokeStyle=k===1?"rgba(123,108,255,.35)":"rgba(62,232,181,.38)";ctx.lineWidth=12+k*4;ctx.stroke()}
+  ctx.fillStyle="#0e2134";ctx.beginPath();ctx.moveTo(0,VH);for(let i=0;i<=VW;i+=10)ctx.lineTo(i,175+Math.sin(i*.03)*16+Math.sin(i*.011)*12);ctx.lineTo(VW,VH);ctx.fill();
+  ctx.fillStyle="#123456";ctx.fillRect(0,205,VW,VH-205);ctx.fillStyle="#ffffff30";for(let i=0;i<40;i++)ctx.fillRect(((i*61+t*.3)%VW)|0,210+(i*17)%60,8,1);
+  drawShip(ctx,180+Math.sin(t*.01)*20,212,1.6,"#c23b2b",t);
+}
+
+/* ============================================================
+   SKÄRMAR
+   ============================================================ */
+const ov=$("ov");
+function showOv(html){ov.innerHTML=html;ov.classList.remove("hide")}
+function hideOv(){ov.classList.add("hide");ov.innerHTML=""}
+function title(){
+  state="title";LV=null;$("hud").style.display="none";
+  const lv=[1,2,3,4].map(n=>{const ok=n<=save.unlocked,st=save.stars[n]||0;return `<button class="b ${ok?(n===1?"":"alt"):"lock"}" ${ok?`data-l="${n}"`:"disabled"}>${ok?"":"🔒 "}${n}. ${LEVELS[n].name}${ok&&st?" "+"★".repeat(st):""}</button>`}).join("");
+  showOv(`<div class="panel"><div class="sub">Ett spel om vikingatiden 800–1050</div><h1>Vikingafärden</h1>
+   <p>Från gården hemma i Norden – via myren och Birka – hela vägen till Konstantinopel!</p>
+   <div class="levels">${lv}</div>
+   <p class="keys"><kbd>←</kbd> <kbd>→</kbd> gå · <kbd>Mellanslag</kbd> hoppa · Hoppa på fienderna! · Läs runstenarna ᚱ</p>
+   <a class="home" href="/vikingatiden/">‹ Tillbaka till pluggsidan</a></div>`);
+  ov.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>intro(+b.dataset.l));
+}
+function intro(n){
+  if(AC&&AC.state==="suspended")AC.resume();
+  loadLevel(n);state="intro";$("hud").style.display="flex";
+  showOv(`<div class="panel"><div class="sub">${LEVELS[n].sub}</div><h2>${LEVELS[n].name}</h2><p>${LEVELS[n].intro}</p>
+   <p>Samla <b>${LEVELS[n].goods}</b> och läs alla <b>runstenar ᚱ</b>.</p><button class="b" id="go">Kör! ▶</button><p class="keys">eller tryck <kbd>Mellanslag</kbd></p></div>`);
+  $("go").onclick=start;
+}
+function start(){hideOv();state="play";paused=false;spawn()}
+function showRune(r){
+  state="rune";const [t,txt]=FACTS[lvlNum][r.i];
+  showOv(`<div class="rune"><div class="glyph">ᚱᚢᚾᚨ</div><div class="t">${t}</div><p>${txt}</p><button class="b" id="ok">Fortsätt ▶</button></div>`);
+  $("ok").onclick=()=>{hideOv();state="play"};
+}
+function showDead(){
+  showOv(`<div class="panel"><h2>Oj då!</h2><p>Hjärtana tog slut. Även vikingar får försöka igen!</p><button class="b" id="again">Försök igen ↻</button><button class="b alt" id="menu">Meny</button></div>`);
+  $("again").onclick=()=>intro(lvlNum);$("menu").onclick=title;
+}
+function showWin(){state="quiz";askQuiz(0,0)}
+function askQuiz(k,right){
+  const list=QUIZ[lvlNum],Q=list[k],order=[0,1,2,3].sort(()=>Math.random()-.5),[ft,fx]=FACTS[lvlNum][k];
+  showOv(`<div class="panel"><div class="sub">${LEVELS[lvlNum].name} – klar! · Runförhöret</div><h2>Fråga ${k+1} av ${list.length}</h2>
+   <p style="font-size:clamp(11px,1.7vw,15px);color:#9fd8ff">Svaren stod på runstenarna ᚱ du läste på banan.</p>
+   <p><b>${Q.q}</b></p>
+   <div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${Q.a[i]}</button>`).join("")}</div><div id="qfb"></div></div>`);
+  ov.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.i===Q.c;if(ok)right++;
+    ov.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===Q.c)x.classList.add("ok")});if(!ok)b.classList.add("no");
+    snd(ok?"coin":"hurt");
+    const last=k===list.length-1;
+    $("qfb").innerHTML=`<p style="font-size:clamp(12px,1.9vw,17px)">${ok?"✔ Rätt!":"✘ Inte riktigt."} <i>Runstenen ”${ft}”: ${fx}</i></p><button class="b" id="nq">${last?"Se resultatet ▶":"Nästa fråga ▶"}</button>`;
+    $("nq").onclick=()=>last?summary(right):askQuiz(k+1,right);
+  });
+}
+function summary(quizRight){
+  const qn=QUIZ[lvlNum].length;
+  let stars=1;if(goodsGot>=goodsTotal*.8&&runesRead===LV.runes.length)stars++;if(quizRight>=qn-1)stars++;
+  save.stars[lvlNum]=Math.max(save.stars[lvlNum]||0,stars);if(lvlNum<4)save.unlocked=Math.max(save.unlocked,lvlNum+1);store();
+  const tradeTxt={1:`Du samlade <b>${goodsGot} ullnystan</b>. Ullen blir garn, tyg – och segel till långskeppet!`,
+    2:`Du samlade <b>${goodsGot} järnmalm</b>. Smeden kan nu smida yxor, svärd, knivar och spjut.`,
+    3:`Du samlade <b>${goodsGot} pälsar</b>. I Birka byter du dem – byteshandel, för pengar fanns inte!`,
+    4:`Du kom fram med <b>${goodsGot} kryddor och siden</b> – lyxvaror från Indien och Kina!`}[lvlNum];
+  if(lvlNum===4){finale(stars,tradeTxt,quizRight);return}
+  showOv(`<div class="panel"><h2>Bra seglat!</h2><p>Runförhöret: <b>${quizRight} av ${qn} rätt</b></p><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><p>${tradeTxt}</p>
+    <p class="keys">★ klara nivån · ★ 80 % av varorna + alla runstenar · ★ minst ${qn-1} rätt i runförhöret</p>
+    <button class="b" id="nx">Nästa nivå: ${LEVELS[lvlNum+1].name} ▶</button><button class="b alt" id="again">Spela igen</button></div>`);
+  $("nx").onclick=()=>intro(lvlNum+1);$("again").onclick=()=>intro(lvlNum);
+}
+function finale(stars,tradeTxt,quizRight){
+  state="end";
+  showOv(`<div class="panel"><div class="sub">Du klarade Vikingafärden!</div><h1>Konstantinopel!</h1><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+   <p>Runförhöret: <b>${quizRight} av ${QUIZ[4].length} rätt</b></p><p>${tradeTxt}</p>
+   <p style="font-size:clamp(12px,1.9vw,17px)">Kom ihåg varför vikingarna reste: <b>B</b>osätta sig, <b>F</b>rihet, <b>H</b>andel och <b>P</b>lundra.<br>Och hur vi vet allt detta: runstenar, fynd, Ibn Fadlan, munkarnas anteckningar och Snorres sagor.</p>
+   <button class="b" id="menu">Till menyn</button> <a class="b alt" style="text-decoration:none;display:inline-block" href="/vikingatiden/">Till pluggsidan</a></div>`);
+  $("menu").onclick=title;
+}
+
+/* ============================================================
+   KONTROLLER
+   ============================================================ */
+const KM={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"jump",KeyW:"jump",Space:"jump"};
+addEventListener("keydown",e=>{
+  const k=KM[e.code];
+  if(k){e.preventDefault();if(k==="jump"&&!keys.jump)jumpPressed=true;keys[k]=true}
+  if(e.code==="Space"||e.code==="Enter"){
+    if(state==="intro"){e.preventDefault();start();return}
+    if(state==="quiz"&&!e.repeat){e.preventDefault();const b=$("nq");if(b)b.click();jumpPressed=false;return}
+    if(state==="rune"&&!e.repeat){e.preventDefault();const b=$("ok");if(b)b.click();jumpPressed=false;return}
+  }
+  if((e.code==="Escape"||e.code==="KeyP")&&state==="play")togglePause();
+});
+addEventListener("keyup",e=>{const k=KM[e.code];if(k)keys[k]=false});
+function togglePause(){
+  paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";
+  if(paused)showOv(`<div class="panel"><h2>Paus</h2><button class="b" id="res">Fortsätt ▶</button><button class="b alt" id="rs">Börja om nivån</button><button class="b alt" id="mn">Meny</button></div>`),
+    $("res").onclick=togglePause,$("rs").onclick=()=>{paused=false;$("pauseBtn").textContent="⏸";intro(lvlNum)},$("mn").onclick=()=>{paused=false;$("pauseBtn").textContent="⏸";title()};
+  else hideOv();
+}
+$("pauseBtn").onclick=()=>{if(state==="play")togglePause()};
+// touch
+const isTouch="ontouchstart" in window||navigator.maxTouchPoints>0;
+if(isTouch)$("touch").classList.add("on");
+document.querySelectorAll(".tb").forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();if(k==="jump"&&!keys.jump)jumpPressed=true;keys[k]=true;b.classList.add("on")};
+  const off=e=>{e.preventDefault();keys[k]=false;b.classList.remove("on")};
+  b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);
+});
+addEventListener("blur",()=>{keys.left=keys.right=keys.jump=false;if(state==="play"&&!paused)togglePause()});
+
+title();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
