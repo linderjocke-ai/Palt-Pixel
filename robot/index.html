@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kodstigen – Pixels paltjakt · Palt & pixel</title>
-<meta name="description" content="Programmera roboten Pixel fram till palten. För åk 1–3.">
+<meta name="description" content="Programmera roboten Pixel fram till palten. Två världar: Gården och Skogen. För åk 1–3.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/typsnitt.css">
@@ -14,7 +14,7 @@
     --text: #1F2A24; --dampad: #55625B;
     --gron: #2F6B4F; --gron-mork: #24563F; --gron-ljus: #E6F0EA;
     --smor: #FFF1CC; --smor-text: #6B4A00; --lingon: #C4384A;
-    --fram: #2E8B57; --bak: #2F6DB5; --sving: #E0A100; --sving-mork: #8A6200;
+    --fram: #157A80; --bak: #B24A7A; --sving: #E0A100; --sving-mork: #8A6200;
     --rubrik: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
     --brod: "Inter", system-ui, sans-serif;
     --ruta: 80px;
@@ -62,7 +62,14 @@
   }
   .spela:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gron-mork); }
   .varld { background: var(--yta); border: 1px solid var(--kant); border-radius: 24px; padding: 22px; box-shadow: 0 10px 30px rgba(31,42,36,.06); }
-  .varld h3 { margin: 0 0 4px; font-family: var(--rubrik); font-size: 22px; }
+  .flikar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .flik {
+    font-family: var(--rubrik); font-size: 19px; font-weight: 700; padding: 10px 16px; border-radius: 14px;
+    background: var(--mjuk); color: var(--dampad); display: flex; gap: 10px; align-items: center;
+  }
+  .flik span { font-family: var(--brod); font-size: 13px; font-weight: 600; background: rgba(255,255,255,.7); padding: 2px 8px; border-radius: 10px; }
+  .flik.vald { background: var(--gron); color: #fff; }
+  .flik.vald span { background: rgba(255,255,255,.2); }
   .varld > p { margin: 0 0 16px; color: var(--dampad); }
   .banval { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .banknapp {
@@ -118,6 +125,11 @@
     box-shadow: 0 14px 0 #86B072, 0 26px 40px rgba(31,42,36,.18);
   }
   .rutnat { position: relative; }
+  /* Värld 2: Skogen har mörkare mossa */
+  .brada.skog { background: #7FA878; box-shadow: 0 14px 0 #5E8A5A, 0 26px 40px rgba(31,42,36,.18); }
+  .brada.skog .ruta > div { background: #B6D3A6; }
+  .brada.skog .ruta.alt > div { background: #ABCB9A; }
+  .brada.skog .ruta.vatten > div { background: #6FA9C6; }
   .ruta { position: absolute; width: var(--ruta); height: var(--ruta); padding: 3px; }
   .ruta > div { width: 100%; height: 100%; border-radius: 12px; background: #CFE6C2; position: relative; }
   .ruta.alt > div { background: #C5DFB7; }
@@ -228,8 +240,8 @@
         <button class="spela" id="spelaKnapp">Spela ▶</button>
       </div>
       <section class="varld">
-        <h3>Värld 1: Gården</h3>
-        <p>Pixel är hungrig. Någonstans på gården ligger en palt!</p>
+        <div class="flikar" id="flikar"></div>
+        <p id="varldText"></p>
         <div class="banval" id="banval"></div>
         <div class="forklaring"><span class="f1">Pixel går direkt</span><span class="f2">Lägg alla pilar, tryck på Kör</span></div>
       </section>
@@ -246,7 +258,7 @@
           <button class="lyssna" id="lyssna" aria-label="Läs upp">🔈</button>
         </div>
         <div class="bradyta" id="bradyta">
-          <div class="brada"><div class="rutnat" id="rutnat"></div></div>
+          <div class="brada" id="brada"><div class="rutnat" id="rutnat"></div></div>
         </div>
       </div>
     </div>

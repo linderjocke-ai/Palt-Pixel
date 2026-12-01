@@ -1,6 +1,8 @@
-// Kodstigen – Pixels paltjakt. Prototyp med värld 1 (Gården).
+// Kodstigen – Pixels paltjakt. Värld 1 (Gården) och värld 2 (Skogen).
 (() => {
-  const M = window.Motor, BANOR = window.BANOR;
+  const M = window.Motor, BANOR = window.BANOR, VARLDAR = window.VARLDAR;
+  const varld = (i) => BANOR[i].varld || 1;
+  const iVarld = (v) => BANOR.map((b, i) => i).filter((i) => varld(i) === v);
   const $ = (id) => document.getElementById(id);
   const NAMN = { F: "Framåt", B: "Bakåt", V: "Sväng vänster", H: "Sväng höger", U: "Upp", D: "Ner", L: "Vänster", R: "Höger" };
   const TANGENT = { ArrowUp: "FU", ArrowDown: "BD", ArrowLeft: "VL", ArrowRight: "HR" };
@@ -81,21 +83,35 @@
   let nr = 0, k = null, lag = null, rot = 0, program = [], drag = [], kor = false, stegNr = null, ruta = 80, klar = false;
 
   // ---------- Startsidan ----------
-  function oppen(i) { return allaOppna || i === 0 || (sparat.stjarnor[i - 1] || 0) > 0 || (sparat.stjarnor[i] || 0) > 0; }
+  // Första banan i varje värld är alltid öppen, så att läraren kan börja i vilken värld som helst.
+  function oppen(i) { return allaOppna || i === 0 || varld(i) !== varld(i - 1) || (sparat.stjarnor[i - 1] || 0) > 0 || (sparat.stjarnor[i] || 0) > 0; }
   function nastaBana() { const i = BANOR.findIndex((_, i) => !sparat.stjarnor[i]); return i < 0 ? 0 : i; }
 
+  let visadVarld = null;
   function visaStart() {
     $("spel").hidden = true; $("start").hidden = false; $("tillKarta").hidden = true;
     $("bannamn").textContent = ""; $("klart").hidden = true;
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     const n = nastaBana();
-    $("banval").innerHTML = BANOR.map((b, i) => {
-      const s = sparat.stjarnor[i] || 0;
-      const stj = "<b>★</b>".repeat(s) + "★".repeat(3 - s);
-      return `<button class="banknapp ${b.lage === "direkt" ? "prova" : ""} ${i === n ? "nasta" : ""}" data-i="${i}" ${oppen(i) ? "" : "disabled"} aria-label="Bana ${i + 1}: ${b.namn}">${i + 1}<span class="stj">${stj}</span></button>`;
-    }).join("");
-    $("spelaKnapp").textContent = Object.keys(sparat.stjarnor).length ? `Fortsätt – bana ${n + 1} ▶` : "Spela ▶";
+    if (visadVarld === null) visadVarld = k ? varld(nr) : varld(n);
+    ritaVarld(n);
+    const j = iVarld(varld(n)).indexOf(n) + 1;
+    $("spelaKnapp").textContent = Object.keys(sparat.stjarnor).length ? `Fortsätt – värld ${varld(n)}, bana ${j} ▶` : "Spela ▶";
   }
+  function ritaVarld(n = nastaBana()) {
+    const v = VARLDAR.find((w) => w.nr === visadVarld);
+    $("flikar").innerHTML = VARLDAR.map((w) => {
+      const klara = iVarld(w.nr).filter((i) => sparat.stjarnor[i]).length;
+      return `<button class="flik ${w.nr === visadVarld ? "vald" : ""}" data-v="${w.nr}" aria-pressed="${w.nr === visadVarld}">Värld ${w.nr}: ${w.namn}<span>${klara}/${iVarld(w.nr).length}</span></button>`;
+    }).join("");
+    $("varldText").textContent = v.text;
+    $("banval").innerHTML = iVarld(visadVarld).map((i, j) => {
+      const b = BANOR[i], s = sparat.stjarnor[i] || 0;
+      const stj = "<b>★</b>".repeat(s) + "★".repeat(3 - s);
+      return `<button class="banknapp ${b.lage === "direkt" ? "prova" : ""} ${i === n ? "nasta" : ""}" data-i="${i}" ${oppen(i) ? "" : "disabled"} aria-label="Bana ${j + 1}: ${b.namn}">${j + 1}<span class="stj">${stj}</span></button>`;
+    }).join("");
+  }
+  $("flikar").addEventListener("click", (e) => { const f = e.target.closest(".flik"); if (f) { visadVarld = +f.dataset.v; ritaVarld(); } });
   $("banval").addEventListener("click", (e) => { const b = e.target.closest(".banknapp"); if (b && !b.disabled) startaBana(+b.dataset.i); });
   $("spelaKnapp").onclick = () => startaBana(nastaBana());
   $("tillKarta").onclick = visaStart;
@@ -105,7 +121,10 @@
     nr = i; const bana = BANOR[i]; k = M.lasBana(bana);
     program = []; drag = []; kor = false; stegNr = null; klar = false;
     $("start").hidden = true; $("spel").hidden = false; $("tillKarta").hidden = false; $("klart").hidden = true;
-    $("bannamn").textContent = `Bana ${i + 1} av ${BANOR.length} · ${bana.namn}`;
+    const v = varld(i), iv = iVarld(v);
+    visadVarld = v;
+    $("bannamn").textContent = `Värld ${v} · Bana ${iv.indexOf(i) + 1} av ${iv.length} · ${bana.namn}`;
+    $("brada").classList.toggle("skog", v === 2);
     history.replaceState(null, "", "#bana-" + (i + 1));
     const direkt = bana.lage === "direkt";
     $("kor").hidden = $("angra").hidden = $("ettSteg").hidden = direkt;
@@ -411,7 +430,8 @@
         ? (direkt ? "Pixel hittade palten!" : `Pixel hittade palten med bara ${antal} kort.`)
         : `Pixel hittade palten! Det går att klara med ${bast} ${direkt ? "steg" : "kort"} – vill du prova?`;
       const sista = nr === BANOR.length - 1;
-      $("nasta").textContent = sista ? "Alla banor ▶" : "Nästa bana ▶";
+      const nyVarld = !sista && varld(nr + 1) !== varld(nr);
+      $("nasta").textContent = sista ? "Alla banor ▶" : nyVarld ? `Värld ${varld(nr + 1)} ▶` : "Nästa bana ▶";
       $("klart").hidden = false; $("nasta").focus();
     }, 1100);
   }

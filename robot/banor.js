@@ -1,4 +1,5 @@
-// Banor för Kodstigen – Pixels paltjakt, värld 1: Gården.
+// Banor för Kodstigen – Pixels paltjakt.
+// Värld 1 har inget varld-fält. Banorna i värld 2 har varld: 2.
 // Tecken i kartan:  .  gräs   S  Pixel (start)   P  palten (mål)
 //                   T  träd   #  sten   ~  vatten   =  bro
 // riktning: vart Pixel tittar från början. 0 = upp, 1 = höger, 2 = ner, 3 = vänster
@@ -135,4 +136,120 @@ window.BANOR = [
       "...#.T",
     ],
   },
+  // ---------- Värld 2: Skogen (robotpilar) ----------
+  // Pixel går dit Pixel tittar. Framåt, bakåt, sväng vänster och sväng höger.
+  {
+    varld: 2, namn: "Nya pilar",
+    lage: "direkt", kort: "F", riktning: 1,
+    text: "Pixel har fått nya pilar! Framåt betyder att Pixel går dit Pixel tittar.",
+    karta: [
+      "T.T..",
+      "S...P",
+      "..T.T",
+    ],
+  },
+  {
+    varld: 2, namn: "Sväng höger",
+    lage: "direkt", kort: "FH", riktning: 0,
+    text: "Pixel tittar uppåt. Sväng höger först, sedan framåt.",
+    karta: [
+      "T..T",
+      "S..P",
+      ".T..",
+    ],
+  },
+  {
+    varld: 2, namn: "Sväng vänster",
+    lage: "direkt", kort: "FV", riktning: 1,
+    text: "Nu ska Pixel svänga åt vänster. Titta noga vart Pixel tittar!",
+    karta: [
+      "T.P.T",
+      "T....",
+      "S...T",
+    ],
+  },
+  {
+    varld: 2, namn: "Stigen",
+    lage: "direkt", kort: "FVH", riktning: 1,
+    text: "Följ stigen genom skogen. Ibland vänster, ibland höger.",
+    karta: [
+      "TTT.P",
+      "T...T",
+      "..TTT",
+      "S.T.T",
+    ],
+  },
+  {
+    varld: 2, namn: "Tänk först",
+    lage: "program", kort: "FVH", riktning: 1,
+    text: "Nu programmerar du igen. Lägg alla pilar först och tryck sedan på Kör.",
+    karta: [
+      "T..P",
+      "S..T",
+      ".T..",
+    ],
+  },
+  {
+    varld: 2, namn: "Granarna",
+    lage: "program", kort: "FVH", riktning: 0,
+    text: "Gå mellan granarna. Kom ihåg att svänga!",
+    karta: [
+      "..T.P",
+      ".T..T",
+      "...T.",
+      "ST...",
+    ],
+  },
+  {
+    varld: 2, namn: "Bäcken",
+    lage: "program", kort: "FVH", riktning: 1,
+    text: "Pixel kan inte simma. Hitta bron över bäcken!",
+    karta: [
+      "S.~.T",
+      "T.~..",
+      "..=.P",
+      ".T~..",
+    ],
+  },
+  {
+    varld: 2, namn: "Baklänges",
+    lage: "program", kort: "FBVH", riktning: 0,
+    text: "Ny pil! Bakåt betyder att Pixel backar utan att vända sig.",
+    karta: [
+      ".T..",
+      ".S.T",
+      "T...",
+      ".P.T",
+    ],
+  },
+  {
+    varld: 2, namn: "Myren",
+    lage: "program", kort: "FBVH", riktning: 2,
+    text: "Myren är blöt. Hitta en torr väg runt vattnet.",
+    karta: [
+      "S....",
+      ".~~~.",
+      ".~P~.",
+      ".~=~.",
+      "....T",
+    ],
+  },
+  {
+    varld: 2, namn: "Skogskluringen",
+    lage: "program", kort: "FBVH", riktning: 1,
+    text: "Den sista banan i skogen. Klarar du den?",
+    karta: [
+      "S..T..",
+      ".#....",
+      ".T.#.P",
+      "...~..",
+      "T..=.T",
+    ],
+  },
+];
+
+// Världarna som visas på startsidan.
+window.VARLDAR = [
+  { nr: 1, namn: "Gården", text: "Pixel är hungrig. Någonstans på gården ligger en palt!" },
+  { nr: 2, namn: "Skogen", text: "Nu har Pixel robotpilar. Pixel går dit Pixel tittar." },
 ];

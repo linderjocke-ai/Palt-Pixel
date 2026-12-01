@@ -1,4 +1,4 @@
-// Spelreglerna för Robotvägen: hur Pixel rör sig och kortaste vägen till palten.
+// Spelreglerna för Kodstigen: hur Pixel rör sig och kortaste vägen till palten.
 (function (global) {
   const DX = [0, 1, 0, -1];
   const DY = [-1, 0, 1, 0];
