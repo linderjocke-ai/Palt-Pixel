@@ -88,10 +88,15 @@
   .forklaring span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
   .forklaring .f1::before { background: var(--smor); }
   .forklaring .f2::before { background: var(--gron-ljus); }
+  .forklaring .f3::before { background: #DCEBF7; }
+  .forklaring .f4::before { background: #F8E1E6; }
+  .banknapp.gissa { background: #DCEBF7; color: #1F4E79; }
+  .banknapp.laga { background: #F8E1E6; color: #8A2438; }
 
   /* Spelet */
   .spel { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
   .mitt { display: grid; grid-template-columns: 210px 1fr; gap: 18px; padding: 0 18px; min-height: 0; }
+  .mitt.utan-palett { grid-template-columns: 1fr; } .mitt.utan-palett .palett { display: none; }
   .palett { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
   .kort {
     display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px;
@@ -130,6 +135,13 @@
   .brada.skog .ruta > div { background: #B6D3A6; }
   .brada.skog .ruta.alt > div { background: #ABCB9A; }
   .brada.skog .ruta.vatten > div { background: #6FA9C6; }
+  /* Värld 3: Älven har en blå kant som vatten */
+  .brada.alv { background: #8EC3DB; box-shadow: 0 14px 0 #5F9DBC, 0 26px 40px rgba(31,42,36,.18); }
+  /* Gissa var Pixel hamnar */
+  .rutnat.gissa .ruta { cursor: pointer; }
+  .rutnat.gissa .ruta:hover > div { box-shadow: inset 0 0 0 4px rgba(31,42,36,.35); }
+  .ruta.gissad > div::after { content: "✗"; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--ruta) * .5); font-weight: 800; color: #C4384A; animation: poppa .3s; }
+  .palt.gomd { opacity: 0; transform: scale(.2); }
   .ruta { position: absolute; width: var(--ruta); height: var(--ruta); padding: 3px; }
   .ruta > div { width: 100%; height: 100%; border-radius: 12px; background: #CFE6C2; position: relative; }
   .ruta.alt > div { background: #C5DFB7; }
@@ -243,13 +255,13 @@
         <div class="flikar" id="flikar"></div>
         <p id="varldText"></p>
         <div class="banval" id="banval"></div>
-        <div class="forklaring"><span class="f1">Pixel går direkt</span><span class="f2">Lägg alla pilar, tryck på Kör</span></div>
+        <div class="forklaring" id="forklaring"></div>
       </section>
     </div>
   </main>
 
   <main class="spel" id="spel" hidden>
-    <div class="mitt">
+    <div class="mitt" id="mitt">
       <div class="palett" id="palett"></div>
       <div class="scen">
         <div class="prat" id="prat">
