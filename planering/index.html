@@ -67,9 +67,10 @@ main.nodetail{grid-template-columns:minmax(0,1fr)}
 .mat input{width:22px;height:22px;flex:none;margin-top:1px}
 .mat .soon{color:var(--mut);font-size:13px;display:block}
 .links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:500;margin-bottom:6px}
-textarea{width:100%;min-height:90px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea,.inp{width:100%;min-height:90px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .empty{color:var(--mut)}
+.inp{min-height:44px}
 .close{display:none}
 .days{display:none}
 .saved{font-size:13px;color:var(--mut);white-space:nowrap}
@@ -117,9 +118,10 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const mins=t=>{const[h,m]=t.split(".").map(Number);return h*60+m};
 const fd=iso=>{const d=new Date(iso+"T12:00");return d.getDate()+" "+MN[d.getMonth()]};
 let D=null,W=[],byId={},slotsByWeek={},wi=0,sel=null,swapFrom=null,day=0,db=null,saveT=null;
-let S={assign:{},done:{},notes:{},printed:{}};const undo=[];
+let S={assign:{},done:{},notes:{},printed:{},edits:{}};const undo=[];
 const DOCS={hl:null,ku:null,ku_pages:{}};
-const lessonAt=slot=>byId[S.assign[slot.id]||slot.id];
+const lessonAt=slot=>{const L=byId[S.assign[slot.id]||slot.id];const e=S.edits&&S.edits[L.id];return e?Object.assign({},L,e):L};
+let editing=false;
 
 function isoToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function curWeek(){const t=isoToday();let i=0;W.forEach((w,k)=>{if(w.mon<=t)i=k});return i}
@@ -173,6 +175,10 @@ function panel(){
   const moved=S.assign[sl.id]&&S.assign[sl.id]!==sl.id;
   const orig=moved?byId[sl.id]:null;
   let h=`<div class="row" style="margin:0;justify-content:space-between"><span class="chip" style="--c1:${c[0]};--c2:${c[1]}">${esc(L.s)}</span><button class="btn close" id="pclose">Stäng</button></div>`;
+  if(editing){
+    h+=`<h3>Rubrik</h3><input id="e_t" class="inp" value="${esc(L.t)}"><h3>Gör så här</h3><textarea id="e_b" style="min-height:160px">${esc(L.b)}</textarea><h3>Skriv ut och ta fram (en sak per rad)</h3><textarea id="e_m">${esc((L.m||[]).join("\n"))}</textarea><div class="row"><button class="btn pri" id="esave">Spara</button><button class="btn" id="ecancel">Avbryt</button>${S.edits[L.id]?'<button class="btn" id="ereset">Återställ originalet</button>':""}</div>`;
+    P.innerHTML=h;return;
+  }
   h+=`<h2>${esc(L.t)}</h2><p class="meta">${DN[sl.day]} ${fd(sl.date)} · ${esc(sl.st)}–${esc(sl.en)} · ${esc(sl.g)}</p>`;
   if(sl.ram)h+=`<p class="meta">${esc(sl.ram)}</p>`;
   if(moved)h+=`<p class="meta">Flyttad hit. Lektionen var planerad ${DN[L.day]} ${fd(L.date)}.</p>`;
@@ -184,7 +190,7 @@ function panel(){
   if(L.plan&&/^https:\/\//.test(L.plan.url||""))links.push(`<a href="${esc(L.plan.url)}" target="_blank" rel="noopener">${esc(L.plan.label)}</a>`);
   if(links.length)h+=`<h3>Lärarhandledning och planering</h3><div class="links">${links.join("")}</div>`;
   h+=`<h3>Mina anteckningar</h3><textarea id="notes" placeholder="T.ex. vad som hanns med, vad som ska göras nästa gång">${esc(S.notes[L.id]||"")}</textarea>`;
-  h+=`<div class="row"><button class="btn pri" id="pdone">${S.done[L.id]?"Markera som ej klar":"Markera som klar"}</button><button class="btn" id="pswap">Byt plats med en annan lektion</button>${moved?'<button class="btn" id="preset">Flytta tillbaka</button>':""}</div>`;
+  h+=`<div class="row"><button class="btn pri" id="pdone">${S.done[L.id]?"Markera som ej klar":"Markera som klar"}</button><button class="btn" id="pedit">Redigera</button><button class="btn" id="pswap">Byt plats med en annan lektion</button>${moved?'<button class="btn" id="preset">Flytta tillbaka</button>':""}</div>`;
   P.innerHTML=h;
 }
 
@@ -244,7 +250,7 @@ async function init(){
   D=data;W=D.weeks;
   for(const L of D.lessons){byId[L.id]=L;slotById[L.id]=L;(slotsByWeek[L.w]=slotsByWeek[L.w]||[]).push(L)}
   if(row.plan.docs)Object.assign(DOCS,row.plan.docs);
-  if(row.state&&row.state.assign)S=Object.assign({assign:{},done:{},notes:{},printed:{}},row.state);
+  if(row.state&&row.state.assign)S=Object.assign({assign:{},done:{},notes:{},printed:{},edits:{}},row.state);
   db=true;
   const hw=(location.hash.match(/^#v(\d+)$/)||[])[1];
   wi=hw?W.findIndex(w=>String(w.w)===hw):-1;if(wi<0)wi=curWeek();
@@ -257,7 +263,7 @@ document.addEventListener("click",e=>{
   if(b){
     const id=b.dataset.slot;
     if(swapFrom){doSwap(swapFrom,id);sel=id;swapFrom=null;$("#swapbar").classList.remove("on");render();panel();return}
-    sel=id;render();panel();return;
+    sel=id;editing=false;render();panel();return;
   }
   const dd=e.target.closest("[data-day]");if(dd){day=+dd.dataset.day;render();return}
   const id=e.target.id;
@@ -269,6 +275,10 @@ document.addEventListener("click",e=>{
   else if(id==="dclose")$("#dlg").close();
   else if(id==="pclose"){sel=null;render();panel()}
   else if(id==="pdone"){const L=lessonAt(slotById[sel]);S.done[L.id]=!S.done[L.id];if(!S.done[L.id])delete S.done[L.id];save();render();panel()}
+  else if(id==="pedit"){editing=true;panel()}
+  else if(id==="ecancel"){editing=false;panel()}
+  else if(id==="esave"){const L=byId[S.assign[sel]||sel];S.edits[L.id]={t:$("#e_t").value.trim()||L.t,b:$("#e_b").value.trim(),m:$("#e_m").value.split("\n").map(x=>x.trim()).filter(Boolean)};editing=false;save();render();panel()}
+  else if(id==="ereset"){const L=byId[S.assign[sel]||sel];delete S.edits[L.id];editing=false;save();render();panel()}
   else if(id==="pswap"){swapFrom=sel;$("#swapbar").classList.add("on");$("#main").classList.add("nodetail");render();window.scrollTo({top:0})}
   else if(id==="swapcancel"){swapFrom=null;$("#swapbar").classList.remove("on");render();panel()}
   else if(id==="preset"){const home=S.assign[sel];if(home){doSwap(sel,home);sel=home}render();panel()}
