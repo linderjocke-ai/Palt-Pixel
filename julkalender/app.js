@@ -67,12 +67,24 @@ function dayInfo(){
 }
 
 /* ===================== luckor ===================== */
+/* vilken elev (index i namnlistan) som har lucka nr k; byts när en elev är borta */
+function ordOf(n){const o=S.order;if(Array.isArray(o)&&o.length===n&&[...o].sort((a,b)=>a-b).every((v,i)=>v===i))return o;return Array.from({length:n},(_,i)=>i)}
+function swapLuckor(a,b){const n=Math.max(1,Math.min(40,S.n|0)),o=[...ordOf(n)];[o[a.idx],o[b.idx]]=[o[b.idx],o[a.idx]];S.order=o;save()}
+function swapDialog(L,D,absent){
+  const today=L.filter(l=>l.day===D.idx&&!l.whole&&!S.opened[l.id]);
+  if(!absent&&today.length===1)absent=today[0];
+  if(!absent){overlay(`<div class="panel swp">${X}<h2>Vem är borta i dag?</h2><p>Välj eleven som inte kan öppna sin lucka.</p><div class="swl">${today.map(l=>`<button data-ab="${l.id}"><b>${esc(l.name)}</b></button>`).join("")}</div></div>`);
+    document.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>swapDialog(L,D,L.find(x=>x.id===b.dataset.ab)));return}
+  const later=L.filter(l=>l.day>D.idx&&!l.whole&&!S.opened[l.id]);
+  overlay(`<div class="panel swp">${X}<h2>Vem öppnar i stället för ${esc(absent.name)}?</h2><p>De byter dag med varandra. ${esc(absent.name)} får en lucka en annan dag.</p><div class="swl">${later.map(l=>`<button data-in="${l.id}"><b>${esc(l.name)}</b><span>${cap(dLabel(l.day))}</span></button>`).join("")}</div></div>`);
+  document.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{const t=L.find(x=>x.id===b.dataset.in);const nmA=absent.name,nmB=t.name;swapLuckor(absent,t);closeOv();toast(`${nmB} öppnar i dag. ${nmA} öppnar ${dLabel(t.day)}.`)});
+}
 function buildLuckor(){
   const n=Math.max(1,Math.min(40,S.n|0)),N=DAYS.length,base=Math.floor(n/N),extra=n%N,L=[];let k=0;
   for(let d=0;d<N;d++){
     const c=base+(Math.floor((d+1)*extra/N)>Math.floor(d*extra/N)?1:0);
     if(c===0){L.push({id:"k"+d,day:d,name:"Hela klassen",idx:null,whole:true});continue}
-    for(let j=0;j<c;j++,k++){const nm=(S.names[k]||"").trim();L.push({id:"s"+k,day:d,name:nm||("Lucka "+(k+1)),idx:k,named:!!nm})}
+    for(let j=0;j<c;j++,k++){const nm=(S.names[ordOf(n)[k]]||"").trim();L.push({id:"s"+k,day:d,name:nm||("Lucka "+(k+1)),idx:k,named:!!nm})}
   }
   return L;
 }
@@ -156,7 +168,7 @@ function topUI(L,D){
   if(D.before&&!D.test){const days=Math.ceil((new Date(DAYS[0]+"T00:00")-new Date())/864e5);line=`Kalendern öppnar <b>tisdag 1 december</b> · om ${days} ${days===1?"dag":"dagar"}`}
   else if(D.after&&!D.test)line="<b>God jul och trevligt lov!</b>";
   else if(!D.isSchool&&!D.test)line=`Ingen skoldag i dag · nästa lucka öppnas <b>${D.idx<DAYS.length-1?dLabel(D.idx+1):""}</b>`;
-  else{const nm=todays.map(l=>"<b>"+esc(l.name)+"</b>");line=cap(dLabel(D.idx))+" · I dag öppnar "+(nm.length>1?nm.slice(0,-1).join(", ")+" och "+nm.slice(-1):nm[0]||"")}
+  else{const nm=todays.map(l=>"<b>"+esc(l.name)+"</b>");line=cap(dLabel(D.idx))+" · I dag öppnar "+(nm.length>1?nm.slice(0,-1).join(", ")+" och "+nm.slice(-1):nm[0]||"");if(todays.some(l=>l.named&&!S.opened[l.id])&&L.some(l=>l.day>D.idx&&!l.whole))line+=` <button class="swapb" id="swapBtn">Någon är borta?</button>`}
   const left=(()=>{let n=0;const d=new Date(nowISO()+"T12:00"),end=new Date(DAYS[DAYS.length-1]+"T12:00");for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)n++}return n})();
   let ban="";
   if(nowISO()<DAYS[0])ban=`<button class="peek" id="peekBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Tjuvkika i luckorna och alla kapitel i förväg</button>`;
@@ -200,6 +212,7 @@ function render(){try{cardCleanup();cardCleanup=()=>{}}catch(e){}
   $("kopBtn").onclick=()=>openKop();
   $("gearBtn").onclick=()=>openSettings();
   if($("peekBtn"))$("peekBtn").onclick=()=>openSettings("forhand");
+  if($("swapBtn"))$("swapBtn").onclick=()=>swapDialog(L,D);
   w.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{
     if(busy)return;const l=L.find(x=>x.id===b.dataset.id),D2=dayInfo(),st=state(l,D2);
     if(st==="locked"){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Den här luckan öppnas "+dLabel(l.day));return}
