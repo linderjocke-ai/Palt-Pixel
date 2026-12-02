@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/vendor/supabase.js"></script>
+<title>Planering 1B – Palt &amp; pixel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugnt, tydligt, som klassrummets eget veckoschema
+   IDEA: skolans utskrivna veckoschema (Skola24) som går att klicka i
+   PICTURE: själva veckan – fem dagskolumner med färgade pass på tidsaxeln
+   COLOUR and TYPE: vitt papper, ämnesfärger i platta fält, Lexend
+   LAYOUT: veckonavigering överst, schemat stort, lektionskortet till höger (under på mobil) */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#121417);--paper:light-dark(#fff,#1b1e23);--ink:light-dark(#16202c,#e8ebef);--mut:light-dark(#5d6876,#9aa4b1);--line:light-dark(#dfe3e8,#2c3138);--acc:light-dark(#1d4ed8,#7aa2ff);--now:light-dark(#e11d48,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px max(3vw,12px);background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top h1{font-size:20px;margin:0;font-weight:600;margin-right:auto}
+.nav{display:flex;gap:6px;align-items:center}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-weight:500}
+.btn:hover{border-color:var(--mut)}.btn:focus-visible,.blk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0b1020)}
+.wk{font-weight:600;min-width:12ch;text-align:center;white-space:nowrap}
+.note{padding:10px max(3vw,12px);background:light-dark(#fff8e1,#2a2516);border-bottom:1px solid var(--line);font-size:15px}
+.note:empty{display:none}
+.swapbar{display:none;position:sticky;top:0;z-index:25;padding:12px max(3vw,12px);background:var(--acc);color:light-dark(#fff,#0b1020);font-weight:500;align-items:center;gap:12px;flex-wrap:wrap}
+.swapbar.on{display:flex}.swapbar .btn{background:transparent;color:inherit;border-color:currentColor}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:18px max(3vw,12px);align-items:start}
+main.nodetail{grid-template-columns:minmax(0,1fr)}
+.sched{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.head,.body{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr))}
+.head div{padding:10px 8px;font-weight:600;text-align:center;border-left:1px solid var(--line);font-size:15px}
+.head div.today{color:var(--now)}
+.head small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.body{position:relative;border-top:1px solid var(--line)}
+.tcol{position:relative}.tcol span{position:absolute;right:6px;font-size:13px;color:var(--mut);transform:translateY(-50%)}
+.dcol{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--h) - 1px),var(--line) calc(var(--h) - 1px) var(--h))}
+.dcol.off{background:light-dark(#eef0f3,#181b20)}
+.offlbl{position:absolute;inset:40% 6px auto;text-align:center;color:var(--mut);font-weight:500}
+.blk{position:absolute;left:4px;right:4px;border-radius:9px;padding:5px 8px;text-align:left;border:0;background:var(--c1);color:var(--c2);overflow:hidden;display:flex;flex-direction:column;gap:1px;box-shadow:0 1px 0 light-dark(#0001,#0000)}
+.blk:hover{filter:brightness(.97)}
+.blk .s{font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.blk .t{font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.blk.sel{outline:3px solid var(--ink);outline-offset:1px}
+.blk.done{opacity:.55}
+.blk.drop{outline:3px dashed var(--acc)}
+.blk .ic{margin-left:auto;font-weight:700}
+.swapping .blk{cursor:copy}
+.fixed{position:absolute;left:4px;right:4px;font-size:12px;color:var(--mut);text-align:center;border-radius:6px;background:light-dark(#f1f3f6,#20242a);display:flex;align-items:center;justify-content:center}
+.lov{padding:60px 20px;text-align:center;font-size:24px;font-weight:600;color:var(--mut)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto}
+.panel h2{font-size:22px;line-height:1.2;margin:4px 0 6px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--c1);color:var(--c2)}
+.meta{color:var(--mut);font-size:15px;margin:2px 0}
+.panel h3{font-size:15px;margin:18px 0 6px;font-weight:600}
+.panel p{margin:4px 0}
+.mat{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.mat li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.mat input{width:22px;height:22px;flex:none;margin-top:1px}
+.mat .soon{color:var(--mut);font-size:13px;display:block}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:500;margin-bottom:6px}
+textarea{width:100%;min-height:90px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.empty{color:var(--mut)}
+.close{display:none}
+.days{display:none}
+.saved{font-size:13px;color:var(--mut);white-space:nowrap}
+dialog{border:0;border-radius:14px;padding:0;max-width:720px;width:calc(100% - 24px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.dlg{padding:20px;max-height:80vh;overflow:auto}
+.dlg h2{margin:0 0 4px;font-size:22px}
+.dlg h3{margin:16px 0 6px;font-size:16px}
+@media (max-width:1050px){main{grid-template-columns:minmax(0,1fr)}.panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;border-radius:16px 16px 0 0;z-index:30;box-shadow:0 -8px 30px #0003}.close{display:inline-flex;align-items:center}main.nodetail .panel{display:none}}
+@media (max-width:700px){.head,.body{grid-template-columns:44px minmax(0,1fr)}.head div:not(.vis),.dcol:not(.vis){display:none}.days{display:flex;gap:4px;padding:0 0 10px}.days button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}.days button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.top h1{font-size:17px;width:100%}.top{position:static}#undo:disabled{display:none}}
+@media (prefers-reduced-motion:no-preference){.panel{transition:transform .2s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Klass 1B · veckoschema</h1>
+  <div class="nav">
+    <button class="btn" id="prev" aria-label="Föregående vecka">‹</button>
+    <div class="wk" id="wk">Vecka</div>
+    <button class="btn" id="next" aria-label="Nästa vecka">›</button>
+  </div>
+  <button class="btn" id="today">Denna vecka</button>
+  <button class="btn pri" id="print">Skriv ut den här veckan</button>
+  <button class="btn" id="undo" disabled>Ångra</button>
+  <span class="saved" id="saved"></span>
+</header>
+<div class="note" id="note"></div>
+<div class="swapbar" id="swapbar"><span id="swaptxt">Klicka på lektionen du vill byta plats med. Du kan bläddra till en annan vecka.</span><button class="btn" id="swapcancel">Avbryt</button></div>
+<main id="main" class="nodetail">
+  <section>
+    <div class="days" id="days"></div>
+    <div class="sched" id="sched"><p class="lov">Laddar …</p></div>
+  </section>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+<script>
+{
+const COL={"Svenska":["light-dark(#dbe6ff,#1f2e57)","light-dark(#16337a,#c9d8ff)"],"Matematik":["light-dark(#ffe6cc,#4a2e12)","light-dark(#7a3d00,#ffd7ad)"],"NO":["light-dark(#d6f3e1,#173b27)","light-dark(#0f5a31,#bdecd0)"],"SO":["light-dark(#ece0fb,#33224d)","light-dark(#4f2689,#e2d1fb)"],"Engelska":["light-dark(#d2f2f2,#123c3c)","light-dark(#0b5757,#bfeeee)"],"Bild":["light-dark(#fbdcea,#4a1d32)","light-dark(#85204f,#fbcfe2)"],"Idrott och hälsa":["light-dark(#fff0b8,#43380d)","light-dark(#6b5200,#ffe48a)"]};
+const SH={"Svenska":"SV","Matematik":"MA","NO":"NO","SO":"SO","Engelska":"EN","Bild":"BL","Idrott och hälsa":"IDH"};
+const DN=["Måndag","Tisdag","Onsdag","Torsdag","Fredag"],MN=["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
+const T0=8*60+15,T1=13*60+45,PX=2;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mins=t=>{const[h,m]=t.split(".").map(Number);return h*60+m};
+const fd=iso=>{const d=new Date(iso+"T12:00");return d.getDate()+" "+MN[d.getMonth()]};
+let D=null,W=[],byId={},slotsByWeek={},wi=0,sel=null,swapFrom=null,day=0,db=null,saveT=null;
+let S={assign:{},done:{},notes:{},printed:{}};const undo=[];
+const DOCS={hl:null,ku:null,ku_pages:{}};
+const lessonAt=slot=>byId[S.assign[slot.id]||slot.id];
+
+function isoToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function curWeek(){const t=isoToday();let i=0;W.forEach((w,k)=>{if(w.mon<=t)i=k});return i}
+
+function render(){
+  const w=W[wi];if(!w)return;
+  const mon=new Date(w.mon+"T12:00"),fri=new Date(mon);fri.setDate(fri.getDate()+4);
+  $("#wk").textContent="Vecka "+w.w+" · "+mon.getDate()+"–"+fri.getDate()+" "+MN[fri.getMonth()];
+  $("#prev").disabled=wi===0;$("#next").disabled=wi===W.length-1;
+  $("#note").textContent=[w.note,w.prep?"Förbered: "+w.prep:""].filter(Boolean).join("  ·  ");
+  $("#print").disabled=!!w.lov;
+  if(location.hash!=="#v"+w.w)history.replaceState(null,"","#v"+w.w);
+  if(w.lov){$("#sched").innerHTML=`<p class="lov">${esc(w.lov)}</p>`;$("#days").innerHTML="";return}
+  const t=isoToday(),H=(T1-T0)*PX;
+  let head='<div></div>',body=`<div class="tcol" style="height:${H}px">`;
+  for(let h=9;h<=13;h++)body+=`<span style="top:${(h*60-T0)*PX}px">${h}.00</span>`;
+  body+="</div>";
+  for(let d=0;d<5;d++){
+    const dt=new Date(mon);dt.setDate(dt.getDate()+d);const iso=dt.toISOString().slice(0,10);
+    const off=w.off&&w.off[d];const vis=d===day?" vis":"";
+    head+=`<div class="${iso===t?"today":""}${vis}">${DN[d]}<small>${dt.getDate()} ${MN[dt.getMonth()]}</small></div>`;
+    body+=`<div class="dcol${off?" off":""}${vis}" style="--h:${60*PX}px;height:${H}px;background-position:0 ${(60-15)*PX}px">`;
+    if(off){body+=`<div class="offlbl">${esc(off)}</div>`}
+    else{
+      if(d!==2)body+=`<div class="fixed" style="top:${(9*60+40-T0)*PX}px;height:${20*PX}px">rast</div>`;
+      for(const sl of (slotsByWeek[w.w]||[]).filter(s=>s.day===d)){
+        const L=lessonAt(sl),c=COL[L.s]||["#eee","#222"],top=(mins(sl.st)-T0)*PX,h=(mins(sl.en)-mins(sl.st))*PX-3;
+        const nm=(L.m||[]).filter(m=>/^KU/.test(m)).length,dn=S.done[L.id];
+        body+=`<button class="blk${sel===sl.id?" sel":""}${dn?" done":""}" draggable="true" data-slot="${esc(sl.id)}" style="top:${top}px;height:${h}px;--c1:${c[0]};--c2:${c[1]}" aria-label="${esc(L.s+", "+sl.st+"–"+sl.en+": "+L.t)}"><span class="s">${esc(SH[L.s]||L.s)} <span style="font-weight:400">${esc(sl.st)}–${esc(sl.en)}</span>${dn?'<span class="ic">✓</span>':nm?`<span class="ic" title="Kopieringsunderlag att skriva ut">${nm} KU</span>`:""}</span>${h>34&&L.t!==L.s?`<span class="t">${esc(L.t)}</span>`:""}</button>`;
+      }
+    }
+    body+="</div>";
+  }
+  $("#sched").innerHTML=`<div class="head">${head}</div><div class="body">${body}</div>`;
+  $("#days").innerHTML=DN.map((n,d)=>`<button data-day="${d}" aria-pressed="${d===day}">${n.slice(0,3)}</button>`).join("");
+  $("#main").classList.toggle("swapping",!!swapFrom);
+}
+
+function matLink(m){
+  const k=(m.match(/^KU\s*(\d+[A-Z]?)/)||[])[1];
+  if(k&&DOCS.ku&&DOCS.ku_pages[k])return `<a href="${DOCS.ku}#page=${DOCS.ku_pages[k]}" target="_blank" rel="noopener">${esc(m)}</a>`;
+  if(k)return `${esc(m)}<span class="soon">Direktlänk till kopieringsunderlaget läggs in när PDF:en finns här</span>`;
+  return esc(m);
+}
+
+function panel(){
+  const P=$("#panel");
+  if(!sel){$("#main").classList.add("nodetail");P.innerHTML="";return}
+  $("#main").classList.remove("nodetail");
+  const sl=slotById[sel],L=lessonAt(sl),c=COL[L.s]||["#eee","#222"];
+  const moved=S.assign[sl.id]&&S.assign[sl.id]!==sl.id;
+  const orig=moved?byId[sl.id]:null;
+  let h=`<div class="row" style="margin:0;justify-content:space-between"><span class="chip" style="--c1:${c[0]};--c2:${c[1]}">${esc(L.s)}</span><button class="btn close" id="pclose">Stäng</button></div>`;
+  h+=`<h2>${esc(L.t)}</h2><p class="meta">${DN[sl.day]} ${fd(sl.date)} · ${esc(sl.st)}–${esc(sl.en)} · ${esc(sl.g)}</p>`;
+  if(sl.ram)h+=`<p class="meta">${esc(sl.ram)}</p>`;
+  if(moved)h+=`<p class="meta">Flyttad hit. Lektionen var planerad ${DN[L.day]} ${fd(L.date)}.</p>`;
+  h+=`<h3>Gör så här</h3><p class="${L.b?"":"empty"}">${esc(L.b||"Inte planerad ännu. Skriv dina egna anteckningar nedan.")}</p>`;
+  h+=`<h3>Skriv ut och ta fram</h3>`;
+  h+=(L.m&&L.m.length)?`<ul class="mat">${L.m.map((m,i)=>`<li><input type="checkbox" data-pr="${esc(L.id+"|"+i)}" ${S.printed[L.id+"|"+i]?"checked":""} aria-label="Klar"><span>${matLink(m)}</span></li>`).join("")}</ul>`:`<p class="empty">Inget att skriva ut.</p>`;
+  const links=[];
+  if(L.hl)links.push(DOCS.hl?`<a href="${DOCS.hl}#page=${L.hl.page}" target="_blank" rel="noopener">${esc(L.hl.label)} (s. ${L.hl.page})</a>`:`<p class="meta">${esc(L.hl.label)}, sidan ${L.hl.page}. Direktlänken läggs in när PDF:en finns här.</p>`);
+  if(L.plan&&/^https:\/\//.test(L.plan.url||""))links.push(`<a href="${esc(L.plan.url)}" target="_blank" rel="noopener">${esc(L.plan.label)}</a>`);
+  if(links.length)h+=`<h3>Lärarhandledning och planering</h3><div class="links">${links.join("")}</div>`;
+  h+=`<h3>Mina anteckningar</h3><textarea id="notes" placeholder="T.ex. vad som hanns med, vad som ska göras nästa gång">${esc(S.notes[L.id]||"")}</textarea>`;
+  h+=`<div class="row"><button class="btn pri" id="pdone">${S.done[L.id]?"Markera som ej klar":"Markera som klar"}</button><button class="btn" id="pswap">Byt plats med en annan lektion</button>${moved?'<button class="btn" id="preset">Flytta tillbaka</button>':""}</div>`;
+  P.innerHTML=h;
+}
+
+function printDlg(){
+  const w=W[wi];let h=`<h2>Skriv ut inför vecka ${w.w}</h2><p class="meta">Allt som ska skrivas ut eller tas fram, i den ordning lektionerna kommer.</p>`;
+  let any=false;
+  for(let d=0;d<5;d++){
+    const ls=(slotsByWeek[w.w]||[]).filter(s=>s.day===d).map(s=>[s,lessonAt(s)]).filter(([s,L])=>L.m&&L.m.length);
+    if(!ls.length)continue;any=true;
+    h+=`<h3>${DN[d]} ${fd(ls[0][0].date)}</h3>`;
+    for(const[s,L]of ls){h+=`<p class="meta" style="margin-top:8px">${esc(s.st)} · ${esc(L.t)}</p><ul class="mat">${L.m.map((m,i)=>`<li><input type="checkbox" data-pr="${esc(L.id+"|"+i)}" ${S.printed[L.id+"|"+i]?"checked":""} aria-label="Utskrivet"><span>${matLink(m)}</span></li>`).join("")}</ul>`}
+  }
+  if(!any)h+=`<p class="empty">Inget att skriva ut den här veckan.</p>`;
+  if(w.prep)h+=`<h3>Ordna i förväg</h3><p>${esc(w.prep)}</p>`;
+  h+=`<div class="row"><button class="btn pri" id="dclose">Stäng</button></div>`;
+  $("#dlgc").innerHTML=h;$("#dlg").showModal();
+}
+
+function doSwap(a,b,rec=true){
+  if(a===b)return;
+  const la=S.assign[a]||a,lb=S.assign[b]||b;
+  S.assign[a]=lb;S.assign[b]=la;
+  if(S.assign[a]===a)delete S.assign[a];if(S.assign[b]===b)delete S.assign[b];
+  if(rec){undo.push([a,b]);$("#undo").disabled=false}
+  save();
+}
+function save(){
+  $("#saved").textContent="Sparar …";clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    if(!sb||!uid)return;
+    const {error}=await sb.from("planering").update({state:S,updated_at:new Date().toISOString()}).eq("user_id",uid);
+    $("#saved").textContent=error?"Kunde inte spara – kontrollera nätet":"Sparat";
+  },700);
+}
+window.addEventListener("beforeunload",e=>{if($("#saved").textContent==="Sparar …"){e.preventDefault();e.returnValue=""}});
+let slotById={};
+let sb=null,uid=null;
+function msg(t,knapp){$("#sched").innerHTML=`<div class="lov"><p>${esc(t)}</p>${knapp||""}</div>`}
+async function decrypt(b64,keyB64){
+  const raw=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0)),key=Uint8Array.from(atob(keyB64),c=>c.charCodeAt(0));
+  const k=await crypto.subtle.importKey("raw",key,"AES-GCM",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},k,raw.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function init(){
+  const K=window.PP_KONFIG||{};
+  if(!window.supabase||!K.supabaseUrl){msg("Inloggningen kunde inte laddas. Ladda om sidan.");return}
+  sb=window.supabase.createClient(K.supabaseUrl,K.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("#wk").textContent="";msg("Logga in för att se din planering.",'<a class="btn pri" style="display:inline-flex;align-items:center" href="/konto/" id="loggain">Logga in</a>');return}
+  uid=session.user.id;
+  const {data:row,error}=await sb.from("planering").select("plan,state").maybeSingle();
+  if(error){msg("Planeringen kunde inte hämtas. Kontrollera nätet och ladda om sidan.");return}
+  if(!row){msg("Den här sidan är privat.",'<a class="btn" style="display:inline-flex;align-items:center" href="/">Till startsidan</a>');return}
+  let data;
+  try{const r=await fetch(row.plan.fil||"data.enc",{cache:"no-cache"});data=await decrypt(await r.text(),row.plan.nyckel)}catch(e){msg("Schemat kunde inte laddas. Ladda om sidan.");return}
+  D=data;W=D.weeks;
+  for(const L of D.lessons){byId[L.id]=L;slotById[L.id]=L;(slotsByWeek[L.w]=slotsByWeek[L.w]||[]).push(L)}
+  if(row.plan.docs)Object.assign(DOCS,row.plan.docs);
+  if(row.state&&row.state.assign)S=Object.assign({assign:{},done:{},notes:{},printed:{}},row.state);
+  db=true;
+  const hw=(location.hash.match(/^#v(\d+)$/)||[])[1];
+  wi=hw?W.findIndex(w=>String(w.w)===hw):-1;if(wi<0)wi=curWeek();
+  const td=new Date().getDay();day=td>=1&&td<=5?td-1:0;
+  $("#saved").textContent="Sparas automatiskt";
+  render();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".blk");
+  if(b){
+    const id=b.dataset.slot;
+    if(swapFrom){doSwap(swapFrom,id);sel=id;swapFrom=null;$("#swapbar").classList.remove("on");render();panel();return}
+    sel=id;render();panel();return;
+  }
+  const dd=e.target.closest("[data-day]");if(dd){day=+dd.dataset.day;render();return}
+  const id=e.target.id;
+  if(id==="loggain"){try{sessionStorage.setItem("pp_tillbaka","/planering/")}catch(x){}return}
+  if(id==="prev"&&wi>0){wi--;render()}
+  else if(id==="next"&&wi<W.length-1){wi++;render()}
+  else if(id==="today"){wi=curWeek();render()}
+  else if(id==="print")printDlg();
+  else if(id==="dclose")$("#dlg").close();
+  else if(id==="pclose"){sel=null;render();panel()}
+  else if(id==="pdone"){const L=lessonAt(slotById[sel]);S.done[L.id]=!S.done[L.id];if(!S.done[L.id])delete S.done[L.id];save();render();panel()}
+  else if(id==="pswap"){swapFrom=sel;$("#swapbar").classList.add("on");$("#main").classList.add("nodetail");render();window.scrollTo({top:0})}
+  else if(id==="swapcancel"){swapFrom=null;$("#swapbar").classList.remove("on");render();panel()}
+  else if(id==="preset"){const home=S.assign[sel];if(home){doSwap(sel,home);sel=home}render();panel()}
+  else if(id==="undo"){const u=undo.pop();if(u)doSwap(u[0],u[1],false);$("#undo").disabled=!undo.length;render();panel()}
+});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.pr;if(k){if(e.target.checked)S.printed[k]=1;else delete S.printed[k];save();document.querySelectorAll(`[data-pr="${CSS.escape(k)}"]`).forEach(x=>x.checked=e.target.checked)}});
+document.addEventListener("input",e=>{if(e.target.id==="notes"){const L=lessonAt(slotById[sel]);const v=e.target.value;if(v)S.notes[L.id]=v;else delete S.notes[L.id];save()}});
+let dragId=null;
+document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.closest(".blk");if(b){dragId=b.dataset.slot;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(x){}}});
+document.addEventListener("dragover",e=>{const b=e.target.closest&&e.target.closest(".blk");if(b&&dragId){e.preventDefault();document.querySelectorAll(".drop").forEach(x=>x.classList.remove("drop"));b.classList.add("drop")}});
+document.addEventListener("drop",e=>{const b=e.target.closest&&e.target.closest(".blk");if(b&&dragId){e.preventDefault();doSwap(dragId,b.dataset.slot);sel=b.dataset.slot;dragId=null;render();panel()}});
+document.addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".drop").forEach(x=>x.classList.remove("drop"))});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowLeft"&&wi>0){wi--;render()}if(e.key==="ArrowRight"&&wi<W.length-1){wi++;render()}if(e.key==="Escape"&&swapFrom){swapFrom=null;$("#swapbar").classList.remove("on");render()}});
+window.addEventListener("hashchange",()=>{const hw=(location.hash.match(/^#v(\d+)$/)||[])[1];const k=W.findIndex(w=>String(w.w)===hw);if(k>=0&&k!==wi){wi=k;render()}});
+init();
+}
+</script>
+</body>
+</html>
