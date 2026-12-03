@@ -94,6 +94,7 @@ dialog::backdrop{background:#0006}
   </div>
   <button class="btn" id="today">Denna vecka</button>
   <button class="btn pri" id="print">Skriv ut den här veckan</button>
+  <button class="btn" id="toskolvy">Skicka veckan till Skolvy</button>
   <button class="btn" id="undo" disabled>Ångra</button>
   <span class="saved" id="saved"></span>
 </header>
@@ -176,13 +177,14 @@ function panel(){
   const orig=moved?byId[sl.id]:null;
   let h=`<div class="row" style="margin:0;justify-content:space-between"><span class="chip" style="--c1:${c[0]};--c2:${c[1]}">${esc(L.s)}</span><button class="btn close" id="pclose">Stäng</button></div>`;
   if(editing){
-    h+=`<h3>Rubrik</h3><input id="e_t" class="inp" value="${esc(L.t)}"><h3>Gör så här</h3><textarea id="e_b" style="min-height:160px">${esc(L.b)}</textarea><h3>Skriv ut och ta fram (en sak per rad)</h3><textarea id="e_m">${esc((L.m||[]).join("\n"))}</textarea><div class="row"><button class="btn pri" id="esave">Spara</button><button class="btn" id="ecancel">Avbryt</button>${S.edits[L.id]?'<button class="btn" id="ereset">Återställ originalet</button>':""}</div>`;
+    h+=`<h3>Rubrik</h3><input id="e_t" class="inp" value="${esc(L.t)}"><h3>Gör så här</h3><textarea id="e_b" style="min-height:160px">${esc(L.b)}</textarea><h3>Skriv ut och ta fram (en sak per rad)</h3><textarea id="e_m">${esc((L.m||[]).join("\n"))}</textarea><h3>Arbetsordning i Skolvy (ett steg per rad)</h3><textarea id="e_ao">${esc((L.ao||[]).map(x=>x.label).join("\n"))}</textarea><h3>Visa vid genomgång</h3><textarea id="e_v">${esc(L.v||"")}</textarea><div class="row"><button class="btn pri" id="esave">Spara</button><button class="btn" id="ecancel">Avbryt</button>${S.edits[L.id]?'<button class="btn" id="ereset">Återställ originalet</button>':""}</div>`;
     P.innerHTML=h;return;
   }
   h+=`<h2>${esc(L.t)}</h2><p class="meta">${DN[sl.day]} ${fd(sl.date)} · ${esc(sl.st)}–${esc(sl.en)} · ${esc(sl.g)}</p>`;
   if(sl.ram)h+=`<p class="meta">${esc(sl.ram)}</p>`;
   if(moved)h+=`<p class="meta">Flyttad hit. Lektionen var planerad ${DN[L.day]} ${fd(L.date)}.</p>`;
   h+=`<h3>Gör så här</h3><p class="${L.b?"":"empty"}">${esc(L.b||"Inte planerad ännu. Skriv dina egna anteckningar nedan.")}</p>`;
+  if(L.ao&&L.ao.length)h+=`<h3>Arbetsordning i Skolvy</h3><ol style="margin:4px 0;padding-left:22px">${L.ao.map(x=>`<li>${esc(x.label)}</li>`).join("")}</ol>`;
   h+=`<h3>Skriv ut och ta fram</h3>`;
   h+=(L.m&&L.m.length)?`<ul class="mat">${L.m.map((m,i)=>`<li><input type="checkbox" data-pr="${esc(L.id+"|"+i)}" ${S.printed[L.id+"|"+i]?"checked":""} aria-label="Klar"><span>${matLink(m)}</span></li>`).join("")}</ul>`:`<p class="empty">Inget att skriva ut.</p>`;
   const links=[];
@@ -226,6 +228,47 @@ function save(){
   },700);
 }
 window.addEventListener("beforeunload",e=>{if($("#saved").textContent==="Sparar …"){e.preventDefault();e.returnValue=""}});
+
+const ICON={"Svenska":"swedish","Matematik":"math","NO":"science","SO":"social","Engelska":"english","Bild":"create","Idrott och hälsa":"sport"};
+const hhmm=t=>{const[h,m]=t.split(".");return h.padStart(2,"0")+":"+m};
+function deckFor(w,d){
+  const sl=(slotsByWeek[w.w]||[]).filter(s=>s.day===d).sort((a,b)=>mins(a.st)-mins(b.st));
+  if(!sl.length)return null;
+  const date=sl[0].date;
+  const pages=[{bg:"chalk",widgets:[
+    {type:"calendar",x:24,y:24,width:620,height:760,data:{}},
+    {type:"link",x:680,y:24,data:{links:[{url:"https://paltpixel.se/julkalender",label:"Julkalendern"},{url:"https://paltpixel.se/godmorgon/",label:"God morgon världen!"}]}}]}];
+  for(const s of sl){
+    const L=lessonAt(s);const ao=(L.ao||[]).filter(x=>x.label);
+    if(!ao.length)continue;
+    const head=`${L.s} ${s.st}–${s.en}\n${L.t}`;
+    if(L.v)pages.push({bg:"chalk",widgets:[{type:"text",x:24,y:24,width:1000,height:110,data:{text:`Genomgång: ${L.t}`,size:32}},{type:"text",x:24,y:150,width:1000,height:300,data:{text:L.v,size:56}},{type:"draw",x:24,y:470,width:1000,height:300,data:{}}]});
+    pages.push({bg:"chalk",widgets:[
+      {type:"text",x:24,y:24,width:1000,height:110,data:{text:head,size:32}},
+      {type:"taskorder",x:24,y:150,width:700,height:520,data:{steps:ao.slice(0,10).map(x=>({label:x.label,icon:x.icon||"write"}))}},
+      {type:"vtimer",x:750,y:150,data:{seconds:Math.min(60,Math.max(1,L.min||40))*60}}]});
+  }
+  return{id:"pp1b-"+date,name:`${DN[d]} ${fd(date)} – 1B`,pages};
+}
+function weekSchedule(w){
+  const out=[];
+  for(let d=0;d<5;d++){
+    const sl=(slotsByWeek[w.w]||[]).filter(s=>s.day===d).sort((a,b)=>mins(a.st)-mins(b.st));
+    if(sl.length)out.push({label:DN[d],items:sl.map(s=>({time:hhmm(s.st),end:hhmm(s.en),t:s.s==="Idrott och hälsa"?"Idrott":s.s,icon:ICON[s.s]||""}))});
+  }
+  return out;
+}
+async function toSkolvy(){
+  const w=W[wi];if(!w||w.lov)return;
+  const win=window.open("about:blank","_blank");
+  const decks=[];for(let d=0;d<5;d++){if(w.off&&w.off[d])continue;const k=deckFor(w,d);if(k)decks.push(k)}
+  const json=JSON.stringify({folder:"Planering 1B",pin:"right",schedule:weekSchedule(w),decks});
+  const stream=new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin="";for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  const url="https://skolvy.se/#planering="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  if(win)win.location.href=url;else location.href=url;
+}
 let slotById={};
 let sb=null,uid=null;
 function msg(t,knapp){$("#sched").innerHTML=`<div class="lov"><p>${esc(t)}</p>${knapp||""}</div>`}
@@ -272,12 +315,13 @@ document.addEventListener("click",e=>{
   else if(id==="next"&&wi<W.length-1){wi++;render()}
   else if(id==="today"){wi=curWeek();render()}
   else if(id==="print")printDlg();
+  else if(id==="toskolvy")toSkolvy();
   else if(id==="dclose")$("#dlg").close();
   else if(id==="pclose"){sel=null;render();panel()}
   else if(id==="pdone"){const L=lessonAt(slotById[sel]);S.done[L.id]=!S.done[L.id];if(!S.done[L.id])delete S.done[L.id];save();render();panel()}
   else if(id==="pedit"){editing=true;panel()}
   else if(id==="ecancel"){editing=false;panel()}
-  else if(id==="esave"){const L=byId[S.assign[sel]||sel];S.edits[L.id]={t:$("#e_t").value.trim()||L.t,b:$("#e_b").value.trim(),m:$("#e_m").value.split("\n").map(x=>x.trim()).filter(Boolean)};editing=false;save();render();panel()}
+  else if(id==="esave"){const L=byId[S.assign[sel]||sel];S.edits[L.id]={t:$("#e_t").value.trim()||L.t,b:$("#e_b").value.trim(),m:$("#e_m").value.split("\n").map(x=>x.trim()).filter(Boolean),ao:$("#e_ao").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10).map((label,i)=>({label,icon:(L.ao&&L.ao[i]&&L.ao[i].icon)||"write"})),v:$("#e_v").value.trim()};editing=false;save();render();panel()}
   else if(id==="ereset"){const L=byId[S.assign[sel]||sel];delete S.edits[L.id];editing=false;save();render();panel()}
   else if(id==="pswap"){swapFrom=sel;$("#swapbar").classList.add("on");$("#main").classList.add("nodetail");render();window.scrollTo({top:0})}
   else if(id==="swapcancel"){swapFrom=null;$("#swapbar").classList.remove("on");render();panel()}
