@@ -39,6 +39,22 @@ function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);document.docume
 const TRK=/(^|\.)paltpixel\.se$/.test(location.hostname);
 const SID=(()=>{try{const b=new Uint8Array(8);crypto.getRandomValues(b);return[...b].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return Math.random().toString(16).slice(2,14).padEnd(12,"0")}})();
 function trk(ev,o={}){if(!TRK)return;try{fetch("https://yxvecdddlgbrguywhqkk.supabase.co/rest/v1/rpc/jk_track",{method:"POST",headers:{apikey:"sb_publishable_G8KrodzJwfO2lWvkoz0kug_ik-cLthj","Content-Type":"application/json"},body:JSON.stringify({p_ev:ev,p_g:o.g!==undefined?o.g:(S.grade||null),p_th:o.th!==undefined?o.th:(S.theme||null),p_ch:o.ch!=null?o.ch:null,p_x:o.x!=null?String(o.x):null,p_pv:!!(o.pv||S.testDay!=null),p_s:SID})}).catch(()=>{})}catch(e){}}
+/* dela kalendern med en kollega: inställningar synkas via en kod, namnen går bara i länken */
+const SB="https://yxvecdddlgbrguywhqkk.supabase.co/rest/v1/rpc/",SBK="sb_publishable_G8KrodzJwfO2lWvkoz0kug_ik-cLthj";
+const SHK=["grade","n","theme","ctype","last","order","opened","picks","edits"];
+async function rpc(f,body){const r=await fetch(SB+f,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+const shState=()=>{const o={};SHK.forEach(k=>o[k]=S[k]);return o};
+let shT=null,shBusy=false,shResetOpened=false;
+function sharePush(){if(!S.share)return;clearTimeout(shT);shT=setTimeout(async()=>{try{const r=await rpc("jk_share_put",{p_code:S.share,p_state:shState(),p_reset_opened:shResetOpened});shResetOpened=false;if(r&&r.updated){S.shareSeen=r.updated;if(r.state&&r.state.opened)S.opened={...r.state.opened};try{localStorage.setItem("julkalender-v1",JSON.stringify(S))}catch(e){}}}catch(e){}},1200)}
+async function sharePull(force){if(!S.share||shBusy)return;shBusy=true;try{const r=await rpc("jk_share_get",{p_code:S.share});
+  if(r&&r.state&&(force||r.updated!==S.shareSeen)){const g0=S.grade;SHK.forEach(k=>{if(r.state[k]!==undefined)S[k]=r.state[k]});S.opened={...(r.state.opened||{})};S.shareSeen=r.updated;setDays();
+    try{localStorage.setItem("julkalender-v1",JSON.stringify(S))}catch(e){}if(S.grade!==g0)await loadStory();if(!$("ovl").innerHTML&&S.onboarded)render()}}catch(e){}shBusy=false}
+async function shareStart(){if(S.share)return S.share;const r=await rpc("jk_share_create",{p_state:shState()});S.share=r.code;S.shareSeen=r.updated;save();return S.share}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/")))));
+const shareLink=()=>location.origin+location.pathname+"#dela="+S.share+(S.names.some(x=>x&&x.trim())?"&namn="+b64e(S.names):"");
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sharePull()});
+setInterval(()=>{if(!document.hidden)sharePull()},45000);
 const isByn=th=>th==="byn"||th==="byn2";
 function setBackdrop(th){const b=document.getElementById("bdrop");if(!b)return;b.className=th==="byn2"?"byn byn2":isByn(th)?"byn":"filt";document.body.classList.toggle("th-filt",!isByn(th));fit()}
 addEventListener("resize",fit);fit();
@@ -125,6 +141,7 @@ function endTour(quiet){clearTimeout(tourT);const t=$("tour");if(t)t.remove();if
 let saveT;
 function save(){
   try{localStorage.setItem("julkalender-v1",JSON.stringify(S))}catch(e){}
+  sharePush();
   clearTimeout(saveT);saveT=setTimeout(async()=>{if(!db||!uid)return;try{await db.collection("data/users/"+uid).doc("kalender").set(JSON.parse(JSON.stringify(S)))}catch(e){}},600);
 }
 
@@ -475,12 +492,25 @@ function themeCards(){return`<button class="tcard ${S.theme==="byn"?"on":""}" da
 function ctypeCards(cls=""){return CTYPES.map(t=>`<button class="ccard ${cls} ${S.ctype===t.id?"on":""}" data-ct="${t.id}"><span class="ci" style="background:${t.col}">${ctIcon(t,"#fff",34)}</span><span class="ct"><b>${t.name}</b><span>${t.sub}</span><i>”${esc(t.ex)}”</i></span></button>`).join("")}
 function openSettings(tab){
   if(tab)setTab=tab;
-  const tabs=[["klass","Klassen"],["namn","Elevernas namn"],["utseende","Utseende"],["innehall","Luckornas innehåll"],["forhand","Förhandsgranska"],["borja","Börja om"],["om","Om kalendern"]];
+  const tabs=[["klass","Klassen"],["namn","Elevernas namn"],["utseende","Utseende"],["innehall","Luckornas innehåll"],["forhand","Förhandsgranska"],["dela","Dela med kollega"],["borja","Börja om"],["om","Om kalendern"]];
   const keep=$("ovl").querySelector(".panel.set")&&$("sbody");
   if(keep){document.querySelectorAll(".snav button").forEach(b=>b.classList.toggle("on",b.dataset.t===setTab))}
   else{overlay(`<div class="panel set">${X}<div class="snav"><h3>Inställningar</h3>${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===setTab?"on":""}">${t[1]}</button>`).join("")}</div><div class="sbody" id="sbody"></div></div>`);
   document.querySelectorAll(".snav button").forEach(b=>b.onclick=()=>{if(setTab!==b.dataset.t){setTab=b.dataset.t;$("sbody").scrollTop=0;openSettings()}})}
   const sb=$("sbody");sb.innerHTML="";
+  if(setTab==="dela"){
+    if(!S.share){sb.innerHTML=`<h2>Dela med kollega</h2><p>Delar ni klass? Då kan ni använda samma kalender på varsin dator. Öppnade luckor, byten av lucköppnare och utbytta texter syns hos er båda.</p>
+      <div class="rlist"><div class="ritem"><div class="rtxt"><b>Skapa en delningslänk</b><span>Skicka länken till din kollega, till exempel i Teams eller mejl. Elevernas namn följer med i länken men sparas aldrig hos oss.</span></div><button class="rbtn" id="shGo">Skapa länk</button></div></div>`;
+      $("shGo").onclick=async()=>{$("shGo").disabled=true;try{await shareStart();openSettings()}catch(e){$("shGo").disabled=false;toast("Det gick inte att skapa länken. Försök igen om en stund.")}};
+    }else{const link=shareLink();sb.innerHTML=`<h2>Dela med kollega</h2><p>Kalendern delas. Allt utom namnen synkas automatiskt mellan era datorer.</p>
+      <div class="shbox"><span class="shl">Delningslänk</span><input id="shLink" readonly value="${esc(link)}"><button class="pbtn" id="shCopy">Kopiera länken</button></div>
+      <p class="shnote">Skicka länken till din kollega. När hen öppnar den får hen samma kalender, med elevernas namn i samma ordning. Ändrar du namnen senare behöver du skicka en ny länk.</p>
+      <div class="rlist"><div class="ritem"><div class="rtxt"><b>Sluta dela</b><span>Kalendern finns kvar på den här datorn men synkas inte längre.</span></div><button class="rbtn" id="shStop">Sluta dela</button></div></div>`;
+      $("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("Länken är kopierad")}catch(e){$("shLink").select();document.execCommand("copy");toast("Länken är kopierad")}};
+      $("shLink").onclick=()=>$("shLink").select();
+      $("shStop").onclick=()=>{delete S.share;delete S.shareSeen;save();toast("Kalendern delas inte längre");openSettings()};
+    }
+  }
   if(setTab==="klass"){
     sb.innerHTML=`<h2>Klassen</h2><p>Årskursen styr vilken julberättelse, vilka luckor och vilket kopieringsmaterial ni får.</p>
     <div class="gmini">${GRADES.map(g=>`<button class="${S.grade===g[0]?"on":""}" data-g="${g[0]}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join("")}</div>
@@ -534,7 +564,7 @@ function openSettings(tab){
     ${row("rs","Stäng alla luckor","Bra efter att du har provat kalendern.","Stäng",!nOpen)}
     ${row("re","Återställ lucktexter","Texter du har ändrat eller bytt ut går tillbaka till originalen.","Återställ",!nEd)}
     ${row("ro","Gör om startguiden","Välj årskurs, utseende och innehåll igen. Namnen finns kvar.","Starta")}</div>`;
-    $("rs").onclick=()=>{S.opened={};save();toast("Alla luckor är stängda");openSettings()};
+    $("rs").onclick=()=>{S.opened={};shResetOpened=true;save();toast("Alla luckor är stängda");openSettings()};
     $("re").onclick=()=>{S.edits={};S.picks={};save();toast("Alla lucktexter är återställda");openSettings()};
     $("ro").onclick=()=>{S.onboarded=false;save();$("ovl").innerHTML="";onbStep=0;render();showOnb()};
   }
@@ -604,8 +634,21 @@ function showOnb(){
 
 /* ===================== start ===================== */
 window.__JK={get S(){return S},render,openReader,openSettings,openKop,previewLucka,buildLuckor,showOnb,set onbStep(v){onbStep=v},set nameMode(v){nameMode=v}};
+async function joinShare(){
+  const m=location.hash.match(/dela=([A-Za-z0-9]{6})(?:&namn=([A-Za-z0-9_-]+))?/);if(!m)return false;
+  history.replaceState(null,"",location.pathname+location.search);
+  const code=m[1].toUpperCase();if(S.share===code&&!m[2]){await sharePull(true);return false}
+  let names=null;try{if(m[2])names=b64d(m[2])}catch(e){}
+  let r=null;try{r=await rpc("jk_share_get",{p_code:code})}catch(e){}
+  if(!r||!r.state){toast("Delningslänken fungerar inte. Be din kollega skicka en ny.");return false}
+  const go=async()=>{SHK.forEach(k=>{if(r.state[k]!==undefined)S[k]=r.state[k]});S.opened={...(r.state.opened||{})};if(Array.isArray(names))S.names=names.map(x=>String(x||"").slice(0,40));
+    S.share=code;S.shareSeen=r.updated;S.onboarded=true;S.tourSeen=true;setDays();save();await loadStory();closeOv();toast("Klart! Ni delar nu kalendern.")};
+  if(!S.onboarded){await go();return true}
+  overlay(`<div class="panel swp">${X}<h2>Använd kollegans kalender?</h2><p>Din kalender på den här datorn ersätts med din kollegas: ${esc(gName(r.state.grade||"1"))}, ${r.state.n} elever${Array.isArray(names)?" med namn":""}. Därefter synkas ni automatiskt.</p><div class="ltools"><button class="pbtn" id="jYes">Ja, använd den</button><button class="pbtn lite" data-close>Nej, behåll min</button></div></div>`);
+  $("jYes").onclick=go;return true;
+}
 (async()=>{
-  await Promise.all([loadLib(),loadStory(),loadTid()]);render();showOnb();trk("besok",{x:S.onboarded?"klar":"ny"});
+  await Promise.all([loadLib(),loadStory(),loadTid()]);const joined=await joinShare();if(!joined){await sharePull();}render();if(!joined)showOnb();trk("besok",{x:S.onboarded?"klar":"ny"});
   const webTts=()=>{if(!("speechSynthesis" in window))return null;let lineCb=null;const pick=()=>{const v=speechSynthesis.getVoices();return v.find(x=>/^sv/i.test(x.lang))||null};
     return{onLine(f){lineCb=f},stop(){speechSynthesis.cancel()},speak(items,o={}){return new Promise(res=>{speechSynthesis.cancel();let i=0;const next=()=>{if(i>=items.length)return res();const it=items[i++];const u=new SpeechSynthesisUtterance(it.text);u.lang="sv-SE";const v=pick();if(v)u.voice=v;u.rate=o.rate||1;u.onstart=()=>{if(lineCb)lineCb({id:it.id})};u.onend=next;u.onerror=()=>res();speechSynthesis.speak(u)};next()})}}};
   C.use("tts").then(t=>{tts=t||webTts()}).catch(()=>{tts=webTts()});
