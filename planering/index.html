@@ -120,7 +120,6 @@ const mins=t=>{const[h,m]=t.split(".").map(Number);return h*60+m};
 const fd=iso=>{const d=new Date(iso+"T12:00");return d.getDate()+" "+MN[d.getMonth()]};
 let D=null,W=[],byId={},slotsByWeek={},wi=0,sel=null,swapFrom=null,day=0,db=null,saveT=null;
 let S={assign:{},done:{},notes:{},printed:{},edits:{}};const undo=[];
-const DOCS={hl:null,ku:null,ku_pages:{}};
 const lessonAt=slot=>{const L=byId[S.assign[slot.id]||slot.id];const e=S.edits&&S.edits[L.id];return e?Object.assign({},L,e):L};
 let editing=false;
 
@@ -150,7 +149,7 @@ function render(){
       if(d!==2)body+=`<div class="fixed" style="top:${(9*60+40-T0)*PX}px;height:${20*PX}px">rast</div>`;
       for(const sl of (slotsByWeek[w.w]||[]).filter(s=>s.day===d)){
         const L=lessonAt(sl),c=COL[L.s]||["#eee","#222"],top=(mins(sl.st)-T0)*PX,h=(mins(sl.en)-mins(sl.st))*PX-3;
-        const nm=(L.m||[]).filter(m=>/^KU/.test(m)).length,dn=S.done[L.id];
+        const nm=(L.m||[]).filter(m=>typeof m==='object'&&m.fil||/^KU/.test(mtext(m))).length,dn=S.done[L.id];
         body+=`<button class="blk${sel===sl.id?" sel":""}${dn?" done":""}" draggable="true" data-slot="${esc(sl.id)}" style="top:${top}px;height:${h}px;--c1:${c[0]};--c2:${c[1]}" aria-label="${esc(L.s+", "+sl.st+"–"+sl.en+": "+L.t)}"><span class="s">${esc(SH[L.s]||L.s)} <span style="font-weight:400">${esc(sl.st)}–${esc(sl.en)}</span>${dn?'<span class="ic">✓</span>':nm?`<span class="ic" title="Kopieringsunderlag att skriva ut">${nm} KU</span>`:""}</span>${h>34&&L.t!==L.s?`<span class="t">${esc(L.t)}</span>`:""}</button>`;
       }
     }
@@ -161,12 +160,31 @@ function render(){
   $("#main").classList.toggle("swapping",!!swapFrom);
 }
 
-function matLink(m){
-  const k=(m.match(/^KU\s*(\d+[A-Z]?)/)||[])[1];
-  if(k&&DOCS.ku&&DOCS.ku_pages[k])return `<a href="${DOCS.ku}#page=${DOCS.ku_pages[k]}" target="_blank" rel="noopener">${esc(m)}</a>`;
-  if(k)return `${esc(m)}<span class="soon">Direktlänk till kopieringsunderlaget läggs in när PDF:en finns här</span>`;
-  return esc(m);
+const mtext=m=>typeof m==="string"?m:String((m&&m.text)||"");
+function fileLink(fil,sida,text){
+  if(!/^[a-z0-9-]{1,60}$/.test(fil||""))return esc(text);
+  const n=Number(sida)>0?Math.floor(Number(sida)):0;
+  return `<a href="#" data-fil="${esc(fil)}" data-sida="${n}">${esc(text)}${n?` (s. ${n})`:""}</a>`;
 }
+function matLink(m){
+  if(m&&typeof m==="object"&&m.fil)return fileLink(m.fil,m.sida,mtext(m));
+  return esc(mtext(m));
+}
+const fileCache={};
+async function openFile(fil,sida){
+  const win=window.open("about:blank","_blank");
+  try{
+    if(!fileCache[fil]){
+      const r=await fetch(`/planering/filer/${fil}.enc`,{cache:"no-cache"});
+      if(!r.ok)throw new Error("saknas");
+      const buf=await decryptBytes(await r.text(),KEY);
+      fileCache[fil]=URL.createObjectURL(new Blob([buf],{type:"application/pdf"}));
+    }
+    const url=fileCache[fil]+(sida>0?"#page="+sida:"");
+    if(win)win.location.href=url;else location.href=url;
+  }catch(e){if(win)win.close();notice("Filen kunde inte öppnas. Ladda om sidan och försök igen.")}
+}
+function notice(t){$("#saved").textContent=t}
 
 function panel(){
   const P=$("#panel");
@@ -177,7 +195,7 @@ function panel(){
   const orig=moved?byId[sl.id]:null;
   let h=`<div class="row" style="margin:0;justify-content:space-between"><span class="chip" style="--c1:${c[0]};--c2:${c[1]}">${esc(L.s)}</span><button class="btn close" id="pclose">Stäng</button></div>`;
   if(editing){
-    h+=`<h3>Rubrik</h3><input id="e_t" class="inp" value="${esc(L.t)}"><h3>Gör så här</h3><textarea id="e_b" style="min-height:160px">${esc(L.b)}</textarea><h3>Skriv ut och ta fram (en sak per rad)</h3><textarea id="e_m">${esc((L.m||[]).join("\n"))}</textarea><h3>Arbetsordning i Skolvy (ett steg per rad)</h3><textarea id="e_ao">${esc((L.ao||[]).map(x=>x.label).join("\n"))}</textarea><h3>Visa vid genomgång</h3><textarea id="e_v">${esc(L.v||"")}</textarea><div class="row"><button class="btn pri" id="esave">Spara</button><button class="btn" id="ecancel">Avbryt</button>${S.edits[L.id]?'<button class="btn" id="ereset">Återställ originalet</button>':""}</div>`;
+    h+=`<h3>Rubrik</h3><input id="e_t" class="inp" value="${esc(L.t)}"><h3>Gör så här</h3><textarea id="e_b" style="min-height:160px">${esc(L.b)}</textarea><h3>Skriv ut och ta fram (en sak per rad)</h3><textarea id="e_m">${esc((L.m||[]).map(mtext).join("\n"))}</textarea><h3>Arbetsordning i Skolvy (ett steg per rad)</h3><textarea id="e_ao">${esc((L.ao||[]).map(x=>x.label).join("\n"))}</textarea><h3>Visa vid genomgång</h3><textarea id="e_v">${esc(L.v||"")}</textarea><div class="row"><button class="btn pri" id="esave">Spara</button><button class="btn" id="ecancel">Avbryt</button>${S.edits[L.id]?'<button class="btn" id="ereset">Återställ originalet</button>':""}</div>`;
     P.innerHTML=h;return;
   }
   h+=`<h2>${esc(L.t)}</h2><p class="meta">${DN[sl.day]} ${fd(sl.date)} · ${esc(sl.st)}–${esc(sl.en)} · ${esc(sl.g)}</p>`;
@@ -188,7 +206,7 @@ function panel(){
   h+=`<h3>Skriv ut och ta fram</h3>`;
   h+=(L.m&&L.m.length)?`<ul class="mat">${L.m.map((m,i)=>`<li><input type="checkbox" data-pr="${esc(L.id+"|"+i)}" ${S.printed[L.id+"|"+i]?"checked":""} aria-label="Klar"><span>${matLink(m)}</span></li>`).join("")}</ul>`:`<p class="empty">Inget att skriva ut.</p>`;
   const links=[];
-  if(L.hl)links.push(DOCS.hl?`<a href="${DOCS.hl}#page=${L.hl.page}" target="_blank" rel="noopener">${esc(L.hl.label)} (s. ${L.hl.page})</a>`:`<p class="meta">${esc(L.hl.label)}, sidan ${L.hl.page}. Direktlänken läggs in när PDF:en finns här.</p>`);
+  if(L.hl)links.push(L.hl.fil?fileLink(L.hl.fil,L.hl.sida,L.hl.label):`<p class="meta">${esc(L.hl.label)}${L.hl.sida?", sidan "+esc(L.hl.sida):""}</p>`);
   if(L.plan&&/^https:\/\//.test(L.plan.url||""))links.push(`<a href="${esc(L.plan.url)}" target="_blank" rel="noopener">${esc(L.plan.label)}</a>`);
   if(links.length)h+=`<h3>Lärarhandledning och planering</h3><div class="links">${links.join("")}</div>`;
   h+=`<h3>Mina anteckningar</h3><textarea id="notes" placeholder="T.ex. vad som hanns med, vad som ska göras nästa gång">${esc(S.notes[L.id]||"")}</textarea>`;
@@ -272,12 +290,14 @@ async function toSkolvy(){
 let slotById={};
 let sb=null,uid=null;
 function msg(t,knapp){$("#sched").innerHTML=`<div class="lov"><p>${esc(t)}</p>${knapp||""}</div>`}
-async function decrypt(b64,keyB64){
+let KEY="";
+async function decryptBytes(b64,keyB64){
   const raw=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0)),key=Uint8Array.from(atob(keyB64),c=>c.charCodeAt(0));
   const k=await crypto.subtle.importKey("raw",key,"AES-GCM",false,["decrypt"]);
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},k,raw.slice(12));
-  return JSON.parse(new TextDecoder().decode(pt));
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},k,raw.slice(12));
 }
+async function decrypt(b64,keyB64){return JSON.parse(new TextDecoder().decode(await decryptBytes(b64,keyB64)))}
+async function loadEnc(path){const r=await fetch(path,{cache:"no-cache"});if(!r.ok)throw new Error(path);return decrypt(await r.text(),KEY)}
 async function init(){
   const K=window.PP_KONFIG||{};
   if(!window.supabase||!K.supabaseUrl){msg("Inloggningen kunde inte laddas. Ladda om sidan.");return}
@@ -289,10 +309,13 @@ async function init(){
   if(error){msg("Planeringen kunde inte hämtas. Kontrollera nätet och ladda om sidan.");return}
   if(!row){msg("Den här sidan är privat.",'<a class="btn" style="display:inline-flex;align-items:center" href="/">Till startsidan</a>');return}
   let data;
-  try{const r=await fetch(row.plan.fil||"data.enc",{cache:"no-cache"});data=await decrypt(await r.text(),row.plan.nyckel)}catch(e){msg("Schemat kunde inte laddas. Ladda om sidan.");return}
-  D=data;W=D.weeks;
+  KEY=row.plan.nyckel;
+  let bas;
+  try{bas=await loadEnc("/planering/bas.enc")}catch(e){msg("Schemat kunde inte laddas. Ladda om sidan.");return}
+  const content={};
+  await Promise.all((bas.amnen||[]).map(async a=>{try{const x=await loadEnc(`/planering/amnen/${a}.enc`);Object.assign(content,x.lektioner||{})}catch(e){}}));
+  D={weeks:bas.weeks,lessons:bas.slots.map(sl=>Object.assign({t:sl.s,b:"",m:[]},content[sl.id]||{},sl))};W=D.weeks;
   for(const L of D.lessons){byId[L.id]=L;slotById[L.id]=L;(slotsByWeek[L.w]=slotsByWeek[L.w]||[]).push(L)}
-  if(row.plan.docs)Object.assign(DOCS,row.plan.docs);
   if(row.state&&row.state.assign)S=Object.assign({assign:{},done:{},notes:{},printed:{},edits:{}},row.state);
   db=true;
   const hw=(location.hash.match(/^#v(\d+)$/)||[])[1];
@@ -308,6 +331,7 @@ document.addEventListener("click",e=>{
     if(swapFrom){doSwap(swapFrom,id);sel=id;swapFrom=null;$("#swapbar").classList.remove("on");render();panel();return}
     sel=id;editing=false;render();panel();return;
   }
+  const fl=e.target.closest("[data-fil]");if(fl){e.preventDefault();openFile(fl.dataset.fil,+fl.dataset.sida||0);return}
   const dd=e.target.closest("[data-day]");if(dd){day=+dd.dataset.day;render();return}
   const id=e.target.id;
   if(id==="loggain"){try{sessionStorage.setItem("pp_tillbaka","/planering/")}catch(x){}return}
@@ -321,7 +345,7 @@ document.addEventListener("click",e=>{
   else if(id==="pdone"){const L=lessonAt(slotById[sel]);S.done[L.id]=!S.done[L.id];if(!S.done[L.id])delete S.done[L.id];save();render();panel()}
   else if(id==="pedit"){editing=true;panel()}
   else if(id==="ecancel"){editing=false;panel()}
-  else if(id==="esave"){const L=byId[S.assign[sel]||sel];S.edits[L.id]={t:$("#e_t").value.trim()||L.t,b:$("#e_b").value.trim(),m:$("#e_m").value.split("\n").map(x=>x.trim()).filter(Boolean),ao:$("#e_ao").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10).map((label,i)=>({label,icon:(L.ao&&L.ao[i]&&L.ao[i].icon)||"write"})),v:$("#e_v").value.trim()};editing=false;save();render();panel()}
+  else if(id==="esave"){const L=byId[S.assign[sel]||sel];S.edits[L.id]={t:$("#e_t").value.trim()||L.t,b:$("#e_b").value.trim(),m:$("#e_m").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>(L.m||[]).find(o=>typeof o==="object"&&mtext(o)===x)||x),ao:$("#e_ao").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10).map((label,i)=>({label,icon:(L.ao&&L.ao[i]&&L.ao[i].icon)||"write"})),v:$("#e_v").value.trim()};editing=false;save();render();panel()}
   else if(id==="ereset"){const L=byId[S.assign[sel]||sel];delete S.edits[L.id];editing=false;save();render();panel()}
   else if(id==="pswap"){swapFrom=sel;$("#swapbar").classList.add("on");$("#main").classList.add("nodetail");render();window.scrollTo({top:0})}
   else if(id==="swapcancel"){swapFrom=null;$("#swapbar").classList.remove("on");render();panel()}
