@@ -7,12 +7,13 @@
   <meta name="theme-color" content="#FBF8F2">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/typsnitt.css">
-  <link rel="stylesheet" href="/assets/css/ljus.css?v=7">
+  <link rel="stylesheet" href="/assets/css/typsnitt.css?v=8">
+  <link rel="stylesheet" href="/assets/css/ljus.css?v=8">
+  <link rel="stylesheet" href="/assets/css/butik.css?v=8">
   <script src="/assets/js/konfig.js"></script>
   <script src="/assets/js/konto.js?v=7"></script>
 </head>
-<body>
+<body class="butik">
   <a class="hoppa" href="#innehall">Hoppa till innehållet</a>
   <header class="sidhuvud">
     <div class="sidhuvud-inre">
@@ -20,11 +21,15 @@
         <img src="/assets/logo.svg" alt="" width="40" height="32"><span>Palt <em>&amp;</em> pixel</span>
       </a>
       <nav class="meny" aria-label="Huvudmeny">
-        <a href="/alla/">Allt</a>
+        <a href="/">Upptäck</a>
         <a href="/spel/">Spel</a>
         <a href="/appar/">Appar</a>
         <a href="/om/">Om</a>
       </nav>
+      <form class="sok-topp" action="/alla/" role="search">
+        <label class="sr" for="sok-topp">Sök spel och appar</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sok-topp" name="q" type="search" placeholder="Sök spel och appar" autocomplete="off">
+      </form>
       <a class="logga-in" href="/konto/" id="konto-lank" aria-current="page">Logga in</a>
     </div>
   </header>

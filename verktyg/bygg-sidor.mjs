@@ -1,4 +1,5 @@
 // Bygger startsidan, listsidorna (/spel/, /appar/, /alla/) och en sida per projekt (/projekt/<id>/) från projects.json.
+// Stilen liknar en appbutik: riktiga skärmbilder, ikoner och tydliga Öppna-knappar.
 // Projekt med "dold": true visas inte på sidan men ligger kvar på sina egna adresser.
 // Kör: node verktyg/bygg-sidor.mjs
 import fs from "fs";
@@ -6,24 +7,30 @@ import path from "path";
 const ROT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const alla = JSON.parse(fs.readFileSync(path.join(ROT, "projects.json"), "utf8")).projekt;
 const projekt = alla.filter((p) => !p.dold);
-const V = "7";
+const V = "8";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TYP = { spel: "Spel", app: "App" };
-const PLATTFORM = { frontlinjen: "Webbläsare – bäst på dator eller surfplatta", julkalender: "Dator, Chromebook och storskärm (inte mobil)", godmorgon: "Storskärm, dator och Chromebook (inte mobil)" };
+const PLATTFORM = { frontlinjen: "Webbläsare – bäst på dator eller surfplatta", julkalender: "Dator, Chromebook och storskärm", godmorgon: "Storskärm, dator och Chromebook" };
+const AMNEN = ["Svenska", "Matematik", "Geografi och SO", "NO och teknik", "Programmering", "Språk", "För läraren", "Fritid"];
+const GENRER = ["Pussel", "Ordspel", "Quiz", "Bygg och mys", "Strategi", "Reaktion"];
 
 const IKON = {
-  tillbaka: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  tillbaka: '<path d="M15 18l-6-6 6-6"/>',
   spela: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',
-  oppna: '<path d="M7 17 17 7M9 7h8v8"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  paus: '<path d="M9 6v12M15 6v12"/>',
-  webb: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/>',
-  hjarta: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-  skola: '<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4.5"/>',
+  sok: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  nomob: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 3l18 18"/>',
+  lank: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  pil: '<path d="m9 18 6-6-6-6"/>',
 };
 const ikon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[n]}</svg>`;
-const farg = (p) => `--accent:${p.tema?.topp || "#2F6B4F"}`;
-const verbFor = (p) => (p.lank ? (p.typ === "spel" ? "Spela" : "Öppna") : "Kommer snart");
+const verbFor = (p) => (p.lank ? (p.typ === "spel" ? "Spela" : "Öppna") : "Snart");
+const amnen = (p) => p.amne || [];
+const kategori = (p) => [TYP[p.typ], p.typ === "spel" ? p.spelgenre : amnen(p)[0]].filter(Boolean).join(" · ");
+const appikon = (p, storlek = 64) => `<img class="appikon" src="${esc(p.ikonbild)}" alt="" width="${storlek}" height="${storlek}" loading="lazy" decoding="async" style="--s:${storlek}px">`;
+const inteMobil = (p) => (p.mobil === false ? `<span class="inte-mobil">${ikon("nomob")}Inte för mobil</span>` : "");
+const knapp = (p, klass = "pill") => (p.lank ? `<a class="${klass}" href="${esc(p.lank)}">${verbFor(p)}<span class="sr"> ${esc(p.namn)}</span></a>` : `<span class="${klass} av">Snart</span>`);
+const data = (p) => `data-typ="${p.typ}" data-amne="${esc(amnen(p).join("|"))}" data-genre="${esc(p.spelgenre || "")}" data-mobil="${p.mobil === false ? "nej" : "ja"}" data-sok="${esc([p.namn, p.ingress, p.genre, ...amnen(p), p.spelgenre].join(" ").toLowerCase())}"`;
 
 function huvud(titel, beskrivning, bild, extra = "") {
   return `<!doctype html>
@@ -36,17 +43,18 @@ function huvud(titel, beskrivning, bild, extra = "") {
   <meta property="og:title" content="${esc(titel)}">
   <meta property="og:description" content="${esc(beskrivning)}">
   <meta property="og:image" content="${esc(bild)}">
-  <meta name="theme-color" content="#FBF8F2">
+  <meta name="theme-color" content="#F7F5F0">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/typsnitt.css">
-  <link rel="stylesheet" href="/assets/css/ljus.css?v=${V}">${extra}
+  <link rel="stylesheet" href="/assets/css/typsnitt.css?v=${V}">
+  <link rel="stylesheet" href="/assets/css/ljus.css?v=${V}">
+  <link rel="stylesheet" href="/assets/css/butik.css?v=${V}">${extra}
 </head>`;
 }
 
-function sidhuvud(aktiv) {
+export function sidhuvud(aktiv) {
   const l = (href, text, id) => `<a href="${href}"${aktiv === id ? ' aria-current="page"' : ""}>${text}</a>`;
   return `
-<body>
+<body class="butik">
   <a class="hoppa" href="#innehall">Hoppa till innehållet</a>
   <header class="sidhuvud">
     <div class="sidhuvud-inre">
@@ -54,27 +62,29 @@ function sidhuvud(aktiv) {
         <img src="/assets/logo.svg" alt="" width="40" height="32"><span>Palt <em>&amp;</em> pixel</span>
       </a>
       <nav class="meny" aria-label="Huvudmeny">
-        ${l("/alla/", "Allt", "alla")}
+        ${l("/", "Upptäck", "start")}
         ${l("/spel/", "Spel", "spel")}
         ${l("/appar/", "Appar", "app")}
         ${l("/om/", "Om", "om")}
       </nav>
+      <form class="sok-topp" action="/alla/" role="search">
+        <label class="sr" for="sok-topp">Sök spel och appar</label>
+        ${ikon("sok")}<input id="sok-topp" name="q" type="search" placeholder="Sök spel och appar" autocomplete="off">
+      </form>
       <a class="logga-in" href="/konto/" id="konto-lank">Logga in</a>
     </div>
   </header>`;
 }
 
 const fot = `
-  <footer class="sidfot">
-    <div class="sidfot-inre">
-      <div>
-        <a class="marke" href="/"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt <em>&amp;</em> pixel</span></a>
-        <p>Gratis, utan annonser och utan spårning. Gjort med smör och lingon i Piteå-anda.</p>
-      </div>
+  <footer class="butik-fot">
+    <div class="butik-fot-inre">
+      <a class="marke" href="/"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt <em>&amp;</em> pixel</span></a>
+      <p>Gjort av en lärare från Piteå, verksam i Umeå. Gratis, utan reklam och utan spårning.</p>
       <nav aria-label="Mer">
-        <a href="/alla/">Alla spel och appar</a>
-        <a href="/om/">Om sidan och kontakt</a>
-        <a href="/integritet/">Integritetspolicy</a>
+        <a href="/alla/">Allt</a>
+        <a href="/om/">Om och kontakt</a>
+        <a href="/integritet/">Integritet</a>
       </nav>
     </div>
   </footer>
@@ -85,162 +95,204 @@ const fot = `
 </html>
 `;
 
-// Bilden i ett kort eller på en projektsida: liggande skärmbild, eller en telefon för mobilapparna
-function media(p, { klipp = false, autoplay = false } = {}) {
-  const video = autoplay
-    ? `<video class="banderoll-video" src="${esc(p.skarm)}" poster="${esc(p.skarmbild)}" autoplay muted loop playsinline preload="auto" aria-label="Klipp ur ${esc(p.namn)}"></video>`
-    : klipp ? `<video muted loop playsinline preload="none" data-klipp="${esc(p.skarm)}" aria-hidden="true"></video>` : "";
-  const bild = autoplay ? "" : `<img src="${esc(p.skarmbild)}" alt="" loading="lazy" decoding="async">`;
-  return p.format === "stod"
-    ? `<span class="media media-stod" style="${farg(p)}"><span class="telefon">${bild}${video}</span></span>`
-    : `<span class="media media-bred" style="${farg(p)}"><span class="skarm">${bild}${video}</span></span>`;
-}
-
-export function kort(p, rubrik = "h3") {
-  const verb = verbFor(p);
-  const oppna = p.lank
-    ? `<a class="knapp knapp-liten" href="${esc(p.lank)}">${ikon(p.typ === "spel" ? "spela" : "oppna")}${verb}</a>`
-    : `<span class="knapp knapp-liten av">${verb}</span>`;
-  return `<article class="kort" style="${farg(p)}">
-          ${media(p, { klipp: true })}
-          <div class="kort-text">
-            <span class="tagg">${esc(p.malgrupp || TYP[p.typ])}</span>
-            <${rubrik} class="kort-namn"><a class="kort-lank" href="${esc(p.sida)}">${esc(p.namn)}</a></${rubrik}>
-            <p>${esc(p.ingress)}</p>
-            <div class="kort-knappar">${oppna}<a class="las-mer" href="${esc(p.sida)}">Läs mer</a></div>
+// Kort med en riktig skärmbild överst (klippet spelas när man håller muspekaren över)
+export function bildkort(p, rubrik = "h3") {
+  return `<article class="bildkort" ${data(p)}>
+          <a class="bildkort-bild" href="${esc(p.sida)}" tabindex="-1" aria-hidden="true">
+            <img src="${esc(p.poster)}" alt="" loading="lazy" decoding="async">
+            ${p.klipp ? `<video muted loop playsinline preload="none" data-klipp="${esc(p.klipp)}"></video>` : ""}
+          </a>
+          <div class="bildkort-rad">
+            ${appikon(p, 52)}
+            <div class="rad-text">
+              <${rubrik} class="rad-namn"><a href="${esc(p.sida)}">${esc(p.namn)}</a></${rubrik}>
+              <span class="rad-kat">${esc(kategori(p))}</span>
+              ${inteMobil(p)}
+            </div>
+            ${knapp(p)}
           </div>
+          <p class="bildkort-text">${esc(p.ingress)}</p>
         </article>`;
 }
 
-function lista(id, rubrik, ingress, urval) {
-  const html = huvud(`${rubrik} – Palt & pixel`, ingress, urval[0]?.skarmbild || "/assets/video/julkalender-poster.jpg")
+// En rad i en lista: ikon, namn, kategori och knapp
+function listrad(p, rubrik = "h3") {
+  return `<li class="listrad" ${data(p)}>
+          ${appikon(p, 64)}
+          <div class="rad-text">
+            <${rubrik} class="rad-namn"><a href="${esc(p.sida)}">${esc(p.namn)}</a></${rubrik}>
+            <span class="rad-kat">${esc(kategori(p))}</span>
+            ${inteMobil(p)}
+          </div>
+          ${knapp(p)}
+        </li>`;
+}
+
+function utvaldkort(p, etikett, rubrik, text) {
+  return `<article class="utvaldkort">
+        <img src="${esc(p.poster)}" alt="" loading="eager" decoding="async">
+        ${p.klipp ? `<video muted loop playsinline preload="none" data-klipp="${esc(p.klipp)}"></video>` : ""}
+        <div class="utvaldkort-text">
+          <span class="etikett">${esc(etikett)}</span>
+          <h2><a href="${esc(p.sida)}">${esc(rubrik)}</a></h2>
+          <p>${esc(text)}</p>
+          <div class="utvaldkort-rad">
+            ${appikon(p, 44)}
+            <div class="rad-text"><span class="rad-namn">${esc(p.namn)}</span><span class="rad-kat">${esc(kategori(p))}${p.mobil === false ? " · Inte för mobil" : ""}</span></div>
+            ${knapp(p, "pill pill-vit")}
+          </div>
+        </div>
+      </article>`;
+}
+
+function del(rubrik, under, lankText, lank, innehall, id) {
+  return `<section class="del" aria-labelledby="${id}">
+      <div class="del-huvud">
+        <h2 id="${id}">${rubrik}</h2>
+        ${under ? `<span>${under}</span>` : ""}
+        ${lank ? `<a href="${lank}">${lankText}${ikon("pil")}</a>` : ""}
+      </div>
+      ${innehall}
+    </section>`;
+}
+
+function filter(medGenre) {
+  const chip = (grupp, varde, text = varde) => `<button type="button" class="chip" data-filter="${grupp}" data-varde="${esc(varde)}" aria-pressed="false">${esc(text)}</button>`;
+  return `<div class="filter" data-filtrera>
+      <label class="sok-falt"><span class="sr">Sök</span>${ikon("sok")}<input type="search" placeholder="Sök på namn eller ämne" data-sok></label>
+      <div class="chip-rad" role="group" aria-label="Ämne"><span class="chip-etikett">Ämne</span>${AMNEN.map((a) => chip("amne", a)).join("")}</div>
+      ${medGenre ? `<div class="chip-rad" role="group" aria-label="Genre"><span class="chip-etikett">Genre</span>${GENRER.map((g) => chip("genre", g)).join("")}</div>` : ""}
+      <div class="chip-rad"><span class="chip-etikett">Visa</span><button type="button" class="chip" data-filter="mobil" data-varde="ja" aria-pressed="false">Bara sådant som passar mobil</button><span class="antal" data-antal aria-live="polite"></span></div>
+    </div>`;
+}
+
+function lista(id, rubrik, ingress, urval, medGenre) {
+  const html = huvud(`${rubrik} – Palt & pixel`, ingress, urval[0]?.poster || "/assets/video/julkalender-trailer.jpg")
     + sidhuvud(id) + `
-  <main id="innehall" class="sida">
-    <section class="sid-intro">
+  <main id="innehall" class="butik-sida">
+    <div class="sid-topp">
       <h1>${rubrik}</h1>
       <p class="ingress">${ingress}</p>
-      <p class="info-rad">${ikon("webb")}<span>Allt körs direkt i webbläsaren – inget att installera.</span></p>
-    </section>
-    <div class="rutnat">
-        ${urval.map((p) => kort(p, "h2")).join("\n        ")}
+    </div>
+    ${filter(medGenre)}
+    <div class="kortrutnat" data-lista>
+        ${urval.map((p) => bildkort(p, "h2")).join("\n        ")}
+    </div>
+    <div class="tomt" data-tomt hidden>
+      <p>Inget passar de valen.</p>
+      <button type="button" class="pill" data-rensa>Visa allt</button>
     </div>
   </main>` + fot;
   skriv(`${id === "app" ? "appar" : id}/index.html`, html);
 }
 
 function projektsida(p) {
-  const andra = projekt.filter((q) => q.id !== p.id).slice(0, 3);
-  const verb = verbFor(p);
-  const knapp = p.lank
-    ? `<a class="knapp knapp-stor" href="${esc(p.lank)}">${ikon(p.typ === "spel" ? "spela" : "oppna")}${verb} ${esc(p.namn)}</a>`
-    : `<span class="knapp knapp-stor av" aria-disabled="true">Kommer snart</span>`;
-  const fakta = [
-    ["Passar för", esc(p.spelare)], ["Typ", `${esc(TYP[p.typ])} · ${esc(p.genre)}`], ["Utgivningsår", esc(p.ar)],
-    ["Fungerar på", esc(PLATTFORM[p.id] || "Dator, Chromebook, surfplatta och mobil")],
-    ["Installation", "Ingen – körs direkt i webbläsaren"], ["Pris", "Gratis"], ["Utvecklare", "Palt &amp; pixel"],
+  const lika = projekt.filter((q) => q.id !== p.id).sort((a, b) => (b.typ === p.typ) - (a.typ === p.typ)).slice(0, 4);
+  const info = [
+    ["Typ", TYP[p.typ]],
+    ["Ämne", p.typ === "spel" && p.spelgenre ? `${amnen(p).join(", ")} · ${p.spelgenre}` : amnen(p).join(", ")],
+    ["Passar för", p.spelare],
+    ["Fungerar på", PLATTFORM[p.id] || "Dator, Chromebook, surfplatta och mobil"],
+    ["Pris", "Gratis"],
   ];
+  const bilder = [
+    p.video ? `<video class="galleri-bred" controls playsinline preload="none" poster="${esc(p.poster)}" src="${esc(p.video)}" aria-label="Film om ${esc(p.namn)}"></video>` : `<img class="galleri-bred" src="${esc(p.poster)}" alt="Bild från ${esc(p.namn)}" loading="lazy">`,
+    p.skarmbild ? `<img class="${p.format === "stod" ? "galleri-stod" : "galleri-bred"}" src="${esc(p.skarmbild)}" alt="Skärmbild från ${esc(p.namn)}" loading="lazy">` : "",
+    p.bild ? `<img class="galleri-bild" src="/${esc(p.bild.replace(/^\//, ""))}" alt="${esc(p.alt || "Skärmbild från " + p.namn)}" loading="lazy">` : "",
+  ].join("\n        ");
   const html = huvud(`${p.namn} – Palt & pixel`, p.ingress, p.poster)
     + sidhuvud(p.typ) + `
-  <main id="innehall" class="sida projekt" style="${farg(p)}">
-    <a class="bakat" href="/alla/" data-tillbaka>${ikon("tillbaka")}Tillbaka</a>
-    <section class="projekt-topp">
-      <div class="projekt-text">
-        <span class="tagg">${esc(p.malgrupp || TYP[p.typ])}</span>
+  <main id="innehall" class="butik-sida appsida">
+    <a class="bakat" href="${p.typ === "spel" ? "/spel/" : "/appar/"}" data-tillbaka>${ikon("tillbaka")}${p.typ === "spel" ? "Spel" : "Appar"}</a>
+    <section class="app-topp">
+      ${appikon(p, 140)}
+      <div class="app-topp-text">
         <h1>${esc(p.namn)}</h1>
         <p class="ingress">${esc(p.ingress)}</p>
-        <div class="knapprad">${knapp}</div>
-        <p class="info-rad">${ikon("check")}<span>${p.lank ? "Körs direkt i webbläsaren – inget att installera eller ladda ner." : "Körs i webbläsaren när den är klar."}</span></p>
-      </div>
-      <div class="projekt-media">
-        ${media(p, { autoplay: true })}
-        <button class="paus" type="button" aria-label="Pausa klippet" data-paus>${ikon("paus")}</button>
+        ${inteMobil(p)}
+        <div class="knapprad">
+          ${p.lank ? `<a class="pill pill-stor" href="${esc(p.lank)}">${p.typ === "spel" ? ikon("spela") : ""}${verbFor(p)} ${esc(p.namn)}</a>` : `<span class="pill pill-stor av">Kommer snart</span>`}
+          <button type="button" class="pill pill-mjuk" data-kopiera="${esc("https://paltpixel.se" + (p.lank || p.sida))}">${ikon("lank")}Kopiera länk</button>
+        </div>
       </div>
     </section>
 
-    <section class="projekt-kropp">
-      <div class="beskrivning">
+    <dl class="inforad">
+      ${info.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("\n      ")}
+    </dl>
+
+    <section class="galleri" aria-label="Bilder och film">
+      <div class="galleri-rad">
+        ${bilder}
+      </div>
+    </section>
+
+    <div class="app-kropp">
+      <section class="om-appen">
         <h2>Om ${esc(p.namn)}</h2>
         ${p.beskrivning.map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
         <h2>Det här finns</h2>
         <ul class="bockar">
           ${p.hojdpunkter.map((t) => `<li>${ikon("check")}<span>${esc(t)}</span></li>`).join("\n          ")}
         </ul>
-      </div>
-      <aside class="fakta" aria-label="Fakta">
-        <h2>Fakta</h2>
-        <dl>
-          ${fakta.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("\n          ")}
-        </dl>
-      </aside>
-    </section>
-
-    <section class="film" aria-labelledby="film-rubrik">
-      <h2 id="film-rubrik">Se filmen</h2>
-      <video controls playsinline preload="none" poster="${esc(p.poster)}" src="${esc(p.video)}"></video>
-    </section>
-
-    <section class="fler" aria-labelledby="fler-rubrik">
-      <h2 id="fler-rubrik">Mer från Palt &amp; pixel</h2>
-      <div class="rutnat">
-        ${andra.map((q) => kort(q)).join("\n        ")}
-      </div>
-    </section>
+      </section>
+      <section class="fler" aria-labelledby="fler-rubrik">
+        <h2 id="fler-rubrik">Fler som liknar den här</h2>
+        <ul class="lista">
+        ${lika.map((q) => listrad(q)).join("\n        ")}
+        </ul>
+      </section>
+    </div>
   </main>` + fot;
   skriv(`projekt/${p.id}/index.html`, html);
 }
 
 function startsida() {
-  const utvald = projekt.find((p) => p.utvald);
-  const html = huvud("Palt & pixel – små spel och verktyg för skolan", "Små spel och verktyg för lärare och klasser, och lite för dig själv. Gratis, utan annonser och utan installation – allt körs direkt i webbläsaren.", utvald?.poster || "/assets/video/vaggen-poster.jpg",
-    `\n  <link rel="preload" as="image" href="/assets/img/palt-mjolk.webp">`)
+  const utvald = projekt.find((p) => p.utvald) || projekt[0];
+  const nytt = projekt.find((p) => p.nytt && p !== utvald) || projekt.find((p) => p !== utvald);
+  const spel = projekt.filter((p) => p.typ === "spel");
+  const klassen = projekt.filter((p) => /klassen|eleven/i.test(p.malgrupp || ""));
+  const ovriga = projekt.filter((p) => !klassen.includes(p));
+  const html = huvud("Palt & pixel – spel och appar för skolan", "Spel och appar för skolan – och för dig. Gratis, utan reklam och direkt i webbläsaren.", utvald.poster,
+    `\n  <link rel="preload" as="image" href="/assets/img/palton.svg">`)
     + sidhuvud("start") + `
   <main id="innehall">
-    <section class="valkommen">
-      <div class="valkommen-inre">
-        <div class="valkommen-text">
-          <p class="liten-etikett">Hej och välkommen!</p>
-          <h1>Små spel och verktyg för skolan <span>– och för dig.</span></h1>
-          <p class="ingress">Här finns saker att göra tillsammans med klassen, med kollegorna i fikarummet och en stund för dig själv. Allt är gratis och fungerar direkt i webbläsaren.</p>
-          <div class="knapprad">
-            <a class="knapp knapp-stor" href="#allt">Se allt</a>
-            ${utvald ? `<a class="knapp knapp-stor knapp-ljus" href="${esc(utvald.sida)}">${esc(utvald.namn)}</a>` : ""}
-          </div>
-        </div>
-        <div class="valkommen-bild" aria-hidden="true">
-          <span class="cirkel"></span>
-          <img src="/assets/img/palt-mjolk.webp" alt="" width="1362" height="557">
-        </div>
+    <section class="hero">
+      <img class="hero-bild" src="/assets/img/palton.svg" alt="" width="1440" height="600">
+      <div class="hero-kort">
+        <h1>Spel och appar för skolan <span>– och för dig.</span></h1>
+        <p>Gratis, utan reklam och direkt i webbläsaren. På datorn, Chromebooken och storskärmen.</p>
+        <form class="hero-sok" action="/alla/" role="search">
+          <label class="sr" for="hero-sok">Vad letar du efter?</label>
+          ${ikon("sok")}<input id="hero-sok" name="q" type="search" placeholder="Vad letar du efter?" autocomplete="off">
+        </form>
       </div>
     </section>
 
-    <section class="fordelar" aria-label="Bra att veta">
-      <div class="fordel">${ikon("webb")}<div><strong>Inget att installera</strong><span>Öppna och kör i webbläsaren – på datorn, Chromebooken eller storskärmen.</span></div></div>
-      <div class="fordel">${ikon("hjarta")}<div><strong>Gratis och reklamfritt</strong><span>Inga annonser och ingen spårning.</span></div></div>
-      <div class="fordel">${ikon("skola")}<div><strong>Gjort för skolan</strong><span>Tänkt för lärare och klasser i olika stadier.</span></div></div>
-    </section>
+    <div class="butik-sida start">
+      <nav class="chip-rad amnen" aria-label="Ämnen">
+        <a class="chip" href="/alla/" aria-current="page">Allt</a>
+        ${AMNEN.filter((a) => projekt.some((p) => amnen(p).includes(a))).map((a) => `<a class="chip" href="/alla/?amne=${encodeURIComponent(a)}">${esc(a)}</a>`).join("\n        ")}
+      </nav>
 
-    ${utvald ? `<section class="utvald" style="${farg(utvald)}" aria-labelledby="utvald-rubrik">
-      ${media(utvald, { klipp: true })}
-      <div class="utvald-text">
-        <span class="tagg">Aktuellt · ${esc(utvald.malgrupp || "")}</span>
-        <h2 id="utvald-rubrik">${esc(utvald.namn)}</h2>
-        <p>${esc(utvald.beskrivning[0])}</p>
-        <div class="kort-knappar">
-          <a class="knapp" href="${esc(utvald.lank)}">${ikon("oppna")}Öppna ${esc(utvald.namn)}</a>
-          <a class="las-mer" href="${esc(utvald.sida)}">Läs mer</a>
-        </div>
-      </div>
-    </section>` : ""}
+      <section class="utvalt" aria-label="Utvalt">
+        ${utvaldkort(utvald, "Utvalt i december", utvald.namn === "Julkalendern" ? "Gör december till en gemensam berättelse" : utvald.namn, utvald.ingress)}
+        ${nytt ? utvaldkort(nytt, "Nytt", nytt.namn, nytt.ingress) : ""}
+      </section>
 
-    <section class="sida" id="allt" aria-labelledby="allt-rubrik">
-      <div class="del-huvud">
-        <h2 id="allt-rubrik">Allt på Palt &amp; pixel</h2>
-        <p>${projekt.length} spel och appar</p>
+      ${del("Spel", "Korta pauser och lite tävling", "Alla spel", "/spel/", `<div class="kortrutnat">
+        ${spel.map((p) => bildkort(p)).join("\n        ")}
+      </div>`, "spel-rubrik")}
+
+      <div class="tva-listor">
+        ${del("För klassen", "Till storskärmen och elevernas datorer", "Alla appar", "/appar/", `<ul class="lista">
+        ${klassen.map((p) => listrad(p)).join("\n        ")}
+        </ul>`, "klassen-rubrik")}
+        ${del("För dig och arbetslaget", "Till fikarummet, rasten och köket", "", "", `<ul class="lista">
+        ${ovriga.map((p) => listrad(p)).join("\n        ")}
+        </ul>`, "dig-rubrik")}
       </div>
-      <div class="rutnat">
-        ${projekt.map((p) => kort(p)).join("\n        ")}
-      </div>
-    </section>
+    </div>
   </main>` + fot;
   skriv("index.html", html);
 }
@@ -253,9 +305,9 @@ function skriv(fil, html) {
 }
 
 startsida();
-lista("spel", "Spel", "Lugna spel, kluringar och quiz – för fikarummet eller för dig själv.", projekt.filter((p) => p.typ === "spel"));
-lista("app", "Appar", "Verktyg och appar för klassrummet och vardagen.", projekt.filter((p) => p.typ === "app"));
-lista("alla", "Allt", "Alla spel och appar på ett ställe.", projekt);
+lista("spel", "Spel", "Lugna spel, kluringar och quiz – för klassen, fikarummet eller dig själv.", projekt.filter((p) => p.typ === "spel"), true);
+lista("app", "Appar", "Verktyg och appar för klassrummet och vardagen.", projekt.filter((p) => p.typ === "app"), false);
+lista("alla", "Allt", "Alla spel och appar på ett ställe.", projekt, true);
 projekt.forEach(projektsida);
 // Dolda projekt får ingen egen sida
 for (const p of alla.filter((q) => q.dold)) {

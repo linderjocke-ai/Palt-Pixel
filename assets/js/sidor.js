@@ -13,6 +13,8 @@
     });
   });
 
+  const SEL = ".bildkort:has(video[data-klipp]), .utvaldkort:has(video[data-klipp]), .kort:has(video[data-klipp]), .utvald:has(video[data-klipp])";
+
   /* Kort: spela upp ett kort klipp när muspekaren vilar på kortet. */
   function starta(kort) {
     const v = kort.querySelector("video[data-klipp]");
@@ -29,16 +31,69 @@
   }
   if (kanHovra) {
     document.addEventListener("pointerover", (e) => {
-      const k = e.target.closest && e.target.closest(".kort:has(video[data-klipp]), .utvald:has(video[data-klipp]), a:has(video[data-klipp])");
+      const k = e.target.closest && e.target.closest(SEL);
       if (k && !k.contains(e.relatedTarget)) starta(k);
     });
     document.addEventListener("pointerout", (e) => {
-      const k = e.target.closest && e.target.closest(".kort:has(video[data-klipp]), .utvald:has(video[data-klipp]), a:has(video[data-klipp])");
+      const k = e.target.closest && e.target.closest(SEL);
       if (k && !k.contains(e.relatedTarget)) stoppa(k);
     });
   }
-  document.addEventListener("focusin", (e) => { const k = e.target.closest && e.target.closest(".kort:has(video[data-klipp]), .utvald:has(video[data-klipp]), a:has(video[data-klipp])"); if (k && kanHovra) starta(k); });
-  document.addEventListener("focusout", (e) => { const k = e.target.closest && e.target.closest(".kort:has(video[data-klipp]), .utvald:has(video[data-klipp]), a:has(video[data-klipp])"); if (k) stoppa(k); });
+  document.addEventListener("focusin", (e) => { const k = e.target.closest && e.target.closest(SEL); if (k && kanHovra) starta(k); });
+  document.addEventListener("focusout", (e) => { const k = e.target.closest && e.target.closest(SEL); if (k) stoppa(k); });
+
+  /* Filter på listsidorna: ämne, genre, mobil och sökord. Valen syns i adressen. */
+  const filterRuta = document.querySelector("[data-filtrera]");
+  const listan = document.querySelector("[data-lista]");
+  if (filterRuta && listan) {
+    const kort = [...listan.children];
+    const sok = filterRuta.querySelector("[data-sok]");
+    const antal = filterRuta.querySelector("[data-antal]");
+    const tomt = document.querySelector("[data-tomt]");
+    const chips = [...filterRuta.querySelectorAll("[data-filter]")];
+    const url = new URL(location.href);
+    const fran = { amne: url.searchParams.getAll("amne"), genre: url.searchParams.getAll("genre"), mobil: url.searchParams.getAll("mobil") };
+    chips.forEach((c) => { if ((fran[c.dataset.filter] || []).includes(c.dataset.varde)) c.setAttribute("aria-pressed", "true"); });
+    sok.value = url.searchParams.get("q") || "";
+    const valda = (g) => chips.filter((c) => c.dataset.filter === g && c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.varde);
+    const uppdatera = () => {
+      const amne = valda("amne"), genre = valda("genre"), mobil = valda("mobil").length > 0;
+      const ord = sok.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let synliga = 0;
+      kort.forEach((k) => {
+        const ka = k.dataset.amne.split("|");
+        const ok = (!amne.length || amne.some((a) => ka.includes(a)))
+          && (!genre.length || genre.includes(k.dataset.genre))
+          && (!mobil || k.dataset.mobil === "ja")
+          && ord.every((o) => k.dataset.sok.includes(o));
+        k.hidden = !ok;
+        if (ok) synliga++;
+      });
+      antal.textContent = synliga === kort.length ? `${kort.length} st` : `${synliga} av ${kort.length}`;
+      tomt.hidden = synliga > 0;
+      const ny = new URL(location.href);
+      ["amne", "genre", "mobil", "q"].forEach((n) => ny.searchParams.delete(n));
+      amne.forEach((a) => ny.searchParams.append("amne", a));
+      genre.forEach((g) => ny.searchParams.append("genre", g));
+      if (mobil) ny.searchParams.set("mobil", "ja");
+      if (sok.value.trim()) ny.searchParams.set("q", sok.value.trim());
+      history.replaceState(null, "", ny);
+    };
+    chips.forEach((c) => c.addEventListener("click", () => { c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); uppdatera(); }));
+    sok.addEventListener("input", uppdatera);
+    document.querySelector("[data-rensa]")?.addEventListener("click", () => { chips.forEach((c) => c.setAttribute("aria-pressed", "false")); sok.value = ""; uppdatera(); });
+    uppdatera();
+  }
+
+  /* Kopiera länk på appsidan */
+  document.querySelectorAll("[data-kopiera]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const text = b.innerHTML;
+      try { await navigator.clipboard.writeText(b.dataset.kopiera); b.textContent = "Länken är kopierad"; }
+      catch (e) { window.prompt("Kopiera länken:", b.dataset.kopiera); }
+      setTimeout(() => { b.innerHTML = text; }, 2200);
+    });
+  });
 
   /* Banderollen på projektsidan */
   const film = document.querySelector(".banderoll-video");

@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spel – Palt &amp; pixel</title>
-  <meta name="description" content="Lugna spel, kluringar och quiz – för fikarummet eller för dig själv.">
+  <meta name="description" content="Lugna spel, kluringar och quiz – för klassen, fikarummet eller dig själv.">
   <meta property="og:title" content="Spel – Palt &amp; pixel">
-  <meta property="og:description" content="Lugna spel, kluringar och quiz – för fikarummet eller för dig själv.">
-  <meta property="og:image" content="/assets/video/kluro-stod.jpg">
-  <meta name="theme-color" content="#FBF8F2">
+  <meta property="og:description" content="Lugna spel, kluringar och quiz – för klassen, fikarummet eller dig själv.">
+  <meta property="og:image" content="/assets/video/kluro-poster.jpg">
+  <meta name="theme-color" content="#F7F5F0">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/typsnitt.css">
-  <link rel="stylesheet" href="/assets/css/ljus.css?v=7">
+  <link rel="stylesheet" href="/assets/css/typsnitt.css?v=8">
+  <link rel="stylesheet" href="/assets/css/ljus.css?v=8">
+  <link rel="stylesheet" href="/assets/css/butik.css?v=8">
 </head>
-<body>
+<body class="butik">
   <a class="hoppa" href="#innehall">Hoppa till innehållet</a>
   <header class="sidhuvud">
     <div class="sidhuvud-inre">
@@ -21,65 +22,97 @@
         <img src="/assets/logo.svg" alt="" width="40" height="32"><span>Palt <em>&amp;</em> pixel</span>
       </a>
       <nav class="meny" aria-label="Huvudmeny">
-        <a href="/alla/">Allt</a>
+        <a href="/">Upptäck</a>
         <a href="/spel/" aria-current="page">Spel</a>
         <a href="/appar/">Appar</a>
         <a href="/om/">Om</a>
       </nav>
+      <form class="sok-topp" action="/alla/" role="search">
+        <label class="sr" for="sok-topp">Sök spel och appar</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sok-topp" name="q" type="search" placeholder="Sök spel och appar" autocomplete="off">
+      </form>
       <a class="logga-in" href="/konto/" id="konto-lank">Logga in</a>
     </div>
   </header>
-  <main id="innehall" class="sida">
-    <section class="sid-intro">
+  <main id="innehall" class="butik-sida">
+    <div class="sid-topp">
       <h1>Spel</h1>
-      <p class="ingress">Lugna spel, kluringar och quiz – för fikarummet eller för dig själv.</p>
-      <p class="info-rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg><span>Allt körs direkt i webbläsaren – inget att installera.</span></p>
-    </section>
-    <div class="rutnat">
-        <article class="kort" style="--accent:#17414A">
-          <span class="media media-stod" style="--accent:#17414A"><span class="telefon"><img src="/assets/video/kluro-stod.jpg" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-klipp="/assets/video/kluro-stod.mp4" aria-hidden="true"></video></span></span>
-          <div class="kort-text">
-            <span class="tagg">För arbetslaget</span>
-            <h2 class="kort-namn"><a class="kort-lank" href="/projekt/kluro/">Kluro</a></h2>
-            <p>Dagens kluringar och en topplista – perfekt för fikarummet.</p>
-            <div class="kort-knappar"><a class="knapp knapp-liten" href="/kluro/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></svg>Spela</a><a class="las-mer" href="/projekt/kluro/">Läs mer</a></div>
+      <p class="ingress">Lugna spel, kluringar och quiz – för klassen, fikarummet eller dig själv.</p>
+    </div>
+    <div class="filter" data-filtrera>
+      <label class="sok-falt"><span class="sr">Sök</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Sök på namn eller ämne" data-sok></label>
+      <div class="chip-rad" role="group" aria-label="Ämne"><span class="chip-etikett">Ämne</span><button type="button" class="chip" data-filter="amne" data-varde="Svenska" aria-pressed="false">Svenska</button><button type="button" class="chip" data-filter="amne" data-varde="Matematik" aria-pressed="false">Matematik</button><button type="button" class="chip" data-filter="amne" data-varde="Geografi och SO" aria-pressed="false">Geografi och SO</button><button type="button" class="chip" data-filter="amne" data-varde="NO och teknik" aria-pressed="false">NO och teknik</button><button type="button" class="chip" data-filter="amne" data-varde="Programmering" aria-pressed="false">Programmering</button><button type="button" class="chip" data-filter="amne" data-varde="Språk" aria-pressed="false">Språk</button><button type="button" class="chip" data-filter="amne" data-varde="För läraren" aria-pressed="false">För läraren</button><button type="button" class="chip" data-filter="amne" data-varde="Fritid" aria-pressed="false">Fritid</button></div>
+      <div class="chip-rad" role="group" aria-label="Genre"><span class="chip-etikett">Genre</span><button type="button" class="chip" data-filter="genre" data-varde="Pussel" aria-pressed="false">Pussel</button><button type="button" class="chip" data-filter="genre" data-varde="Ordspel" aria-pressed="false">Ordspel</button><button type="button" class="chip" data-filter="genre" data-varde="Quiz" aria-pressed="false">Quiz</button><button type="button" class="chip" data-filter="genre" data-varde="Bygg och mys" aria-pressed="false">Bygg och mys</button><button type="button" class="chip" data-filter="genre" data-varde="Strategi" aria-pressed="false">Strategi</button><button type="button" class="chip" data-filter="genre" data-varde="Reaktion" aria-pressed="false">Reaktion</button></div>
+      <div class="chip-rad"><span class="chip-etikett">Visa</span><button type="button" class="chip" data-filter="mobil" data-varde="ja" aria-pressed="false">Bara sådant som passar mobil</button><span class="antal" data-antal aria-live="polite"></span></div>
+    </div>
+    <div class="kortrutnat" data-lista>
+        <article class="bildkort" data-typ="spel" data-amne="Fritid" data-genre="Ordspel" data-mobil="ja" data-sok="kluro dagens kluringar och en topplista – perfekt för fikarummet. sällskapsspel fritid ordspel">
+          <a class="bildkort-bild" href="/projekt/kluro/" tabindex="-1" aria-hidden="true">
+            <img src="/assets/video/kluro-poster.jpg" alt="" loading="lazy" decoding="async">
+            <video muted loop playsinline preload="none" data-klipp="/assets/video/kluro-kort.mp4"></video>
+          </a>
+          <div class="bildkort-rad">
+            <img class="appikon" src="/assets/ikoner/kluro.svg" alt="" width="52" height="52" loading="lazy" decoding="async" style="--s:52px">
+            <div class="rad-text">
+              <h2 class="rad-namn"><a href="/projekt/kluro/">Kluro</a></h2>
+              <span class="rad-kat">Spel · Ordspel</span>
+              
+            </div>
+            <a class="pill" href="/kluro/">Spela<span class="sr"> Kluro</span></a>
           </div>
+          <p class="bildkort-text">Dagens kluringar och en topplista – perfekt för fikarummet.</p>
         </article>
-        <article class="kort" style="--accent:#E7B321">
-          <span class="media media-stod" style="--accent:#E7B321"><span class="telefon"><img src="/assets/video/treomdagen-stod.jpg" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-klipp="/assets/video/treomdagen-stod.mp4" aria-hidden="true"></video></span></span>
-          <div class="kort-text">
-            <span class="tagg">För dig själv</span>
-            <h2 class="kort-namn"><a class="kort-lank" href="/projekt/treomdagen/">Tre om dagen</a></h2>
-            <p>Ett kort quiz för dig själv till paltkoman.</p>
-            <div class="kort-knappar"><a class="knapp knapp-liten" href="/treomdagen/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></svg>Spela</a><a class="las-mer" href="/projekt/treomdagen/">Läs mer</a></div>
+        <article class="bildkort" data-typ="spel" data-amne="Fritid" data-genre="Quiz" data-mobil="ja" data-sok="tre om dagen ett kort quiz för dig själv till paltkoman. dagligt quiz fritid quiz">
+          <a class="bildkort-bild" href="/projekt/treomdagen/" tabindex="-1" aria-hidden="true">
+            <img src="/assets/video/treomdagen-poster.jpg" alt="" loading="lazy" decoding="async">
+            <video muted loop playsinline preload="none" data-klipp="/assets/video/treomdagen-kort.mp4"></video>
+          </a>
+          <div class="bildkort-rad">
+            <img class="appikon" src="/assets/ikoner/treomdagen.svg" alt="" width="52" height="52" loading="lazy" decoding="async" style="--s:52px">
+            <div class="rad-text">
+              <h2 class="rad-namn"><a href="/projekt/treomdagen/">Tre om dagen</a></h2>
+              <span class="rad-kat">Spel · Quiz</span>
+              
+            </div>
+            <a class="pill" href="/treomdagen/">Spela<span class="sr"> Tre om dagen</span></a>
           </div>
+          <p class="bildkort-text">Ett kort quiz för dig själv till paltkoman.</p>
         </article>
-        <article class="kort" style="--accent:#9A452D">
-          <span class="media media-bred" style="--accent:#9A452D"><span class="skarm"><img src="/assets/video/vaggen-stod.jpg" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-klipp="/assets/video/vaggen-stod.mp4" aria-hidden="true"></video></span></span>
-          <div class="kort-text">
-            <span class="tagg">För dig själv</span>
-            <h2 class="kort-namn"><a class="kort-lank" href="/projekt/vaggen/">Väggen</a></h2>
-            <p>Ett lugnt spel om att bygga ett hem tillsammans på en gammal vägg.</p>
-            <div class="kort-knappar"><a class="knapp knapp-liten" href="/vaggen/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></svg>Spela</a><a class="las-mer" href="/projekt/vaggen/">Läs mer</a></div>
+        <article class="bildkort" data-typ="spel" data-amne="Fritid" data-genre="Bygg och mys" data-mobil="ja" data-sok="väggen ett lugnt spel om att bygga ett hem tillsammans på en gammal vägg. bygga och mysa fritid bygg och mys">
+          <a class="bildkort-bild" href="/projekt/vaggen/" tabindex="-1" aria-hidden="true">
+            <img src="/assets/video/vaggen-poster.jpg" alt="" loading="lazy" decoding="async">
+            <video muted loop playsinline preload="none" data-klipp="/assets/video/vaggen-kort.mp4"></video>
+          </a>
+          <div class="bildkort-rad">
+            <img class="appikon" src="/assets/ikoner/vaggen.png" alt="" width="52" height="52" loading="lazy" decoding="async" style="--s:52px">
+            <div class="rad-text">
+              <h2 class="rad-namn"><a href="/projekt/vaggen/">Väggen</a></h2>
+              <span class="rad-kat">Spel · Bygg och mys</span>
+              
+            </div>
+            <a class="pill" href="/vaggen/">Spela<span class="sr"> Väggen</span></a>
           </div>
+          <p class="bildkort-text">Ett lugnt spel om att bygga ett hem tillsammans på en gammal vägg.</p>
         </article>
     </div>
+    <div class="tomt" data-tomt hidden>
+      <p>Inget passar de valen.</p>
+      <button type="button" class="pill" data-rensa>Visa allt</button>
+    </div>
   </main>
-  <footer class="sidfot">
-    <div class="sidfot-inre">
-      <div>
-        <a class="marke" href="/"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt <em>&amp;</em> pixel</span></a>
-        <p>Gratis, utan annonser och utan spårning. Gjort med smör och lingon i Piteå-anda.</p>
-      </div>
+  <footer class="butik-fot">
+    <div class="butik-fot-inre">
+      <a class="marke" href="/"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt <em>&amp;</em> pixel</span></a>
+      <p>Gjort av en lärare från Piteå, verksam i Umeå. Gratis, utan reklam och utan spårning.</p>
       <nav aria-label="Mer">
-        <a href="/alla/">Alla spel och appar</a>
-        <a href="/om/">Om sidan och kontakt</a>
-        <a href="/integritet/">Integritetspolicy</a>
+        <a href="/alla/">Allt</a>
+        <a href="/om/">Om och kontakt</a>
+        <a href="/integritet/">Integritet</a>
       </nav>
     </div>
   </footer>
   <script src="/assets/js/konfig.js"></script>
-  <script src="/assets/js/konto.js?v=7"></script>
-  <script src="/assets/js/sidor.js?v=7" defer></script>
+  <script src="/assets/js/konto.js?v=8"></script>
+  <script src="/assets/js/sidor.js?v=8" defer></script>
 </body>
 </html>
