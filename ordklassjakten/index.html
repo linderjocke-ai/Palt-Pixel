@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordklassjakten</title>
+<meta name="description" content="Lär dig ordklasserna: filmer, ramsor, sortering, dra och släpp, provgenerering och time attack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: peppig träningskompis inför prov, korta meningar, inga krångliga ord
+   IDEA: nio färgade sorteringslådor – varje ord ska ner i rätt låda
+   PICTURE: själva spelet: meningen med det markerade ordet och nio färgknappar
+   COLOUR and TYPE: koboltblått fält, vita kort, en egen färg per ordklass; Fredoka + Nunito
+   LAYOUT: en kolumn, max 760px, tumvänliga knappar 3x3 på mobil */
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0f1530);--card:light-dark(#fff,#1a2247);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5a6284,#a7afd6);--band:#2346d8;--line:light-dark(#d9def0,#2c376b);--ok:#1f9d55;--bad:#d62839}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;color:inherit}
+button:focus-visible,.chip:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:14px 0}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:26px;flex:1 0 auto}
+@media(max-width:600px){header h1{font-size:21px}#ttsTxt{display:none}header .wrap{gap:8px}}
+.home-btn{background:rgba(255,255,255,.16);padding:0 16px;font-weight:800}
+.tts{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tts[hidden]{display:none}
+.tts .x{display:none}.tts[aria-pressed=false] .x{display:inline}.tts[aria-pressed=false] .w{display:none}
+.tts[aria-pressed=false]{background:rgba(0,0,0,.25)}
+.again{display:block;margin:10px auto 0;background:none;color:var(--band);font-weight:800;text-decoration:underline;min-height:40px}
+.again[hidden]{display:none}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+</style>
+<header><div class="wrap">
+  <h1>Ordklassjakten</h1>
+  <span class="pill" id="ptsPill">0 poäng</span>
+  <button class="home-btn tts" id="ttsBtn" aria-pressed="true" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span id="ttsTxt">Uppläsning på</span></button>
+  <button class="home-btn" id="homeBtn" hidden>Meny</button>
+</div></header>
+
+<!-- HEM -->
+<style>
+.hero{background:var(--band);color:#fff;padding:8px 0 40px}
+.hero h2{font-size:clamp(30px,6vw,44px)}
+.hero p{margin:10px 0 0;max-width:34em;color:#dfe5ff}
+.steps{display:grid;gap:12px;margin-top:-24px}
+.step{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);padding:16px;box-shadow:0 2px 0 var(--line);border:2px solid var(--line)}
+.step:hover{border-color:var(--band)}
+.step .n{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;color:#fff}
+.step b{display:block;font:600 20px Fredoka,sans-serif}
+.step span{color:var(--mute);font-size:15px}
+.prog{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:20px 0 32px}
+.prog h3{font-size:20px;margin-bottom:4px}
+.prog p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.row em{font-style:normal;text-align:right;color:var(--mute);font-weight:800}
+.reset{background:none;color:var(--mute);font-size:14px;text-decoration:underline;min-height:36px;padding:0}
+</style>
+<section class="view" id="v-home">
+  <div class="hero"><div class="wrap">
+    <h2>Nio ordklasser – ett knep för varje</h2>
+    <p>Du behöver inte plugga in listor. Lär dig ett test per ordklass, öva lite varje dag fram till provet, så sitter det.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="steps">
+      <button class="step" data-go="films"><span class="n" style="background:#d62839">1</span><div><b>Titta på filmerna</b><span>En kort film per ordklass, med frågor på vägen. <b class="seen-n" id="seenN" style="display:inline;font:inherit;font-weight:800"></b></span></div></button>
+      <button class="step" data-go="sort"><span class="n" style="background:#f07f00">2</span><div><b>Sortera ord</b><span>Ett ord i taget. Det du missar kommer tillbaka.</span></div></button>
+      <button class="step" data-go="drag"><span class="n" style="background:#00989a">3</span><div><b>Dra ordklassen</b><span>Dra rätt ordklass till rätt ord i meningen.</span></div></button>
+      <button class="step" data-go="hunt"><span class="n" style="background:#1d6fd8">4</span><div><b>Ordjakt</b><span>Hitta alla ord av en sort i en mening.</span></div></button>
+      <button class="step" data-go="test"><span class="n" style="background:#7b2cbf">5</span><div><b>Provgenerering</b><span>20 frågor som på riktigt. Svaren kommer på slutet.</span></div></button>
+      <button class="step" data-go="ta"><span class="n" style="background:#141a33">6</span><div><b>Time attack</b><span>20 frågor på tid. Slå ditt rekord på topplistan!</span></div></button>
+    </div>
+    <button class="reset" data-go="learn" style="display:block;margin:12px auto 0;font-size:16px;color:var(--band);font-weight:800">Fusklappen: alla ramsor och knep på ett ställe</button>
+    <div class="prog">
+      <h3>Så säker är du</h3>
+      <p>Räknas på dina 8 senaste svar per ordklass. Målet är fulla staplar.</p>
+      <div id="progRows"></div>
+      <button class="reset" id="resetBtn">Nollställ</button>
+    </div>
+  </div>
+</section>
+
+<!-- FILMER -->
+<style>
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:0 0 32px}
+.ftile{text-align:left;color:#fff;padding:16px;border-radius:18px;display:flex;flex-direction:column;gap:6px;min-height:130px;position:relative}
+.ftile b{font:600 23px Fredoka,sans-serif}
+.ftile span{font-size:14px;opacity:.95;line-height:1.35}
+.ftile em{font-style:normal;font-size:13px;font-weight:800;background:rgba(0,0,0,.22);border-radius:99px;padding:3px 10px;align-self:flex-start;margin-top:auto}
+.f-stage{border-radius:22px;min-height:min(62vh,500px);color:#fff;display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,32px);position:relative;overflow:hidden;margin-top:16px;transition:background .4s}
+.f-in{width:100%;max-width:620px}
+.f-stage [data-s]{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.f-stage [data-s].in{opacity:1;transform:none}
+.f-title{text-align:center}
+.f-title small{font-weight:800;opacity:.85}
+.f-title h2{font-size:clamp(40px,10vw,64px);margin:6px 0 14px}
+.f-title p{font:600 clamp(21px,5vw,28px)/1.3 Fredoka,sans-serif;margin:6px 0}
+.f-box h3{font-size:clamp(24px,5.5vw,32px);margin-bottom:14px}
+.f-big{font:600 clamp(20px,4.8vw,26px)/1.35 Fredoka,sans-serif;margin:0 0 14px}
+.f-test{background:#fff;color:#141a33;border-radius:16px;padding:14px 16px;font-size:19px}
+.f-test small{display:block;font-weight:800;color:#5a6284;font-size:13px}
+.f-frames{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.f-frames li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#141a33;border-radius:14px;padding:10px 14px;font-size:clamp(18px,4.4vw,22px);font-weight:600}
+.f-stage mark{background:none;color:inherit;border-bottom:4px solid currentColor;font-weight:800}
+.f-frames b{flex:none;font-size:15px;border-radius:99px;padding:3px 12px;color:#fff}
+.f-frames .y{background:var(--ok)}.f-frames .n{background:var(--bad)}
+.f-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.f-opt{background:#fff;color:#141a33;font:600 24px Fredoka,sans-serif;min-height:64px}
+.f-opt.ok{background:var(--ok);color:#fff}.f-opt.no{background:var(--bad);color:#fff;opacity:.6}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.f-sent{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;font-size:clamp(20px,4.6vw,25px);font-weight:600}
+.f-sent .chip{background:#fff;color:#141a33;border:0}
+.f-sent .chip.done{background:var(--ok);color:#fff}
+.f-sent .chip.no{background:var(--bad);color:#fff}
+.f-sent .plain{color:#fff;opacity:.85}
+.f-end{display:grid;gap:10px;margin-top:20px}
+.f-end button{background:#fff;color:#141a33;font-weight:800;font-size:17px}
+.f-end .f-next{background:#141a33;color:#fff}
+.cat-svg{width:100%;height:auto;background:#fff;border-radius:16px;display:block}
+#cat{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.cat-cap{font:600 clamp(22px,5vw,28px) Fredoka,sans-serif;text-align:center;margin:12px 0 0;min-height:1.3em}
+.f-sub{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;font-size:18px;min-height:3.2em}
+.f-ctrl{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin:10px 0 8px}
+.f-ctrl button{background:var(--card);border:2px solid var(--line);font-weight:800}
+.f-ctrl .main{background:var(--band);color:#fff;border-color:var(--band)}
+.f-prog{display:flex;gap:4px;margin:0 0 32px}
+.f-prog i{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.f-prog i b{display:block;height:100%;background:var(--band);transition:width .3s}
+</style>
+<section class="view" id="v-films" hidden><div class="wrap">
+  <div class="lhead"><h2>Filmerna</h2></div>
+  <p style="margin:-4px 0 14px;color:var(--mute)">Titta i ordning. Sortera och Ordjakt övar först bara på ordklasserna du har sett film om. Du kan också själv kryssa i vilka ordklasser du vill träna på.</p>
+  <div class="ftiles" id="fTiles"></div>
+</div></section>
+<section class="view" id="v-film" hidden><div class="wrap">
+  <div class="f-stage" id="fStage"></div>
+  <div class="f-sub" id="fSub" aria-live="polite"></div>
+  <div class="f-ctrl"><button id="fPrev">‹ Bakåt</button><button id="fPlay">Läs igen</button><button class="main" id="fNext">Nästa ›</button></div>
+  <div class="f-prog" id="fProg"></div>
+</div></section>
+
+<!-- LÄR -->
+<style>
+.lhead{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+.lhead h2{flex:1;font-size:28px}
+.nav{width:48px;background:var(--card);border:2px solid var(--line);font-size:22px;font-weight:800}
+.cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.kc{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:20px;border:2px solid var(--line);overflow:hidden}
+.kc .top{padding:18px 20px;color:#fff}
+.kc .top h3{font-size:32px}
+.kc .top p{margin:4px 0 0;font-size:16px;opacity:.95}
+.kc .body{padding:18px 20px 22px}
+.test{font-size:19px;background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.test small{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:2px}
+.kc .ex{margin:0 0 8px}
+.kc .note{font-size:15px;color:var(--mute);margin:10px 0 0}
+.order{margin:0;padding-left:1.4em}
+.order li{margin:6px 0}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 24px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--band)}
+.go{display:block;width:100%;background:var(--band);color:#fff;font-weight:800;font-size:18px;margin-bottom:32px}
+</style>
+<section class="view" id="v-learn" hidden><div class="wrap">
+  <div class="lhead"><h2>Fusklappen</h2><button class="nav" id="prevC" aria-label="Föregående">‹</button><button class="nav" id="nextC" aria-label="Nästa">›</button></div>
+  <div class="cards" id="cards"></div>
+  <div class="dots" id="dots"></div>
+  <button class="go" data-go="sort">Jag har läst – nu övar jag</button>
+</div></section>
+
+<style>
+.pick{margin:16px 0 0}
+.pick>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);padding:6px 14px;font-weight:800;text-align:left}
+.pick>button u{flex:none;color:var(--band)}
+.pick .cdots{display:inline-flex;gap:3px;margin-right:8px;vertical-align:middle}
+.pick .cdots i{width:11px;height:11px;border-radius:50%}
+.pp{background:var(--card);border:2px solid var(--band);border-radius:16px;padding:12px;margin-top:8px}
+.pp[hidden]{display:none}
+.pp p{margin:0 0 8px;font-weight:600}
+.pp .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.pp label{display:flex;align-items:center;gap:8px;min-height:46px;font-weight:800;font-size:15px;padding:0 8px;overflow-wrap:anywhere;border-radius:12px;border:2px solid var(--line);cursor:pointer}
+.pp label.on{border-color:currentColor}
+.pp input{width:22px;height:22px;flex:none;accent-color:var(--band)}
+.pp .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pp .row2 button{flex:1 1 120px;font-weight:800;border:2px solid var(--line);background:var(--bg)}
+.pp .row2 .ok2{background:var(--band);color:#fff;border-color:var(--band)}
+.pp .warn{color:var(--bad);font-weight:800;font-size:15px;margin:8px 0 0}
+</style>
+<!-- SORTERA -->
+<style>
+.qtop{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;font-weight:800;color:var(--mute);font-size:15px;gap:10px;flex-wrap:wrap}
+.qtop .streak{color:#f07f00}
+.sent{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:26px 20px;font-size:clamp(22px,5vw,28px);line-height:1.5;text-align:center;font-weight:600}
+.sent mark{background:none;color:inherit;border-bottom:5px solid var(--band);padding:0 2px;font-weight:800}
+.ask{text-align:center;margin:14px 0;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cb{color:#fff;font-weight:800;font-size:16px;padding:8px 4px;min-height:56px;transition:transform .1s,opacity .2s}
+.cb:active{transform:scale(.96)}
+.cb.dim{opacity:.25}
+.cb.right{outline:4px solid var(--ok);outline-offset:2px}
+.fb{margin:14px 0 32px;border-radius:16px;padding:16px;font-size:17px}
+.fb[hidden]{display:none}
+.fb.ok{background:light-dark(#e3f6ea,#123a24)}
+.fb.no{background:light-dark(#fde6e8,#40141b)}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb p{margin:0 0 6px}
+.fb button{width:100%;background:var(--band);color:#fff;font-weight:800;margin-top:8px}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.18)}}
+</style>
+<section class="view" id="v-sort" hidden><div class="wrap">
+  <div class="pick" data-pick="sort"></div>
+  <div class="qtop"><span id="sNote">Sortera ordet</span><span class="streak" id="streak"></span></div>
+  <div class="tbar"><i id="sBar" style="width:0"></i></div>
+  <div class="sent" id="sSent"></div>
+  <button class="again" data-again="sort" hidden>Läs upp igen</button>
+  <div class="ask">Vilken ordklass är det understrukna ordet?</div>
+  <div class="grid" id="sGrid"></div>
+  <div class="fb" id="sFb" hidden></div>
+</div></section>
+
+<!-- DRA OCH SLÄPP -->
+<style>
+.dsent{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-wrap:wrap;gap:14px 8px;justify-content:center;align-items:flex-start;font-size:clamp(20px,4.6vw,25px);font-weight:600}
+.dsent .plain{padding:2px 0 0;color:var(--ink)}
+.dsent .pn{margin-left:-8px}.hsent .pn{margin-left:-6px}
+.dw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dw>b{border-bottom:4px solid var(--band);line-height:1.2}
+.slot{min-width:110px;min-height:44px;border:2px dashed var(--mute);border-radius:12px;font-size:14px;font-weight:800;display:grid;place-items:center;padding:0 8px;background:var(--bg);color:var(--mute)}
+.slot.hot{border:2px solid var(--band);background:light-dark(#dfe6ff,#25336f);color:var(--ink)}
+.slot.ok{border:2px solid transparent;color:#fff}
+.slot.bad{border:2px solid var(--bad);color:var(--bad)}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.dc{color:#fff;font-weight:800;font-size:15px;min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dc.sel{outline:4px solid #ffbf00;outline-offset:2px}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-70%) scale(1.08);box-shadow:0 10px 24px rgba(0,0,0,.3);padding:12px 16px;border-radius:14px;color:#fff;font-weight:800;font-size:16px}
+</style>
+<section class="view" id="v-drag" hidden><div class="wrap">
+  <div class="pick" data-pick="drag"></div>
+  <div class="qtop"><span id="dNote">Mening 1 av 20</span><span class="streak" id="dScore"></span></div>
+  <div class="tbar"><i id="dBar" style="width:0"></i></div>
+  <div class="dsent" id="dSent"></div>
+  <p class="hint">Dra en ordklass till rutan under varje markerat ord. Du kan också trycka på en ordklass och sedan på rutan.</p>
+  <div class="tray" id="dTray"></div>
+  <div class="fb" id="dFb" hidden></div>
+</div></section>
+
+<!-- ORDJAKT -->
+<style>
+.hsent{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 14px;display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;align-items:flex-start;font-size:clamp(20px,4.6vw,25px);font-weight:600}
+.chip{border:2px dashed var(--line);border-radius:12px;padding:6px 10px;background:none;min-height:48px;display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:inherit}
+.chip.sel{border:2px solid var(--band);background:light-dark(#dfe6ff,#25336f)}
+.chip small{font-size:12px;font-weight:800;margin-top:2px}
+.chip.done{border-style:solid;color:#fff}
+.chip.miss{outline:4px solid var(--bad);outline-offset:2px}
+.chip.wrong{outline:4px solid var(--bad);outline-offset:2px;text-decoration:line-through}
+.plain{padding:8px 2px;color:var(--mute)}
+.target{display:inline-block;color:#fff;border-radius:8px;padding:0 8px}
+.hint{text-align:center;color:var(--mute);font-size:15px;margin:10px 0 0}
+.done-btn{display:block;width:100%;background:var(--band);color:#fff;font-weight:800;font-size:18px;margin-top:14px}
+</style>
+<section class="view" id="v-hunt" hidden><div class="wrap">
+  <div class="pick" data-pick="hunt"></div>
+  <div class="qtop"><span>Ordjakt</span><span class="streak" id="hScore"></span></div>
+  <div class="tbar"><i id="hBar" style="width:0"></i></div>
+  <h2 style="font-size:26px;text-align:center;margin:4px 0 14px" id="hAsk"></h2>
+  <div class="hsent" id="hSent"></div>
+  <button class="again" data-again="hunt" hidden>Läs upp igen</button>
+  <p class="hint" id="hHint">Tryck på orden. Tryck igen för att ångra.</p>
+  <button class="done-btn" id="hDone">Klar – rätta</button>
+  <div class="fb" id="hFb" hidden></div>
+</div></section>
+
+<!-- TIME ATTACK -->
+<style>
+.ta-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 6px;flex-wrap:wrap}
+.ta-head h2{font-size:32px}
+.clock{font:700 clamp(40px,11vw,64px)/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:var(--band);white-space:nowrap}
+.clock small{font-size:.45em;color:var(--bad);margin-left:8px}
+.board{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.board h3{font-size:22px;margin-bottom:8px}
+.board ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.board li .pl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 20px Fredoka,sans-serif;color:#fff}
+.board li b{font:700 24px Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board li span{color:var(--mute);font-size:14px}
+.board li.me{background:#ffbf00;color:#141a33;outline:3px solid #141a33;animation:pop .6s 2}
+.board li.me span{color:#141a33;font-weight:800}.board li.me .pl{box-shadow:0 0 0 3px #141a33}
+.board .empty{color:var(--mute);margin:0}
+.ta-start{display:block;width:100%;background:var(--band);color:#fff;font-weight:800;font-size:20px;min-height:60px;margin:8px 0}
+.ta-rules{color:var(--mute);font-size:15px;margin:4px 0 0}
+.count{font:700 120px/1 Fredoka,sans-serif;text-align:center;color:var(--band);margin:60px 0}
+.pen{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 56px Fredoka,sans-serif;color:var(--bad);pointer-events:none;animation:penf .9s forwards;z-index:40}
+@keyframes penf{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-120%) scale(1.3)}}
+.cb.flash{outline:4px solid var(--ok);outline-offset:2px}
+.ta-big{font:700 clamp(54px,14vw,84px)/1 Fredoka,sans-serif;color:var(--band);font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-ta" hidden><div class="wrap">
+  <div id="taStart">
+    <div class="ta-head"><h2>Time attack</h2></div>
+    <p class="ta-rules">20 frågor från alla nio ordklasser. Klockan går från första frågan. Varje fel svar ger <b>5 sekunders straff</b>. Snabbast vinner!</p>
+    <div class="board" id="taBoard"></div>
+    <button class="ta-start" id="taGo">Starta</button>
+  </div>
+  <div id="taCount" class="count" hidden></div>
+  <div id="taPlay" hidden>
+    <div class="ta-head"><span class="clock" id="taClock">0:00.0</span><span class="streak" id="taN" style="font-weight:800;color:var(--mute)">Fråga 1 av 20</span></div>
+    <div class="tbar"><i id="taBar" style="width:0"></i></div>
+    <div class="sent" id="taSent"></div>
+    <div class="ask">Vilken ordklass är det understrukna ordet?</div>
+    <div class="grid" id="taGrid"></div>
+    <div style="height:32px"></div>
+  </div>
+  <div id="taEnd" hidden></div>
+</div></section>
+
+<!-- PROV -->
+<style>
+.tbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.tbar i{display:block;height:100%;background:var(--band);transition:width .3s}
+.res h2{font-size:clamp(30px,7vw,44px);margin:22px 0 4px}
+.res .big{font:700 clamp(54px,14vw,80px) Fredoka,sans-serif;color:var(--band);line-height:1}
+.miss{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.miss p{margin:4px 0 0;font-size:15px}
+.tag{color:#fff;border-radius:6px;padding:1px 7px;font-weight:800;font-size:14px;white-space:nowrap}
+.res .acts{display:grid;gap:10px;margin:18px 0 36px}
+.res .acts button{font-weight:800;font-size:17px}
+.res .acts .p{background:var(--band);color:#fff}
+.res .acts .s{background:var(--card);border:2px solid var(--line)}
+</style>
+<section class="view" id="v-test" hidden><div class="wrap">
+  <div class="pick" data-pick="test"></div>
+  <div class="qtop"><span id="tCount">Fråga 1 av 20</span><span>Inga svar förrän i slutet</span></div>
+  <div class="tbar"><i id="tBar" style="width:0"></i></div>
+  <div class="sent" id="tSent"></div>
+  <button class="again" data-again="test" hidden>Läs upp igen</button>
+  <div class="ask">Vilken ordklass är det understrukna ordet?</div>
+  <div class="grid" id="tGrid"></div>
+  <div style="height:32px"></div>
+</div></section>
+
+<section class="view res" id="v-res" hidden><div class="wrap" id="resBox"></div></section>
+
+<script>
+{
+const C=[
+ {k:'S',n:'Substantiv',s:'subst',c:'#d62839',what:'Namn på saker, personer, djur, platser och känslor.',test:'Kan du sätta <b>en/ett</b> framför – eller <b>-en/-et</b> på slutet?',ex:'en glass → glassen · ett hus → huset · Lisa, Umeå, glädje',note:'Namn (Lisa, Umeå) är också substantiv, fast de inte kan få en/ett.'},
+ {k:'V',n:'Verb',s:'verb',c:'#f07f00',what:'Det någon gör, eller något som händer eller är.',test:'Kan du sätta <b>jag</b> eller <b>att</b> framför?',ex:'jag springer · att springa · jag är · jag har · jag kan',note:'Lurigt men viktigt: är, har, kan, ska, vill, måste är också verb.'},
+ {k:'A',n:'Adjektiv',s:'adj',c:'#c99700',what:'Beskriver hur någon eller något är eller ser ut.',test:'Passar ordet i <b>en ___ sak</b>? Kan du jämföra: <b>glad – gladare – gladast</b>?',ex:'en stor bil · en trött hund · en konstig film',note:'Adjektiv beskriver substantiv: vilken sorts sak är det?'},
+ {k:'Ad',n:'Adverb',s:'adv',c:'#00989a',what:'Säger hur, när, var eller hur mycket något händer.',test:'Svarar ordet på <b>hur? när? var? hur mycket?</b>',ex:'springer snabbt · kom igår · är ute · mycket kall · inte, aldrig, ofta',note:'Slasklådan: passar ordet i ingen annan låda är det oftast ett adverb. Många slutar på -t: snabbt, tyst, högt.'},
+ {k:'P',n:'Pronomen',s:'pron',c:'#7b2cbf',what:'Ord som tar ett substantivs plats.',test:'Kan ordet <b>ersätta ett namn eller en sak</b>?',ex:'jag, du, han, hon, den, det, vi, ni, de · mig, sig · min, din, sin, hans · någon, ingen, varje, vilken',note:'"Lisa åt" → "Hon åt". Hon är pronomen.'},
+ {k:'K',n:'Konjunktioner',s:'konj',c:'#d61f86',what:'Små klisterord som binder ihop ord eller meningar.',test:'Binder ordet ihop två saker av samma sort? Det är nästan alltid ett av fem ord:',ex:'och · men · eller · för · så',note:'Ramsa: "och men eller för så – fem klister, sen är det klart". Kolla med läraren om ni räknar att, om, eftersom och när som konjunktioner också (de kallas ibland subjunktioner).'},
+ {k:'Pr',n:'Prepositioner',s:'prep',c:'#1d6fd8',what:'Lägesord: var något är i förhållande till något annat.',test:'Katt-och-låda-testet: <b>Katten är ___ lådan.</b>',ex:'i, på, under, bakom, framför, bredvid, över, mellan, genom, vid · även till, från, av, åt, efter, med',note:'Prepositioner står nästan alltid framför ett substantiv eller pronomen: på bordet, till mig.'},
+ {k:'R',n:'Räkneord',s:'räkn',c:'#8d5a2b',what:'Tal: hur många, eller vilken i ordningen.',test:'Är det ett <b>tal</b>?',ex:'grundtal: två, tre, tio, hundra · ordningstal: första, andra, tredje',note:'Lättaste ordklassen – plocka de gratis poängen!'},
+ {k:'I',n:'Interjektioner',s:'interj',c:'#2f8f1d',what:'Utrop och ljud.',test:'Kan ordet stå <b>helt ensamt med ! efter</b>?',ex:'aj! oj! hej! hurra! usch! pang! wow!',note:'Ofta först i meningen, följt av komma eller utropstecken.'}
+];
+const CK={};C.forEach(c=>CK[c.k]=c);
+/* filmdata: ramsa, exempel för knepet (*ordet* markeras), se upp-tips, två frågor, en mening att jaga i */
+const FD={
+ S:{sg:'ett substantiv',rim:['Substantiv är namn på ting,','till exempel boll och ring.'],
+  fr:[['en *boll*',1],['ett *hus*',1],['*glädjen*',1],['en *läser*',0]],
+  tip:'Namn som Lisa och Umeå är också substantiv, fast man inte säger en Lisa. Känslor som glädje och ilska är också substantiv.',
+  q:[[['springa','glass','snabbt'],'glass'],[['vacker','vänskap','under'],'vänskap']],tap:2},
+ V:{sg:'ett verb',rim:['Verb är något som man gör,','till exempel tutar och kör.'],
+  fr:[['jag *springer*',1],['att *läsa*',1],['jag *är*',1],['jag *bord*',0]],
+  tip:'Små ord som är, har, kan, ska, vill och måste är också verb. Testa: jag är, jag har, jag kan.',
+  q:[[['glad','hoppar','bakom'],'hoppar'],[['hus','här','har'],'har']],tap:20},
+ A:{sg:'ett adjektiv',rim:['Adjektiv beskriver hur något är,','till exempel rund och kär.'],
+  fr:[['en *röd* boll',1],['en *stor* boll',1],['*stor* – större – störst',1],['en *springer* boll',0]],
+  tip:'Adjektiv kan nästan alltid jämföras: stor, större, störst. Glad, gladare, gladast.',
+  q:[[['gräs','grön','gärna'],'grön'],[['mod','mot','modig'],'modig']],tap:26},
+ Ad:{sg:'ett adverb',rim:['Adverb säger hur, var och när,','till exempel snabbt, igår och där.'],
+  fr:[['Hunden springer *snabbt*. Hur?',1],['Hunden springer *ute*. Var?',1],['Hunden springer *idag*. När?',1],['Hunden springer *inte*.',1],['Hunden springer *katt*.',0]],
+  tip:'Fastnar du på ett ord som inte passar i någon annan låda? Då är det oftast ett adverb. Inte, aldrig och ofta är adverb.',
+  q:[[['dag','igår','daglig'],'igår'],[['ost','oss','ofta'],'ofta']],tap:16},
+ P:{sg:'ett pronomen',rim:['Pronomen byter namnet mot ett kort:','jag, du, han, hon – så går det fort!'],
+  fr:[['Lisa spelar → *Hon* spelar',1],['Bollen är rund → *Den* är rund',1],['Pelle och jag → *Vi*',1],['Lisas cykel → *hennes* cykel',1]],
+  tip:'Även min, din, sin, mig, sig, någon, ingen och varje är pronomen.',
+  q:[[['hund','hon','hos'],'hon'],[['vid','vind','vi'],'vi']],tap:17},
+ K:{sg:'en konjunktion',rim:['Konjunktioner binder ihop två,','till exempel och, men, eller, för och så.'],
+  fr:[['trött *och* glad',1],['te *eller* kaffe',1],['Jag ville gå ut, *men* det regnade.',1],['Vi gick in, *för* det regnade.',1],['Det regnade, *så* vi gick in.',1]],
+  tip:'Det finns bara fem att lära sig: och, men, eller, för, så. Kolla med läraren om att, om och eftersom också ska räknas.',
+  q:[[['med','men','mer'],'men'],[['oj','ost','och'],'och']],tap:35},
+ Pr:{sg:'en preposition',rim:['Prepositioner säger var något står,','till exempel under, i och på.'],
+  tip:'Fler prepositioner som inte handlar om läge: till, från, med, av, efter, om. De står nästan alltid före ett substantiv: till skolan, med bollen.',
+  q:[[['undra','under','undan'],'under'],[['baka','bak','bakom'],'bakom']],tap:32},
+ R:{sg:'ett räkneord',rim:['Räkneord räknar: ett, två, tre,','och första, andra kan du se.'],
+  fr:[['*tre* bollar',1],['*tio* fingrar',1],['den *första* dagen',1],['den *andra* dagen',1]],
+  tip:'Grundtal säger hur många: tre. Ordningstal säger vilken i ordningen: tredje. Båda är räkneord.',
+  q:[[['sjö','sju','sjunga'],'sju'],[['anden','andas','andra'],'andra']],tap:1},
+ I:{sg:'en interjektion',rim:['Interjektioner är ett utrop:','aj, oj, hurra och hopp!'],
+  fr:[['*Aj*! Jag slog mig.',1],['*Hurra*! Vi vann!',1],['*Usch*, vad kallt.',1],['*Pang*! sa ballongen.',1]],
+  tip:'Interjektioner står ofta först i meningen, med komma eller utropstecken efter.',
+  q:[[['ost','oj','om'],'oj'],[['hundra','huvud','hurra'],'hurra']],tap:10}
+};
+const RAW=[
+"Aj/I , jag/P slog/V tån/S i/Pr dörren/S .",
+"Min/P lillebror/S åt/V tre/R stora/A glassar/S igår/Ad .",
+"Hunden/S sprang/V snabbt/Ad över/Pr gatan/S .",
+"Vi/P spelade/V fotboll/S och/K sedan/Ad badade/V vi/P .",
+"Lisa/S är/V trött/A men/K glad/A .",
+"Oj/I , vilken/P konstig/A film/S !",
+"Katten/S gömde/V sig/P under/Pr sängen/S .",
+"Hon/P kom/V på/Pr andra/R plats/S i/Pr loppet/S .",
+"Jag/P läser/V ofta/Ad tjocka/A böcker/S .",
+"Vill/V du/P ha/V te/S eller/K kaffe/S ?",
+"Hurra/I , vi/P vann/V matchen/S !",
+"Läraren/S skrev/V tio/R ord/S på/Pr tavlan/S .",
+"Vi/P stannade/V inne/Ad , för/K det/P regnade/V .",
+"Mormor/S bakar/V alltid/Ad goda/A bullar/S .",
+"De/P gick/V hem/Ad genom/Pr den/- mörka/A skogen/S .",
+"Pelle/S och/K hans/P syster/S cyklar/V till/Pr skolan/S .",
+"Fågeln/S sjöng/V mycket/Ad vackert/Ad .",
+"Jag/P har/V två/R katter/S men/K ingen/P hund/S .",
+"Usch/I , maten/S var/V kall/A .",
+"Bollen/S ligger/V bakom/Pr soffan/S .",
+"Ni/P måste/V städa/V era/P rum/S nu/Ad .",
+"Den/- nya/A eleven/S heter/V Ali/S .",
+"Tjejerna/S skrattade/V högt/Ad åt/Pr skämtet/S .",
+"Vi/P åkte/V buss/S , så/K vi/P kom/V fram/Ad tidigt/Ad .",
+"Hej/I ! Kan/V du/P hjälpa/V mig/P ?",
+"Det/P var/V den/- första/R snön/S i/Pr år/S .",
+"Elefanten/S är/V stor/A och/K grå/A .",
+"Någon/P har/V ätit/V min/P macka/S !",
+"Pappa/S lagar/V mat/S i/Pr köket/S varje/P kväll/S .",
+"Jag/P vaknade/V tidigt/Ad , men/K jag/P var/V pigg/A .",
+"Fem/R barn/S väntade/V tyst/Ad vid/Pr dörren/S .",
+"Pang/I ! Ballongen/S sprack/V .",
+"Vi/P bor/V mellan/Pr skolan/S och/K affären/S .",
+"Spöket/S svävade/V långsamt/Ad genom/Pr väggen/S .",
+"Mina/P skor/S är/V blöta/A och/K smutsiga/A .",
+"Ska/V vi/P bada/V eller/K fiska/V idag/Ad ?",
+"Hundra/R fåglar/S satt/V på/Pr taket/S .",
+"Mamma/S blev/V arg/A , för/K vi/P glömde/V nycklarna/S .",
+"Tyvärr/Ad kan/V jag/P inte/Ad komma/V .",
+"Wow/I , din/P tröja/S är/V snygg/A !",
+"Bussen/S kom/V aldrig/Ad .",
+"Vi/P åt/V pizza/S efter/Pr matchen/S .",
+"Det/P snöar/V ute/Ad .",
+"Tre/R små/A grisar/S byggde/V hus/S .",
+"Hon/P lånade/V boken/S av/Pr sin/P kompis/S .",
+"Lampan/S hänger/V över/Pr bordet/S .",
+"Han/P är/V den/- tredje/R i/Pr kön/S .",
+"Hallå/I , är/V någon/P hemma/Ad ?",
+"Vi/P sprang/V till/Pr bussen/S , men/K den/P åkte/V .",
+"Hej/I , hur/Ad mår/V du/P ?",
+"Aj/I , katten/S rev/V mig/P !",
+"Hallå/I , kan/V du/P höra/V mig/P ?",
+"Wow/I , vilken/P stor/A fisk/S !",
+"Usch/I , golvet/S är/V blött/A .",
+"Hurra/I , det/P är/V lov/S !",
+"Oj/I , jag/P glömde/V boken/S hemma/Ad .",
+"Pang/I ! Dörren/S smällde/V .",
+"Hoppsan/I , jag/P tappade/V glaset/S .",
+"Tack/I , du/P är/V snäll/A .",
+"Nej/I , jag/P vill/V inte/Ad bada/V .",
+"Ja/I , vi/P kommer/V snart/Ad .",
+"Mjau/I , sa/V katten/S .",
+"Voff/I ! Hunden/S skällde/V högt/Ad .",
+"Vi/P har/V fyra/R lektioner/S idag/Ad .",
+"Hon/P vann/V första/R priset/S .",
+"Sju/R dvärgar/S bodde/V i/Pr skogen/S .",
+"Min/P bror/S fyller/V tolv/R år/S .",
+"Det/P är/V tjugo/R elever/S i/Pr klassen/S .",
+"Jag/P åt/V två/R bullar/S och/K en/- banan/S .",
+"Bussen/S kommer/V om/Pr fem/R minuter/S .",
+"Vi/P bor/V på/Pr tredje/R våningen/S .",
+"Åtta/R katter/S sov/V på/Pr soffan/S .",
+"Det/P var/V hennes/P andra/R mål/S .",
+"Tusen/R stjärnor/S lyste/V .",
+"Jag/P är/V hungrig/A men/K maten/S är/V inte/Ad klar/A .",
+"Vill/V du/P spela/V eller/K läsa/V ?",
+"Vi/P skyndade/V oss/P , för/K bussen/S kom/V .",
+"Det/P var/V kallt/A , så/K vi/P eldade/V .",
+"Lisa/S och/K Ali/S spelar/V schack/S .",
+"Han/P är/V liten/A men/K stark/A ."
+];
+const SENT=RAW.map(s=>s.split(' ').map(x=>{const i=x.lastIndexOf('/');if(i<1)return{w:x,t:null,p:true};const t=x.slice(i+1);return{w:x.slice(0,i),t:t==='-'?null:t,p:false}}));
+const BY={};SENT.forEach((s,si)=>s.forEach((tk,ti)=>{if(tk.t)(BY[tk.t]=BY[tk.t]||[]).push([si,ti])}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let st={h:{},pts:0};
+try{const d=JSON.parse(localStorage.getItem('ordklassjakten-v1'));if(d&&d.h)st=d}catch(e){}
+const save=()=>{try{localStorage.setItem('ordklassjakten-v1',JSON.stringify(st))}catch(e){}};
+const rec=(k,ok)=>{const h=st.h[k]=st.h[k]||[];h.push(ok?1:0);if(h.length>8)h.shift();save()};
+const mast=k=>{const h=st.h[k]||[];return h.reduce((a,b)=>a+b,0)/8};
+const addPts=n=>{st.pts+=n;save();const p=$('ptsPill');p.textContent=st.pts+' poäng';p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')};
+$('ptsPill').textContent=st.pts+' poäng';
+
+/* uppläsning (webbläsarens svenska röst, mansröst om enheten har en) */
+const TTS=(()=>{
+  const ok='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;let on=true,voice=null,tm=0;
+  try{on=localStorage.getItem('ordklassjakten-tts')!=='0'}catch(e){}
+  const pick=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));
+    const male=/oskar|mattias|male|\bman\b|erik|sven|hugo|daniel|anders|lars|nils|klaus/i;
+    voice=vs.find(v=>male.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/natural|neural|enhanced|premium/i.test(v.name))||vs[0]||null}catch(e){}};
+  if(ok){pick();try{speechSynthesis.addEventListener('voiceschanged',pick)}catch(e){speechSynthesis.onvoiceschanged=pick}}
+  const clean=s=>{const d=document.createElement('div');d.innerHTML=s;return d.textContent
+    .replace(/→/g,' blir ').replace(/·/g,', ').replace(/_{2,}/g,' tomrum ').replace(/Ex:/g,'Exempel:')
+    .replace(/(^|[\s(\/])-(\p{L}+)/gu,'$1$2').replace(/(\p{L})\/(\p{L})/gu,'$1 eller $2').replace(/\s+/g,' ').trim()};
+  function speak(text,onEnd){
+    clearTimeout(tm);let done=false;const fin=()=>{if(!done){done=true;onEnd&&onEnd()}};
+    if(!ok||!on){fin();return}
+    const t=clean(text);try{speechSynthesis.cancel()}catch(e){}
+    tm=setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';if(voice)u.voice=voice;u.rate=.95;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,2500+t.length*110)}catch(e){fin()}},80);
+  }
+  const btn=$('ttsBtn');
+  const paint=()=>{btn.setAttribute('aria-pressed',on);$('ttsTxt').textContent=on?'Uppläsning på':'Uppläsning av'};
+  if(ok){btn.hidden=false;paint();document.querySelectorAll('.again').forEach(b=>b.hidden=false)}
+  btn.onclick=()=>{on=!on;try{localStorage.setItem('ordklassjakten-tts',on?'1':'0')}catch(e){}paint();
+    if(!on){clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.again').forEach(b=>b.hidden=true)}
+    else{document.querySelectorAll('.again').forEach(b=>b.hidden=false);readAgain()}};
+  return{speak,stop(){clearTimeout(tm);try{if(ok)speechSynthesis.cancel()}catch(e){}},get on(){return ok&&on}};
+})();
+let lastQ='';
+const say=(t,cb)=>TTS.speak(t,cb);
+const ask=t=>{lastQ=t;say(t)};
+function readAgain(){if(view==='film'&&F){say(F.S[F.si].st[F.st].say)}else if(view==='learn'){lastCard=-1;readCard()}else if(lastQ)say(lastQ)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-again]'))readAgain()});
+const plain=si=>SENT[si].map((t,i)=>t.p?t.w:(i?' ':'')+t.w).join('');
+
+function sentHTML(si,hi){
+  return SENT[si].map((tk,i)=>{const w=esc(tk.w);if(tk.p)return w;const t=i===hi?'<mark>'+w+'</mark>':w;return(i?' ':'')+t}).join('');
+}
+function knep(k){const c=CK[k];return '<p><b>Knep:</b> '+c.test+'</p><p style="color:var(--mute);font-size:15px">Ex: '+esc(c.ex)+'</p>'}
+
+/* navigation */
+let view='home';
+function show(v){if(v!=='film'&&F){TTS.stop()}view=v;if(v==='films')renderFilms();if(v==='sort'||v==='hunt'||v==='test'||v==='drag')renderPicks();if(v==='film')startFilm();document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);$('homeBtn').hidden=v==='home';window.scrollTo(0,0);
+  if(v==='home'){renderProg();readHome()}if(v==='learn'){lastCard=-1;cardsEl.scrollLeft=0;setTimeout(readCard,50)}if(v==='sort')startSort();if(v==='hunt')startHunt();if(v==='drag')startDrag();if(v==='test')startTest();if(v==='ta')taHome()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+$('homeBtn').onclick=()=>show('home');
+
+function renderProg(){
+  const n=Object.keys(st.seen||{}).length;$('seenN').textContent=n?'('+n+' av 9 sedda)':'';
+  $('progRows').innerHTML=C.map(c=>{const m=mast(c.k);const n=Math.round(m*8);return '<div class="row"><span style="font-weight:800;color:'+c.c+'">'+c.n+'</span><div class="bar"><i style="width:'+(m*100)+'%;background:'+c.c+'"></i></div><em>'+n+'/8</em></div>'}).join('');
+}
+$('resetBtn').onclick=()=>{const b=$('resetBtn');if(b.dataset.sure){st={h:{},pts:0};save();$('ptsPill').textContent='0 poäng';renderProg();b.textContent='Nollställ';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Tryck igen för att nollställa'}};
+
+/* learn cards */
+const order='<ol class="order"><li>Utrop eller ljud? → <b style="color:#2f8f1d">interjektion</b></li><li>Ett tal? → <b style="color:#8d5a2b">räkneord</b></li><li>en/ett framför eller -en/-et efter? → <b style="color:#d62839">substantiv</b></li><li>jag/att framför? → <b style="color:#f07f00">verb</b></li><li>en ___ sak? → <b style="color:#c99700">adjektiv</b></li><li>Ersätter ett namn eller en sak? → <b style="color:#7b2cbf">pronomen</b></li><li>Katten är ___ lådan? → <b style="color:#1d6fd8">preposition</b></li><li>och, men, eller, för, så? → <b style="color:#d61f86">konjunktion</b></li><li>Inget passar? Hur/när/var? → <b style="color:#00989a">adverb</b></li></ol>';
+$('cards').innerHTML='<article class="kc"><div class="top" style="background:var(--band)"><h3>Detektivordningen</h3><p>Fastnar du på ett ord? Testa i den här ordningen.</p></div><div class="body">'+order+'<p class="note">Bläddra vidare för ett kort per ordklass.</p></div></article>'+
+ C.map(c=>'<article class="kc"><div class="top" style="background:'+c.c+'"><h3>'+c.n+'</h3><p><b>'+FD[c.k].rim.join(' ')+'</b></p><p>'+c.what+'</p></div><div class="body"><div class="test"><small>Testet</small>'+c.test+'</div><p class="ex"><b>Exempel:</b> '+esc(c.ex)+'</p><p class="note">'+esc(c.note)+'</p></div></article>').join('');
+const cardsEl=$('cards');const nC=C.length+1;
+$('dots').innerHTML=Array.from({length:nC},()=>'<i></i>').join('');
+const curCard=()=>Math.round(cardsEl.scrollLeft/(cardsEl.clientWidth+14));
+const setDots=()=>{const i=curCard();[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i))};
+let lastCard=-1,cardT=0;
+function readCard(){const i=curCard();if(i===lastCard||view!=='learn')return;lastCard=i;const el=cardsEl.children[i];ask(el.innerText||el.textContent)}
+cardsEl.addEventListener('scroll',()=>{setDots();clearTimeout(cardT);cardT=setTimeout(readCard,450)},{passive:true});setDots();
+function readHome(){ask(document.querySelector('.hero h2').textContent+'. '+document.querySelector('.hero p').textContent+' Välj ett av stegen. Börja med steg 1, filmerna.')}
+const goCard=d=>{const i=Math.max(0,Math.min(nC-1,curCard()+d));cardsEl.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})};
+$('prevC').onclick=()=>goCard(-1);$('nextC').onclick=()=>goCard(1);
+
+/* sort */
+const gridHTML=()=>C.map((c,i)=>'<button class="cb" data-k="'+c.k+'" style="background:'+c.c+'">'+c.n+'</button>').join('');
+$('sGrid').innerHTML=gridHTML();$('tGrid').innerHTML=gridHTML();
+const RN=20;
+/* bygger en runda på 20: lika många per vald ordklass, minst använda först så att nästa runda får nya frågor */
+function buildRound(mode,pool,only){
+  st.used=st.used||{};const U=st.used,A=(only||active()).filter(c=>pool(c.k).length),cnt={};
+  A.forEach(c=>cnt[c.k]=Math.floor(RN/A.length));shuffle(A.slice()).slice(0,RN%A.length).forEach(c=>cnt[c.k]++);
+  const out=[];
+  A.forEach(c=>{const cand=pool(c.k),key=x=>mode+c.k+':'+x;let need=cnt[c.k];
+    while(need>0){const take=shuffle(cand.slice()).sort((a,b)=>(U[key(a)]||0)-(U[key(b)]||0)).slice(0,need);
+      take.forEach(x=>{U[key(x)]=(U[key(x)]||0)+1;out.push({k:c.k,x})});need-=take.length}});
+  shuffle(out);
+  for(let i=1;i<out.length;i++)if(String(out[i].x)===String(out[i-1].x)){const j=out.findIndex((o,m)=>m>i&&String(o.x)!==String(out[i].x)&&String(o.x)!==String(out[i-1].x));if(j>0)[out[i],out[j]]=[out[j],out[i]]}
+  save();return out;
+}
+const tally=(o,k,ok)=>{o[k]=o[k]||[0,0];o[k][1]++;if(ok)o[k][0]++};
+let cur=null,answered=false,streak=0,R=[],ri=0,rRight=0,rCls={},seed=null;
+function startSort(){
+  R=buildRound('s',k=>BY[k]);
+  if(seed&&seed.length){shuffle(seed).slice(0,RN).forEach((x,i)=>{R[i]={k:SENT[x[0]][x[1]].t,x}});shuffle(R)}seed=null;
+  ri=0;rRight=0;rCls={};streak=0;showSort();
+}
+function showSort(){
+  cur=R[ri].x;answered=false;
+  $('sNote').textContent='Fråga '+(ri+1)+' av '+R.length;$('sBar').style.width=(ri/R.length*100)+'%';
+  $('sSent').innerHTML=sentHTML(cur[0],cur[1]);$('sFb').hidden=true;
+  $('sGrid').querySelectorAll('.cb').forEach(b=>{b.className='cb';b.disabled=false});
+  $('streak').textContent=streak>1?'Svit: '+streak+' i rad':'';
+  ask(plain(cur[0])+' ... Vilken ordklass är ordet '+SENT[cur[0]][cur[1]].w+'?');
+}
+function nextSort(){ri++;if(ri>=R.length)endRound('sort',rRight,R.length,rCls);else showSort()}
+function answerSort(k){
+  if(answered)return;answered=true;const tk=SENT[cur[0]][cur[1]],ok=k===tk.t,c=CK[tk.t],last=ri===R.length-1;
+  rec(tk.t,ok);tally(rCls,tk.t,ok);
+  $('sGrid').querySelectorAll('.cb').forEach(b=>{b.disabled=true;if(b.dataset.k===tk.t)b.classList.add('right');else b.classList.add('dim')});
+  const fb=$('sFb');fb.hidden=false;
+  if(ok){rRight++;streak++;addPts(10+Math.min(streak,10));fb.className='fb ok';fb.innerHTML='<h3>Rätt! "'+esc(tk.w)+'" är '+c.n.toLowerCase()+'.</h3>'+(streak>=5&&streak%5===0?'<p><b>'+streak+' rätt i rad – grymt!</b></p>':'');$('streak').textContent=streak>1?'Svit: '+streak+' i rad':'';
+    const me=cur,t0=Date.now(),adv=()=>{if(view==='sort'&&answered&&cur===me)nextSort()};
+    say('Rätt! '+tk.w+' är '+c.n.toLowerCase()+'.'+(streak>=5&&streak%5===0?' '+streak+' rätt i rad, grymt!':''),()=>setTimeout(adv,Math.max(0,1100-(Date.now()-t0))))}
+  else{streak=0;
+    /* ordet kommer tillbaka: byt ut en senare fråga i samma ordklass, så att rundan fortfarande är 20 */
+    const j=R.findIndex((o,m)=>m>=ri+3&&o.k===tk.t&&String(o.x)!==String(cur));if(j>0)R[j]={k:tk.t,x:cur};
+    const back=j>0?'Ordet kommer tillbaka om en stund.':'';
+    fb.className='fb no';fb.innerHTML='<h3>"'+esc(tk.w)+'" är '+c.n.toLowerCase()+'</h3>'+knep(tk.t)+(back?'<p style="font-size:15px">'+back+'</p>':'')+'<button id="sNext">'+(last?'Se resultatet':'Nästa ord')+'</button>';$('sNext').onclick=nextSort;$('sNext').focus();
+    say('Inte riktigt. '+tk.w+' är '+c.n.toLowerCase()+'. Knep: '+c.test+' Exempel: '+c.ex+'. '+back)}
+}
+$('sGrid').onclick=e=>{const b=e.target.closest('.cb');if(b)answerSort(b.dataset.k)};
+
+/* resultat efter en träningsrunda */
+function endRound(mode,right,total,cls){
+  const msg=right>=total-2?'Superbra!':right>=total*.7?'Bra jobbat!':'Bra kämpat!';
+  $('resBox').innerHTML='<h2>'+msg+'</h2><div class="big">'+right+'/'+total+'</div><p style="margin:6px 0 0;color:var(--mute)">'+({sort:'rätt svar i Sortera ord',hunt:'meningar helt rätt i Ordjakt',drag:'meningar helt rätt direkt i Dra ordklassen'}[mode])+'</p>'+
+   '<div class="prog" style="margin:18px 0 0"><h3>Per ordklass</h3>'+C.filter(c=>cls[c.k]).map(c=>{const [r,t]=cls[c.k];return '<div class="row"><span style="font-weight:800;color:'+c.c+'">'+c.n+'</span><div class="bar"><i style="width:'+(r/t*100)+'%;background:'+c.c+'"></i></div><em>'+r+'/'+t+'</em></div>'}).join('')+'</div>'+
+   '<div class="acts"><button class="p" data-go="'+mode+'">Träna igen – nya frågor</button><button class="s" data-go="home">Till menyn</button></div>';
+  const weak=C.filter(c=>cls[c.k]&&cls[c.k][0]<cls[c.k][1]).map(c=>c.n.toLowerCase());
+  lastQ=msg+' Du fick '+right+' av '+total+' rätt. '+(weak.length?'Öva lite mer på '+weak.join(', ')+'. ':'')+'Vill du träna igen eller gå till menyn?';say(lastQ);
+  view='res';document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-res');window.scrollTo(0,0);
+}
+
+/* dra och släpp */
+let D=[],di=0,dRight=0,dCls={},dSlots=[],dSel=null,drag=null;
+function startDrag(){D=buildRound('d',huntPool);di=0;dRight=0;dCls={};
+  $('dTray').innerHTML=C.map(c=>'<button class="dc" data-k="'+c.k+'" style="background:'+c.c+'">'+c.n+'</button>').join('');showDrag()}
+function showDrag(){
+  const q=D[di],s=SENT[q.x],AK=active().map(c=>c.k);
+  const cand=s.map((t,i)=>i).filter(i=>s[i].t&&AK.includes(s[i].t));
+  const prim=shuffle(cand.filter(i=>s[i].t===q.k))[0];
+  const marks=[prim,...shuffle(cand.filter(i=>i!==prim)).slice(0,2)].sort((a,b)=>a-b);
+  dSlots=marks.map(i=>({i,t:s[i].t,done:false,miss:false}));setSel(null);
+  $('dSent').innerHTML=s.map((t,i)=>{if(t.p)return '<span class="plain pn">'+esc(t.w)+'</span>';const m=marks.indexOf(i);
+    return m<0?'<span class="plain">'+esc(t.w)+'</span>':'<div class="dw"><b>'+esc(t.w)+'</b><button class="slot" data-m="'+m+'" aria-label="Ruta för '+esc(t.w)+'">Dra hit</button></div>'}).join('');
+  $('dNote').textContent='Mening '+(di+1)+' av '+D.length;$('dBar').style.width=(di/D.length*100)+'%';$('dFb').hidden=true;
+  $('dScore').textContent=di?dRight+' helt rätt':'';
+  const ws=marks.map(i=>s[i].w);
+  ask('Dra rätt ordklass till '+(ws.length>1?'de markerade orden':'det markerade ordet')+'. ... '+plain(q.x)+' ... Markerat: '+ws.join(', ')+'.');
+}
+function setSel(k){dSel=k;$('dTray').querySelectorAll('.dc').forEach(b=>b.classList.toggle('sel',b.dataset.k===k))}
+function dropOn(m,k){
+  const z=dSlots[m];if(!z||z.done)return;const el=$('dSent').querySelector('.slot[data-m="'+m+'"]'),w=SENT[D[di].x][z.i].w;setSel(null);
+  if(k===z.t){z.done=true;el.className='slot ok';el.style.background=CK[k].c;el.textContent=CK[k].n;el.disabled=true;
+    if(dSlots.every(x=>x.done))finishDrag();else say('Rätt! '+cap(w)+' är '+FD[k].sg+'.')}
+  else{z.miss=true;el.className='slot bad shake';el.textContent=CK[k].n;
+    setTimeout(()=>{if(!z.done){el.className='slot';el.textContent='Dra hit'}},1300);
+    say(cap(w)+' är inte '+FD[k].sg+'. Försök igen!')}
+}
+function finishDrag(){
+  const ok=dSlots.every(z=>!z.miss);dSlots.forEach(z=>{rec(z.t,!z.miss);tally(dCls,z.t,!z.miss)});
+  if(ok){dRight++;addPts(15)}else addPts(5);
+  const last=di===D.length-1,fb=$('dFb');fb.hidden=false;fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML='<h3>'+(ok?'Alla rätt direkt!':'Klart!')+'</h3>'+(ok?'':'<p>Några blev rätt på andra försöket. Titta på färgerna en gång till.</p>')+'<button id="dNext">'+(last?'Se resultatet':'Nästa mening')+'</button>';
+  $('dNext').onclick=nextDrag;$('dNext').focus();$('dScore').textContent=dRight+' helt rätt';
+  say(ok?'Alla rätt direkt! Tryck på Nästa.':'Klart! Några blev rätt på andra försöket. Tryck på Nästa.');
+}
+function nextDrag(){di++;if(di>=D.length)endRound('drag',dRight,D.length,dCls);else showDrag()}
+const hotOff=()=>$('dSent').querySelectorAll('.slot.hot').forEach(s=>s.classList.remove('hot'));
+$('dTray').addEventListener('pointerdown',e=>{const b=e.target.closest('.dc');if(!b)return;e.preventDefault();drag={k:b.dataset.k,x0:e.clientX,y0:e.clientY,g:null};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+window.addEventListener('pointermove',e=>{if(!drag)return;
+  if(!drag.g&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>8){const g=document.createElement('div');g.className='ghost';g.style.background=CK[drag.k].c;g.textContent=CK[drag.k].n;document.body.appendChild(g);drag.g=g}
+  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';hotOff();const s=document.elementFromPoint(e.clientX,e.clientY);const sl=s&&s.closest('.slot:not(:disabled)');if(sl)sl.classList.add('hot')}});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;hotOff();
+  if(d.g){d.g.remove();const s=document.elementFromPoint(e.clientX,e.clientY),sl=s&&s.closest('.slot');if(sl)dropOn(+sl.dataset.m,d.k)}
+  else{setSel(dSel===d.k?null:d.k);if(dSel)say(CK[d.k].n+'. Tryck nu på rutan under ordet.')}});
+window.addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null;hotOff()});
+$('dTray').addEventListener('click',e=>{const b=e.target.closest('.dc');if(b&&e.detail===0){setSel(b.dataset.k);say(CK[b.dataset.k].n+'. Tryck nu på rutan under ordet.')}});
+$('dSent').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(!sl||sl.disabled)return;if(dSel)dropOn(+sl.dataset.m,dSel);else say('Dra en ordklass hit, eller tryck först på en ordklass.')});
+
+/* hunt */
+let hs=0,hk='S',hsel=new Set(),hdone=false,H=[],hi=0,hRight=0,hCls={};
+const huntPool=k=>SENT.map((s,i)=>i).filter(i=>SENT[i].some(t=>t.t===k));
+function startHunt(){H=buildRound('h',huntPool);hi=0;hRight=0;hCls={};showHunt()}
+function nextHunt(){hi++;if(hi>=H.length)endRound('hunt',hRight,H.length,hCls);else showHunt()}
+function showHunt(){
+  hk=H[hi].k;hs=H[hi].x;hsel=new Set();hdone=false;const c=CK[hk];
+  $('hAsk').innerHTML='Tryck på alla <span class="target" style="background:'+c.c+'">'+c.n.toLowerCase()+'</span>';
+  renderHunt();$('hFb').hidden=true;$('hDone').hidden=false;$('hHint').hidden=false;
+  $('hScore').textContent='Mening '+(hi+1)+' av '+H.length;$('hBar').style.width=(hi/H.length*100)+'%';
+  ask('Tryck på alla '+c.n.toLowerCase()+' i meningen. ... '+plain(hs)+' ... Tryck på Klar när du är färdig.');
+}
+function renderHunt(){
+  $('hSent').innerHTML=SENT[hs].map((tk,i)=>{
+    if(tk.p)return '<span class="plain pn">'+esc(tk.w)+'</span>';
+    if(!tk.t)return '<span class="plain" title="Räknas inte här">'+esc(tk.w)+'</span>';
+    if(!hdone)return '<button class="chip'+(hsel.has(i)?' sel':'')+'" data-i="'+i+'">'+esc(tk.w)+'</button>';
+    const c=CK[tk.t],tg=tk.t===hk,s=hsel.has(i);
+    return '<span class="chip done'+(tg&&!s?' miss':'')+(!tg&&s?' wrong':'')+'" style="background:'+c.c+';border-color:'+c.c+'">'+esc(tk.w)+'<small>'+c.s+'</small></span>';
+  }).join('');
+}
+$('hSent').onclick=e=>{const b=e.target.closest('button.chip');if(!b||hdone)return;const i=+b.dataset.i;hsel.has(i)?hsel.delete(i):hsel.add(i);renderHunt()};
+$('hDone').onclick=()=>{
+  hdone=true;const s=SENT[hs];let miss=[],wrong=[];
+  s.forEach((tk,i)=>{if(!tk.t)return;if(tk.t===hk&&!hsel.has(i))miss.push(tk.w);if(tk.t!==hk&&hsel.has(i))wrong.push(tk)});
+  const ok=!miss.length&&!wrong.length;rec(hk,ok);tally(hCls,hk,ok);if(ok){hRight++;addPts(20)}
+  renderHunt();$('hDone').hidden=true;$('hHint').hidden=true;
+  const fb=$('hFb');fb.hidden=false;fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=(ok?'<h3>Perfekt, alla hittade!</h3>':'<h3>Nästan!</h3>'+(miss.length?'<p>Du missade: <b>'+miss.map(esc).join(', ')+'</b> (röd ram).</p>':'')+wrong.map(t=>'<p><b>'+esc(t.w)+'</b> är inte '+CK[hk].n.toLowerCase()+' – det är '+CK[t.t].n.toLowerCase()+'.</p>').join('')+knep(hk))+
+   '<p style="font-size:15px">Nu ser du hela meningen färgad efter ordklass.</p><button id="hNext">'+(hi===H.length-1?'Se resultatet':'Nästa mening')+'</button>';
+  $('hNext').onclick=nextHunt;
+  say(ok?'Perfekt, alla hittade!':'Nästan! '+(miss.length?'Du missade: '+miss.join(', ')+'. ':'')+wrong.map(t=>t.w+' är inte '+CK[hk].n.toLowerCase()+', det är '+CK[t.t].n.toLowerCase()+'.').join(' ')+' Knep: '+CK[hk].test);
+};
+
+/* test */
+let tItems=[],tIdx=0,tAns=[];
+function startTest(){tItems=buildRound('t',k=>BY[k]).map(o=>o.x);tIdx=0;tAns=[];showTest()}
+function showTest(){const it=tItems[tIdx];$('tSent').innerHTML=sentHTML(it[0],it[1]);$('tCount').textContent='Fråga '+(tIdx+1)+' av '+tItems.length;$('tBar').style.width=(tIdx/tItems.length*100)+'%';
+  ask('Fråga '+(tIdx+1)+'. '+plain(it[0])+' ... Vilken ordklass är ordet '+SENT[it[0]][it[1]].w+'?')}
+$('tGrid').onclick=e=>{const b=e.target.closest('.cb');if(!b||view!=='test')return;const it=tItems[tIdx];const t=SENT[it[0]][it[1]].t;tAns.push(b.dataset.k);rec(t,b.dataset.k===t);tIdx++;if(tIdx<tItems.length)showTest();else showRes()};
+function showRes(){
+  const res=tItems.map((it,i)=>({it,tk:SENT[it[0]][it[1]],a:tAns[i]}));const right=res.filter(r=>r.a===r.tk.t).length;const miss=res.filter(r=>r.a!==r.tk.t);
+  addPts(right*5);
+  const msg=right>=18?'Provredo!':right>=14?'Nästan där!':'Bra start – öva på missarna';
+  $('resBox').innerHTML='<h2>'+msg+'</h2><div class="big">'+right+'/'+res.length+'</div>'+
+   (miss.length?'<h3 style="margin:22px 0 4px;font-size:22px">Det här missade du</h3>'+miss.map(r=>'<div class="miss">'+sentHTML(r.it[0],r.it[1])+'<p>Du svarade <span class="tag" style="background:'+CK[r.a].c+'">'+CK[r.a].n+'</span> – rätt är <span class="tag" style="background:'+CK[r.tk.t].c+'">'+CK[r.tk.t].n+'</span></p><p style="color:var(--mute)">Knep: '+CK[r.tk.t].test+'</p></div>').join(''):'<p>Inga fel alls. Snyggt!</p>')+
+   '<div class="acts">'+(miss.length?'<button class="p" id="rMiss">Öva på mina missar</button>':'')+'<button class="'+(miss.length?'s':'p')+'" data-go="test">Gör ett nytt prov</button><button class="s" data-go="home">Till menyn</button></div>';
+  if(miss.length)$('rMiss').onclick=()=>{seed=miss.map(r=>r.it);show('sort')};
+  lastQ=msg+'. Du fick '+right+' av '+res.length+' rätt. '+(miss.length?'Här under ser du det du missade, med knepet för varje. Tryck på Öva på mina missar.':'Inga fel alls. Snyggt!');say(lastQ);
+  view='res';document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-res');window.scrollTo(0,0);
+}
+
+/* time attack */
+const fmt=ms=>{const s=ms/1000,m=Math.floor(s/60);return m+':'+(s-m*60).toFixed(1).padStart(4,'0')};
+const MON=['jan','feb','mars','april','maj','juni','juli','aug','sep','okt','nov','dec'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+MON[m-1]+' '+y};
+const PLC=['#d4a017','#8c9bb0','#b0703c'];
+let TA={};
+$('taGrid').innerHTML=gridHTML();
+function boardHTML(hi){
+  const L=(st.ta||[]).slice(0,3);
+  return '<h3>Topplista</h3>'+(L.length?'<ol>'+L.map((r,i)=>'<li'+(i===hi?' class="me"':'')+'><span class="pl" style="background:'+PLC[i]+'">'+(i+1)+'</span><div><b>'+fmt(r.t)+'</b><br><span>'+fdate(r.d)+' · '+r.r+' av 20 rätt'+(i===hi?' · din tid nu!':'')+'</span></div></li>').join('')+'</ol>':'<p class="empty">Inga tider än. Bli först på listan!</p>');
+}
+function taHome(){
+  ['taCount','taPlay','taEnd'].forEach(id=>$(id).hidden=true);$('taStart').hidden=false;$('taBoard').innerHTML=boardHTML(-1);
+  const L=st.ta||[];ask('Time attack. Svara på 20 frågor så snabbt du kan. Varje fel svar ger fem sekunders straff.'+(L.length?' Bästa tiden är '+fmt(L[0].t).replace(':',' minuter och ').replace('.',',')+' sekunder.':'')+' Tryck på Starta.');
+}
+$('taGo').onclick=()=>{
+  TA={Q:buildRound('ta',k=>BY[k],C).map(o=>o.x),i:0,pen:0,right:0,lock:false,t0:0,raf:0};
+  $('taStart').hidden=true;$('taCount').hidden=false;let n=3;$('taCount').textContent=n;say('3');
+  const tick=()=>{n--;if(view!=='ta')return;if(n>0){$('taCount').textContent=n;say(String(n));setTimeout(tick,800)}else{$('taCount').hidden=true;$('taPlay').hidden=false;TA.t0=performance.now();taShow();taLoop()}};
+  setTimeout(tick,800);
+};
+function taElapsed(){return performance.now()-TA.t0+TA.pen}
+function taLoop(){if(view!=='ta'||$('taPlay').hidden)return;$('taClock').innerHTML=fmt(taElapsed())+(TA.pen?'<small>+'+TA.pen/1000+' s</small>':'');TA.raf=requestAnimationFrame(taLoop)}
+function taShow(){const it=TA.Q[TA.i];TA.lock=false;$('taSent').innerHTML=sentHTML(it[0],it[1]);$('taN').textContent='Fråga '+(TA.i+1)+' av 20';$('taBar').style.width=(TA.i/20*100)+'%';
+  $('taGrid').querySelectorAll('.cb').forEach(b=>{b.className='cb';b.disabled=false});say(plain(it[0])+' ... '+SENT[it[0]][it[1]].w)}
+function taAnswer(k){
+  if(TA.lock||view!=='ta'||$('taPlay').hidden)return;TA.lock=true;const it=TA.Q[TA.i],t=SENT[it[0]][it[1]].t,ok=k===t;rec(t,ok);
+  const bs=$('taGrid').querySelectorAll('.cb');
+  if(ok){TA.right++;bs.forEach(b=>{if(b.dataset.k===k)b.classList.add('flash')});setTimeout(taNext,180)}
+  else{TA.pen+=5000;const p=document.createElement('div');p.className='pen';p.textContent='+5 s';document.body.appendChild(p);setTimeout(()=>p.remove(),950);
+    bs.forEach(b=>{b.disabled=true;if(b.dataset.k===t)b.classList.add('right');else b.classList.add('dim')});say('Fel! '+CK[t].n);setTimeout(taNext,900)}
+}
+function taNext(){TA.i++;if(TA.i<TA.Q.length)taShow();else taEnd()}
+function taEnd(){
+  const total=Math.round(taElapsed());cancelAnimationFrame(TA.raf);
+  const L=st.ta=st.ta||[];const rec_={t:total,d:today(),r:TA.right};L.push(rec_);L.sort((a,b)=>a.t-b.t);st.ta=L.slice(0,10);save();
+  const pos=st.ta.indexOf(rec_);addPts(TA.right*5+(pos===0?50:pos<3?20:0));
+  const msg=pos===0?'Nytt rekord!':pos<3?'Du kom på plats '+(pos+1)+' på topplistan!':'Bra kämpat!';
+  $('taPlay').hidden=true;const e=$('taEnd');e.hidden=false;
+  e.innerHTML='<div class="ta-head"><h2>'+msg+'</h2></div><div class="ta-big">'+fmt(total)+'</div><p style="margin:6px 0 0;color:var(--mute)">'+TA.right+' av 20 rätt'+(TA.pen?' · '+TA.pen/1000+' sekunder i straff':' · inga straff')+'</p>'+
+   (pos>=3&&st.ta[2]?'<p style="margin:6px 0 0">Plats 3 på topplistan har '+fmt(st.ta[2].t)+'. Du var '+((total-st.ta[2].t)/1000).toFixed(1).replace('.',',')+' sekunder efter.</p>':'')+
+   '<div class="board">'+boardHTML(pos<3?pos:-1)+'</div><div class="res"><div class="acts" style="margin-top:4px"><button class="p" id="taAgain">Kör igen – nya frågor</button><button class="s" data-go="home">Till menyn</button></div></div>';
+  $('taAgain').onclick=taHome;
+  lastQ=msg+' Din tid blev '+fmt(total).replace(':',' minuter och ').replace('.',',')+' sekunder, med '+TA.right+' av 20 rätt.';say(lastQ);
+}
+$('taGrid').onclick=e=>{const b=e.target.closest('.cb');if(b)taAnswer(b.dataset.k)};
+
+/* filmer */
+function active(){if(st.pick&&st.pick.length)return C.filter(c=>st.pick.includes(c.k));const w=C.filter(c=>st.seen&&st.seen[c.k]);return w.length&&w.length<9?w:C}
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const hl=f=>esc(f).replace(/\*(.+?)\*/,'<mark>$1</mark>');
+const fw=f=>(f.match(/\*(.+?)\*/)||[,''])[1];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function renderFilms(){
+  $('fTiles').innerHTML=C.map((c,i)=>'<button class="ftile" data-film="'+c.k+'" style="background:'+c.c+'"><b>'+(i+1)+'. '+c.n+'</b><span>'+FD[c.k].rim.join(' ')+'</span><em>'+(st.seen&&st.seen[c.k]?'Sedd ✓':'Inte sedd')+'</em></button>').join('');
+  ask('Filmerna. Det finns en film för varje ordklass. Börja med '+(C.find(c=>!(st.seen&&st.seen[c.k]))||C[0]).n.toLowerCase()+'.');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-film]');if(b)openFilm(b.dataset.film)});
+const CAT={'på':[200,66,1,'top'],'i':[200,106,1,'in'],'under':[200,214,1,'top'],'bakom':[236,80,.9,'back'],'bredvid':[300,132,1,'top'],'framför':[186,166,1.15,'top']};
+const catSVG='<svg class="cat-svg" viewBox="0 0 400 260" aria-hidden="true"><rect x="80" y="170" width="250" height="12" rx="4" fill="#8a5a3b"/><rect x="95" y="180" width="10" height="70" fill="#7a4d31"/><rect x="305" y="180" width="10" height="70" fill="#7a4d31"/><rect x="60" y="250" width="290" height="4" rx="2" fill="#c9cfe3"/><polygon id="bxIn" points="150,100 250,100 270,86 170,86" fill="#5c3b17"/><rect id="bxF" x="150" y="100" width="100" height="70" fill="#d49a5a"/><polygon id="bxS" points="250,100 270,86 270,156 250,170" fill="#b07a3e"/><g id="cat" style="transform:translate(200px,66px)"><path d="M16 20 Q40 18 34 -6" stroke="#7a3d00" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="14" rx="20" ry="17" fill="#f08a24" stroke="#7a3d00" stroke-width="2"/><polygon points="-12,-18 -9,-31 -3,-23" fill="#f08a24" stroke="#7a3d00" stroke-width="2"/><polygon points="12,-18 9,-31 3,-23" fill="#f08a24" stroke="#7a3d00" stroke-width="2"/><circle cx="0" cy="-12" r="13" fill="#f08a24" stroke="#7a3d00" stroke-width="2"/><circle cx="-5" cy="-13" r="2" fill="#141a33"/><circle cx="5" cy="-13" r="2" fill="#141a33"/></g></svg><p class="cat-cap" id="catCap">Katten och lådan</p>';
+function moveCat(p){const cat=document.getElementById('cat');if(!cat)return;const [x,y,s,z]=CAT[p],svg=cat.ownerSVGElement;
+  if(z==='back')svg.insertBefore(cat,$('bxIn'));else if(z==='in')svg.insertBefore(cat,$('bxF'));else svg.appendChild(cat);
+  requestAnimationFrame(()=>{cat.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'});
+  $('catCap').innerHTML='Katten är <mark>'+p+'</mark> lådan.'}
+function buildFilm(k){
+  const c=CK[k],d=FD[k],i=C.indexOf(c),nx=C[i+1],n=c.n.toLowerCase(),S=[];
+  S.push({h:'<div class="f-title"><small>Film '+(i+1)+' av 9</small><h2>'+c.n+'</h2><p data-s="1">'+d.rim[0]+'</p><p data-s="2">'+d.rim[1]+'</p></div>',
+    st:[{say:'Nu ska vi lära oss om '+n+'. Lyssna på ramsan.'},{s:1,say:d.rim[0]},{s:2,say:d.rim[1]}]});
+  S.push({h:'<div class="f-box"><h3>Vad är '+n+'?</h3><p class="f-big" data-s="1">'+c.what+'</p><div class="f-test" data-s="2"><small>Knepet</small>'+c.test+'</div></div>',
+    st:[{say:'Vad är '+n+'?'},{s:1,say:c.what},{s:2,say:'Här är knepet. '+c.test}]});
+  if(k==='Pr'){
+    const ps=Object.keys(CAT);
+    S.push({h:'<div class="f-box"><h3>Katt-och-låda-testet</h3>'+catSVG+'</div>',
+      st:[{say:'Vi testar knepet med en katt och en låda. Var är katten?',act:()=>moveCat('på')}].concat(ps.map(p=>({say:'Katten är '+p+' lådan. '+cap(p)+' är en preposition.',act:()=>moveCat(p)})),
+        [{say:'Men: katten är glad lådan? Nej, det låter konstigt. Glad är ingen preposition.',act:()=>{$('catCap').innerHTML='Katten är <mark>glad</mark> lådan? Nej!'}}])});
+  }else{
+    S.push({h:'<div class="f-box"><h3>Vi testar knepet</h3><ul class="f-frames">'+d.fr.map((f,j)=>'<li data-s="'+(j+1)+'"><span>'+hl(f[0])+'</span><b class="'+(f[1]?'y':'n')+'">'+(f[1]?'Ja':'Nej')+'</b></li>').join('')+'</ul></div>',
+      st:[{say:'Vi testar knepet på några ord.'}].concat(d.fr.map((f,j)=>({s:j+1,say:f[0].replace(/\*/g,'')+' ... '+(f[1]?'Ja! '+cap(fw(f[0]))+' är '+d.sg+'.':'Nej, det låter konstigt. '+cap(fw(f[0]))+' är inte '+d.sg+'.')})))});
+  }
+  S.push({h:'<div class="f-box"><h3>Se upp!</h3><p class="f-big" data-s="1">'+d.tip+'</p></div>',st:[{say:'Se upp!'},{s:1,say:d.tip}]});
+  d.q.forEach((q,j)=>S.push({h:'<div class="f-box"><h3>Din tur! Fråga '+(j+1)+' av 2</h3><p class="f-big">Vilket ord är '+d.sg+'?</p><div class="f-opts">'+q[0].map(o=>'<button class="f-opt" data-o="'+o+'">'+o+'</button>').join('')+'</div></div>',
+    st:[{say:'Din tur! Vilket ord är '+d.sg+'? '+q[0].join(', eller ')+'?',q:q[1]}]}));
+  const si=d.tap,cnt=SENT[si].filter(t=>t.t===k).length;
+  S.push({h:'<div class="f-box"><h3>Hitta '+(cnt>1?'alla '+cnt+' '+n:'ordet som är '+d.sg)+'</h3><div class="f-sent">'+SENT[si].map((t,j)=>t.t?'<button class="chip" data-c="'+j+'">'+esc(t.w)+'</button>':'<span class="plain">'+esc(t.w)+'</span>').join('')+'</div></div>',
+    st:[{say:'Sista uppdraget! Tryck på '+(cnt>1?'alla '+n:'ordet som är '+d.sg)+' i meningen. '+plain(si),tap:si,left:cnt}]});
+  S.push({h:'<div class="f-title"><h2>Kom ihåg!</h2><p>'+d.rim[0]+'</p><p>'+d.rim[1]+'</p><div class="f-end" data-s="1">'+(nx?'<button class="f-next" data-film="'+nx.k+'">Nästa film: '+nx.n+'</button>':'<button class="f-next" data-go="sort">Alla filmer klara – sortera ord!</button>')+'<button data-go="films">Till alla filmer</button></div></div>',
+    st:[{s:1,end:1,say:'Bra jobbat! Kom ihåg ramsan. '+d.rim.join(' ')+(nx?' Nästa film handlar om '+nx.n.toLowerCase()+'.':' Nu har du sett alla filmer!')}]});
+  return S;
+}
+let F=null;
+function openFilm(k){F={k,S:buildFilm(k),si:0,st:0,ans:{}};show('film')}
+function startFilm(){if(!F)return;renderScene();runStep(true)}
+function renderScene(){
+  const sc=F.S[F.si];$('fStage').style.background=CK[F.k].c;$('fStage').innerHTML='<div class="f-in">'+sc.h+'</div>';
+  $('fProg').innerHTML=F.S.map(()=>'<i><b></b></i>').join('');
+}
+const key=()=>F.si+'-'+F.st;
+function ctrl(){
+  const p=F.S[F.si].st[F.st],first=F.si===0&&F.st===0,needs=(p.q||p.tap!=null)&&!F.ans[key()];
+  $('fPrev').disabled=first;$('fPrev').style.opacity=first?.4:1;
+  const n=$('fNext');n.disabled=needs;n.style.opacity=needs?.4:1;
+  n.textContent=p.end?'Se filmen igen':needs?'Svara först':'Nästa ›';
+}
+function runStep(fresh){
+  const sc=F.S[F.si],p=sc.st[F.st];let m=0;for(let i=0;i<=F.st;i++)m=Math.max(m,sc.st[i].s||0);
+  $('fStage').querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('in',+e.dataset.s<=m));
+  if(fresh){for(let i=0;i<=F.st;i++)if(sc.st[i].act)sc.st[i].act()}else if(p.act)p.act();
+  if(F.ans[key()]){if(p.q)$('fStage').querySelectorAll('.f-opt').forEach(b=>{b.disabled=true;if(b.dataset.o===p.q)b.classList.add('ok')});
+    if(p.tap!=null)$('fStage').querySelectorAll('.chip').forEach(b=>{b.disabled=true;if(SENT[p.tap][+b.dataset.c].t===F.k)b.classList.add('done')})}
+  else if(p.tap!=null)F.left=p.left;
+  $('fSub').textContent=strip(p.say).replace(/ \.\.\. /g,' ');
+  [...$('fProg').children].forEach((e,i)=>{e.firstChild.style.width=(i<F.si?100:i===F.si?Math.round((F.st+1)/sc.st.length*100):0)+'%'});
+  if(p.end){st.seen=st.seen||{};st.seen[F.k]=1;save()}
+  ctrl();say(p.say);
+}
+function fNext(){
+  const sc=F.S[F.si],p=sc.st[F.st];
+  if(p.end){F.si=0;F.st=0;F.ans={};renderScene();runStep(true);return}
+  if((p.q||p.tap!=null)&&!F.ans[key()])return;
+  if(F.st<sc.st.length-1){F.st++;runStep(false)}else if(F.si<F.S.length-1){F.si++;F.st=0;renderScene();runStep(true)}
+}
+function fPrev(){
+  if(F.st>0){F.st--;renderScene();runStep(true)}
+  else if(F.si>0){F.si--;F.st=F.S[F.si].st.length-1;renderScene();runStep(true)}
+}
+$('fNext').onclick=fNext;$('fPrev').onclick=fPrev;$('fPlay').onclick=()=>say(F.S[F.si].st[F.st].say);
+$('fStage').addEventListener('click',e=>{
+  if(!F)return;const p=F.S[F.si].st[F.st],d=FD[F.k];
+  const o=e.target.closest('.f-opt');
+  if(o&&p.q&&!o.disabled&&!F.ans[key()]){const w=o.dataset.o;
+    if(w===p.q){o.classList.add('ok');$('fStage').querySelectorAll('.f-opt').forEach(b=>b.disabled=true);F.ans[key()]=1;addPts(10);ctrl();say('Rätt! '+cap(w)+' är '+d.sg+'. Tryck på Nästa.');$('fNext').focus()}
+    else{o.classList.add('no','shake');o.disabled=true;say('Nej, '+w+' är inte '+d.sg+'. Testa knepet: '+CK[F.k].test+' Försök igen!')}}
+  const ch=e.target.closest('.chip');
+  if(ch&&p.tap!=null&&!ch.disabled&&!ch.classList.contains('done')){const t=SENT[p.tap][+ch.dataset.c];
+    if(t.t===F.k){ch.classList.remove('no');ch.classList.add('done');F.left--;
+      if(F.left<=0){F.ans[key()]=1;addPts(15);$('fStage').querySelectorAll('.chip').forEach(b=>b.disabled=true);ctrl();say('Snyggt! Du hittade '+(p.left>1?'alla.':'rätt ord.')+' Tryck på Nästa.');$('fNext').focus()}
+      else say('Ja! '+cap(t.w)+'. Hitta en till.')}
+    else{ch.classList.add('no','shake');setTimeout(()=>ch.classList.remove('shake'),400);say(cap(t.w)+' är inte '+d.sg+'. Det är '+FD[t.t].sg+'.')}}
+});
+
+
+/* välj ordklasser */
+function pickLabel(){const A=active();return A.length===9?'Alla ordklasser':A.length<=3?A.map(c=>c.n).join(', '):A.length+' ordklasser'}
+function renderPicks(){document.querySelectorAll('[data-pick]').forEach(el=>{const A=active();
+  el.innerHTML='<button class="pbtn" aria-expanded="false"><span><span class="cdots">'+A.map(c=>'<i style="background:'+c.c+'"></i>').join('')+'</span>Tränar på: '+esc(pickLabel())+'</span><u>Ändra</u></button>'+
+  '<div class="pp" hidden><p>Kryssa i de ordklasser du vill träna på.</p><div class="cgrid">'+C.map(c=>'<label style="color:'+c.c+'"'+(A.includes(c)?' class="on"':'')+'><input type="checkbox" value="'+c.k+'"'+(A.includes(c)?' checked':'')+'>'+c.n+'</label>').join('')+
+  '</div><p class="warn" hidden>Välj minst en ordklass.</p><div class="row2"><button class="pall">Välj alla</button><button class="pnone">Ta bort alla</button><button class="ok2">Klar</button></div></div>'})}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-pick]');if(!el)return;const pp=el.querySelector('.pp'),boxes=[...el.querySelectorAll('input')];
+  const sync=()=>boxes.forEach(b=>b.parentNode.classList.toggle('on',b.checked));
+  if(e.target.closest('.pbtn')){const open=pp.hidden;pp.hidden=!open;el.querySelector('.pbtn').setAttribute('aria-expanded',open);if(open)say('Kryssa i de ordklasser du vill träna på. Tryck på Klar när du är färdig.');return}
+  if(e.target.closest('.pall')){boxes.forEach(b=>b.checked=true);sync();return}
+  if(e.target.closest('.pnone')){boxes.forEach(b=>b.checked=false);sync();return}
+  if(e.target.closest('.ok2')){const sel=boxes.filter(b=>b.checked).map(b=>b.value);
+    if(!sel.length){el.querySelector('.warn').hidden=false;say('Välj minst en ordklass.');return}
+    const old=active().map(c=>c.k).join();st.pick=sel;save();renderPicks();
+    if(old!==sel.join()){if(view==='sort')startSort();else if(view==='hunt')startHunt();else if(view==='drag')startDrag();else if(view==='test')startTest()}
+    else say('Tränar på: '+pickLabel());return}
+});
+document.addEventListener('change',e=>{const b=e.target.closest('[data-pick] input');if(!b)return;b.parentNode.classList.toggle('on',b.checked);const el=b.closest('[data-pick]');el.querySelector('.warn').hidden=true});
+
+/* tangentbord: 1–9 svarar, Enter = nästa */
+document.addEventListener('keydown',e=>{
+  if(view==='film'&&F){if(e.key==='ArrowRight'){e.preventDefault();fNext()}if(e.key==='ArrowLeft'){e.preventDefault();fPrev()}return}
+  const n=+e.key;
+  if(n>=1&&n<=9&&view==='ta'){taAnswer(C[n-1].k);return}
+  if(n>=1&&n<=9){if(view==='sort'&&!answered)answerSort(C[n-1].k);else if(view==='test')$('tGrid').children[n-1].click()}
+  if(e.key==='Enter'&&view==='sort'&&answered&&$('sNext')){e.preventDefault();nextSort()}
+});
+
+renderProg();readHome();
+}
+</script>
+</body>
+</html>
