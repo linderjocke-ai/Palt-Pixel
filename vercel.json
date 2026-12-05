@@ -105,6 +105,16 @@
       "source": "/projekt/matte/",
       "destination": "/matte/",
       "permanent": false
+    },
+    {
+      "source": "/ordklassjakten",
+      "destination": "/ordklasser/",
+      "permanent": true
+    },
+    {
+      "source": "/ordklassjakten/(.*)",
+      "destination": "/ordklasser/",
+      "permanent": true
     }
   ]
 }
