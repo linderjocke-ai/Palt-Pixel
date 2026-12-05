@@ -94,6 +94,52 @@
       "malgrupp": "För klassen · F–6"
     },
     {
+      "id": "ordklasser",
+      "namn": "Ordklasser",
+      "text": "Lär dig alla nio ordklasser med filmer, ramsor och övningar – och slå ditt rekord i time attack.",
+      "typ": "app",
+      "kategori": "Plugg",
+      "ikon": "app",
+      "storlek": "liten",
+      "farg": "alvbla",
+      "bild": "assets/img/ordklasser.webp",
+      "alt": "Ordklasser: dra rätt ordklass till orden i meningen",
+      "lank": "/ordklasser/",
+      "ar": 2026,
+      "genre": "Svenska – ordklasser",
+      "knapp": "Öppna",
+      "spelare": "För elever som pluggar ordklasser",
+      "ingress": "Alla nio ordklasser – ett knep för varje, och massor av övning.",
+      "beskrivning": [
+        "Ordklasser börjar med en kort film för varje ordklass, med en ramsa, ett knep och frågor på vägen. Sedan övar du: sortera ord, dra rätt ordklass till rätt ord och jaga alla ord av en sort i en mening. Du väljer själv vilka ordklasser du vill träna på.",
+        "Varje runda är 20 frågor, och det du missar kommer tillbaka. Avsluta med en provgenerering som på riktigt, eller kör time attack och försök ta dig in på topplistan. All text kan läsas upp."
+      ],
+      "hojdpunkter": [
+        "En film med ramsa och knep för varje ordklass",
+        "Välj själv vilka ordklasser du tränar på",
+        "Sortera, dra och släpp, ordjakt och provgenerering",
+        "Time attack med topplista",
+        "All text kan läsas upp"
+      ],
+      "video": "/assets/video/ordklasser-promo.mp4",
+      "klipp": "/assets/video/ordklasser-kort.mp4",
+      "poster": "/assets/video/ordklasser-poster.jpg",
+      "sida": "/projekt/ordklasser/",
+      "tema": {
+        "topp": "#2346D8",
+        "botten": "#EAEFFD",
+        "ord": "#C9D5FF",
+        "ljus": "#F1F4FF",
+        "ink": "#0F1A44",
+        "knapp": "#0F1A44",
+        "knappText": "#F1F4FF"
+      },
+      "format": "stod",
+      "skarm": "/assets/video/ordklasser-stod.mp4",
+      "skarmbild": "/assets/video/ordklasser-stod.jpg",
+      "malgrupp": "För eleven"
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",
