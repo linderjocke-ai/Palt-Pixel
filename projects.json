@@ -45,7 +45,12 @@
       "skarm": "/assets/video/julkalender-stod.mp4",
       "skarmbild": "/assets/video/julkalender-stod.jpg",
       "malgrupp": "För klassen · F–6",
-      "utvald": true
+      "utvald": true,
+      "amne": [
+        "Svenska"
+      ],
+      "mobil": false,
+      "ikonbild": "/assets/ikoner/julkalender.svg"
     },
     {
       "id": "godmorgon",
@@ -91,7 +96,13 @@
       "format": "bred",
       "skarm": "/assets/video/godmorgon-stod.mp4",
       "skarmbild": "/assets/video/godmorgon-stod.jpg",
-      "malgrupp": "För klassen · F–6"
+      "malgrupp": "För klassen · F–6",
+      "amne": [
+        "Geografi och SO",
+        "Språk"
+      ],
+      "mobil": false,
+      "ikonbild": "/assets/ikoner/godmorgon.png"
     },
     {
       "id": "ordklasser",
@@ -137,7 +148,13 @@
       "format": "stod",
       "skarm": "/assets/video/ordklasser-stod.mp4",
       "skarmbild": "/assets/video/ordklasser-stod.jpg",
-      "malgrupp": "För eleven"
+      "malgrupp": "För eleven",
+      "amne": [
+        "Svenska"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/ordklasser.svg",
+      "nytt": true
     },
     {
       "id": "kluro",
@@ -182,7 +199,13 @@
       "format": "stod",
       "skarm": "/assets/video/kluro-stod.mp4",
       "skarmbild": "/assets/video/kluro-stod.jpg",
-      "malgrupp": "För arbetslaget"
+      "malgrupp": "För arbetslaget",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/kluro.svg",
+      "spelgenre": "Ordspel"
     },
     {
       "id": "treomdagen",
@@ -227,7 +250,13 @@
       "format": "stod",
       "skarm": "/assets/video/treomdagen-stod.mp4",
       "skarmbild": "/assets/video/treomdagen-stod.jpg",
-      "malgrupp": "För dig själv"
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/treomdagen.svg",
+      "spelgenre": "Quiz"
     },
     {
       "id": "vaggen",
@@ -272,7 +301,13 @@
       "format": "bred",
       "skarm": "/assets/video/vaggen-stod.mp4",
       "skarmbild": "/assets/video/vaggen-stod.jpg",
-      "malgrupp": "För dig själv"
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/vaggen.png",
+      "spelgenre": "Bygg och mys"
     },
     {
       "id": "paltboken",
@@ -317,7 +352,12 @@
       "format": "stod",
       "skarm": "/assets/video/paltboken-stod.mp4",
       "skarmbild": "/assets/video/paltboken-stod.jpg",
-      "malgrupp": "För köket"
+      "malgrupp": "För köket",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/paltboken.svg"
     },
     {
       "id": "lovely",
@@ -360,7 +400,12 @@
       "format": "stod",
       "skarm": "/assets/video/lovely-stod.mp4",
       "skarmbild": "/assets/video/lovely-stod.jpg",
-      "malgrupp": "Kommer snart"
+      "malgrupp": "Kommer snart",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/lovely.svg"
     },
     {
       "id": "frontlinjen",
