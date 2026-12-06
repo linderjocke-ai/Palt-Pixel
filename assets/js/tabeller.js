@@ -70,10 +70,16 @@
     ".tab-ruta .hu{background:#eef2f8;color:var(--ink);font-size:clamp(13px,2.8vw,19px)}",
     ".tab-ruta .hu.g{background:var(--gron2);color:var(--gron)}.tab-ruta .hu.y{background:var(--gul2);color:#9a6a00}.tab-ruta .hu.r{background:var(--rod2);color:var(--rod)}",
     ".tab-ruta .hn{background:transparent;color:var(--mut);font-size:16px}",
-    ".tab-ruta .c.g{color:var(--gron)}.tab-ruta .c.y{color:var(--gul)}.tab-ruta .c.r{color:var(--rod)}.tab-ruta .c.n{color:var(--gra);font-weight:600}",
-    ".tab-ruta .c.r{background:#fff5f5}",
+    /* Varje tal står i en färgad cirkel: grön = kan, gul = nästan, röd = öva mer */
+    ".tab-ruta .c{background:transparent;position:relative}",
+    ".tab-ruta .c::before{content:'';position:absolute;inset:6%;border-radius:50%;border:2.5px solid transparent;z-index:0}",
+    ".tab-ruta .c.g{color:#1f7a44}.tab-ruta .c.g::before{background:#d3f2dd;border-color:var(--gron)}",
+    ".tab-ruta .c.y{color:#8a5d00}.tab-ruta .c.y::before{background:#ffecb0;border-color:#f0b400}",
+    ".tab-ruta .c.r{color:#b42323}.tab-ruta .c.r::before{background:#ffd9d9;border-color:var(--rod)}",
+    ".tab-ruta .c.n{color:var(--gra);font-weight:600}.tab-ruta .c.n::before{border:1.5px dashed #d5dae2}",
+    ".tab-ruta .c span{position:relative;z-index:1}",
     ".tab-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}",
-    ".tab-leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}",
+    ".tab-leg b{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:2.5px solid}",
 
     /* Välj tabeller */
     ".tab-val{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}",
@@ -302,13 +308,13 @@
       var ruta = '<div class="hn">×</div>' + TAL.map(function (t) { return '<div class="hu ' + stat[t] + '">' + t + "</div>"; }).join("");
       TAL.forEach(function (r) {
         ruta += '<div class="hu ' + stat[r] + '">' + r + "</div>";
-        TAL.forEach(function (c) { ruta += '<div class="c ' + fs(r, c) + '">' + r * c + "</div>"; });
+        TAL.forEach(function (c) { ruta += '<div class="c ' + fs(r, c) + '"><span>' + r * c + "</span></div>"; });
       });
       el.innerHTML = topp(hemKnapp(), "Min gångerruta") +
         '<div class="tab-scroll"><div class="tab-meny">' +
         '<section class="tab-kort tab-sum"><h2>Så går det</h2>' + sum + "</section>" +
         '<section class="tab-kort"><div class="tab-ruta">' + ruta + "</div>" +
-        '<div class="tab-leg"><span><b style="background:var(--gron)"></b>Kan</span><span><b style="background:#f0b400"></b>Nästan</span><span><b style="background:var(--rod)"></b>Öva mer</span><span><b style="background:var(--gra)"></b>Inte övat</span></div></section>' +
+        '<div class="tab-leg"><span><b style="background:#d3f2dd;border-color:var(--gron)"></b>Kan</span><span><b style="background:#ffecb0;border-color:#f0b400"></b>Nästan</span><span><b style="background:#ffd9d9;border-color:var(--rod)"></b>Öva mer</span><span><b style="border:1.5px dashed #c3c9d3"></b>Inte övat</span></div></section>' +
         "</div></div>";
     }
     function svagaTabeller() {
