@@ -157,52 +157,52 @@
       "nytt": true
     },
     {
-      "id": "dubbla",
-      "namn": "Dubbla och halvera",
-      "text": "Träna på att dubbla och halvera tal – en grund för multiplikationstabellerna.",
+      "id": "dubblera",
+      "namn": "Dubblera – exponentiell ökning",
+      "text": "Dubblera ett tal så långt du kan – och se ökningen växa.",
       "typ": "app",
       "kategori": "Skola",
       "ikon": "app",
       "storlek": "liten",
-      "farg": "alvbla",
+      "farg": "hjortron",
       "bild": "",
-      "alt": "Dubbla: talkedjan 3, 6, 12, 24 och frågan vad dubbelt av 24 är",
-      "lank": "/dubbla/",
+      "alt": "Dubblera: ett träd som förgrenar sig och talet 1 536 gånger 2",
+      "lank": "/dubblera/",
       "ar": 2026,
-      "genre": "Matematik – dubbla och halvera",
+      "genre": "Matematik – dubblera",
       "knapp": "Öppna",
       "spelare": "För elever i alla årskurser",
-      "ingress": "Välj ett tal och dubbla det – eller halvera det – steg för steg.",
+      "ingress": "Välj ett starttal och dubblera det, steg för steg, så långt du kan.",
       "beskrivning": [
-        "Dubbla och halvera tränar en av de viktigaste strategierna i multiplikation: kan du dubbla, kan du snabbt räkna fram 8 · 4 om du vet 8 · 2. Eleven väljer ett tal och dubblar det – eller halverar det – steg för steg, och talkedjan växer fram framför hen.",
-        "Välj mellan små tal (upp till 20), mellan (upp till 100), stora tal (upp till 1 000) eller dubbla hur långt som helst och försök slå sitt rekord. Svarar man fel kommer en ledtråd: prickar för små tal, uppdelning i tiotal och ental för större tal och en uppställning för riktigt stora tal."
+        "Dubblera tränar en av de viktigaste strategierna i huvudräkning: att dubbla. Eleven väljer ett starttal – 2, 3, 5, 7 eller ett eget – och dubblerar det gång på gång. En enda fel siffra bryter kedjan, och då gäller det att slå sitt rekord nästa gång.",
+        "Samtidigt växer ökningen fram på skärmen: ett träd som förgrenar sig, en sfär som fylls med punkter eller celler som delar sig. Så blir det tydligt hur snabbt något växer när det dubblas – exponentiell ökning."
       ],
       "hojdpunkter": [
-        "Dubbla eller halvera",
-        "Tre nivåer – och en där kedjan aldrig tar slut",
-        "Ledtrådar som visar hur man tänker",
-        "Bock, stjärna och rekord för varje tal",
+        "Starttal 2, 3, 5, 7 eller eget tal",
+        "Kedjan bryts vid första fel siffra – slå ditt rekord",
+        "Tre sätt att se ökningen: träd, sfär och celler",
+        "Mjuka toner för varje rätt svar",
         "Ingen inloggning – öppna och kör"
       ],
-      "poster": "/assets/video/dubbla-poster.jpg",
-      "sida": "/projekt/dubbla/",
+      "poster": "/assets/video/dubblera-poster.jpg",
+      "sida": "/projekt/dubblera/",
       "tema": {
-        "topp": "#1C5FD1",
-        "botten": "#E8F0FD",
-        "ord": "#BFD5FA",
-        "ljus": "#F1F6FF",
-        "ink": "#0E2350",
-        "knapp": "#0E2350",
-        "knappText": "#F1F6FF"
+        "topp": "#080C12",
+        "botten": "#1A2230",
+        "ord": "#F59E0B",
+        "ljus": "#F1F5F9",
+        "ink": "#F1F5F9",
+        "knapp": "#F59E0B",
+        "knappText": "#0F172A"
       },
       "format": "stod",
-      "skarmbild": "/assets/video/dubbla-stod.jpg",
+      "skarmbild": "/assets/video/dubblera-stod.jpg",
       "malgrupp": "För eleven",
       "amne": [
         "Matematik"
       ],
       "mobil": true,
-      "ikonbild": "/assets/ikoner/dubbla.svg",
+      "ikonbild": "/assets/ikoner/dubblera.svg",
       "nytt": true
     },
     {

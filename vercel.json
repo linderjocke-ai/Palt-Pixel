@@ -130,6 +130,36 @@
       "source": "/ordklassjakten/(.*)",
       "destination": "/ordklasser/",
       "permanent": true
+    },
+    {
+      "source": "/dubbla",
+      "destination": "/dubblera/",
+      "permanent": false
+    },
+    {
+      "source": "/dubbla/",
+      "destination": "/dubblera/",
+      "permanent": false
+    },
+    {
+      "source": "/halvera",
+      "destination": "/dubblera/",
+      "permanent": false
+    },
+    {
+      "source": "/halvera/",
+      "destination": "/dubblera/",
+      "permanent": false
+    },
+    {
+      "source": "/projekt/dubbla",
+      "destination": "/projekt/dubblera/",
+      "permanent": false
+    },
+    {
+      "source": "/projekt/dubbla/",
+      "destination": "/projekt/dubblera/",
+      "permanent": false
     }
   ]
 }

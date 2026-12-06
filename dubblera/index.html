@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Dubblera – exponentiell ökning | Palt &amp; pixel</title>
+  <meta name="description" content="Dubblera ett tal så långt du kan och se ökningen växa som ett träd, en sfär eller celler som delar sig." />
+  <link rel="icon" href="/assets/ikoner/dubblera.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #080c12;
+      --panel: rgba(13, 19, 28, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Övre visningsyta */
+    #visual-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 36dvh;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Toppmeny */
+    #top-bar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 35, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot-cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .dot-emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    /* Status-notis i nederkant av canvas */
+    #perf-toast {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(15, 23, 35, 0.86);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    #perf-toast.show {
+      opacity: 1;
+    }
+
+    /* Nedre kontrollpanel */
+    #control-dock {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 8px;
+    }
+
+    /* Snabbval för starttal */
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .seed-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 12px 0;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seed-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .seed-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Inmatningsrad (eget starttal eller spelvy) */
+    .display-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .number-box {
+      flex: 1;
+      height: 52px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .number-box.placeholder {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .primary-action {
+      appearance: none;
+      border: none;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      height: 52px;
+      padding: 0 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .primary-action:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-action {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Spelstatus */
+    .play-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .challenge-prompt {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .current-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .op-hint {
+      font-size: 15px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .stats-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-badges strong {
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Game over-kort */
+    .gameover-box {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gameover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .gameover-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--danger);
+      text-transform: uppercase;
+    }
+
+    .gameover-detail {
+      font-size: 14px;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .gameover-detail .correct {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .gameover-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .gameover-actions .primary-action {
+      flex: 1;
+      height: 44px;
+    }
+
+    /* 3x4 Numpad */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 600;
+      height: 52px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+      background: rgba(71, 85, 105, 0.85);
+    }
+
+    .key-btn.muted-key {
+      font-size: 16px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 22px;
+      background: var(--amber);
+      margin-left: 3px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 420px) {
+      .hide-xs { display: none; }
+      .key-btn { height: 48px; font-size: 20px; }
+      .seed-btn { padding: 10px 0; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Övre visningsyta -->
+    <div id="visual-stage">
+      <canvas id="world-canvas"></canvas>
+
+      <!-- Toppmeny -->
+      <div id="top-bar">
+        <div class="nav-group">
+          <a href="/" class="pill-btn" title="Tillbaka till Palt & Pixel">
+            <span>‹</span><span class="hide-xs">Palt &amp; Pixel</span>
+          </a>
+          <button type="button" class="pill-btn active" data-theme="tree" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('tree')">
+            <span class="dot dot-amber"></span>Trädet
+          </button>
+          <button type="button" class="pill-btn" data-theme="sphere" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('sphere')">
+            <span class="dot dot-cyan"></span>Sfären
+          </button>
+          <button type="button" class="pill-btn" data-theme="cells" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('cells')">
+            <span class="dot dot-emerald"></span>Celler
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <button type="button" id="btn-engine" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.toggleEngine()">
+            V2 Epoker
+          </button>
+          <button type="button" id="btn-perf" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.cyclePerf()">
+            Auto · Full
+          </button>
+          <button type="button" id="btn-sound" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.toggleSound()" aria-label="Ljud">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <div id="perf-toast"></div>
+    </div>
+
+    <!-- Nedre kontrollpanel -->
+    <div id="control-dock">
+      <!-- LÄGE 1: Välj starttal -->
+      <div id="setup-view">
+        <p class="section-label">Exponentiell träning · Välj starttal</p>
+        <div class="seed-grid" style="margin-bottom: 10px;">
+          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(2)">2</button>
+          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(3)">3</button>
+          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(5)">5</button>
+          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(7)">7</button>
+        </div>
+        <div class="display-row">
+          <div id="seed-display" class="number-box placeholder">
+            <span>Eget starttal...</span>
+          </div>
+          <button type="button" class="primary-action" onclick="window.dubbleraApp && window.dubbleraApp.confirmCustomSeed()">Starta</button>
+        </div>
+      </div>
+
+      <!-- LÄGE 2: Aktivt spel -->
+      <div id="play-view" class="hidden">
+        <div class="play-header" style="margin-bottom: 10px;">
+          <div class="challenge-prompt">
+            <span id="current-number" class="current-val">2</span>
+            <span class="op-hint">× 2 =</span>
+          </div>
+          <div class="stats-badges">
+            <span>Kedja <strong id="stat-chain">0</strong></span>
+            <span>Rekord <strong id="stat-best">0</strong></span>
+            <button type="button" class="pill-btn" style="padding: 4px 10px;" onclick="window.dubbleraApp && window.dubbleraApp.resetToSetup()">Byt</button>
+          </div>
+        </div>
+        <div class="display-row">
+          <div id="answer-display" class="number-box">
+            <span id="answer-text"></span><span class="cursor-blink"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LÄGE 3: Kedjan bröts -->
+      <div id="gameover-view" class="hidden">
+        <div class="gameover-box">
+          <div class="gameover-top">
+            <div>
+              <div class="gameover-title">Kedjan bröts</div>
+              <div id="gameover-detail" class="gameover-detail">8 × 2 = <span class="correct">16</span></div>
+            </div>
+            <div class="stats-badges">
+              <span>Kedja <strong id="final-chain">0</strong></span>
+              <span>Max <strong id="final-max">2</strong></span>
+            </div>
+          </div>
+          <div class="gameover-actions">
+            <button type="button" id="btn-retry" class="primary-action" onclick="window.dubbleraApp && window.dubbleraApp.retryGame()">Spela igen</button>
+            <button type="button" class="secondary-action" onclick="window.dubbleraApp && window.dubbleraApp.resetToSetup()">Byt starttal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gemensam 3x4 Numpad -->
+      <div class="numpad">
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('1')">1</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('2')">2</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('3')">3</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('4')">4</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('5')">5</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('6')">6</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('7')">7</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('8')">8</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('9')">9</button>
+        <button type="button" class="key-btn muted-key" onclick="window.dubbleraApp && window.dubbleraApp.clearInput()">C</button>
+        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('0')">0</button>
+        <button type="button" class="key-btn muted-key" onclick="window.dubbleraApp && window.dubbleraApp.backspace()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- Harmoniskt ljud (Web Audio) ---------------- */
+      class HarmonicAudio {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+          this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+        }
+        ensureCtx() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+          return this.ctx;
+        }
+        playStep(chainIndex) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const freq = this.scale[chainIndex % this.scale.length] * (chainIndex >= 11 ? 1.5 : 1);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          } catch (e) {}
+        }
+        playMiss() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(98, now + 0.28);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.32);
+          } catch (e) {}
+        }
+      }
+
+      /* ---------------- Adaptiv Prestandahanterare ---------------- */
+      class PerformanceManager {
+        constructor(onLevelChange) {
+          this.onLevelChange = onLevelChange;
+          this.autoMode = true;
+          this.level = this.detectInitialLevel();
+          this.lowFpsTimer = 0;
+        }
+        detectInitialLevel() {
+          try {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              return 'focus';
+            }
+            const cores = navigator.hardwareConcurrency || 4;
+            const mem = navigator.deviceMemory || 4;
+            if (cores <= 2 || mem <= 2) return 'focus';
+            if (cores <= 4 || mem <= 3) return 'eco';
+          } catch (e) {}
+          return 'full';
+        }
+        getSettings() {
+          if (this.level === 'focus') {
+            return { level: 'focus', dpr: 1, animate: false, maxSphereNodes: 256, maxCells: 180, maxDepth: 7, fireflies: 0 };
+          }
+          if (this.level === 'eco') {
+            return { level: 'eco', dpr: 1, animate: true, maxSphereNodes: 512, maxCells: 360, maxDepth: 8, fireflies: 24 };
+          }
+          return {
+            level: 'full',
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            animate: true,
+            maxSphereNodes: 1536,
+            maxCells: 900,
+            maxDepth: 10,
+            fireflies: 70
+          };
+        }
+        reportFrame(dt) {
+          if (!this.autoMode || this.level === 'focus') return;
+          if (dt > 0.036 && dt < 0.25) {
+            this.lowFpsTimer += dt;
+            if (this.lowFpsTimer >= 1.6) {
+              this.lowFpsTimer = 0;
+              const next = this.level === 'full' ? 'eco' : 'focus';
+              this.level = next;
+              if (this.onLevelChange) {
+                this.onLevelChange(next, true);
+              }
+            }
+          } else {
+            this.lowFpsTimer = Math.max(0, this.lowFpsTimer - dt * 0.5);
+          }
+        }
+        cycleManual() {
+          this.autoMode = false;
+          this.lowFpsTimer = 0;
+          if (this.level === 'full') this.level = 'eco';
+          else if (this.level === 'eco') this.level = 'focus';
+          else {
+            this.autoMode = true;
+            this.level = this.detectInitialLevel();
+          }
+          if (this.onLevelChange) {
+            this.onLevelChange(this.level, false);
+          }
+        }
+      }
+
+      /* ---------------- Visuell Canvas-motor ---------------- */
+      class VisualWorld {
+        constructor(canvas, perfManager) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.perf = perfManager;
+          this.theme = 'tree';
+          this.engine = 'v2';
+          this.chain = 0;
+          this.currentVal = 2;
+          this.width = 300;
+          this.height = 300;
+          this.time = 0;
+          this.pulse = 0;
+
+          // Interaktion (pekskärm/mus)
+          this.pointer = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
+          this.sphereRot = { x: 0.35, y: 0.4, vx: 0.004, vy: 0.008 };
+          this.shakeEnergy = 0;
+
+          // Träd-fysik
+          this.branchSprings = new Map();
+          this.fallingLeaves = [];
+
+          // Sfär-cache
+          this.sphereCache = { count: 0, points: [], edges: [] };
+          this.glowSprites = {};
+
+          // Celler
+          this.cells = [];
+          this.ensureCells(2);
+
+          this.bindEvents();
+          this.resize();
+        }
+
+        getGlowSprite(color, size) {
+          const key = color + '_' + size;
+          if (this.glowSprites[key]) return this.glowSprites[key];
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const g = c.getContext('2d');
+          const r = size / 2;
+          const grad = g.createRadialGradient(r, r, 0, r, r, r);
+          grad.addColorStop(0, color);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, size, size);
+          this.glowSprites[key] = c;
+          return c;
+        }
+
+        bindEvents() {
+          window.addEventListener('resize', () => this.resize());
+
+          const stage = this.canvas.parentElement;
+          stage.addEventListener('pointerdown', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            this.pointer.active = true;
+            this.pointer.x = e.clientX - rect.left;
+            this.pointer.y = e.clientY - rect.top;
+            this.pointer.vx = 0;
+            this.pointer.vy = 0;
+            this.renderOnceIfFocus();
+          });
+
+          stage.addEventListener('pointermove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const nx = e.clientX - rect.left;
+            const ny = e.clientY - rect.top;
+            if (this.pointer.active) {
+              const dx = nx - this.pointer.x;
+              const dy = ny - this.pointer.y;
+              this.pointer.vx = dx;
+              this.pointer.vy = dy;
+              if (this.theme === 'sphere') {
+                this.sphereRot.vy = dx * 0.007;
+                this.sphereRot.vx = dy * 0.007;
+                this.sphereRot.y += this.sphereRot.vy;
+                this.sphereRot.x += this.sphereRot.vx;
+              }
+            }
+            this.pointer.x = nx;
+            this.pointer.y = ny;
+            this.renderOnceIfFocus();
+          });
+
+          const endPtr = () => { this.pointer.active = false; };
+          stage.addEventListener('pointerup', endPtr);
+          stage.addEventListener('pointercancel', endPtr);
+        }
+
+        triggerShake(intensity) {
+          this.shakeEnergy = Math.min(2.5, this.shakeEnergy + intensity);
+          if (this.theme === 'sphere') {
+            this.sphereRot.vy += (Math.random() - 0.5) * 0.08 * intensity;
+            this.sphereRot.vx += (Math.random() - 0.5) * 0.08 * intensity;
+          } else if (this.theme === 'tree' && this.chain >= 1 && this.perf.getSettings().level !== 'focus') {
+            for (let i = 0; i < 6; i++) {
+              this.fallingLeaves.push({
+                x: this.width * 0.5 + (Math.random() - 0.5) * 140,
+                y: this.height * 0.45 + (Math.random() - 0.5) * 80,
+                vx: (Math.random() - 0.5) * 1.6,
+                vy: 0.7 + Math.random() * 1.2,
+                rot: Math.random() * Math.PI * 2,
+                life: 1
+              });
+            }
+          } else if (this.theme === 'cells') {
+            const cx = this.width * 0.5;
+            const cy = this.height * 0.52;
+            for (let i = 0; i < this.cells.length; i++) {
+              const c = this.cells[i];
+              const dx = c.x - cx;
+              const dy = c.y - cy;
+              const dist = Math.hypot(dx, dy) || 1;
+              c.vx += (dx / dist) * 3.5 * intensity;
+              c.vy += (dy / dist) * 3.5 * intensity;
+              c.glow = Math.min(1, c.glow + 0.6 * intensity);
+            }
+          }
+          this.renderOnceIfFocus();
+        }
+
+        resize() {
+          const rect = this.canvas.parentElement.getBoundingClientRect();
+          const settings = this.perf.getSettings();
+          this.width = Math.max(200, rect.width);
+          this.height = Math.max(180, rect.height);
+          this.canvas.width = Math.floor(this.width * settings.dpr);
+          this.canvas.height = Math.floor(this.height * settings.dpr);
+          this.ctx.setTransform(settings.dpr, 0, 0, settings.dpr, 0, 0);
+          this.renderOnceIfFocus();
+        }
+
+        setState(chain, currentVal) {
+          const grew = chain > this.chain;
+          this.chain = chain;
+          this.currentVal = currentVal;
+          if (grew) {
+            this.pulse = 1;
+          }
+          const targetCells = Math.min(this.perf.getSettings().maxCells, Math.max(2, Math.pow(2, chain + 1)));
+          this.ensureCells(targetCells, grew);
+          this.renderOnceIfFocus();
+        }
+
+        renderOnceIfFocus() {
+          if (!this.perf.getSettings().animate) {
+            this.draw(0.016);
+          }
+        }
+
+        /* --- Celler logik --- */
+        ensureCells(targetCount, splitAnim) {
+          const cx = this.width * 0.5;
+          const cy = this.height * 0.53;
+          while (this.cells.length > targetCount) {
+            this.cells.pop();
+          }
+          let gen = Math.floor(Math.log2(Math.max(1, this.cells.length)));
+          while (this.cells.length < targetCount) {
+            const parent = this.cells[this.cells.length % Math.max(1, this.cells.length)] || { x: cx, y: cy };
+            const angle = Math.random() * Math.PI * 2;
+            const spread = splitAnim ? 6 : Math.sqrt(this.cells.length) * 5;
+            this.cells.push({
+              x: (parent.x || cx) + Math.cos(angle) * spread,
+              y: (parent.y || cy) + Math.sin(angle) * spread,
+              vx: Math.cos(angle) * (splitAnim ? 2.2 : 0.2),
+              vy: Math.sin(angle) * (splitAnim ? 2.2 : 0.2),
+              gen: gen,
+              glow: splitAnim ? 0.9 : 0,
+              phase: Math.random() * Math.PI * 2
+            });
+            if ((this.cells.length & (this.cells.length - 1)) === 0) gen++;
+          }
+        }
+
+        /* --- Sfär logik (förberäknade grannpar för 60 FPS) --- */
+        ensureSphere(count) {
+          if (this.sphereCache.count === count) return this.sphereCache;
+          const points = [];
+          const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+          for (let i = 0; i < count; i++) {
+            const y = 1 - (i / Math.max(1, count - 1)) * 2;
+            const radius = Math.sqrt(Math.max(0, 1 - y * y));
+            const theta = goldenAngle * i;
+            points.push({
+              x: Math.cos(theta) * radius,
+              y: y,
+              z: Math.sin(theta) * radius
+            });
+          }
+          const edges = [];
+          const step = count > 600 ? 3 : 1;
+          for (let i = 0; i < count; i += step) {
+            if (i + 1 < count) edges.push([i, i + 1]);
+            const jump = Math.max(2, Math.round(Math.sqrt(count)));
+            if (i + jump < count) edges.push([i, i + jump]);
+          }
+          this.sphereCache = { count, points, edges };
+          return this.sphereCache;
+        }
+
+        /* --- Huvudritning --- */
+        draw(dt) {
+          this.time += dt;
+          this.pulse = Math.max(0, this.pulse - dt * 2.2);
+          this.shakeEnergy = Math.max(0, this.shakeEnergy - dt * 2.5);
+
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.width, this.height);
+
+          // Diskret bakgrundsglöd
+          const bgGrad = ctx.createRadialGradient(
+            this.width * 0.5, this.height * 0.52, 10,
+            this.width * 0.5, this.height * 0.52, Math.max(this.width, this.height) * 0.65
+          );
+          if (this.theme === 'tree') {
+            bgGrad.addColorStop(0, 'rgba(245, 158, 11, 0.08)');
+          } else if (this.theme === 'sphere') {
+            bgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.09)');
+          } else {
+            bgGrad.addColorStop(0, 'rgba(52, 211, 153, 0.08)');
+          }
+          bgGrad.addColorStop(1, 'rgba(8, 12, 18, 0)');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, this.width, this.height);
+
+          if (this.theme === 'tree') {
+            this.drawTree(ctx, dt);
+          } else if (this.theme === 'sphere') {
+            this.drawSphere(ctx, dt);
+          } else {
+            this.drawCells(ctx, dt);
+          }
+        }
+
+        drawTree(ctx, dt) {
+          const settings = this.perf.getSettings();
+          const isV2 = this.engine === 'v2';
+          const effectiveSteps = Math.max(1, this.chain + 1);
+          const maxDepth = Math.min(settings.maxDepth, effectiveSteps);
+          const baseX = this.width * 0.5;
+          const baseY = this.height * 0.88;
+          const trunkLen = isV2
+            ? Math.min(this.height * 0.25, 92)
+            : Math.min(this.height * 0.25, 92) * Math.pow(0.95, Math.max(0, this.chain - 5));
+
+          // Epok-aura i V2 vid >= 512 (chain >= 8)
+          if (isV2 && this.chain >= 8) {
+            const aura = this.getGlowSprite('rgba(245, 158, 11, 0.22)', 260);
+            ctx.drawImage(aura, baseX - 130, this.height * 0.45 - 130);
+          }
+
+          const drawBranch = (x, y, len, angle, depth, id) => {
+            let spring = this.branchSprings.get(id);
+            if (!spring) {
+              spring = { ang: 0, vel: 0 };
+              this.branchSprings.set(id, spring);
+            }
+
+            // Vind + beröring + skakning
+            const wind = Math.sin(this.time * 1.6 + depth * 0.7 + id * 0.13) * 0.018 * (depth * 0.35);
+            let push = 0;
+            if (this.pointer.active) {
+              const dist = Math.hypot(x - this.pointer.x, y - this.pointer.y);
+              if (dist < 110) {
+                push = (this.pointer.vx * 0.0035) * (1 - dist / 110);
+              }
+            }
+            const shakeForce = Math.sin(this.time * 28 + id) * this.shakeEnergy * 0.04;
+            const force = (wind + push + shakeForce - spring.ang) * 14;
+            spring.vel = (spring.vel + force * dt) * 0.86;
+            spring.ang += spring.vel * dt;
+
+            const finalAngle = angle + spring.ang;
+            const ex = x + Math.sin(finalAngle) * len;
+            const ey = y - Math.cos(finalAngle) * len;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(ex, ey);
+            ctx.lineWidth = Math.max(1.2, (maxDepth - depth + 1.5) * 1.15);
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = depth <= 2 ? '#64748b' : '#b45309';
+            ctx.stroke();
+
+            // Löv och knoppar i hela kronan redan från kedja 1
+            if (this.chain >= 1 && depth >= 2) {
+              const leafSize = isV2 ? 4.2 : 3.2;
+              ctx.fillStyle = depth % 2 === 0 ? 'rgba(52, 211, 153, 0.78)' : 'rgba(16, 185, 129, 0.65)';
+              ctx.beginPath();
+              ctx.ellipse(ex, ey, leafSize, leafSize * 0.55, finalAngle + 0.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (depth === maxDepth || (isV2 && this.chain >= 8 && depth >= maxDepth - 1)) {
+                ctx.fillStyle = (isV2 && this.chain >= 10) ? '#f472b6' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(ex, ey, isV2 ? 2.7 : 2.1, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            if (depth < maxDepth) {
+              const spread = 0.36 + Math.min(0.14, depth * 0.015);
+              drawBranch(ex, ey, len * 0.76, finalAngle - spread, depth + 1, id * 2);
+              drawBranch(ex, ey, len * 0.76, finalAngle + spread, depth + 1, id * 2 + 1);
+            }
+          };
+
+          drawBranch(baseX, baseY, trunkLen, 0, 1, 1);
+
+          // Eldflugor i V2 vid höga kedjor
+          if (isV2 && this.chain >= 8 && settings.fireflies > 0) {
+            const count = Math.min(settings.fireflies, Math.pow(2, this.chain - 6));
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+            for (let i = 0; i < count; i++) {
+              const fx = baseX + Math.sin(this.time * (0.6 + (i % 5) * 0.1) + i * 1.7) * (60 + (i % 7) * 18);
+              const fy = this.height * 0.45 + Math.cos(this.time * (0.5 + (i % 4) * 0.12) + i * 2.3) * (45 + (i % 5) * 14);
+              ctx.beginPath();
+              ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Fallande löv vid skakning
+          for (let i = this.fallingLeaves.length - 1; i >= 0; i--) {
+            const lf = this.fallingLeaves[i];
+            lf.x += lf.vx + Math.sin(this.time * 4 + i) * 0.4;
+            lf.y += lf.vy;
+            lf.life -= dt * 0.55;
+            if (lf.life <= 0 || lf.y > this.height) {
+              this.fallingLeaves.splice(i, 1);
+              continue;
+            }
+            ctx.fillStyle = `rgba(251, 191, 36, ${lf.life.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(lf.x, lf.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        drawSphere(ctx, dt) {
+          const settings = this.perf.getSettings();
+          const isV2 = this.engine === 'v2';
+          const totalLogical = Math.pow(2, this.chain + 1);
+          const outerCount = Math.min(settings.maxSphereNodes, totalLogical);
+          const sphere = this.ensureSphere(outerCount);
+
+          if (!this.pointer.active) {
+            this.sphereRot.y += this.sphereRot.vy;
+            this.sphereRot.x += this.sphereRot.vx;
+            this.sphereRot.vy *= 0.96;
+            this.sphereRot.vx *= 0.96;
+            this.sphereRot.vy += (0.005 - this.sphereRot.vy) * 0.04;
+          }
+
+          const cx = this.width * 0.5;
+          const cy = this.height * 0.52;
+          const baseRadius = Math.min(this.width, this.height) * 0.34 * (1 + this.pulse * 0.07 + this.shakeEnergy * 0.05);
+
+          const cosY = Math.cos(this.sphereRot.y);
+          const sinY = Math.sin(this.sphereRot.y);
+          const cosX = Math.cos(this.sphereRot.x);
+          const sinX = Math.sin(this.sphereRot.x);
+
+          const proj = new Array(outerCount);
+          for (let i = 0; i < outerCount; i++) {
+            const p = sphere.points[i];
+            const x1 = p.x * cosY - p.z * sinY;
+            const z1 = p.z * cosY + p.x * sinY;
+            const y2 = p.y * cosX - z1 * sinX;
+            const z2 = z1 * cosX + p.y * sinX;
+            const scale = 2.4 / (2.4 - z2);
+            proj[i] = {
+              sx: cx + x1 * baseRadius * scale,
+              sy: cy + y2 * baseRadius * scale,
+              z: z2
+            };
+          }
+
+          // Batchade linjer
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i < sphere.edges.length; i++) {
+            const e = sphere.edges[i];
+            const a = proj[e[0]];
+            const b = proj[e[1]];
+            if (a && b && (a.z > -0.4 || b.z > -0.4)) {
+              ctx.moveTo(a.sx, a.sy);
+              ctx.lineTo(b.sx, b.sy);
+            }
+          }
+          ctx.stroke();
+
+          // Yttre noder
+          const cyanSprite = this.getGlowSprite('rgba(56, 189, 248, 0.85)', 14);
+          for (let i = 0; i < outerCount; i++) {
+            const p = proj[i];
+            if (p.z < -0.65) continue;
+            const sz = p.z > 0 ? 7 : 4.5;
+            ctx.drawImage(cyanSprite, p.sx - sz, p.sy - sz, sz * 2, sz * 2);
+          }
+
+          // V2 Inre guldkärna vid >= 512 (chain >= 8)
+          if (isV2 && this.chain >= 8) {
+            const innerCount = Math.min(256, Math.pow(2, this.chain - 7));
+            const innerSphere = this.ensureSphere(innerCount);
+            const innerR = baseRadius * 0.46;
+            const goldSprite = this.getGlowSprite('rgba(251, 191, 36, 0.95)', 16);
+
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            for (let i = 0; i < innerCount; i++) {
+              const p = innerSphere.points[i];
+              const x1 = p.x * cosY + p.z * sinY;
+              const z1 = p.z * cosY - p.x * sinY;
+              const y2 = p.y * cosX - z1 * sinX;
+              const sx = cx + x1 * innerR;
+              const sy = cy + y2 * innerR;
+              ctx.drawImage(goldSprite, sx - 6, sy - 6, 12, 12);
+              if (i % 4 === 0 && proj[i]) {
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(proj[i].sx, proj[i].sy);
+              }
+            }
+            ctx.stroke();
+          }
+        }
+
+        drawCells(ctx, dt) {
+          const isV2 = this.engine === 'v2';
+          const cx = this.width * 0.5;
+          const cy = this.height * 0.53;
+          const count = this.cells.length;
+          const maxR = Math.min(this.width, this.height) * (isV2 ? 0.42 : 0.34);
+          const cellRadius = Math.max(isV2 ? 4.2 : 2.8, Math.min(26, (maxR / Math.sqrt(count)) * 0.82));
+
+          const palette = [
+            [52, 211, 153],  // Smaragd
+            [45, 212, 191],  // Turkos
+            [251, 191, 36],  // Guld
+            [244, 114, 182]  // Magenta
+          ];
+
+          for (let i = 0; i < count; i++) {
+            const c = this.cells[i];
+            const dx = cx - c.x;
+            const dy = cy - c.y;
+            c.vx += dx * 0.35 * dt;
+            c.vy += dy * 0.35 * dt;
+
+            // Mjuk spridning från mitten
+            const dist = Math.hypot(dx, dy) || 1;
+            const desiredDist = Math.sqrt(i / count) * maxR * 0.92;
+            if (dist < desiredDist) {
+              c.vx -= (dx / dist) * 18 * dt;
+              c.vy -= (dy / dist) * 18 * dt;
+            }
+
+            // Finger-beröring: knuffa & tänd glöd
+            if (this.pointer.active) {
+              const pdx = c.x - this.pointer.x;
+              const pdy = c.y - this.pointer.y;
+              const pdist = Math.hypot(pdx, pdy);
+              if (pdist < 68) {
+                const factor = 1 - pdist / 68;
+                c.glow = Math.min(1, c.glow + factor * 0.45);
+                c.vx += (pdx / (pdist || 1)) * factor * 2.4;
+                c.vy += (pdy / (pdist || 1)) * factor * 2.4;
+              }
+            }
+
+            c.vx *= 0.88;
+            c.vy *= 0.88;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.glow = Math.max(0, c.glow - dt * 1.4);
+
+            const col = isV2 ? palette[Math.min(palette.length - 1, Math.floor(c.gen / 3))] : palette[0];
+            const breathe = 1 + Math.sin(this.time * 2.4 + c.phase) * 0.06 + this.pulse * 0.12;
+            const r = cellRadius * breathe;
+
+            if (c.glow > 0.05) {
+              ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.28 + c.glow * 0.55).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(c.x, c.y, r * (1.2 + c.glow * 0.35), 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.24)`;
+            ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.65 + c.glow * 0.35).toFixed(2)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            if (r > 5) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${(0.35 + c.glow * 0.6).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(c.x, c.y, r * 0.28, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      /* ---------------- Applikationslogik ---------------- */
+      const STORAGE_KEY = 'paltpixel_dubblera_best';
+
+      const state = {
+        mode: 'setup', // 'setup' | 'play' | 'gameover'
+        seed: 2,
+        current: 2,
+        chain: 0,
+        best: 0,
+        input: '',
+        motionBound: false
+      };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dubblera_best');
+        if (saved) state.best = parseInt(saved, 10) || 0;
+      } catch (e) {}
+
+      const audio = new HarmonicAudio();
+      const toastEl = document.getElementById('perf-toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      const perfBtn = document.getElementById('btn-perf');
+      const perfManager = new PerformanceManager((level, wasAuto) => {
+        updatePerfButton();
+        if (world) world.resize();
+        if (wasAuto) {
+          const label = level === 'eco' ? 'Ekoläge aktiverat för jämnt flyt' : 'Fokusläge aktiverat för bästa batteri & flyt';
+          showToast(label);
+        }
+      });
+
+      function updatePerfButton() {
+        if (!perfBtn) return;
+        const prefix = perfManager.autoMode ? 'Auto · ' : '';
+        const names = { full: 'Full', eco: 'Eko', focus: 'Fokus' };
+        perfBtn.textContent = prefix + (names[perfManager.level] || 'Full');
+      }
+      updatePerfButton();
+
+      const canvas = document.getElementById('world-canvas');
+      const world = new VisualWorld(canvas, perfManager);
+
+      function bindMotionSensors() {
+        if (state.motionBound) return;
+        state.motionBound = true;
+        try {
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            DeviceMotionEvent.requestPermission().catch(function () {});
+          }
+          let lastMag = 0;
+          window.addEventListener('devicemotion', (e) => {
+            const acc = e.acceleration || e.accelerationIncludingGravity;
+            if (!acc) return;
+            const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+            const delta = Math.abs(mag - lastMag);
+            lastMag = mag;
+            if (delta > 11) {
+              world.triggerShake(Math.min(2, delta / 14));
+            }
+          });
+        } catch (e) {}
+      }
+
+      function renderUI() {
+        const setupView = document.getElementById('setup-view');
+        const playView = document.getElementById('play-view');
+        const gameoverView = document.getElementById('gameover-view');
+
+        setupView.classList.toggle('hidden', state.mode !== 'setup');
+        playView.classList.toggle('hidden', state.mode !== 'play');
+        gameoverView.classList.toggle('hidden', state.mode !== 'gameover');
+
+        if (state.mode === 'setup') {
+          const seedDisp = document.getElementById('seed-display');
+          if (state.input.length === 0) {
+            seedDisp.classList.add('placeholder');
+            seedDisp.innerHTML = '<span>Eget starttal...</span>';
+          } else {
+            seedDisp.classList.remove('placeholder');
+            seedDisp.innerHTML = '<span>' + state.input + '<span class="cursor-blink"></span></span>';
+          }
+        } else if (state.mode === 'play') {
+          document.getElementById('current-number').textContent = state.current.toLocaleString('sv-SE');
+          document.getElementById('stat-chain').textContent = state.chain;
+          document.getElementById('stat-best').textContent = state.best;
+          document.getElementById('answer-text').textContent = state.input;
+        } else if (state.mode === 'gameover') {
+          document.getElementById('final-chain').textContent = state.chain;
+          document.getElementById('final-max').textContent = state.current.toLocaleString('sv-SE');
+          document.getElementById('btn-retry').textContent = 'Spela igen från ' + state.seed;
+        }
+      }
+
+      const appApi = {
+        startGame(seedNum) {
+          bindMotionSensors();
+          audio.ensureCtx();
+          const n = parseInt(seedNum, 10);
+          if (!n || n < 1) return;
+          state.seed = n;
+          state.current = n;
+          state.chain = 0;
+          state.input = '';
+          state.mode = 'play';
+          world.setState(0, n);
+          renderUI();
+        },
+
+        confirmCustomSeed() {
+          const n = parseInt(state.input, 10);
+          this.startGame(n > 0 ? n : 2);
+        },
+
+        retryGame() {
+          this.startGame(state.seed);
+        },
+
+        resetToSetup() {
+          state.mode = 'setup';
+          state.input = '';
+          state.chain = 0;
+          world.setState(0, 2);
+          renderUI();
+        },
+
+        pressDigit(digit) {
+          bindMotionSensors();
+          audio.ensureCtx();
+          if (state.mode === 'gameover') return;
+          if (state.input.length >= 12) return;
+          if (state.input === '' && digit === '0') return;
+
+          state.input += digit;
+
+          if (state.mode === 'play') {
+            const expected = String(state.current * 2);
+            if (!expected.startsWith(state.input)) {
+              // Fel siffra direkt
+              audio.playMiss();
+              const detailEl = document.getElementById('gameover-detail');
+              detailEl.innerHTML = state.current.toLocaleString('sv-SE') + ' × 2 = <span class="correct">' + (state.current * 2).toLocaleString('sv-SE') + '</span> (du slog ' + state.input + ')';
+              state.mode = 'gameover';
+              renderUI();
+              return;
+            }
+            if (state.input === expected) {
+              // Rätt svar!
+              state.current = state.current * 2;
+              state.chain += 1;
+              state.input = '';
+              if (state.chain > state.best) {
+                state.best = state.chain;
+                try { localStorage.setItem(STORAGE_KEY, String(state.best)); } catch (e) {}
+              }
+              audio.playStep(state.chain - 1);
+              world.setState(state.chain, state.current);
+            }
+          }
+
+          renderUI();
+        },
+
+        backspace() {
+          if (state.mode === 'gameover') return;
+          state.input = state.input.slice(0, -1);
+          renderUI();
+        },
+
+        clearInput() {
+          if (state.mode === 'gameover') return;
+          state.input = '';
+          renderUI();
+        },
+
+        setTheme(theme) {
+          world.theme = theme;
+          document.querySelectorAll('[data-theme]').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
+          });
+          world.renderOnceIfFocus();
+        },
+
+        toggleEngine() {
+          world.engine = world.engine === 'v2' ? 'v1' : 'v2';
+          document.getElementById('btn-engine').textContent = world.engine === 'v2' ? 'V2 Epoker' : 'V1 Klassisk';
+          world.renderOnceIfFocus();
+        },
+
+        cyclePerf() {
+          perfManager.cycleManual();
+        },
+
+        toggleSound() {
+          audio.enabled = !audio.enabled;
+          document.getElementById('btn-sound').textContent = audio.enabled ? '🔊' : '🔇';
+        }
+      };
+
+      window.dubbleraApp = appApi;
+
+      // Fysiskt tangentbord på dator
+      window.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          appApi.pressDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          appApi.backspace();
+        } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+          appApi.clearInput();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (state.mode === 'setup') appApi.confirmCustomSeed();
+          else if (state.mode === 'gameover') appApi.retryGame();
+        }
+      });
+
+      // Animationsloop
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+        if (perfManager.getSettings().animate) {
+          perfManager.reportFrame(dt);
+          world.draw(dt);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      renderUI();
+      world.draw(0.016);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
