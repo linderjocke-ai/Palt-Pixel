@@ -47,6 +47,21 @@
   ],
   "redirects": [
     {
+      "source": "/planering",
+      "destination": "https://plan.paltpixel.se/",
+      "permanent": false
+    },
+    {
+      "source": "/planering/",
+      "destination": "https://plan.paltpixel.se/",
+      "permanent": false
+    },
+    {
+      "source": "/planering/index.html",
+      "destination": "https://plan.paltpixel.se/",
+      "permanent": false
+    },
+    {
       "source": "/mattetraning",
       "destination": "/matte/",
       "permanent": false

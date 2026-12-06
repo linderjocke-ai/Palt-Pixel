@@ -1,5 +1,7 @@
 # Planering 1B – instruktion för ämneschattar
 
+> **Ersatt 6 december 2026.** paltpixel.se/planering skickar nu vidare till appen Plan och lektion (plan.paltpixel.se, repot `plan-och-lektion`). Filerna här ligger kvar som arkiv; ämneschattarna skriver direkt i appen enligt `docs/amneschatt.md` i det repot.
+
 `paltpixel.se/planering/` är Joakims veckoschema för klass 1B (åk 1, Stöcke skola, Umeå) läsåret 2026/27, v.49–v.23.
 Sidan syns bara för Joakim när han är inloggad. Den visar varje lektion med innehåll, material att skriva ut
 (med direktlänk till rätt sida i kopieringsunderlaget), lärarhandledning, arbetsordning och genomgång, och den kan skicka
