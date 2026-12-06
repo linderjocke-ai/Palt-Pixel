@@ -7,6 +7,7 @@
 <script src="/assets/js/konfig.js"></script>
 <script src="/assets/js/konto.js"></script>
 <script src="/assets/js/dubbla.js"></script>
+<script src="/assets/js/tabeller.js"></script>
 <style>
 :root{
   --paper:#fffdf6; --ink:#263238; --kid:#1c5fd1; --carry:#e8590c; --green:#2b9a57; --green-d:#1f7a44;
@@ -213,6 +214,7 @@ const TOPICS_7=[
 ];
 // Grundträning: övningar för alla årskurser. "egen:true" = egen app som öppnas i helskärm (ingen genomgång/prov).
 const TOPICS_G=[
+ {id:'tabeller', nr:'×', name:'Multiplikationstabellerna', chip:'Tabellerna', sym:'×', ex:'2 × 8 = 16', egen:true},
  {id:'dubbla', nr:'×2', name:'Dubbla', chip:'Dubbla', sym:'×2', ex:'3 → 6 → 12 → 24', egen:true},
  {id:'halvera', nr:'÷2', name:'Halvera', chip:'Halvera', sym:'÷2', ex:'96 → 48 → 24 → 12', egen:true},
 ];
@@ -259,7 +261,7 @@ const LOG={
   save(){try{localStorage.setItem('mx-log',JSON.stringify(this.data))}catch(_){}},
   day(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
   add(e){const pid=S.profile;if(!pid)return;e.t=Date.now();e.d=this.dev;e.i=this.dev+e.t.toString(36)+Math.random().toString(36).slice(2,5);
-    (this.data[pid]=this.data[pid]||[]).push(e);if(this.data[pid].length>4000)this.data[pid]=this.data[pid].slice(-4000);this.save();
+    (this.data[pid]=this.data[pid]||[]).push(e);if(this.data[pid].length>8000)this.data[pid]=this.data[pid].slice(-8000);this.save();
     this.dirty.add(pid+'|'+this.day(e.t));clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
   push(){if(!this.db)return;const keys=[...this.dirty];this.dirty.clear();
     for(const k of keys){const [pid,day]=k.split('|');const ev=this.events(pid).filter(e=>e.d===this.dev&&this.day(e.t)===day);
@@ -1411,6 +1413,14 @@ function goTopic(pid,tid,m,sub){
 function openEgen(tid,sub){
   stopLesson();S.mode='egen';S.board=null;S.strokes=[];drawInk();touch();hideOv();
   $('#panel').classList.add('hide');$('#tools').style.display='none';$('#chips').innerHTML='';
+  if(tid==='tabeller'){
+    const tab=sub?(String(sub).match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=10):[];
+    const historik=LOG.events(S.profile).filter(e=>e.tp==='tabeller'&&e.f).map(e=>({f:e.f,ok:e.ok,ms:e.ms,t:e.t}));
+    S.egen=Tabeller.mount(document.body,{lagring:'mx-tabeller',historik,tabeller:tab,
+      tillbaka:{text:'Matteträning',gor(){S.egen=null;showMenu()}},
+      onSvar(e){LOG.add({k:'p',tp:'tabeller',s:'tabell '+e.tabell,f:e.a+'x'+e.b,ok:e.ok?1:0,ms:e.ms})}});
+    return;
+  }
   if(tid==='dubbla'||tid==='halvera'){
     const start=sub&&(String(sub).match(/\d+/)||[])[0];
     S.egen=Dubbla.mount(document.body,{lagring:'mx-dubbla',lage:tid,lasLage:true,ljud:S.sound,start:start?Number(start):null,
