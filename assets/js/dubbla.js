@@ -104,7 +104,7 @@
     "@keyframes dblblink{50%{opacity:0}}",
     "@keyframes dblskak{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}",
     /* Smal skärm (mobil, liten Chromebook-ruta) */
-    "@media (max-width:720px){.dbl-bar{gap:6px;padding-left:8px;padding-right:8px}.dbl-bar .rubrik{font-size:15px}.dbl .dbl-knapp{padding:0 10px;font-size:15px}.dbl-lang{display:none}.dbl-kort-t{display:inline}.dbl-upp{font-size:17px}.dbl-nedre{flex-direction:column;align-items:center;gap:10px}.dbl-fraga{width:100%;max-width:none;padding:10px 12px;gap:6px}.dbl-kp{width:100%;max-width:420px;grid-template-columns:repeat(6,1fr);gap:6px}.dbl-kp button{height:50px;font-size:24px}.dbl-kp button:nth-child(n+6){order:2}.dbl-kp button.bort{order:1}.dbl-kp button:nth-child(11){order:3}.dbl-kp button.ok{order:4}.dbl-q{font-size:19px}.dbl-box{height:54px;font-size:32px}.dbl-yta{padding:10px;gap:10px}}",
+    "@media (max-width:720px){.dbl-bar{gap:6px;padding-left:8px;padding-right:8px}.dbl-bar .rubrik{font-size:15px}.dbl .dbl-knapp{padding:0 10px;font-size:15px}.dbl-lang{display:none}.dbl-kort-t{display:inline}.dbl-upp{font-size:17px}.dbl-nedre{flex-direction:column;align-items:center;gap:10px}.dbl-fraga{width:100%;max-width:none;padding:10px 12px;gap:6px}.dbl-kp{width:100%;max-width:300px;gap:6px}.dbl-kp button{height:46px;font-size:24px}.dbl-q{font-size:19px}.dbl-box{height:54px;font-size:32px}.dbl-yta{padding:10px;gap:10px}}",
     "@media (max-height:620px){.dbl-kp button{height:48px;font-size:24px}.dbl-yta{gap:8px;padding:8px}}"
   ].join("");
 
@@ -254,7 +254,7 @@
 
     function kedjaHTML(ny) {
       var smal = window.innerWidth < 720;
-      var sista = Math.min(S.i, S.k.length - 1), synliga = smal ? 4 : 6;
+      var sista = Math.min(S.i, S.k.length - 1), synliga = smal ? 3 : 6;
       if (String(S.k[sista]).length > (smal ? 4 : 6)) synliga = smal ? 2 : 4;
       // Lång kedja: visa första talet, "…" och de senaste talen.
       var fran0 = sista + 1 > synliga + 1 ? sista - synliga + 1 : 1;
