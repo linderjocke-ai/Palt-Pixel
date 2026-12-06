@@ -23,6 +23,7 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
@@ -97,11 +98,12 @@
       font-weight: 600;
       letter-spacing: 0.02em;
       cursor: pointer;
+      touch-action: manipulation;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       text-decoration: none;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     .pill-btn:active {
@@ -165,6 +167,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      touch-action: manipulation;
     }
 
     .section-label {
@@ -194,7 +197,8 @@
       padding: 12px 0;
       border-radius: 14px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
     .seed-btn:hover {
@@ -202,8 +206,9 @@
       border-color: rgba(245, 158, 11, 0.45);
     }
 
-    .seed-btn:active {
+    .seed-btn:active, .seed-btn.is-pressed {
       transform: scale(0.95);
+      background: rgba(71, 85, 105, 0.9);
     }
 
     /* Inmatningsrad (eget starttal eller spelvy) */
@@ -245,11 +250,12 @@
       padding: 0 20px;
       border-radius: 14px;
       cursor: pointer;
+      touch-action: manipulation;
       white-space: nowrap;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, opacity 0.12s ease;
     }
 
-    .primary-action:active {
+    .primary-action:active, .primary-action.is-pressed {
       transform: scale(0.96);
     }
 
@@ -264,6 +270,7 @@
       padding: 0 14px;
       border-radius: 12px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     /* Spelstatus */
@@ -354,11 +361,12 @@
       height: 44px;
     }
 
-    /* 3x4 Numpad */
+    /* 3x4 Numpad med hög pekskänslighet */
     .numpad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      touch-action: manipulation;
     }
 
     .key-btn {
@@ -368,19 +376,21 @@
       color: var(--text);
       font-size: 22px;
       font-weight: 600;
-      height: 52px;
+      height: 54px;
       border-radius: 14px;
       cursor: pointer;
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
       font-variant-numeric: tabular-nums;
-      transition: transform 0.08s ease, background 0.12s ease;
+      transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
     }
 
-    .key-btn:active {
+    .key-btn:active, .key-btn.is-pressed {
       transform: scale(0.94);
-      background: rgba(71, 85, 105, 0.85);
+      background: rgba(71, 85, 105, 0.9);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
     .key-btn.muted-key {
@@ -409,7 +419,7 @@
 
     @media (max-width: 420px) {
       .hide-xs { display: none; }
-      .key-btn { height: 48px; font-size: 20px; }
+      .key-btn { height: 50px; font-size: 20px; }
       .seed-btn { padding: 10px 0; font-size: 18px; }
     }
   </style>
@@ -426,25 +436,22 @@
           <a href="/" class="pill-btn" title="Tillbaka till Palt & Pixel">
             <span>‹</span><span class="hide-xs">Palt &amp; Pixel</span>
           </a>
-          <button type="button" class="pill-btn active" data-theme="tree" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('tree')">
+          <button type="button" class="pill-btn active" data-theme="tree" data-action="theme" data-val="tree">
             <span class="dot dot-amber"></span>Trädet
           </button>
-          <button type="button" class="pill-btn" data-theme="sphere" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('sphere')">
+          <button type="button" class="pill-btn" data-theme="sphere" data-action="theme" data-val="sphere">
             <span class="dot dot-cyan"></span>Sfären
           </button>
-          <button type="button" class="pill-btn" data-theme="cells" onclick="window.dubbleraApp && window.dubbleraApp.setTheme('cells')">
+          <button type="button" class="pill-btn" data-theme="cells" data-action="theme" data-val="cells">
             <span class="dot dot-emerald"></span>Celler
           </button>
         </div>
 
         <div class="nav-group">
-          <button type="button" id="btn-engine" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.toggleEngine()">
-            V2 Epoker
-          </button>
-          <button type="button" id="btn-perf" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.cyclePerf()">
+          <button type="button" id="btn-perf" class="pill-btn" data-action="perf">
             Auto · Full
           </button>
-          <button type="button" id="btn-sound" class="pill-btn" onclick="window.dubbleraApp && window.dubbleraApp.toggleSound()" aria-label="Ljud">
+          <button type="button" id="btn-sound" class="pill-btn" data-action="sound" aria-label="Ljud">
             🔊
           </button>
         </div>
@@ -459,16 +466,16 @@
       <div id="setup-view">
         <p class="section-label">Exponentiell träning · Välj starttal</p>
         <div class="seed-grid" style="margin-bottom: 10px;">
-          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(2)">2</button>
-          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(3)">3</button>
-          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(5)">5</button>
-          <button type="button" class="seed-btn" onclick="window.dubbleraApp && window.dubbleraApp.startGame(7)">7</button>
+          <button type="button" class="seed-btn" data-action="seed" data-val="2">2</button>
+          <button type="button" class="seed-btn" data-action="seed" data-val="3">3</button>
+          <button type="button" class="seed-btn" data-action="seed" data-val="5">5</button>
+          <button type="button" class="seed-btn" data-action="seed" data-val="7">7</button>
         </div>
         <div class="display-row">
           <div id="seed-display" class="number-box placeholder">
             <span>Eget starttal...</span>
           </div>
-          <button type="button" class="primary-action" onclick="window.dubbleraApp && window.dubbleraApp.confirmCustomSeed()">Starta</button>
+          <button type="button" class="primary-action" data-action="start-custom">Starta</button>
         </div>
       </div>
 
@@ -482,7 +489,7 @@
           <div class="stats-badges">
             <span>Kedja <strong id="stat-chain">0</strong></span>
             <span>Rekord <strong id="stat-best">0</strong></span>
-            <button type="button" class="pill-btn" style="padding: 4px 10px;" onclick="window.dubbleraApp && window.dubbleraApp.resetToSetup()">Byt</button>
+            <button type="button" class="pill-btn" style="padding: 4px 10px;" data-action="reset">Byt</button>
           </div>
         </div>
         <div class="display-row">
@@ -506,26 +513,26 @@
             </div>
           </div>
           <div class="gameover-actions">
-            <button type="button" id="btn-retry" class="primary-action" onclick="window.dubbleraApp && window.dubbleraApp.retryGame()">Spela igen</button>
-            <button type="button" class="secondary-action" onclick="window.dubbleraApp && window.dubbleraApp.resetToSetup()">Byt starttal</button>
+            <button type="button" id="btn-retry" class="primary-action" data-action="retry">Spela igen</button>
+            <button type="button" class="secondary-action" data-action="reset">Byt starttal</button>
           </div>
         </div>
       </div>
 
       <!-- Gemensam 3x4 Numpad -->
-      <div class="numpad">
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('1')">1</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('2')">2</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('3')">3</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('4')">4</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('5')">5</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('6')">6</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('7')">7</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('8')">8</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('9')">9</button>
-        <button type="button" class="key-btn muted-key" onclick="window.dubbleraApp && window.dubbleraApp.clearInput()">C</button>
-        <button type="button" class="key-btn" onclick="window.dubbleraApp && window.dubbleraApp.pressDigit('0')">0</button>
-        <button type="button" class="key-btn muted-key" onclick="window.dubbleraApp && window.dubbleraApp.backspace()">⌫</button>
+      <div class="numpad" id="numpad">
+        <button type="button" class="key-btn" data-action="digit" data-val="1">1</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="2">2</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="3">3</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="4">4</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="5">5</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="6">6</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="7">7</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="8">8</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="9">9</button>
+        <button type="button" class="key-btn muted-key" data-action="clear">C</button>
+        <button type="button" class="key-btn" data-action="digit" data-val="0">0</button>
+        <button type="button" class="key-btn muted-key" data-action="backspace">⌫</button>
       </div>
     </div>
   </div>
@@ -668,7 +675,6 @@
           this.ctx = canvas.getContext('2d');
           this.perf = perfManager;
           this.theme = 'tree';
-          this.engine = 'v2';
           this.chain = 0;
           this.currentVal = 2;
           this.width = 300;
@@ -691,7 +697,7 @@
 
           // Celler
           this.cells = [];
-          this.ensureCells(2);
+          this.ensureCells(2, false);
 
           this.bindEvents();
           this.resize();
@@ -766,7 +772,6 @@
                 y: this.height * 0.45 + (Math.random() - 0.5) * 80,
                 vx: (Math.random() - 0.5) * 1.6,
                 vy: 0.7 + Math.random() * 1.2,
-                rot: Math.random() * Math.PI * 2,
                 life: 1
               });
             }
@@ -834,7 +839,10 @@
               vy: Math.sin(angle) * (splitAnim ? 2.2 : 0.2),
               gen: gen,
               glow: splitAnim ? 0.9 : 0,
-              phase: Math.random() * Math.PI * 2
+              phase: Math.random() * Math.PI * 2,
+              bobFreqX: 0.7 + Math.random() * 0.7,
+              bobFreqY: 0.6 + Math.random() * 0.7,
+              bobAmp: 0.22 + Math.random() * 0.28
             });
             if ((this.cells.length & (this.cells.length - 1)) === 0) gen++;
           }
@@ -902,17 +910,14 @@
 
         drawTree(ctx, dt) {
           const settings = this.perf.getSettings();
-          const isV2 = this.engine === 'v2';
           const effectiveSteps = Math.max(1, this.chain + 1);
           const maxDepth = Math.min(settings.maxDepth, effectiveSteps);
           const baseX = this.width * 0.5;
           const baseY = this.height * 0.88;
-          const trunkLen = isV2
-            ? Math.min(this.height * 0.25, 92)
-            : Math.min(this.height * 0.25, 92) * Math.pow(0.95, Math.max(0, this.chain - 5));
+          const trunkLen = Math.min(this.height * 0.25, 92);
 
-          // Epok-aura i V2 vid >= 512 (chain >= 8)
-          if (isV2 && this.chain >= 8) {
+          // Epok-aura vid >= 512 (chain >= 8)
+          if (this.chain >= 8) {
             const aura = this.getGlowSprite('rgba(245, 158, 11, 0.22)', 260);
             ctx.drawImage(aura, baseX - 130, this.height * 0.45 - 130);
           }
@@ -952,16 +957,15 @@
 
             // Löv och knoppar i hela kronan redan från kedja 1
             if (this.chain >= 1 && depth >= 2) {
-              const leafSize = isV2 ? 4.2 : 3.2;
               ctx.fillStyle = depth % 2 === 0 ? 'rgba(52, 211, 153, 0.78)' : 'rgba(16, 185, 129, 0.65)';
               ctx.beginPath();
-              ctx.ellipse(ex, ey, leafSize, leafSize * 0.55, finalAngle + 0.5, 0, Math.PI * 2);
+              ctx.ellipse(ex, ey, 4.2, 2.3, finalAngle + 0.5, 0, Math.PI * 2);
               ctx.fill();
 
-              if (depth === maxDepth || (isV2 && this.chain >= 8 && depth >= maxDepth - 1)) {
-                ctx.fillStyle = (isV2 && this.chain >= 10) ? '#f472b6' : '#fbbf24';
+              if (depth === maxDepth || (this.chain >= 8 && depth >= maxDepth - 1)) {
+                ctx.fillStyle = this.chain >= 10 ? '#f472b6' : '#fbbf24';
                 ctx.beginPath();
-                ctx.arc(ex, ey, isV2 ? 2.7 : 2.1, 0, Math.PI * 2);
+                ctx.arc(ex, ey, 2.7, 0, Math.PI * 2);
                 ctx.fill();
               }
             }
@@ -975,8 +979,8 @@
 
           drawBranch(baseX, baseY, trunkLen, 0, 1, 1);
 
-          // Eldflugor i V2 vid höga kedjor
-          if (isV2 && this.chain >= 8 && settings.fireflies > 0) {
+          // Eldflugor vid höga kedjor
+          if (this.chain >= 8 && settings.fireflies > 0) {
             const count = Math.min(settings.fireflies, Math.pow(2, this.chain - 6));
             ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
             for (let i = 0; i < count; i++) {
@@ -1007,7 +1011,6 @@
 
         drawSphere(ctx, dt) {
           const settings = this.perf.getSettings();
-          const isV2 = this.engine === 'v2';
           const totalLogical = Math.pow(2, this.chain + 1);
           const outerCount = Math.min(settings.maxSphereNodes, totalLogical);
           const sphere = this.ensureSphere(outerCount);
@@ -1068,8 +1071,8 @@
             ctx.drawImage(cyanSprite, p.sx - sz, p.sy - sz, sz * 2, sz * 2);
           }
 
-          // V2 Inre guldkärna vid >= 512 (chain >= 8)
-          if (isV2 && this.chain >= 8) {
+          // Inre guldkärna vid >= 512 (chain >= 8)
+          if (this.chain >= 8) {
             const innerCount = Math.min(256, Math.pow(2, this.chain - 7));
             const innerSphere = this.ensureSphere(innerCount);
             const innerR = baseRadius * 0.46;
@@ -1095,12 +1098,11 @@
         }
 
         drawCells(ctx, dt) {
-          const isV2 = this.engine === 'v2';
           const cx = this.width * 0.5;
           const cy = this.height * 0.53;
           const count = this.cells.length;
-          const maxR = Math.min(this.width, this.height) * (isV2 ? 0.42 : 0.34);
-          const cellRadius = Math.max(isV2 ? 4.2 : 2.8, Math.min(26, (maxR / Math.sqrt(count)) * 0.82));
+          const maxR = Math.min(this.width, this.height) * 0.42;
+          const cellRadius = Math.max(4.2, Math.min(26, (maxR / Math.sqrt(count)) * 0.82));
 
           const palette = [
             [52, 211, 153],  // Smaragd
@@ -1109,20 +1111,34 @@
             [244, 114, 182]  // Magenta
           ];
 
+          // Gemensam mjuk vattenström över ytan
+          const waveDriftX = Math.sin(this.time * 0.65) * 4.5;
+          const waveDriftY = Math.cos(this.time * 0.52) * 3.5;
+
           for (let i = 0; i < count; i++) {
             const c = this.cells[i];
-            const dx = cx - c.x;
-            const dy = cy - c.y;
-            c.vx += dx * 0.35 * dt;
-            c.vy += dy * 0.35 * dt;
+            const targetCx = cx + waveDriftX;
+            const targetCy = cy + waveDriftY;
+            const dx = targetCx - c.x;
+            const dy = targetCy - c.y;
+
+            // Mjuk fjäder mot vattenytans centrum
+            c.vx += dx * 0.32 * dt;
+            c.vy += dy * 0.32 * dt;
 
             // Mjuk spridning från mitten
             const dist = Math.hypot(dx, dy) || 1;
             const desiredDist = Math.sqrt(i / count) * maxR * 0.92;
             if (dist < desiredDist) {
-              c.vx -= (dx / dist) * 18 * dt;
-              c.vy -= (dy / dist) * 18 * dt;
+              c.vx -= (dx / dist) * 16 * dt;
+              c.vy -= (dy / dist) * 16 * dt;
             }
+
+            // Levande idle-rörelse: guppar och glider som på en vattenyta
+            const bobX = Math.cos(this.time * c.bobFreqX + c.phase) * c.bobAmp;
+            const bobY = Math.sin(this.time * c.bobFreqY + c.phase * 1.3) * c.bobAmp * 1.25;
+            c.vx += bobX * dt * 2.4;
+            c.vy += bobY * dt * 2.4;
 
             // Finger-beröring: knuffa & tänd glöd
             if (this.pointer.active) {
@@ -1137,20 +1153,24 @@
               }
             }
 
-            c.vx *= 0.88;
-            c.vy *= 0.88;
+            c.vx *= 0.91;
+            c.vy *= 0.91;
             c.x += c.vx;
             c.y += c.vy;
             c.glow = Math.max(0, c.glow - dt * 1.4);
 
-            const col = isV2 ? palette[Math.min(palette.length - 1, Math.floor(c.gen / 3))] : palette[0];
-            const breathe = 1 + Math.sin(this.time * 2.4 + c.phase) * 0.06 + this.pulse * 0.12;
+            // Visuell gupp-offset på ytan
+            const floatX = c.x + Math.sin(this.time * (1.1 + (i % 4) * 0.18) + c.phase) * 2.6;
+            const floatY = c.y + Math.cos(this.time * (1.35 + (i % 5) * 0.15) + c.phase) * 3.2;
+
+            const col = palette[Math.min(palette.length - 1, Math.floor(c.gen / 3))];
+            const breathe = 1 + Math.sin(this.time * 2.4 + c.phase) * 0.08 + this.pulse * 0.12;
             const r = cellRadius * breathe;
 
             if (c.glow > 0.05) {
               ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.28 + c.glow * 0.55).toFixed(2)})`;
               ctx.beginPath();
-              ctx.arc(c.x, c.y, r * (1.2 + c.glow * 0.35), 0, Math.PI * 2);
+              ctx.arc(floatX, floatY, r * (1.2 + c.glow * 0.35), 0, Math.PI * 2);
               ctx.fill();
             }
 
@@ -1158,14 +1178,14 @@
             ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.65 + c.glow * 0.35).toFixed(2)})`;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+            ctx.arc(floatX, floatY, r, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             if (r > 5) {
               ctx.fillStyle = `rgba(255, 255, 255, ${(0.35 + c.glow * 0.6).toFixed(2)})`;
               ctx.beginPath();
-              ctx.arc(c.x, c.y, r * 0.28, 0, Math.PI * 2);
+              ctx.arc(floatX, floatY, r * 0.28, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -1318,7 +1338,6 @@
           if (state.mode === 'play') {
             const expected = String(state.current * 2);
             if (!expected.startsWith(state.input)) {
-              // Fel siffra direkt
               audio.playMiss();
               const detailEl = document.getElementById('gameover-detail');
               detailEl.innerHTML = state.current.toLocaleString('sv-SE') + ' × 2 = <span class="correct">' + (state.current * 2).toLocaleString('sv-SE') + '</span> (du slog ' + state.input + ')';
@@ -1327,7 +1346,6 @@
               return;
             }
             if (state.input === expected) {
-              // Rätt svar!
               state.current = state.current * 2;
               state.chain += 1;
               state.input = '';
@@ -1363,12 +1381,6 @@
           world.renderOnceIfFocus();
         },
 
-        toggleEngine() {
-          world.engine = world.engine === 'v2' ? 'v1' : 'v2';
-          document.getElementById('btn-engine').textContent = world.engine === 'v2' ? 'V2 Epoker' : 'V1 Klassisk';
-          world.renderOnceIfFocus();
-        },
-
         cyclePerf() {
           perfManager.cycleManual();
         },
@@ -1379,7 +1391,43 @@
         }
       };
 
-      window.dubbleraApp = appApi;
+      /* ---------------- Responsiv pek- & klickhantering ---------------- */
+      function executeAction(btn) {
+        const action = btn.getAttribute('data-action');
+        const val = btn.getAttribute('data-val');
+        if (!action) return;
+
+        btn.classList.add('is-pressed');
+        setTimeout(() => btn.classList.remove('is-pressed'), 110);
+
+        if (action === 'digit') appApi.pressDigit(val);
+        else if (action === 'seed') appApi.startGame(val);
+        else if (action === 'start-custom') appApi.confirmCustomSeed();
+        else if (action === 'retry') appApi.retryGame();
+        else if (action === 'reset') appApi.resetToSetup();
+        else if (action === 'clear') appApi.clearInput();
+        else if (action === 'backspace') appApi.backspace();
+        else if (action === 'theme') appApi.setTheme(val);
+        else if (action === 'perf') appApi.cyclePerf();
+        else if (action === 'sound') appApi.toggleSound();
+      }
+
+      let lastPointerTime = 0;
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        lastPointerTime = performance.now();
+        executeAction(btn);
+      }, { passive: true });
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        // Ignorera syntetiskt efterföljande click om pointerdown redan hanterade trycket
+        if (performance.now() - lastPointerTime < 450) return;
+        executeAction(btn);
+      });
 
       // Fysiskt tangentbord på dator
       window.addEventListener('keydown', (e) => {
