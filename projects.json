@@ -157,6 +157,55 @@
       "nytt": true
     },
     {
+      "id": "dubbla",
+      "namn": "Dubbla",
+      "text": "Träna på att dubbla tal – en grund för multiplikationstabellerna.",
+      "typ": "app",
+      "kategori": "Skola",
+      "ikon": "app",
+      "storlek": "liten",
+      "farg": "alvbla",
+      "bild": "",
+      "alt": "Dubbla: talkedjan 3, 6, 12, 24 och frågan vad dubbelt av 24 är",
+      "lank": "/dubbla/",
+      "ar": 2026,
+      "genre": "Matematik – dubbla tal",
+      "knapp": "Öppna",
+      "spelare": "För elever i alla årskurser",
+      "ingress": "Välj ett tal och dubbla det – och dubbla svaret igen.",
+      "beskrivning": [
+        "Dubbla tränar en av de viktigaste strategierna i multiplikation: kan du dubbla, kan du snabbt räkna fram 8 · 4 om du vet 8 · 2. Eleven väljer ett starttal mellan 2 och 10 och dubblar det, steg för steg, och talkedjan växer framför hen.",
+        "Välj mellan små tal (upp till 20), mellan (upp till 100) och stora tal (upp till 1 000). Svarar man fel kommer en ledtråd – prickar för små tal och uppdelning i tiotal och ental för större tal. Varje tal man klarat hela vägen får en bock, och en stjärna om det gick utan fel."
+      ],
+      "hojdpunkter": [
+        "Starttal 2–10 i tre svårighetsnivåer",
+        "Ledtrådar som visar hur man tänker",
+        "Bock och stjärna för varje klarat tal",
+        "Fungerar på Chromebook, dator och mobil",
+        "Ingen inloggning – öppna och kör"
+      ],
+      "poster": "/assets/video/dubbla-poster.jpg",
+      "sida": "/projekt/dubbla/",
+      "tema": {
+        "topp": "#1C5FD1",
+        "botten": "#E8F0FD",
+        "ord": "#BFD5FA",
+        "ljus": "#F1F6FF",
+        "ink": "#0E2350",
+        "knapp": "#0E2350",
+        "knappText": "#F1F6FF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/dubbla-stod.jpg",
+      "malgrupp": "För eleven",
+      "amne": [
+        "Matematik"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/dubbla.svg",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",

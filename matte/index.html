@@ -6,6 +6,7 @@
 <title>Matteträning</title>
 <script src="/assets/js/konfig.js"></script>
 <script src="/assets/js/konto.js"></script>
+<script src="/assets/js/dubbla.js"></script>
 <style>
 :root{
   --paper:#fffdf6; --ink:#263238; --kid:#1c5fd1; --carry:#e8590c; --green:#2b9a57; --green-d:#1f7a44;
@@ -99,6 +100,7 @@ body.port.wide #panel .kp{grid-column:2;grid-row:1 / span 8}
 .grade{font-weight:700;color:var(--kid);font-size:15px}
 .profs{display:flex;flex-direction:column;gap:10px}
 .prof{display:flex;align-items:center;gap:14px;border:2px solid #e3eaf2;border-radius:18px;padding:16px;background:#fbfdff;text-align:left}
+.prof.grund{border-color:#b2f2bb;background:#f4fdf6}
 .prof .pi{font-size:40px}.prof .t{font-weight:800;font-size:20px}.prof .s{font-size:14px;color:var(--muted)}
 .ekf .chip{padding:6px 12px;font-size:14px}
 .dots{display:flex;flex-wrap:wrap;gap:6px}
@@ -209,15 +211,21 @@ const TOPICS_7=[
  {id:'areatri', nr:'3.7', name:'Area av trianglar', chip:'Area △', sym:'A', ex:'A = b · h / 2'},
  {id:'areacirk', nr:'3.8', name:'Area av cirklar', chip:'Area ○', sym:'A', ex:'A = π · r · r'},
 ];
+// Grundträning: övningar för alla årskurser. "egen:true" = egen app som öppnas i helskärm (ingen genomgång/prov).
+const TOPICS_G=[
+ {id:'dubbla', nr:'×2', name:'Dubbla', chip:'Dubbla', sym:'×2', ex:'3 → 6 → 12 → 24', egen:true},
+];
 const CHAPTERS={
   ak4k2:{grade:'Årskurs 4',book:'Alfa',title:'Kapitel 2 – De fyra räknesätten',topics:TOPICS_4,
     intro:'Först kommer en genomgång där du får göra varje steg själv. Sedan kan du öva eller göra träningsprovet.'},
   ak7k3:{grade:'Årskurs 7',book:'Prio Matematik 7',title:'Kapitel 3 – Geometri',topics:TOPICS_7,
-    intro:'Varje avsnitt börjar med en genomgång där du räknar varje steg själv. Rita och räkna gärna på rutpappret.'}
+    intro:'Varje avsnitt börjar med en genomgång där du räknar varje steg själv. Rita och räkna gärna på rutpappret.'},
+  grund:{grade:'Alla årskurser',book:'Grundträning',title:'Grundträning',topics:TOPICS_G,
+    intro:'Korta övningar som är bra att kunna i alla årskurser.'}
 };
-const PROFILES=[{id:'ak4',name:'Årskurs 4',icon:'🧮',chapters:['ak4k2']},{id:'ak7',name:'Årskurs 7',icon:'📐',chapters:['ak7k3']}];
+const PROFILES=[{id:'ak4',name:'Årskurs 4',icon:'🧮',chapters:['ak4k2']},{id:'ak7',name:'Årskurs 7',icon:'📐',chapters:['ak7k3']},{id:'grund',name:'Grundträning',icon:'🔁',chapters:['grund'],alla:true}];
 let TOPICS=TOPICS_4;
-const ALLT=[...TOPICS_4,...TOPICS_7];
+const ALLT=[...TOPICS_4,...TOPICS_7,...TOPICS_G];
 const T=id=>ALLT.find(t=>t.id===id);
 const OPS={add:'+',sub:'−',mul:'·',div:'/',rest:'/',mem:'/'};
 const isGeo=p=>!!(p&&typeof GEO!=='undefined'&&GEO[p.type]);
@@ -1299,7 +1307,7 @@ function clearInk(){if(!S.strokes.length)return;S.cleared=S.strokes.splice(0);dr
 function renderChips(){
   const cur=S.mode==='test'||S.mode==='review'?'prov':S.topic;
   $('#chips').innerHTML=TOPICS.map(t=>`<button class="chip ${cur===t.id&&S.mode!=='menu'?'on':''}" data-topic="${t.id}"><span class="sym">${t.sym}</span>${t.chip}</button>`).join('')+
-   `<button class="chip prov ${cur==='prov'&&S.mode!=='menu'?'on':''}" data-a="test">📝 Träningsprov</button>`;
+   (TOPICS.every(t=>t.egen)?'':`<button class="chip prov ${cur==='prov'&&S.mode!=='menu'?'on':''}" data-a="test">📝 Träningsprov</button>`);
   $('#snd').textContent=S.sound?'🔊':'🔇';
 }
 function setProfile(id){S.profile=id;try{localStorage.setItem('mx-profile',id)}catch(_){}const P=PROFILES.find(x=>x.id===id);S.chapter=P.chapters[P.chapters.length-1];TOPICS=CHAPTERS[S.chapter].topics;S.topic=null;S.exK=0;showMenu()}
@@ -1308,8 +1316,11 @@ function showProfiles(){
   $('#panel').classList.add('hide');$('#tools').style.display='none';$('#chips').innerHTML='';
   $('#ov').classList.remove('hide');
   $('#ov').innerHTML=`<div class="card" style="max-width:560px"><h1>Matteträning</h1><p>Vem ska öva?</p>
-    <div class="profs">${PROFILES.map(p=>`<button class="prof" data-prof="${p.id}"><span class="pi">${p.icon}</span><span><div class="t">${p.name}</div>
+    <div class="profs">${PROFILES.filter(p=>!p.alla).map(p=>`<button class="prof" data-prof="${p.id}"><span class="pi">${p.icon}</span><span><div class="t">${p.name}</div>
       <div class="s">${p.chapters.map(c=>CHAPTERS[c].book+' · '+CHAPTERS[c].title).join('<br>')}</div></span></button>`).join('')}</div>
+    <p style="margin:16px 0 8px">För alla årskurser</p>
+    <div class="profs">${PROFILES.filter(p=>p.alla).map(p=>`<button class="prof grund" data-prof="${p.id}"><span class="pi">${p.icon}</span><span><div class="t">${p.name}</div>
+      <div class="s">${CHAPTERS[p.chapters[0]].topics.map(t=>t.name).join(' · ')}</div></span></button>`).join('')}</div>
     <button class="btn" style="margin-top:12px;width:100%" data-a="results" data-p="${S.profile||PROFILES[0].id}">📊 Se resultat för barnen</button>
     <a href="/" style="display:block;text-align:center;margin-top:14px;color:inherit;opacity:.75">← Palt &amp; pixel</a>
     <div class="kontorad">${KONTO.html()}</div></div>`;
@@ -1321,16 +1332,16 @@ function showMenu(){
   const st=store.get(),C=CHAPTERS[S.chapter],P=PROFILES.find(x=>x.id===S.profile);
   $('#ov').classList.remove('hide');
   $('#ov').innerHTML=`<div class="card">
-    <div class="mhead"><div><div class="grade">${C.grade} · ${C.book}</div><h1>${C.title}</h1></div><div class="row" style="margin:0"><button class="btn sm" data-a="results">📊 Resultat</button><button class="btn sm" data-a="profiles">Byt elev</button></div></div>
+    <div class="mhead"><div><div class="grade">${C.grade} · ${C.book}</div><h1>${C.title}</h1></div><div class="row" style="margin:0"><button class="btn sm" data-a="results">📊 Resultat</button><button class="btn sm" data-a="profiles">${P.alla?'← Tillbaka':'Byt elev'}</button></div></div>
     ${P.chapters.length>1?`<div class="row">${P.chapters.map(c=>`<button class="chip ${c===S.chapter?'on':''}" data-a="chap" data-c="${c}">${CHAPTERS[c].title}</button>`).join('')}</div>`:''}
     <p>Välj vad du vill öva på. ${C.intro}</p>
     <div class="grid">${TOPICS.map(t=>`<div class="tcard">
       <div class="t"><span class="nr">${t.nr}</span> ${t.name}</div>
       <div class="e">${t.ex}</div>
       <div class="s">${(()=>{const x=topicStats(S.profile,t.id);return `<span class="lv ${x.lvl}">${LVL[x.lvl]}</span>${x.n?` <span class="rmeta">${x.ok}/${x.n} rätt</span>`:''}`})()}</div>
-      <div class="r"><button class="g" data-learn="${t.id}">▶ Genomgång</button><button class="o" data-prac="${t.id}">Öva direkt</button></div>
+      <div class="r">${t.egen?`<button class="g" data-egen="${t.id}">▶ Starta</button>`:`<button class="g" data-learn="${t.id}">▶ Genomgång</button><button class="o" data-prac="${t.id}">Öva direkt</button>`}</div>
     </div>`).join('')}</div>
-    <button class="provcard" data-a="test"><span class="big">📝</span><span><div class="t">Träningsprov</div><div class="s">${TOPICS.length*2} blandade uppgifter – 2 från varje avsnitt. Du ser resultatet när du lämnar in.</div></span></button>
+    ${TOPICS.every(t=>t.egen)?'':`<button class="provcard" data-a="test"><span class="big">📝</span><span><div class="t">Träningsprov</div><div class="s">${TOPICS.length*2} blandade uppgifter – 2 från varje avsnitt. Du ser resultatet när du lämnar in.</div></span></button>`}
     <div class="kontorad">${KONTO.html()}</div>
   </div>`;
 }
@@ -1372,16 +1383,16 @@ function showResults(pid){
     ${!any?`<div class="sumbox"><p>Här finns inga resultat än. Gör en genomgång, öva eller gör ett träningsprov – då dyker det upp här vad som går bra och vad som behöver tränas mer.</p></div>`:`
     <div class="sumbox"><h3>Sammanfattning</h3>${line('good','Kan bra')}${line('mid','På gång')}${line('weak','Behöver träna mer')}${line('few','Har börjat')}${line('none','Inte övat än')}</div>`}
     ${next?`<div class="sumbox nextbox"><h3>👉 Bäst att träna på nu: ${next.t.name}${nextSub?` – ${nextSub}`:''}</h3>
-      <p>${next.lvl==='none'?'Det här området är inte övat än. Börja med genomgången.':next.lvl==='few'?'Bara några uppgifter gjorda hittills. Öva några till.':`${next.ok} av ${next.n} rätt på första försöket bland de senaste uppgifterna.`}</p>
-      <div class="rbtns">${goBtn(next,'learn','','▶ Genomgång')}${goBtn(next,'prac',nextSub,'✏️ Öva'+(nextSub?' på '+nextSub:' nu'),'p')}</div></div>`:''}
+      <p>${next.lvl==='none'?(next.t.egen?'Det här är inte övat än.':'Det här området är inte övat än. Börja med genomgången.'):next.lvl==='few'?'Bara några uppgifter gjorda hittills. Öva några till.':`${next.ok} av ${next.n} rätt på första försöket bland de senaste uppgifterna.`}</p>
+      <div class="rbtns">${next.t.egen?'':goBtn(next,'learn','','▶ Genomgång')}${goBtn(next,'prac',nextSub,'✏️ Öva'+(nextSub?' på '+nextSub:' nu'),'p')}</div></div>`:''}
     <div class="rgrid">${st.map(x=>`<div class="rcard ${x.lvl}">
       <div class="t" style="font-weight:800"><span class="nr">${x.t.nr}</span> ${x.t.name}</div>
       <div><span class="lv ${x.lvl}">${LVL[x.lvl]}</span></div>
       ${x.n?`<div class="rbar"><i style="width:${Math.round(x.acc*100)}%;background:${col(x.lvl)}"></i></div>
         <div class="rmeta">${x.ok} av ${x.n} rätt på första försöket (senaste uppgifterna)</div>`:''}
-      <div class="rmeta">${x.total} uppgifter · ${x.lessons} genomgångar${x.last?' · senast '+whenTxt(x.last):''}</div>
+      <div class="rmeta">${x.total} uppgifter${x.t.egen?'':` · ${x.lessons} genomgångar`}${x.last?' · senast '+whenTxt(x.last):''}</div>
       ${x.subs.length>1||x.weakSubs.length?`<div class="subs">${x.subs.map(u=>u.n>=2&&u.acc<.6?goBtn(x,'prac',u.s,'⚠ '+u.s,'w'):`<span class="${u.n>=2&&u.acc>=.8?'g':''}">${u.n>=2&&u.acc>=.8?'✓ ':''}${u.s}</span>`).join('')}</div>`:''}
-      <div class="rbtns">${goBtn(x,'learn','','▶ Genomgång')}${goBtn(x,'prac',x.weakSubs[0]?x.weakSubs[0].s:'','✏️ Öva','p')}</div>
+      <div class="rbtns">${x.t.egen?'':goBtn(x,'learn','','▶ Genomgång')}${goBtn(x,'prac',x.weakSubs[0]?x.weakSubs[0].s:'','✏️ Öva','p')}</div>
     </div>`).join('')}</div>
     ${tl.length?`<div class="sumbox"><h3>Senaste träningsproven</h3><div class="tests">${tl.map(r=>`<div>📝 ${whenTxt(r.t)}: <b>${r.ok} av ${r.n}</b> rätt</div>`).join('')}</div></div>`:''}
     <p class="rmeta">${LOG.db?'Resultaten sparas och synkas mellan enheter där appen är öppen och du är inloggad.':'Resultaten sparas i den här webbläsaren.'} "Kan bra" betyder minst 8 av 10 rätt på första försöket bland de senaste uppgifterna.</p>
@@ -1392,7 +1403,19 @@ function goTopic(pid,tid,m,sub){
   if(pid&&pid!==S.profile){S.profile=pid;try{localStorage.setItem('mx-profile',pid)}catch(_){}}
   const P=PROFILES.find(x=>x.id===S.profile),c=P.chapters.find(c=>CHAPTERS[c].topics.some(t=>t.id===tid))||P.chapters[0];
   S.chapter=c;TOPICS=CHAPTERS[c].topics;
+  if(T(tid)&&T(tid).egen){openEgen(tid,sub);return}
   if(m==='learn'){S.exK=0;startLesson(tid)}else startPractice(tid,sub||null);
+}
+/* ================= Grundträning (egna appar i helskärm) ================= */
+function openEgen(tid,sub){
+  stopLesson();S.mode='egen';S.board=null;S.strokes=[];drawInk();touch();hideOv();
+  $('#panel').classList.add('hide');$('#tools').style.display='none';$('#chips').innerHTML='';
+  if(tid==='dubbla'){
+    const start=sub&&(String(sub).match(/\d+/)||[])[0];
+    S.egen=Dubbla.mount(document.body,{lagring:'mx-dubbla',ljud:S.sound,start:start?Number(start):null,
+      tillbaka:{text:'Matteträning',gor(){S.egen=null;showMenu()}},
+      onSteg(e){LOG.add({k:'p',tp:'dubbla',s:'Starttal '+e.start,ok:e.ok})}});
+  }
 }
 function hideOv(){$('#ov').classList.add('hide');$('#ov').innerHTML=''}
 function enterWork(){hideOv();$('#panel').classList.remove('hide');$('#tools').style.display='';renderChips()}
@@ -1715,16 +1738,17 @@ function review(i){
 
 /* ================= Events ================= */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-goto],[data-a],[data-k],[data-topic],[data-learn],[data-prac],[data-tool],[data-f],[data-go],[data-rev],[data-ch],[data-pick],[data-prof]');if(!el)return;
+  const el=e.target.closest('[data-goto],[data-a],[data-k],[data-topic],[data-learn],[data-prac],[data-tool],[data-f],[data-go],[data-rev],[data-ch],[data-pick],[data-prof],[data-egen]');if(!el)return;
   const d=el.dataset;
   if(d.goto){goTopic(d.p,d.goto,d.m,d.s);return}
   if(d.ch!=null){if(S.mode==='learn'&&S.inp&&!S.inp.lock&&S.inp.st.input.type==='choice'){S.inp.buf=d.ch;S.inp.shown=d.ch;checkInput()}return}
   if(d.pick!=null){if(S.mode==='practice'&&S.prac.state!=='answer')return;S.ans.q=d.pick;S.fb='';S.fbc='';renderPanel();return}
   if(d.prof!=null){setProfile(d.prof);return}
+  if(d.egen){openEgen(d.egen);return}
   if(d.k!=null){if(S.mode==='learn')learnKey(d.k);else if(S.mode==='practice'||S.mode==='test')answerKey(d.k);return}
   if(d.tool){setTool(d.tool);return}
   if(d.f){S.ans.f=d.f;renderPanel();return}
-  if(d.topic){S.exK=0;startLesson(d.topic);return}
+  if(d.topic){if(T(d.topic).egen){openEgen(d.topic);return}S.exK=0;startLesson(d.topic);return}
   if(d.learn){S.exK=0;startLesson(d.learn);return}
   if(d.prac){startPractice(d.prac);return}
   if(d.go!=null){showTestItem(+d.go);return}
