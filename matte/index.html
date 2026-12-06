@@ -214,6 +214,7 @@ const TOPICS_7=[
 // Grundträning: övningar för alla årskurser. "egen:true" = egen app som öppnas i helskärm (ingen genomgång/prov).
 const TOPICS_G=[
  {id:'dubbla', nr:'×2', name:'Dubbla', chip:'Dubbla', sym:'×2', ex:'3 → 6 → 12 → 24', egen:true},
+ {id:'halvera', nr:'÷2', name:'Halvera', chip:'Halvera', sym:'÷2', ex:'96 → 48 → 24 → 12', egen:true},
 ];
 const CHAPTERS={
   ak4k2:{grade:'Årskurs 4',book:'Alfa',title:'Kapitel 2 – De fyra räknesätten',topics:TOPICS_4,
@@ -1410,11 +1411,11 @@ function goTopic(pid,tid,m,sub){
 function openEgen(tid,sub){
   stopLesson();S.mode='egen';S.board=null;S.strokes=[];drawInk();touch();hideOv();
   $('#panel').classList.add('hide');$('#tools').style.display='none';$('#chips').innerHTML='';
-  if(tid==='dubbla'){
+  if(tid==='dubbla'||tid==='halvera'){
     const start=sub&&(String(sub).match(/\d+/)||[])[0];
-    S.egen=Dubbla.mount(document.body,{lagring:'mx-dubbla',ljud:S.sound,start:start?Number(start):null,
+    S.egen=Dubbla.mount(document.body,{lagring:'mx-dubbla',lage:tid,lasLage:true,ljud:S.sound,start:start?Number(start):null,
       tillbaka:{text:'Matteträning',gor(){S.egen=null;showMenu()}},
-      onSteg(e){LOG.add({k:'p',tp:'dubbla',s:'Starttal '+e.start,ok:e.ok})}});
+      onSteg(e){LOG.add({k:'p',tp:tid,s:(tid==='halvera'?'Kedjan ner till ':'Starttal ')+e.start,ok:e.ok})}});
   }
 }
 function hideOv(){$('#ov').classList.add('hide');$('#ov').innerHTML=''}

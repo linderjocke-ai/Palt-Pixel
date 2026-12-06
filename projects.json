@@ -158,8 +158,8 @@
     },
     {
       "id": "dubbla",
-      "namn": "Dubbla",
-      "text": "Träna på att dubbla tal – en grund för multiplikationstabellerna.",
+      "namn": "Dubbla och halvera",
+      "text": "Träna på att dubbla och halvera tal – en grund för multiplikationstabellerna.",
       "typ": "app",
       "kategori": "Skola",
       "ikon": "app",
@@ -169,19 +169,19 @@
       "alt": "Dubbla: talkedjan 3, 6, 12, 24 och frågan vad dubbelt av 24 är",
       "lank": "/dubbla/",
       "ar": 2026,
-      "genre": "Matematik – dubbla tal",
+      "genre": "Matematik – dubbla och halvera",
       "knapp": "Öppna",
       "spelare": "För elever i alla årskurser",
-      "ingress": "Välj ett tal och dubbla det – och dubbla svaret igen.",
+      "ingress": "Välj ett tal och dubbla det – eller halvera det – steg för steg.",
       "beskrivning": [
-        "Dubbla tränar en av de viktigaste strategierna i multiplikation: kan du dubbla, kan du snabbt räkna fram 8 · 4 om du vet 8 · 2. Eleven väljer ett starttal mellan 2 och 10 och dubblar det, steg för steg, och talkedjan växer framför hen.",
-        "Välj mellan små tal (upp till 20), mellan (upp till 100) och stora tal (upp till 1 000). Svarar man fel kommer en ledtråd – prickar för små tal och uppdelning i tiotal och ental för större tal. Varje tal man klarat hela vägen får en bock, och en stjärna om det gick utan fel."
+        "Dubbla och halvera tränar en av de viktigaste strategierna i multiplikation: kan du dubbla, kan du snabbt räkna fram 8 · 4 om du vet 8 · 2. Eleven väljer ett tal och dubblar det – eller halverar det – steg för steg, och talkedjan växer fram framför hen.",
+        "Välj mellan små tal (upp till 20), mellan (upp till 100), stora tal (upp till 1 000) eller dubbla hur långt som helst och försök slå sitt rekord. Svarar man fel kommer en ledtråd: prickar för små tal, uppdelning i tiotal och ental för större tal och en uppställning för riktigt stora tal."
       ],
       "hojdpunkter": [
-        "Starttal 2–10 i tre svårighetsnivåer",
+        "Dubbla eller halvera",
+        "Tre nivåer – och en där kedjan aldrig tar slut",
         "Ledtrådar som visar hur man tänker",
-        "Bock och stjärna för varje klarat tal",
-        "Fungerar på Chromebook, dator och mobil",
+        "Bock, stjärna och rekord för varje tal",
         "Ingen inloggning – öppna och kör"
       ],
       "poster": "/assets/video/dubbla-poster.jpg",
