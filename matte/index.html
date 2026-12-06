@@ -1418,7 +1418,7 @@ function openEgen(tid,sub){
     const historik=LOG.events(S.profile).filter(e=>e.tp==='tabeller'&&e.f).map(e=>({f:e.f,ok:e.ok,ms:e.ms,t:e.t}));
     S.egen=Tabeller.mount(document.body,{lagring:'mx-tabeller',historik,tabeller:tab,
       tillbaka:{text:'Matteträning',gor(){S.egen=null;showMenu()}},
-      onSvar(e){LOG.add({k:'p',tp:'tabeller',s:'tabell '+e.tabell,f:e.a+'x'+e.b,ok:e.ok?1:0,ms:e.ms})}});
+      onSvar(e){LOG.add({k:'p',tp:'tabeller',s:'tabell '+e.tabell,f:e.a+'x'+e.b,ok:e.ok?1:0,ms:e.ms,l:e.lage})}});
     return;
   }
   if(tid==='dubbla'||tid==='halvera'){

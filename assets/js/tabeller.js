@@ -1,5 +1,7 @@
 /*
  * Multiplikationstabellerna – nöta tabellerna 1–10 tills de sitter.
+ * Två lägen: Nöta (skriv svaret på knappsatsen) och Flashcards (vänd kortet, dra åt
+ * vänster = kan, åt höger = kan inte än). Plus gångerrutan som visar hur det går.
  * Används i Matteträning (Grundträning) men fungerar också fristående.
  *
  *   Tabeller.mount(element, {
@@ -7,7 +9,7 @@
  *     historik: [{f:'7x8', ok:1, ms:2300, t:...}],  // tidigare svar (valfritt; annars sparas lokalt)
  *     tabeller: [7, 8],            // starta övningen direkt med de här tabellerna (valfritt)
  *     tillbaka: {text, gor()},     // knapp högst upp (valfritt)
- *     onSvar(e)                    // {a, b, tabell, svar, ok, ms} efter varje svar
+ *     onSvar(e)                    // {a, b, tabell, svar, ok, ms, lage:'nota'|'kort'} efter varje svar
  *   })  -> { unmount() }
  *
  * Tabellens färg: grön = alla 10 övade, minst 9 gröna och ingen röd; röd = minst 3 (eller var fjärde) röda;
@@ -113,6 +115,57 @@
     ".tab-fel span{background:var(--rod2);color:var(--rod);border-radius:12px;padding:6px 12px;font-weight:800;font-size:18px}",
     ".tab-knappar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}",
 
+    /* Hemsidan: tre stora val */
+    ".tab-hem{max-width:620px;margin:0 auto;padding:4px 18px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}",
+    ".tab-hem h1{margin:6px 0 4px;text-align:center;font-size:clamp(28px,6vw,40px);letter-spacing:-.02em;font-weight:900}",
+    ".tab-hem .ing{margin:0 0 6px;text-align:center;color:var(--mut);font-size:16px}",
+    ".tab-stor{display:flex;align-items:center;gap:16px;width:100%;padding:18px 20px;border-radius:24px;background:#fff;border:2px solid var(--linje);box-shadow:0 2px 0 #e2e6ee;text-align:left;transition:transform .08s}",
+    ".tab-stor:active{transform:scale(.98)}",
+    ".tab-stor .ik{flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}",
+    ".tab-stor .t{font-size:24px;font-weight:900;letter-spacing:-.01em}",
+    ".tab-stor .s{font-size:15px;color:var(--mut);margin-top:2px;line-height:1.35}",
+    ".tab-stor.fc .ik{background:#f1ecfe;color:#6f47e0}.tab-stor.fc{border-color:#dacffb}",
+    ".tab-stor.no .ik{background:var(--c2);color:var(--c)}.tab-stor.no{border-color:#c9dafb}",
+    ".tab-stor.ru .ik{background:var(--gron2);color:var(--gron)}.tab-stor.ru{border-color:#bfe6cb}",
+    ".tab-mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}",
+    ".tab-mini i{font-style:normal;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#f1f3f6;color:var(--gra)}",
+    ".tab-mini i.g{background:var(--gron2);color:var(--gron)}.tab-mini i.y{background:var(--gul2);color:#9a6a00}.tab-mini i.r{background:var(--rod2);color:var(--rod)}",
+    ".tab-lage{align-self:center;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}",
+    ".tab-lage.fc{background:#f1ecfe;color:#6f47e0}.tab-lage.no{background:var(--c2);color:var(--c)}",
+
+    /* Flashcards */
+    ".tab-fc{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(16px + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden}",
+    ".tab-fc-rad{flex:1;min-height:0;width:100%;display:flex;align-items:stretch;justify-content:center;position:relative}",
+    ".tab-sida{flex:none;width:clamp(74px,16vw,150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:clamp(16px,3.4vw,24px);text-align:center;line-height:1.15;transition:transform .12s,opacity .2s,background .2s;border-radius:0 24px 24px 0;opacity:.55;padding:8px}",
+    ".tab-sida.h{border-radius:24px 0 0 24px}",
+    ".tab-sida .pil{font-size:clamp(30px,6vw,44px);line-height:1}",
+    ".tab-sida.v{color:var(--gron);background:linear-gradient(90deg,rgba(43,154,87,.14),rgba(43,154,87,0))}",
+    ".tab-sida.h{color:var(--rod);background:linear-gradient(270deg,rgba(214,69,69,.14),rgba(214,69,69,0))}",
+    ".tab-sida.aktiv{opacity:1}",
+    ".tab-sida.nara{opacity:1;transform:scale(1.12)}",
+    ".tab-sida.v.nara{background:linear-gradient(90deg,rgba(43,154,87,.32),rgba(43,154,87,0))}",
+    ".tab-sida.h.nara{background:linear-gradient(270deg,rgba(214,69,69,.32),rgba(214,69,69,0))}",
+    ".tab-hog{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;perspective:1200px}",
+    ".tab-kort2{position:absolute;width:min(78%,380px);aspect-ratio:3/4;max-height:92%;border-radius:28px;background:#fff;border:2px solid var(--linje);transform:translateY(10px) scale(.94);opacity:.7}",
+    ".tab-card{position:relative;width:min(78%,380px);aspect-ratio:3/4;max-height:92%;touch-action:none;cursor:grab;will-change:transform}",
+    ".tab-card.flyg{transition:transform .32s ease-in,opacity .32s}",
+    ".tab-card.tillbaka{transition:transform .22s ease-out}",
+    ".tab-card.in{animation:tabkortin .22s ease-out}",
+    ".tab-vand{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,.7,.3,1)}",
+    ".tab-card.vand .tab-vand{transform:rotateY(180deg)}",
+    ".tab-yta{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 30px rgba(16,24,40,.14);border:2px solid var(--linje);background:#fff}",
+    ".tab-yta.fram{background:linear-gradient(160deg,#fff,#f6f2ff)}",
+    ".tab-yta.bak{transform:rotateY(180deg);background:linear-gradient(160deg,#fff,#eefaf2)}",
+    ".tab-yta .tal{font-size:clamp(46px,11vw,80px);font-weight:900;letter-spacing:-.01em;white-space:nowrap}",
+    ".tab-yta .svar{font-size:clamp(64px,16vw,110px);font-weight:900;color:var(--gron);line-height:1}",
+    ".tab-yta .lill{font-size:clamp(22px,5vw,30px);font-weight:800;color:var(--mut)}",
+    ".tab-yta .tips{font-size:15px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:6px}",
+    ".tab-stampel{position:absolute;top:22px;padding:6px 14px;border-radius:12px;border:4px solid;font-weight:900;font-size:24px;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}",
+    ".tab-stampel.v{left:20px;color:var(--gron);border-color:var(--gron);transform:rotate(-12deg)}",
+    ".tab-stampel.h{right:20px;color:var(--rod);border-color:var(--rod);transform:rotate(12deg)}",
+    ".tab-fc-info{flex:none;text-align:center;color:var(--mut);font-weight:700;font-size:16px;padding:6px 16px 0;min-height:30px}",
+    "@keyframes tabkortin{from{transform:translateY(14px) scale(.95);opacity:.6}to{transform:none;opacity:1}}",
+    "@media (max-width:600px){.tab-sida{width:64px;font-size:14px;padding:4px}.tab-card,.tab-kort2{width:92%}.tab-stor{padding:14px 14px;gap:12px}.tab-stor .ik{width:54px;height:54px;font-size:28px}.tab-stor .t{font-size:21px}}",
     "@keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}",
     "@keyframes tabskak{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}",
     "@keyframes tabblink{50%{opacity:0}}",
@@ -188,17 +241,50 @@
       return "y";
     }
 
-    /* ---------- Startsidan ---------- */
-    function ritaMeny() {
-      vy = "meny";
+    /* ---------- Startsidan: tre stora val ---------- */
+    var lage = lokal.lage || "nota";
+    function topp(vanster, mitt) {
+      return '<div class="tab-top">' + (vanster || '<span class="tab-luft"></span>') + '<div class="mitt">' + (mitt || "") + '</div><span class="tab-luft"></span></div>';
+    }
+    function tillbakaKnapp() { return opts.tillbaka ? '<button class="tab-btn" data-tact="tillbaka">' + IKON.bak + esc(opts.tillbaka.text) + "</button>" : ""; }
+    function hemKnapp() { return '<button class="tab-btn" data-tact="hem">' + IKON.bak + "Tillbaka</button>"; }
+    function ritaHem() {
+      vy = "hem";
+      var mini = TAL.map(function (t) { return '<i class="' + tabellStatus(t) + '">' + t + "</i>"; }).join("");
+      el.innerHTML = topp(tillbakaKnapp()) +
+        '<div class="tab-scroll"><div class="tab-hem">' +
+        "<h1>Multiplikationstabellerna</h1><p class=\"ing\">Hur vill du träna?</p>" +
+        '<button class="tab-stor fc" data-tact="lage" data-l="kort"><span class="ik">🃏</span><span><div class="t">Flashcards</div><div class="s">Tryck på kortet och se svaret. Dra åt vänster om du kan, åt höger om du inte kan än.</div></span></button>' +
+        '<button class="tab-stor no" data-tact="lage" data-l="nota"><span class="ik">⚡</span><span><div class="t">Nöta</div><div class="s">Skriv svaret så snabbt du kan. 20 tal i rad.</div></span></button>' +
+        '<button class="tab-stor ru" data-tact="ruta"><span class="ik">▦</span><span><div class="t">Min gångerruta</div><div class="s">Se vilka tabeller som går bra och vilka du behöver öva mer på.</div><div class="tab-mini">' + mini + "</div></span></button>" +
+        "</div></div>";
+    }
+    function lageNamn(l) { return l === "kort" ? "🃏 Flashcards" : "⚡ Nöta"; }
+    function ritaVal() {
+      vy = "val";
+      var stat = {}; TAL.forEach(function (t) { stat[t] = tabellStatus(t); });
+      el.innerHTML = topp(hemKnapp()) +
+        '<div class="tab-scroll"><div class="tab-meny">' +
+        '<span class="tab-lage ' + (lage === "kort" ? "fc" : "no") + '">' + lageNamn(lage) + "</span>" +
+        '<section class="tab-kort"><h2>Välj tabeller att träna på</h2>' +
+        '<div class="tab-val">' + TAL.map(function (t) {
+          return '<button data-tval="' + t + '" class="' + (valda.indexOf(t) >= 0 ? "pa" : "") + '" aria-pressed="' + (valda.indexOf(t) >= 0) + '">' + t +
+            (stat[t] !== "n" ? '<i class="' + stat[t] + '"></i>' : "") + "</button>";
+        }).join("") + "</div>" +
+        '<div class="tab-snabb"><button class="tab-btn" data-tact="alla">Alla tabeller</button><button class="tab-btn" data-tact="ingen">Rensa valet</button></div>' +
+        '<div class="tab-start"><button class="tab-btn pri stor" data-tact="starta"' + (valda.length ? "" : " disabled") + ">" + IKON.spela +
+        (valda.length ? "Starta – " + (valda.length === TAL.length ? "alla tabeller" : lista(valda.slice().sort(function (a, b) { return a - b; })) + ":ans") : "Välj minst en tabell") + "</button></div></section>" +
+        "</div></div>";
+    }
+    function ritaRuta() {
+      vy = "ruta";
       var stat = {}; TAL.forEach(function (t) { stat[t] = tabellStatus(t); });
       var grupp = function (k) { return TAL.filter(function (t) { return stat[t] === k; }); };
       var bra = grupp("g"), pagang = grupp("y"), svaga = grupp("r"), ej = grupp("n");
       var ovaPa = svaga.length ? svaga : pagang;
-
       var sum;
       if (!bra.length && !pagang.length && !svaga.length) {
-        sum = "<p>Välj vilka tabeller du vill öva på och tryck på <b>Starta</b>. Rutan nedanför fylls med färger efter hand som du övar.</p>";
+        sum = "<p>Här ser du snart hur det går. Träna med Flashcards eller Nöta, så fylls rutan med färger.</p>";
       } else {
         sum = (bra.length ? '<p><span class="lbl g">Kan bra</span>' + bra.map(function (t) { return t + ":ans"; }).join(", ") + "</p>" : "") +
           (svaga.length ? '<p><span class="lbl r">Behöver öva mer</span>' + svaga.map(function (t) { return t + ":ans"; }).join(", ") + "</p>" : "") +
@@ -207,33 +293,143 @@
         var svart = [], sedda = {};
         ovaPa.forEach(function (t) { TAL.forEach(function (n) { var k = nyckel(t, n); if (fs(t, n) === "r" && !sedda[k] && svart.length < 6) { sedda[k] = 1; svart.push(t + " · " + n); } }); });
         if (svart.length) sum += '<p style="color:var(--mut);font-size:15px">Svårast just nu: ' + svart.join(", ") + "</p>";
-        if (ovaPa.length) sum += '<div class="rad"><button class="tab-btn pri stor" data-tact="ovaSvaga">' + IKON.spela + "Öva på " + lista(ovaPa) + ":ans tabell" + (ovaPa.length > 1 ? "er" : "") + "</button></div>";
+        if (ovaPa.length) {
+          var namn = lista(ovaPa) + ":ans tabell" + (ovaPa.length > 1 ? "er" : "");
+          sum += '<p style="margin-top:12px;font-weight:800">Öva på ' + namn + ":</p>" +
+            '<div class="rad"><button class="tab-btn pri stor" data-tact="ovaSvaga" data-l="kort">🃏 Flashcards</button><button class="tab-btn pri stor" data-tact="ovaSvaga" data-l="nota">⚡ Nöta</button></div>';
+        }
       }
-
       var ruta = '<div class="hn">×</div>' + TAL.map(function (t) { return '<div class="hu ' + stat[t] + '">' + t + "</div>"; }).join("");
       TAL.forEach(function (r) {
         ruta += '<div class="hu ' + stat[r] + '">' + r + "</div>";
         TAL.forEach(function (c) { ruta += '<div class="c ' + fs(r, c) + '">' + r * c + "</div>"; });
       });
-
-      el.innerHTML =
-        '<div class="tab-top">' +
-        (opts.tillbaka ? '<button class="tab-btn" data-tact="tillbaka">' + IKON.bak + esc(opts.tillbaka.text) + "</button>" : '<span class="tab-luft"></span>') +
-        '<div class="mitt"></div><span class="tab-luft"></span></div>' +
+      el.innerHTML = topp(hemKnapp(), "Min gångerruta") +
         '<div class="tab-scroll"><div class="tab-meny">' +
-        "<h1>Multiplikationstabellerna</h1>" +
         '<section class="tab-kort tab-sum"><h2>Så går det</h2>' + sum + "</section>" +
-        '<section class="tab-kort"><h2>Välj tabeller att öva på</h2>' +
-        '<div class="tab-val">' + TAL.map(function (t) {
-          return '<button data-tval="' + t + '" class="' + (valda.indexOf(t) >= 0 ? "pa" : "") + '" aria-pressed="' + (valda.indexOf(t) >= 0) + '">' + t +
-            (stat[t] !== "n" ? '<i class="' + stat[t] + '"></i>' : "") + "</button>";
-        }).join("") + "</div>" +
-        '<div class="tab-snabb"><button class="tab-btn" data-tact="alla">Alla tabeller</button><button class="tab-btn" data-tact="ingen">Rensa valet</button></div>' +
-        '<div class="tab-start"><button class="tab-btn pri stor" data-tact="starta"' + (valda.length ? "" : " disabled") + ">" + IKON.spela +
-        (valda.length ? "Starta – " + (valda.length === TAL.length ? "alla tabeller" : lista(valda.slice().sort(function (a, b) { return a - b; })) + ":ans") : "Välj minst en tabell") + "</button></div></section>" +
-        '<section class="tab-kort"><h2>Multiplikationsrutan</h2><div class="tab-ruta">' + ruta + "</div>" +
+        '<section class="tab-kort"><div class="tab-ruta">' + ruta + "</div>" +
         '<div class="tab-leg"><span><b style="background:var(--gron)"></b>Kan</span><span><b style="background:#f0b400"></b>Nästan</span><span><b style="background:var(--rod)"></b>Öva mer</span><span><b style="background:var(--gra)"></b>Inte övat</span></div></section>' +
         "</div></div>";
+    }
+    function svagaTabeller() {
+      var v = TAL.filter(function (x) { return tabellStatus(x) === "r"; });
+      return v.length ? v : TAL.filter(function (x) { return tabellStatus(x) === "y"; });
+    }
+
+    /* ---------- Flashcards ---------- */
+    var fc = null;
+    function blanda(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+    function startaKort(tabeller) {
+      valda = tabeller.slice().sort(function (a, b) { return a - b; });
+      lokal.valda = valda; sparaLokalt(lokal);
+      var sedda = {}, lek = [];
+      valda.forEach(function (t) { TAL.forEach(function (n) { var k = nyckel(t, n); if (sedda[k]) return; sedda[k] = 1; var v = Math.random() < 0.5; lek.push({ t: t, n: n, a: v ? n : t, b: v ? t : n }); }); });
+      fc = { tabeller: valda.slice(), lek: blanda(lek), antal: lek.length, kunde: 0, direkt: 0, ovade: [], forsok: {} };
+      vy = "kort";
+      nastaKort();
+    }
+    function nastaKort() {
+      if (!fc.lek.length) { ritaKortResultat(); return; }
+      fc.q = fc.lek[0]; fc.vand = false; fc.start = performance.now(); fc.vandTid = 0;
+      ritaKort();
+    }
+    function ritaKort() {
+      var q = fc.q, kvar = fc.lek.length;
+      el.innerHTML = topp('<button class="tab-btn ikon" data-tact="hem" aria-label="Avsluta" style="width:44px;padding:0">' + IKON.kryss + "</button>",
+        "🃏 " + (fc.tabeller.length === TAL.length ? "Alla tabeller" : lista(fc.tabeller) + ":ans") + " · " + kvar + " kort kvar") +
+        '<div class="tab-fc">' +
+        '<div class="tab-prog" style="margin:4px 0 8px"><i style="width:' + Math.round(100 * fc.kunde / fc.antal) + '%;background:var(--gron)"></i></div>' +
+        '<div class="tab-fc-rad">' +
+        '<button class="tab-sida v" data-tsida="v"><span class="pil">←</span>Kan</button>' +
+        '<div class="tab-hog">' + (kvar > 1 ? '<div class="tab-kort2"></div>' : "") +
+        '<div class="tab-card in" id="tabCard"><div class="tab-vand">' +
+        '<div class="tab-yta fram"><div class="tal">' + q.a + " × " + q.b + " =</div><div class=\"tips\">👆 Tryck för att se svaret</div></div>" +
+        '<div class="tab-yta bak"><div class="lill">' + q.a + " × " + q.b + " =</div><div class=\"svar\">" + q.a * q.b + "</div></div>" +
+        '</div><div class="tab-stampel v">KAN</div><div class="tab-stampel h">KAN INTE ÄN</div></div>' +
+        "</div>" +
+        '<button class="tab-sida h" data-tsida="h"><span class="pil">→</span>Kan inte än</button>' +
+        "</div>" +
+        '<div class="tab-fc-info" id="tabInfo">Tänk ut svaret. Tryck sedan på kortet.</div>' +
+        "</div>";
+      kopplaKort();
+    }
+    function vandKort() {
+      if (!fc || fc.vand) return;
+      fc.vand = true; fc.vandTid = performance.now();
+      var c = el.querySelector("#tabCard"); if (c) c.classList.add("vand");
+      el.querySelectorAll(".tab-sida").forEach(function (x) { x.classList.add("aktiv"); });
+      var inf = el.querySelector("#tabInfo"); if (inf) inf.innerHTML = "Kunde du? Dra kortet <b style=\"color:var(--gron)\">← åt vänster</b> eller <b style=\"color:var(--rod)\">åt höger →</b>";
+    }
+    function kopplaKort() {
+      var c = el.querySelector("#tabCard"); if (!c) return;
+      var x0 = 0, y0 = 0, dx = 0, dy = 0, drar = false, id = null;
+      var stV = c.querySelector(".tab-stampel.v"), stH = c.querySelector(".tab-stampel.h");
+      var sV = el.querySelector(".tab-sida.v"), sH = el.querySelector(".tab-sida.h");
+      function satt() {
+        c.style.transform = "translate(" + dx + "px," + dy * 0.25 + "px) rotate(" + dx / 18 + "deg)";
+        var p = Math.max(-1, Math.min(1, dx / 110));
+        stV.style.opacity = p < 0 ? -p : 0; stH.style.opacity = p > 0 ? p : 0;
+        sV.classList.toggle("nara", p <= -0.9); sH.classList.toggle("nara", p >= 0.9);
+      }
+      c.addEventListener("pointerdown", function (e) {
+        if (las) return;
+        id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; drar = true;
+        c.classList.remove("tillbaka", "in");
+        try { c.setPointerCapture(id); } catch (_) { }
+      });
+      c.addEventListener("pointermove", function (e) {
+        if (!drar || e.pointerId !== id) return;
+        dx = e.clientX - x0; dy = e.clientY - y0;
+        if (!fc.vand) { dx = dx * 0.15; dy = dy * 0.15; } // kortet går inte att kasta förrän det är vänt
+        satt();
+      });
+      function slapp(e) {
+        if (!drar || (e && e.pointerId !== id)) return;
+        drar = false;
+        var flytt = Math.abs(dx) + Math.abs(dy);
+        if (!fc.vand) { dx = dy = 0; c.classList.add("tillbaka"); satt(); if (flytt < 40) vandKort(); return; }
+        if (Math.abs(dx) > 100) { kasta(dx < 0 ? "v" : "h"); return; }
+        if (flytt < 8) { /* tryck på vänt kort: inget */ }
+        dx = dy = 0; c.classList.add("tillbaka"); satt();
+      }
+      c.addEventListener("pointerup", slapp);
+      c.addEventListener("pointercancel", slapp);
+    }
+    function kasta(sida) {
+      if (!fc || !fc.vand || las) return;
+      las = true;
+      var c = el.querySelector("#tabCard"), q = fc.q, ok = sida === "v";
+      if (c) {
+        c.classList.remove("tillbaka", "in"); c.classList.add("flyg");
+        c.style.transform = "translate(" + (ok ? -1 : 1) * (window.innerWidth) + "px,40px) rotate(" + (ok ? -24 : 24) + "deg)";
+        c.style.opacity = "0";
+        var s = c.querySelector(".tab-stampel." + sida); if (s) s.style.opacity = 1;
+      }
+      var ms = Math.round((fc.vandTid || performance.now()) - fc.start);
+      var k = nyckel(q.t, q.n), post = { ok: ok ? 1 : 0, ms: ms, t: Date.now() };
+      (hist[k] = hist[k] || []).push(post); hist[k] = hist[k].slice(-8);
+      if (egenHistorik) { var h = lokal.historik || []; h.push({ f: q.a + "x" + q.b, ok: post.ok, ms: ms, t: post.t }); lokal.historik = h.slice(-3000); sparaLokalt(lokal); }
+      if (opts.onSvar) { try { opts.onSvar({ a: q.a, b: q.b, tabell: q.t, svar: null, ok: ok, ms: ms, lage: "kort" }); } catch (e) { } }
+      fc.lek.shift();
+      fc.forsok[k] = (fc.forsok[k] || 0) + 1;
+      if (ok) { fc.kunde++; if (fc.forsok[k] === 1) fc.direkt++; }
+      else {
+        // Kortet kommer tillbaka lite senare i leken.
+        var pos = Math.min(fc.lek.length, 3 + Math.floor(Math.random() * 3));
+        fc.lek.splice(pos, 0, { t: q.t, n: q.n, a: q.a, b: q.b });
+        if (fc.ovade.indexOf(q.a + " · " + q.b + " = " + q.a * q.b) < 0) fc.ovade.push(q.a + " · " + q.b + " = " + q.a * q.b);
+      }
+      vanta(function () { las = false; nastaKort(); }, 300);
+    }
+    function ritaKortResultat() {
+      vy = "res";
+      el.innerHTML = topp("", "Leken klar") +
+        '<div class="tab-res">' +
+        '<div class="stor">🎉</div><p style="font-size:20px;color:var(--ink);font-weight:800">Du har gått igenom alla ' + fc.antal + " kort!</p>" +
+        "<p>" + fc.direkt + " kunde du direkt." + (fc.ovade.length ? " De här fick du öva lite extra på:" : " Snyggt!") + "</p>" +
+        (fc.ovade.length ? '<div class="tab-fel">' + fc.ovade.map(function (f) { return "<span>" + f + "</span>"; }).join("") + "</div>" : "") +
+        '<div class="tab-knappar"><button class="tab-btn pri stor" data-tact="kortIgen">' + IKON.spela + "Kör leken igen</button>" +
+        '<button class="tab-btn stor" data-tact="ruta">Min gångerruta</button><button class="tab-btn stor" data-tact="hem">Till start</button></div></div>';
     }
 
     /* ---------- Övningen ---------- */
@@ -276,7 +472,7 @@
     function ritaSpel() {
       var q = omg.q;
       el.innerHTML =
-        '<div class="tab-top"><button class="tab-btn ikon" data-tact="meny" aria-label="Avsluta" style="width:44px;padding:0">' + IKON.kryss + "</button>" +
+        '<div class="tab-top"><button class="tab-btn ikon" data-tact="hem" aria-label="Avsluta" style="width:44px;padding:0">' + IKON.kryss + "</button>" +
         '<div class="mitt">' + (omg.tabeller.length === TAL.length ? "Alla tabeller" : lista(omg.tabeller) + ":ans tabell" + (omg.tabeller.length > 1 ? "er" : "")) + " · " + Math.min(omg.nr + 1, RUNDA) + " av " + RUNDA + "</div>" +
         '<span class="tab-luft"></span></div>' +
         '<div class="tab-spel">' +
@@ -317,7 +513,7 @@
         h.push({ f: q.a + "x" + q.b, ok: post.ok, ms: ms, t: post.t });
         lokal.historik = h.slice(-3000); sparaLokalt(lokal);
       }
-      if (opts.onSvar) { try { opts.onSvar({ a: q.a, b: q.b, tabell: q.t, svar: svar, ok: ok, ms: ms }); } catch (e) { } }
+      if (opts.onSvar) { try { opts.onSvar({ a: q.a, b: q.b, tabell: q.t, svar: svar, ok: ok, ms: ms, lage: "nota" }); } catch (e) { } }
       omg.nr++;
       var b = el.querySelector("#tabSvar");
       if (ok) {
@@ -349,31 +545,35 @@
         '<div class="stor">' + n + " / " + RUNDA + "</div><p>" + txt + "</p>" +
         (fel.length ? "<p>Öva lite extra på:</p><div class=\"tab-fel\">" + fel.map(function (f) { return "<span>" + f + "</span>"; }).join("") + "</div>" : "") +
         '<div class="tab-knappar"><button class="tab-btn pri stor" data-tact="igen">' + IKON.spela + "Kör en omgång till</button>" +
-        '<button class="tab-btn stor" data-tact="meny">Se rutan</button></div></div>';
+        '<button class="tab-btn stor" data-tact="ruta">Min gångerruta</button><button class="tab-btn stor" data-tact="hem">Till start</button></div></div>';
     }
 
     /* ---------- Händelser ---------- */
     function klick(e) {
-      var t = e.target.closest("[data-tk],[data-tact],[data-tval]");
+      var t = e.target.closest("[data-tk],[data-tact],[data-tval],[data-tsida]");
       if (!t || !el.contains(t)) return;
       if (t.dataset.tk != null) { tryck(t.dataset.tk); return; }
+      if (t.dataset.tsida) { if (fc && fc.vand) kasta(t.dataset.tsida); else vandKort(); return; }
       if (t.dataset.tval != null) {
         var v = +t.dataset.tval, i = valda.indexOf(v);
         if (i >= 0) valda.splice(i, 1); else valda.push(v);
         valda.sort(function (a, b) { return a - b; });
-        lokal.valda = valda; sparaLokalt(lokal); ritaMeny(); return;
+        lokal.valda = valda; sparaLokalt(lokal); ritaVal(); return;
       }
       var a = t.dataset.tact;
-      if (a === "starta" && valda.length) startaOmgang(valda);
-      else if (a === "alla") { valda = TAL.slice(); lokal.valda = valda; sparaLokalt(lokal); ritaMeny(); }
-      else if (a === "ingen") { valda = []; lokal.valda = valda; sparaLokalt(lokal); ritaMeny(); }
+      if (a === "starta" && valda.length) { if (lage === "kort") startaKort(valda); else startaOmgang(valda); }
+      else if (a === "lage") { lage = t.dataset.l; lokal.lage = lage; sparaLokalt(lokal); ritaVal(); }
+      else if (a === "ruta") { stoppa(); ritaRuta(); }
+      else if (a === "hem") { stoppa(); ritaHem(); }
+      else if (a === "alla") { valda = TAL.slice(); lokal.valda = valda; sparaLokalt(lokal); ritaVal(); }
+      else if (a === "ingen") { valda = []; lokal.valda = valda; sparaLokalt(lokal); ritaVal(); }
       else if (a === "ovaSvaga") {
-        var svaga = TAL.filter(function (x) { return tabellStatus(x) === "r"; });
-        if (!svaga.length) svaga = TAL.filter(function (x) { return tabellStatus(x) === "y"; });
-        if (svaga.length) startaOmgang(svaga);
+        var svaga = svagaTabeller();
+        lage = t.dataset.l || "nota"; lokal.lage = lage; sparaLokalt(lokal);
+        if (svaga.length) { if (lage === "kort") startaKort(svaga); else startaOmgang(svaga); }
       }
       else if (a === "igen") startaOmgang(omg.tabeller);
-      else if (a === "meny") { timers.forEach(clearTimeout); timers = []; ritaMeny(); }
+      else if (a === "kortIgen") startaKort(fc.tabeller);
       else if (a === "tillbaka" && opts.tillbaka) { avmontera(); opts.tillbaka.gor(); }
     }
     // Pekskärm: reagera direkt vid tryck (snabbare än click)
@@ -383,7 +583,15 @@
       e.preventDefault();
       tryck(t.dataset.tk);
     }
+    function stoppa() { timers.forEach(clearTimeout); timers = []; las = false; }
     function tangent(e) {
+      if (vy === "kort") {
+        var m = { " ": "vand", Enter: "vand", ArrowUp: "vand", ArrowLeft: "v", ArrowRight: "h" }[e.key];
+        if (!m) return;
+        e.preventDefault(); e.stopPropagation();
+        if (m === "vand") vandKort(); else if (fc.vand) kasta(m); else vandKort();
+        return;
+      }
       if (vy !== "spel") return;
       var k = null;
       if (/^[0-9]$/.test(e.key)) k = e.key;
@@ -403,7 +611,7 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     }
 
-    if (opts.tabeller && opts.tabeller.length) startaOmgang(valda); else ritaMeny();
+    if (opts.tabeller && opts.tabeller.length) startaOmgang(valda); else ritaHem();
     return { unmount: avmontera };
   }
 
