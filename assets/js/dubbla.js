@@ -260,7 +260,7 @@
       var fran0 = sista + 1 > synliga + 1 ? sista - synliga + 1 : 1;
       var antal = Math.min(S.k.length, synliga + 1), cw = 84, ch = 70, cf = 34;
       if (antal > 7) { cw = 70; ch = 58; cf = 28; }
-      if (smal) { cw = antal > 4 ? 52 : 62; ch = antal > 4 ? 44 : 52; cf = antal > 4 ? 20 : 24; }
+      if (smal) { cw = 50; ch = 44; cf = 20; }
       function kort(j, klass) {
         var t = fmt(S.k[j]), f = t.length > 5 ? Math.max(13, Math.round(cf * 5.5 / t.length)) : 0;
         return '<div class="dbl-c' + klass + '"' + (f ? ' style="font-size:' + f + 'px"' : "") + ">" + t + "</div>";
