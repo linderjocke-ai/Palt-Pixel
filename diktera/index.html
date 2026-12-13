@@ -282,6 +282,49 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
 .tplrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .seg.small button{padding:4px 11px;font-size:.84rem}
 .opts.nspk{margin-top:12px;gap:10px}
+select option{background:#151937;color:var(--ink)}
+select.coursesel{border:1px solid var(--line2);background:rgba(148,163,255,.08);border-radius:10px;padding:6px 8px;font-weight:600;color:var(--ink);max-width:230px}
+/* bilder i texten */
+.photo{display:block;margin:10px 0;max-width:360px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--panel2);animation:enter .3s var(--ease) both;user-select:none;-webkit-user-select:none}
+.photo img{display:block;width:100%;max-height:240px;object-fit:contain;background:#05071a;cursor:zoom-in}
+.photo figcaption{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:.82rem;color:var(--muted)}
+.photo figcaption .sp{flex:1}
+.photo figcaption button{border:0;background:rgba(148,163,255,.1);border-radius:8px;padding:5px 9px;font-weight:600;font-size:.8rem;color:var(--ink)}
+.photo figcaption button[data-a=del]{color:#fda4af}
+.photo .grip{cursor:grab;touch-action:none;font-size:1.15rem;line-height:1;padding:4px 7px;border-radius:8px;background:rgba(148,163,255,.1);color:var(--ink)}
+.photo.lifted{opacity:.35}
+.photoghost{position:fixed;z-index:70;width:130px;border-radius:10px;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.6);transform:translate(-50%,-60%) rotate(-3deg);opacity:.92}
+.txt .w.drop,#transcript.placing .w:hover{box-shadow:-3px 0 0 0 var(--cyan);background:rgba(34,211,238,.18)}
+#transcript.placing .w{cursor:copy}
+.placebar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:#10304a;border:1px solid rgba(34,211,238,.45);font-weight:600}
+/* kameran */
+.camera{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.camera video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.camtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.65),transparent);color:#fff;font-weight:700}
+.camtop .rec{display:inline-flex;align-items:center;gap:8px}
+.camtop .rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#f43f5e;animation:pulse 1.8s ease-out infinite}
+.cambar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px calc(16px + env(safe-area-inset-bottom));background:#05071a}
+.cambar .side2{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.cambar .side2:last-child{justify-content:flex-end}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.18);flex:none;padding:0}
+.shutter:active{transform:scale(.9);background:#fff}
+.shutter:disabled{opacity:.3}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+.camflash.on{opacity:.75;transition:none}
+.camthumbs{display:flex;gap:6px;overflow:hidden}
+.camthumbs img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.7);animation:pop .3s var(--spring)}
+.cammsg{position:absolute;inset:0 0 120px;display:grid;place-items:center;text-align:center;padding:30px;color:#fff;line-height:1.6}
+dialog.photodlg{max-width:min(1100px,96vw);padding:12px}
+dialog.photodlg img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:12px}
+/* kurser */
+.course{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;margin-top:10px}
+.course .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.course .nm{font-weight:700;flex:1;min-width:140px}
+.course .addrow{display:flex;gap:8px;margin-top:12px}
+.termgrid{display:flex;flex-wrap:wrap;gap:7px;max-height:46vh;overflow:auto;margin:12px 0 8px;padding:2px}
+.term{border:1px solid var(--line2);background:rgba(148,163,255,.04);border-radius:99px;padding:5px 11px;font-weight:600;font-size:.88rem;color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(154,160,199,.4)}
+.term.on{background:rgba(139,92,246,.25);border-color:rgba(167,139,250,.55);color:var(--ink);text-decoration:none}
+.term small{opacity:.55;margin-left:5px;font-weight:500}
 .selbtn{position:fixed;z-index:40;transform:translate(-50%,-100%);margin-top:-8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #transcript{position:relative}
 .starbtn{color:#facc15}
@@ -364,6 +407,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
   <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></symbol>
   <symbol id="i-dict" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 5 14M6 14h6"/><path d="M15 9h6M15 13h4M15 17h6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-mask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-1 6-1.5 9-1.5S18 8 21 9c0 5-3 8-6 8-1.5 0-2-1.5-3-1.5S10.5 17 9 17c-3 0-6-3-6-8z"/><circle cx="8.5" cy="11.5" r="1.3"/><circle cx="15.5" cy="11.5" r="1.3"/></symbol>
@@ -405,6 +449,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
           <label class="switch"><input type="checkbox" id="spkChk" checked> Känn igen talare</label>
         </div>
         <div class="opts nspk" id="nspkRow"><span class="sub">Hur många pratar?</span><span class="seg small" id="nspkSeg"><button data-n="0">Vet inte</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5+</button></span></div>
+        <div class="opts nspk"><span class="sub">Kurs</span><select class="coursesel" id="courseSel" aria-label="Kurs"></select></div>
         <p class="hint" id="qualHint"></p>
       </div>
       <div class="recent" id="recentWrap">
@@ -426,6 +471,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
           <button class="ctl" id="btnPause"><span class="c"><svg id="pauseIco"><use href="#i-pause"/></svg></span><span id="pauseLbl">Pausa</span></button>
           <button class="ctl big" id="btnStop"><span class="c"><span class="sq"></span></span>KLAR</button>
           <button class="ctl star" id="btnMark"><span class="c"><svg><use href="#i-star"/></svg></span><span id="markLbl">Markera</span></button>
+          <button class="ctl" id="btnCam"><span class="c"><svg><use href="#i-camera"/></svg></span><span id="camLbl">Fota</span></button>
         </div>
         <p class="hint" style="margin-top:22px" id="recHint">Tryck ⭐ när något viktigt sägs. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.</p>
         <button class="btn ghost danger" id="btnCancelRec" style="margin-top:6px">× Släng inspelningen</button>
@@ -456,17 +502,19 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
       <div class="crumb"><button data-go="list">Mina inspelningar</button><span>›</span><span id="crumbName"></span></div>
       <div class="dhead">
         <div style="min-width:0"><h1 class="title dtitle" id="dTitle" title="Byt namn"></h1><div class="sub" id="dMeta"></div>
-          <div class="tplrow"><span class="sub">Mall:</span><span class="seg small" id="tplSeg"><button data-t="mote">Möte</button><button data-t="intervju">Intervju</button><button data-t="samtal">Utv.samtal</button><button data-t="diktat">Diktat</button></span></div></div>
+          <div class="tplrow"><span class="sub">Mall:</span><span class="seg small" id="tplSeg"><button data-t="mote">Möte</button><button data-t="intervju">Intervju</button><button data-t="samtal">Utv.samtal</button><button data-t="diktat">Diktat</button></span><span class="sub" style="margin-left:8px">Kurs:</span><select class="coursesel" id="dCourse" aria-label="Kurs"></select></div></div>
         <div class="row">
           <div class="menuwrap"><button class="btn primary" id="btnExport"><svg><use href="#i-download"/></svg>Exportera ▾</button>
             <div class="menu hidden" id="menuExport">
-              <button data-exp="docx"><svg><use href="#i-word"/></svg><span>Word<small>Text med talare och tider</small></span></button>
+              <button data-exp="docx"><svg><use href="#i-word"/></svg><span>Word<small>Text med talare, tider och bilder</small></span></button>
               <button data-exp="txt"><svg><use href="#i-text"/></svg><span>Text (.txt)</span></button>
               <button data-exp="srt"><svg><use href="#i-film"/></svg><span>Undertexter (.srt)</span></button>
               <button data-exp="audio"><svg><use href="#i-audio"/></svg><span>Ljudfilen</span></button>
               <hr><button data-exp="zip"><svg><use href="#i-zip"/></svg><span>Allt i en zip-fil</span></button>
               <hr><button id="mAnon"><svg><use href="#i-mask"/></svg><span>Anonymiserad export…<small>Byt ut namn mot Person A, B…</small></span></button>
             </div></div>
+          <button class="btn" id="btnAddPhoto" title="Lägg till bilder från tavlan eller skärmen"><svg><use href="#i-camera"/></svg>Bild</button>
+          <input type="file" id="photoIn" accept="image/*" multiple class="hidden">
           <button class="btn" id="btnEdit"><svg><use href="#i-edit"/></svg>Redigera text</button>
           <div class="menuwrap"><button class="btn" id="btnMore" aria-label="Fler val"><svg><use href="#i-dots"/></svg></button>
             <div class="menu hidden" id="menuMore">
@@ -474,6 +522,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
               <button id="mCopy"><svg><use href="#i-copy"/></svg>Kopiera texten</button>
               <button id="mRedo"><svg><use href="#i-redo"/></svg><span>Skriv ut igen<small>Med vald kvalitet</small></span></button>
               <button id="mSpk"><svg><use href="#i-users"/></svg><span>Gör om talarigenkänningen<small>Texten behålls</small></span></button>
+              <button id="mOcr"><svg><use href="#i-camera"/></svg><span>Hämta fackord ur bilderna<small>Läser texten på tavlan och bilderna</small></span></button>
               <hr><button id="mDelete" style="color:#fb7185"><svg style="color:#fb7185"><use href="#i-trash"/></svg>Radera</button>
             </div></div>
         </div>
@@ -538,7 +587,13 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
     <!-- ORDLISTA -->
     <section id="v-dict" class="view hidden">
       <h1 class="title" style="margin-bottom:6px">Ordlista</h1>
-      <p class="sub" style="margin:0 0 18px">Lär Diktera dina ord. Namn med stor bokstav används också när du anonymiserar.</p>
+      <p class="sub" style="margin:0 0 18px">Lär Diktera dina ord – för alla inspelningar eller per kurs. Namn med stor bokstav används också när du anonymiserar.</p>
+      <div class="panel" style="margin-bottom:16px">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Kurser</h2><button class="btn primary" id="courseNew">+ Ny kurs</button></div>
+        <p class="sub" style="margin:6px 0 0">Varje kurs får en egen ordlista med fackord. Läs in kursplanen, föreläsningens bilder (PowerPoint eller PDF), litteraturlistan eller foton av tavlan – Diktera plockar ut orden och rättar texten med dem.</p>
+        <div id="courseList"></div>
+        <input type="file" id="courseFiles" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,image/*">
+      </div>
       <div class="dgrid">
         <div class="panel">
           <h2>Mina ord</h2>
@@ -589,6 +644,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
         <h2 style="margin-top:22px">Modeller och licenser</h2>
         <p style="margin-bottom:0">Taligenkänning: <a href="https://huggingface.co/KBLab/kb-whisper-small" target="_blank" rel="noopener">KB-Whisper</a> av KBLab, Kungliga biblioteket (Apache 2.0), byggd på OpenAI Whisper (MIT).<br>
         Talare: <a href="https://huggingface.co/pyannote/segmentation-3.0" target="_blank" rel="noopener">pyannote segmentation 3.0</a> (MIT).<br>
+        Text i bilder: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache 2.0). PDF: <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener">pdf.js</a> (Apache 2.0). Bilder och kursmaterial läses på enheten och skickas inte vidare.<br>
         Röstavtryck: <a href="https://huggingface.co/microsoft/wavlm-base-plus-sv" target="_blank" rel="noopener">WavLM Base Plus SV</a> av Microsoft.<br>
         Körs med <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache 2.0).</p>
       </div>
@@ -629,6 +685,23 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
   <div class="dfoot"><button class="btn" data-close>Avbryt</button></div>
 </dialog>
 
+<dialog id="dlgPhoto" class="photodlg"><img id="pbImg" alt="Bild"><div class="dfoot"><button class="btn primary" data-close>Stäng</button></div></dialog>
+
+<dialog id="dlgTerms" style="max-width:640px">
+  <h3 id="termsTitle">Fackord</h3>
+  <p class="sub" id="termsSub" style="margin:0"></p>
+  <div class="termgrid" id="termGrid"></div>
+  <div class="row" style="gap:6px"><button class="btn ghost" id="termsAll">Markera alla</button><button class="btn ghost" id="termsNone">Avmarkera alla</button></div>
+  <div class="dfoot"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="termsSave">Lägg till</button></div>
+</dialog>
+
+<dialog id="dlgChoose">
+  <h3 id="chTitle"></h3>
+  <p class="sub" id="chText" style="margin:0 0 4px"></p>
+  <div class="choices" id="chOpts"></div>
+  <div class="dfoot"><button class="btn" data-close>Avbryt</button></div>
+</dialog>
+
 <dialog id="dlgSel">
   <h3>Vem säger det här?</h3>
   <p class="sub" id="selQuote" style="margin:0 0 4px;font-style:italic"></p>
@@ -659,6 +732,19 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
   <p id="cfText" style="margin:0 0 6px;color:var(--muted)"></p>
   <div class="dfoot"><button class="btn" id="cfNo">Avbryt</button><button class="btn primary" id="cfYes">OK</button></div>
 </dialog>
+
+<div class="camera hidden" id="cam" role="dialog" aria-label="Kamera">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="camtop"><span class="rec" id="camTime">00:00</span><span id="camCount">Inspelningen fortsätter medan du fotar</span></div>
+  <div class="cammsg hidden" id="camMsg">Kameran gick inte att starta.<br>Du kan välja en bild i stället, t.ex. en skärmdump av föreläsarens bild.</div>
+  <div class="camflash" id="camFlash"></div>
+  <div class="cambar">
+    <div class="side2"><button class="btn" id="camPick">Välj bild</button><div class="camthumbs" id="camThumbs"></div></div>
+    <button class="shutter" id="camShot" aria-label="Ta bild"></button>
+    <div class="side2"><button class="btn primary" id="camDone">Klar</button></div>
+  </div>
+  <input type="file" id="camFile" accept="image/*" multiple class="hidden">
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -1143,13 +1229,14 @@ const VOICE_MATCH = 0.80; // hur lika röstavtrycken måste vara för att föres
 
 /* ---------- Lagring (IndexedDB) ---------- */
 const DB = await new Promise((res, rej) => {
-  const r = indexedDB.open('diktera', 3);
+  const r = indexedDB.open('diktera', 4);
   r.onupgradeneeded = () => {
     const d = r.result;
     if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
     if (!d.objectStoreNames.contains('chunks')) { const c = d.createObjectStore('chunks', { autoIncrement: true }); c.createIndex('rec', 'rec'); }
     if (!d.objectStoreNames.contains('voices')) d.createObjectStore('voices', { keyPath: 'id' });
     if (!d.objectStoreNames.contains('reads')) d.createObjectStore('reads', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('photos')) { const ph = d.createObjectStore('photos', { keyPath: 'id' }); ph.createIndex('rec', 'rec'); }
   };
   r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
 });
@@ -1175,6 +1262,14 @@ const db = {
   addChunk: (rec, idx, blob) => tx('chunks', 'readwrite', s => s.add({ rec, idx, blob })),
   chunksFor: (rec) => tx('chunks', 'readonly', s => s.index('rec').getAll(rec)),
   allChunks: () => tx('chunks', 'readonly', s => s.getAll()),
+  putPhoto: (ph) => { const { url, ...clean } = ph; return tx('photos', 'readwrite', s => s.put(clean)); },
+  photosFor: (rec) => tx('photos', 'readonly', s => s.index('rec').getAll(rec)),
+  delPhoto: (id) => tx('photos', 'readwrite', s => s.delete(id)),
+  clearPhotos: (rec) => new Promise((res, rej) => {
+    const t = DB.transaction('photos', 'readwrite'); const r = t.objectStore('photos').index('rec').openCursor(IDBKeyRange.only(rec));
+    r.onsuccess = () => { const c = r.result; if (c) { c.delete(); c.continue(); } };
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  }),
   clearChunks: (rec) => new Promise((res, rej) => {
     const t = DB.transaction('chunks', 'readwrite'); const idx = t.objectStore('chunks').index('rec');
     const r = idx.openCursor(IDBKeyRange.only(rec));
@@ -1232,7 +1327,7 @@ const SIDE = { new: 'new', recording: 'new', processing: 'new', list: 'list', de
 const TAB = { ...SIDE, voices: 'more', dict: 'more', about: 'more' };
 let curView = 'new';
 function show(v) {
-  if (curView === 'detail' && v !== 'detail') { audioEl.pause(); stopEditing(); searchTerm = ''; }
+  if (curView === 'detail' && v !== 'detail') { audioEl.pause(); stopEditing(); searchTerm = ''; placing = null; }
   if (curView === 'readresult' && v !== 'readresult') $('#rrAudio').pause();
   curView = v;
   VIEWS.forEach(n => { const el = $('#v-' + n); const on = n === v; if (on && el.classList.contains('hidden')) { el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; } else if (!on) el.classList.add('hidden'); });
@@ -1241,7 +1336,7 @@ function show(v) {
   $$('.nav[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === side));
   $$('.tab[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   closeMenus();
-  if (v === 'list') renderList(); if (v === 'new') renderRecent(); if (v === 'voices') renderVoices(); if (v === 'read') renderReadHome(); if (v === 'dict') renderDict();
+  if (v === 'list') renderList(); if (v === 'new') renderRecent(); if (v === 'voices') renderVoices(); if (v === 'read') renderReadHome(); if (v === 'dict') { renderDict(); renderCourses(); }
   idleWave.active = v === 'new';
   window.scrollTo(0, 0);
 }
@@ -1262,6 +1357,7 @@ function renderSettings() {
   $('#spkChk').checked = settings.speakers;
   $('#nspkRow').classList.toggle('hidden', !settings.speakers);
   $$('#nspkSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === settings.nSpk));
+  fillCourseSelect($('#courseSel'), settings.course);
   $('#qualHint').textContent = settings.quality === 'fast'
     ? 'Snabb: går fort, även på mobilen. Gör lite fler fel – rätta dem med Redigera text.'
     : 'Noggrann: bäst på svenska men tar längre tid' + (isMobile ? ' – på mobilen betydligt längre' : '') + '.';
@@ -1269,29 +1365,146 @@ function renderSettings() {
 $$('#qualSeg button').forEach(b => b.onclick = () => { settings.quality = b.dataset.q; saveSettings(); renderSettings(); });
 $('#spkChk').onchange = (e) => { settings.speakers = e.target.checked; saveSettings(); renderSettings(); };
 $$('#nspkSeg button').forEach(b => b.onclick = () => { settings.nSpk = +b.dataset.n; saveSettings(); renderSettings(); });
+/* ---------- Kurser ---------- */
+const courses = (() => { try { const c = JSON.parse(localStorage.getItem('diktera.courses')); if (Array.isArray(c)) return c; } catch {} return []; })();
+const saveCourses = () => { try { localStorage.setItem('diktera.courses', JSON.stringify(courses)); } catch {} };
+const courseById = (id) => id ? courses.find(c => c.id === id) : null;
+const courseWords = (id) => (courseById(id) || {}).words || [];
+function fillCourseSelect(sel, value) {
+  sel.innerHTML = '<option value="">Ingen kurs</option>' + courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') + '<option value="__new">+ Ny kurs…</option>';
+  sel.value = courseById(value) ? value : '';
+}
+function newCourse(after) {
+  askText('Ny kurs', '', async (name) => { const c = { id: uid(), name, words: [] }; courses.push(c); saveCourses(); if (after) await after(c); }, 'T.ex. Kognitiv psykologi');
+}
+$('#courseSel').onchange = (e) => {
+  if (e.target.value === '__new') { fillCourseSelect(e.target, settings.course); newCourse(c => { settings.course = c.id; saveSettings(); renderSettings(); toast('Kursen ' + c.name + ' är vald. Lägg till fackord under Ordlista.'); }); return; }
+  settings.course = e.target.value || ''; saveSettings();
+};
 renderSettings();
+
+/* ===== KURS-HJÄLP START ===== */
+// Vanliga långa svenska ord som inte är fackord (de ska inte föreslås för ordlistan)
+const COMMON_SV = new Set(('alltid allting andra annan annat användning använda använder använt arbete arbeta arbetar avsnitt behöver betyder bland bättre började börjar därför därefter efter eftersom egentligen exempel exempelvis fortfarande framför framtiden fråga frågor följande förklara förklarar förstå förstår första genom gjorde gälla gäller handlar hela heller hemma hennes historia hjälpa hjälper idag igenom innan inför inget ingen inom innehåller istället kanske kommer komma kunde kunna kunskap kunskaper kursen kursens lektion lektionen litteratur längre läsa läser mellan mindre mycket människa människan människor naturligtvis nästa någon något några också olika ordet orden person personer problem procent resultat samma samtidigt senare sidan själv själva sjukdom skillnad skrev skriva skriver slutet speciellt stora större studenter studenten studera studier ställe svaret svenska svenskt system säger sätt tidigare tillbaka tillsammans ungefär uppgift uppgifter utan varandra varför verkligen viktig viktigt viktiga vilket vilken vilka visar väldigt världen ändå också nämligen faktiskt definition kapitel kapitlet föreläsning föreläsningen seminarium seminariet examination examinationen tentamen kursplan kursplanen litteraturlista instruktion instruktioner uppgiften inlämning inlämningen deadline vecka veckan måndag tisdag onsdag torsdag fredag lördag söndag januari februari mars april juni juli augusti september oktober november december student lärare läraren universitet universitetet institution institutionen').split(' '));
+const COMMON_EN = new Set(('about after again against because before being between could during example first following however important include including information introduction lecture number other people should something students student their there these thing think those through together toward under until using value values which while within without would chapter section figure table reference references university course').split(' '));
+
+// Plockar ut troliga fackord ur text från kursmaterial
+function extractTerms(text, known = []) {
+  const skip = new Set(known.map(w => w.toLowerCase()));
+  const found = new Map(); // gemener → { forms: Map(form → antal), count, special }
+  const re = /[\p{L}][\p{L}\p{N}'’-]*[\p{L}\p{N}]/gu;
+  const commonStem = (low) => { if (COMMON_SV.has(low) || COMMON_EN.has(low)) return true; for (const c of COMMON_SV) if (c.length >= 6 && low.length > c.length && low.length - c.length <= 4 && low.startsWith(c)) return true; return false; };
+  // början av en mening: före ordet står (efter blanksteg och citattecken) . ! ? : en punktlista eller en tom rad
+  const atStart = (i) => {
+    let k = i - 1, nl = 0;
+    while (k >= 0 && /[\s"'(«“]/.test(text[k])) { if (text[k] === '\n') nl++; k--; }
+    return k < 0 || nl >= 2 || /[.!?:•▪●■–]/.test(text[k]);
+  };
+  let m;
+  while ((m = re.exec(text))) {
+    const w = m[0].replace(/[-’']+$/, ''), low = w.toLowerCase();
+    if (w.length < 4 || /^\d+$/.test(w) || skip.has(low) || commonStem(low)) continue;
+    const sentenceStart = atStart(m.index);
+    const acronym = /\p{Lu}.*\p{Lu}/u.test(w) && w.length <= 12;
+    const digit = /\d/.test(w) && /\p{L}{2}/u.test(w);
+    const proper = /^\p{Lu}\p{Ll}/u.test(w) && !sentenceStart;
+    const special = acronym || digit || proper;
+    if (!special && w.length < 7) continue;
+    let e = found.get(low);
+    if (!e) { e = { count: 0, special: false, lower: false, cap: null, acr: null }; found.set(low, e); }
+    e.count++; e.special = e.special || special;
+    if (acronym) e.acr = w; else if (/^\p{Ll}/u.test(w)) e.lower = true; else if (proper) e.cap = w;
+  }
+  const out = [];
+  for (const [low, e] of found) {
+    // skrivform: förkortning som den står, annars gemener om ordet någon gång skrivs så, annars stor bokstav om den står mitt i en mening
+    const best = e.acr || (e.lower ? low : e.cap || low);
+    const score = e.count + (e.special ? 3 : 0) + (low.length >= 10 ? 1 : 0);
+    out.push({ word: best, count: e.count, score, pick: e.special || e.count >= 2 || low.length >= 11 });
+  }
+  out.sort((a, b) => b.score - a.score || a.word.localeCompare(b.word, 'sv'));
+  return out.slice(0, 400);
+}
+
+// Plockar text ur PowerPoint/Word-XML: ett stycke per <a:p>/<w:p>, runs fogas ihop utan mellanslag
+function xmlText(xml, tag) {
+  const dec = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+  const paras = xml.split(new RegExp('</' + tag + ':p>'));
+  const runRe = new RegExp('<' + tag + ':t(?:\\s[^>]*)?>([^<]*)</' + tag + ':t>', 'g');
+  // varje stycke avslutas som en mening, så att stor bokstav i början av en punkt inte tolkas som ett namn
+  return paras.map(p => { let s = '', r; while ((r = runRe.exec(p))) s += dec(r[1]); return s.trim(); }).filter(Boolean).map(s => /[.!?:]$/.test(s) ? s : s + '.').join('\n');
+}
+
+// Tidpunkten då ett foto togs, ur JPEG-filens EXIF (lokal tid). null om den saknas.
+function exifDate(buf) {
+  const v = new DataView(buf);
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 4 <= v.byteLength) {
+    const marker = v.getUint16(o), len = v.getUint16(o + 2);
+    if ((marker & 0xFF00) !== 0xFF00) return null;
+    if (marker === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { // "Exif"
+      const t = o + 10; if (t + 8 > v.byteLength) return null;
+      const le = v.getUint16(t) === 0x4949;
+      const u16 = (p) => v.getUint16(t + p, le), u32 = (p) => v.getUint32(t + p, le);
+      const readIfd = (p, want) => {
+        if (t + p + 2 > v.byteLength) return {};
+        const n = u16(p), res = {};
+        for (let i = 0; i < n; i++) {
+          const e = p + 2 + i * 12; if (t + e + 12 > v.byteLength) break;
+          const tag = u16(e); if (!want.includes(tag)) continue;
+          const type = u16(e + 2), cnt = u32(e + 4);
+          if (type === 2) { const at = cnt > 4 ? u32(e + 8) : e + 8; let s = ''; for (let k = 0; k < cnt - 1 && t + at + k < v.byteLength; k++) s += String.fromCharCode(v.getUint8(t + at + k)); res[tag] = s; }
+          else res[tag] = u32(e + 8);
+        }
+        return res;
+      };
+      const ifd0 = readIfd(u32(4), [0x8769, 0x0132]);
+      let s = null;
+      if (ifd0[0x8769]) { const ex = readIfd(ifd0[0x8769], [0x9003, 0x9004]); s = ex[0x9003] || ex[0x9004] || null; }
+      s = s || ifd0[0x0132] || null;
+      const mm = s && s.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+      if (!mm || mm[1] === '0000') return null;
+      return new Date(+mm[1], +mm[2] - 1, +mm[3], +mm[4], +mm[5], +mm[6]).getTime();
+    }
+    if (marker === 0xFFDA) return null; // bilddata börjar, ingen EXIF
+    o += 2 + len;
+  }
+  return null;
+}
+
+// Är a och b bara olika böjningar av samma ord? (kognition/kognitionen, människa/människor)
+function sameStem(a, b) {
+  let p = 0; const n = Math.min(a.length, b.length);
+  while (p < n && a[p] === b[p]) p++;
+  return n >= 5 && p >= n - 1;
+}
+/* ===== KURS-HJÄLP SLUT ===== */
 
 /* ---------- Ordlista och rättelseminne ---------- */
 const dict = (() => { try { const d = JSON.parse(localStorage.getItem('diktera.dict')); if (d && d.words && d.fixes) return d; } catch {} return { words: [], fixes: {} }; })();
 const saveDict = () => { try { localStorage.setItem('diktera.dict', JSON.stringify(dict)); } catch {} updateCounts(); };
 const SPLIT = /^([^\p{L}\p{N}]*)([\p{L}\p{N}][\p{L}\p{N}'’-]*)([^\p{L}\p{N}]*)$/u;
 function matchCase(src, rep) { if (/^\p{Lu}/u.test(src) && /^\p{Ll}/u.test(rep)) return rep[0].toUpperCase() + rep.slice(1); return rep; }
-function fixWord(core) {
+function fixWord(core, list = dict.words) {
   const k = core.toLowerCase();
   if (dict.fixes[k]) return matchCase(core, dict.fixes[k]);
-  for (const dw of dict.words) {
+  for (const dw of list) { if (k === dw.toLowerCase()) return core === dw || !/\p{Lu}/u.test(dw) ? null : dw; }
+  for (const dw of list) {
     const d = dw.toLowerCase();
-    if (k === d) return core === dw || !/\p{Lu}/u.test(dw) ? null : dw;
-    if (d.length >= 4 && k.length >= 3 && k[0] === d[0] && Math.abs(k.length - d.length) <= 2 && lev(k, d) <= (d.length >= 8 ? 2 : 1)) return dw;
+    // "kognitionen" är en böjning av "kognition", inte ett felhört ord
+    if (d.length >= 4 && k.length >= 3 && k[0] === d[0] && Math.abs(k.length - d.length) <= 2 && !sameStem(k, d) && lev(k, d) <= (d.length >= 8 ? 2 : 1)) return dw;
   }
   return null;
 }
-function applyDict(words) {
-  if (!dict.words.length && !Object.keys(dict.fixes).length) return 0;
+// extra = kursens fackord
+function applyDict(words, extra = []) {
+  const list = extra.length ? dict.words.concat(extra) : dict.words;
+  if (!list.length && !Object.keys(dict.fixes).length) return 0;
   let n = 0;
   for (const w of words) {
     const lead = w.t.match(/^\s*/)[0], m = w.t.trim().match(SPLIT); if (!m) continue;
-    const rep = fixWord(m[2]);
+    const rep = fixWord(m[2], list);
     if (rep && rep !== m[2]) { w.fix = m[2]; w.t = lead + m[1] + rep + m[3]; n++; }
   }
   return n;
@@ -1337,6 +1550,151 @@ function addDictWord() {
   $('#dictIn').value = ''; saveDict(); renderDict(); $('#dictIn').focus();
 }
 $('#dictAdd').onclick = addDictWord; $('#dictIn').onkeydown = (e) => { if (e.key === 'Enter') addDictWord(); };
+
+/* ---------- Kurser i ordlistan ---------- */
+let openCourse = null, filesFor = null;
+function renderCourses() {
+  const L = $('#courseList'); L.innerHTML = '';
+  if (!courses.length) { L.innerHTML = '<p class="empty" style="margin:12px 0 0">Inga kurser än. Skapa en och läs in kursplanen eller föreläsningens bilder.</p>'; return; }
+  for (const c of courses) {
+    const d = document.createElement('div'); d.className = 'course';
+    d.innerHTML = `<div class="top"><span class="nm">${esc(c.name)}</span><span class="sub">${c.words.length} fackord</span>
+      <button class="btn primary" data-a="read">${svg('i-upload')}Läs in kursmaterial</button>
+      <button class="btn" data-a="show">${openCourse === c.id ? 'Dölj orden' : 'Visa orden'}</button>
+      <button class="btn ghost" data-a="ren" title="Byt namn" aria-label="Byt namn på ${esc(c.name)}">${svg('i-edit')}</button>
+      <button class="btn ghost" data-a="del" title="Ta bort kursen" aria-label="Ta bort ${esc(c.name)}" style="color:#fb7185">${svg('i-trash')}</button></div>`;
+    if (openCourse === c.id) {
+      const tags = document.createElement('div'); tags.className = 'tags';
+      if (!c.words.length) tags.innerHTML = '<span class="empty">Inga ord än.</span>';
+      c.words.slice().sort((x, y) => x.localeCompare(y, 'sv')).forEach(w => {
+        const t = document.createElement('span'); t.className = 'tag'; t.innerHTML = `${esc(w)}<button aria-label="Ta bort ${esc(w)}">×</button>`;
+        t.querySelector('button').onclick = () => { c.words = c.words.filter(x => x !== w); saveCourses(); renderCourses(); };
+        tags.appendChild(t);
+      });
+      const add = document.createElement('div'); add.className = 'addrow';
+      add.innerHTML = '<input class="inp" placeholder="Skriv ett ord, eller flera med komma emellan" autocomplete="off"><button class="btn">Lägg till</button>';
+      const inp = add.querySelector('input'), go = () => { const n = addCourseWords(c, inp.value.split(/[,;]+/)); inp.value = ''; renderCourses(); if (n) toast(n === 1 ? 'Ordet är tillagt' : n + ' ord är tillagda'); };
+      add.querySelector('button').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+      d.append(add, tags);
+    }
+    d.querySelector('[data-a=read]').onclick = () => { filesFor = c.id; $('#courseFiles').click(); };
+    d.querySelector('[data-a=show]').onclick = () => { openCourse = openCourse === c.id ? null : c.id; renderCourses(); };
+    d.querySelector('[data-a=ren]').onclick = () => askText('Byt namn på kursen', c.name, async (v) => { c.name = v; saveCourses(); renderCourses(); renderSettings(); });
+    d.querySelector('[data-a=del]').onclick = async () => {
+      if (!await confirmBox('Ta bort ' + c.name + '?', 'Kursens ordlista försvinner. Inspelningarna och deras text finns kvar.', 'Ta bort')) return;
+      courses.splice(courses.indexOf(c), 1); saveCourses(); if (settings.course === c.id) { settings.course = ''; saveSettings(); } renderSettings(); renderCourses();
+    };
+    L.appendChild(d);
+  }
+}
+function addCourseWords(c, words) {
+  let n = 0;
+  for (let w of words) { w = w.trim().replace(/\s+/g, ' '); if (w && !c.words.some(x => x.toLowerCase() === w.toLowerCase())) { c.words.push(w); n++; } }
+  saveCourses(); return n;
+}
+$('#courseNew').onclick = () => newCourse(c => { openCourse = c.id; renderCourses(); renderSettings(); });
+$('#courseFiles').onchange = async (e) => {
+  const files = [...e.target.files]; e.target.value = ''; const c = courseById(filesFor); if (!files.length || !c) return;
+  const n = notice('<b>Läser kursmaterialet…</b> <span class="cfp"></span>');
+  let text = ''; const failed = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i]; n.querySelector('.cfp').textContent = f.name + (files.length > 1 ? ' (' + (i + 1) + ' av ' + files.length + ')' : '') + (/^image\//.test(f.type) ? ' – läser texten i bilden, första gången laddas textigenkänningen ner' : '');
+    try { text += '\n\n' + await textFromFile(f); } catch { failed.push(f.name); }
+  }
+  n.remove();
+  if (failed.length) notice('Kunde inte läsa: <b>' + failed.map(esc).join(', ') + '</b>. Diktera läser PDF, PowerPoint (.pptx), Word (.docx), textfiler och bilder. En PDF som bara är inskannade bilder kan fotas av i stället.', 'err');
+  const terms = extractTerms(text, [...c.words, ...dict.words]);
+  if (!terms.length) { if (!failed.length) toast('Hittade inga nya fackord.'); return; }
+  openTerms(terms, c, files.length === 1 ? files[0].name : files.length + ' filer');
+};
+// Visar förslagen; användaren bockar ur det som inte ska med
+function openTerms(terms, c, source, after) {
+  const G = $('#termGrid'); G.innerHTML = '';
+  const upd = () => { const k = G.querySelectorAll('.term.on').length; $('#termsSave').textContent = k ? 'Lägg till ' + k + ' ord' : 'Lägg till'; $('#termsSave').disabled = !k; };
+  for (const t of terms) {
+    const b = document.createElement('button'); b.className = 'term' + (t.pick ? ' on' : ''); b.dataset.w = t.word;
+    b.innerHTML = esc(t.word) + (t.count > 1 ? `<small>${t.count}×</small>` : '');
+    b.onclick = () => { b.classList.toggle('on'); upd(); }; G.appendChild(b);
+  }
+  $('#termsTitle').textContent = 'Fackord till ' + c.name;
+  $('#termsSub').textContent = 'Hittade ' + terms.length + ' möjliga fackord i ' + source + '. De markerade läggs till – tryck på ett ord för att välja bort eller ta med det.';
+  $('#termsAll').onclick = () => { G.querySelectorAll('.term').forEach(b => b.classList.add('on')); upd(); };
+  $('#termsNone').onclick = () => { G.querySelectorAll('.term').forEach(b => b.classList.remove('on')); upd(); };
+  $('#termsSave').onclick = async () => {
+    const n = addCourseWords(c, [...G.querySelectorAll('.term.on')].map(b => b.dataset.w));
+    $('#dlgTerms').close(); openCourse = c.id; if (curView === 'dict') renderCourses();
+    toast(n + ' ord lades till i ' + c.name); if (after) await after();
+  };
+  upd(); $('#dlgTerms').showModal(); G.scrollTop = 0;
+}
+const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/+esm';
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const endLine = (s) => { s = s.replace(/\s+/g, ' ').trim(); return s ? (/[.!?:]$/.test(s) ? s : s + '.') + '\n' : ''; };
+async function textFromFile(f) {
+  const n = f.name.toLowerCase();
+  if (/\.(txt|md)$/.test(n) || /^text\//.test(f.type)) return await f.text();
+  if (n.endsWith('.pdf') || f.type === 'application/pdf') return await pdfText(f);
+  if (n.endsWith('.pptx') || n.endsWith('.docx')) {
+    const { default: JSZip } = await import(JSZIP_URL);
+    const z = await JSZip.loadAsync(f), isP = n.endsWith('.pptx');
+    const names = Object.keys(z.files).filter(k => isP ? /^ppt\/(slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(k) : /^word\/(document|footnotes|endnotes)\.xml$/.test(k)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    let out = ''; for (const k of names) out += xmlText(await z.file(k).async('string'), isP ? 'a' : 'w') + '\n\n';
+    return out;
+  }
+  if (/^image\//.test(f.type)) return await ocrImages([f]);
+  throw new Error('format');
+}
+let pdfjsP = null;
+async function pdfText(f) {
+  const data = await f.arrayBuffer();
+  if (!pdfjsP) pdfjsP = import(PDFJS + 'pdf.min.mjs').then(lib => {
+    try { lib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`import '${PDFJS}pdf.worker.min.mjs';`], { type: 'text/javascript' })), { type: 'module' }); }
+    catch { lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+    return lib;
+  }).catch(e => { pdfjsP = null; throw e; });
+  const lib = await pdfjsP;
+  const open = () => lib.getDocument({ data: data.slice(0) }).promise;
+  let doc;
+  try { doc = await Promise.race([open(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 20000))]); }
+  catch { lib.GlobalWorkerOptions.workerPort = null; lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; doc = await open(); }
+  let out = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 500); i++) {
+    const tc = await (await doc.getPage(i)).getTextContent(); let line = '';
+    for (const it of tc.items) {
+      line += it.str || '';
+      if (it.hasEOL) { if (/\p{L}-$/u.test(line.trim())) { line = line.trim().slice(0, -1); continue; } out += endLine(line); line = ''; }
+      else if (it.str && !/\s$/.test(it.str)) line += ' ';
+    }
+    out += endLine(line) + '\n';
+  }
+  return out;
+}
+let tessP = null;
+function loadTesseract() {
+  if (!tessP) tessP = new Promise((res, rej) => {
+    if (window.Tesseract) { res(window.Tesseract); return; }
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload = () => window.Tesseract ? res(window.Tesseract) : rej(new Error('ocr'));
+    sc.onerror = () => { tessP = null; rej(new Error('ocr')); };
+    document.head.appendChild(sc);
+  });
+  return tessP;
+}
+// Läser text i bilder (svenska + engelska). Bara säkert lästa ord tas med.
+async function ocrImages(blobs, onProg) {
+  const T = await loadTesseract();
+  const w = await T.createWorker(['swe', 'eng']);
+  let text = '';
+  try {
+    for (let i = 0; i < blobs.length; i++) {
+      if (onProg) onProg(i, blobs.length);
+      const { data } = await w.recognize(blobs[i]);
+      const lines = data.lines && data.lines.length ? data.lines.map(l => (l.words || []).filter(x => x.confidence >= 70).map(x => x.text).join(' ')) : (data.text || '').split('\n');
+      text += '\n\n' + lines.map(endLine).join('');
+    }
+  } finally { await w.terminate(); }
+  return text;
+}
 
 /* ---------- Listor och sök ---------- */
 const spkNames = (it) => { const T = it.transcript; if (!T || !T.speakers) return []; return Object.values(T.speakers).filter(Boolean); };
@@ -1453,7 +1811,7 @@ async function startRecording(kind = 'item', opts = {}) {
   const mime = pickMime();
   const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
   const id = uid(); let idx = 0;
-  rec = { id, kind, opts, mr, stream, mime: mr.mimeType || mime || 'audio/webm', start: Date.now(), elapsed: 0, paused: false, lastTick: Date.now(), cancelled: false, marks: [] };
+  rec = { id, kind, opts, mr, stream, mime: mr.mimeType || mime || 'audio/webm', start: Date.now(), elapsed: 0, paused: false, lastTick: Date.now(), cancelled: false, marks: [], photos: 0, course: settings.course || '' };
   localStorage.setItem('diktera.activeRec', JSON.stringify({ id, mime: rec.mime, created: rec.start, kind }));
   mr.ondataavailable = (e) => { if (e.data && e.data.size) db.addChunk(id, idx++, e.data).catch(() => {}); };
   mr.onstop = () => finishRecording();
@@ -1471,6 +1829,7 @@ async function startRecording(kind = 'item', opts = {}) {
     if (!rec.paused) { const n = Date.now(); rec.elapsed += n - rec.lastTick; rec.lastTick = n; }
     const sec = rec.elapsed / 1000;
     $('#recTime').textContent = limit ? fmt2(Math.max(0, limit - sec)) : fmt2(sec);
+    $('#camTime').textContent = fmt2(sec);
     if (limit && sec >= limit && rec.mr.state !== 'inactive') { rec.mr.stop(); }
   }, 200);
   const isRead = kind === 'read';
@@ -1478,9 +1837,10 @@ async function startRecording(kind = 'item', opts = {}) {
   if (isRead) $('#readRef').textContent = opts.text;
   $('#recWave').style.height = isRead ? '90px' : '';
   $('#btnMark').classList.toggle('hidden', isRead);
+  $('#btnCam').classList.toggle('hidden', isRead); $('#camLbl').textContent = 'Fota';
   $('#recTitle').textContent = isRead ? 'Läsning: ' + opts.student : 'Ny inspelning';
   $('#recSub').textContent = isRead ? (limit ? 'Stoppar automatiskt efter 1 minut' : 'Tryck KLAR när eleven har läst klart') : 'Svenska · sparas löpande';
-  $('#recHint').textContent = isRead ? 'Låt eleven läsa högt från texten ovan i sin egen takt.' : 'Tryck ⭐ när något viktigt sägs. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.';
+  $('#recHint').textContent = isRead ? 'Låt eleven läsa högt från texten ovan i sin egen takt.' : 'Tryck ⭐ när något viktigt sägs och 📷 för att fota tavlan eller skärmen – bilden hamnar på rätt ställe i texten. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.';
   $('#markLbl').textContent = 'Markera';
   $('#recTime').textContent = limit ? '01:00' : '00:00'; setPaused(false); recWave.active = true;
   show('recording');
@@ -1510,11 +1870,12 @@ $('#btnCancelRec').onclick = async () => {
   rec.cancelled = true; rec.mr.stop();
 };
 async function finishRecording() {
+  closeCamera();
   const r = rec; rec = null; recWave.active = false;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => t.stop()); try { r.ac && r.ac.close(); } catch {} try { r.lock && r.lock.release(); } catch {}
   await new Promise(res => setTimeout(res, 300));
   localStorage.removeItem('diktera.activeMarks');
-  if (r.cancelled) { await db.clearChunks(r.id); localStorage.removeItem('diktera.activeRec'); show(r.kind === 'read' ? 'read' : 'new'); return; }
+  if (r.cancelled) { await db.clearChunks(r.id); await db.clearPhotos(r.id).catch(() => {}); localStorage.removeItem('diktera.activeRec'); show(r.kind === 'read' ? 'read' : 'new'); return; }
   const a = await assembleAudio(r.id, r.mime, r.elapsed / 1000);
   localStorage.removeItem('diktera.activeRec');
   if (!a) { show(r.kind === 'read' ? 'read' : 'new'); return; }
@@ -1522,7 +1883,7 @@ async function finishRecording() {
     const rd = { id: r.id, student: r.opts.student, text: r.opts.text, created: r.start, duration: a.duration, audio: a.blob, mime: a.blob.type, oneMin: !!r.opts.oneMin, status: 'new' };
     await db.putRead(rd); await db.clearChunks(r.id); startJob(rd.id, 'read');
   } else {
-    const item = { id: r.id, title: 'Inspelning ' + dateStr(r.start), created: r.start, duration: a.duration, audio: a.blob, mime: a.blob.type, status: 'new', peaks: a.peaks, marks: r.marks };
+    const item = { id: r.id, title: 'Inspelning ' + dateStr(r.start), created: r.start, duration: a.duration, audio: a.blob, mime: a.blob.type, status: 'new', peaks: a.peaks, marks: r.marks, course: r.course || undefined };
     await db.put(item); await db.clearChunks(r.id); startJob(item.id);
   }
 }
@@ -1535,6 +1896,65 @@ async function assembleAudio(id, mime, durationGuess) {
   return { blob, duration, peaks };
 }
 
+/* ---------- Kamera under inspelningen ---------- */
+const cam = { stream: null, thumbs: [] };
+const recNow = () => rec ? (rec.elapsed + (rec.paused ? 0 : Date.now() - rec.lastTick)) / 1000 : 0;
+// Gör bilden lagom stor (max 1600 px) och till JPEG
+async function shrinkImage(src, max = 1600) {
+  try {
+    const bmp = await createImageBitmap(src);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+    return blob ? { blob, w: c.width, h: c.height } : { blob: src, w: 0, h: 0 };
+  } catch { return { blob: src, w: 0, h: 0 }; }
+}
+function renderCamThumbs() { $('#camThumbs').innerHTML = cam.thumbs.slice(-3).map(u => `<img src="${u}" alt="">`).join(''); }
+async function openCamera() {
+  if (!rec) return;
+  $('#cam').classList.remove('hidden'); $('#camMsg').classList.add('hidden'); renderCamThumbs();
+  $('#camCount').textContent = rec.photos ? rec.photos + (rec.photos === 1 ? ' bild' : ' bilder') : 'Inspelningen fortsätter medan du fotar';
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!rec) { closeCamera(); return; }
+    const v = $('#camVideo'); v.srcObject = cam.stream; await v.play().catch(() => {});
+    $('#camShot').disabled = false;
+  } catch { $('#camMsg').classList.remove('hidden'); $('#camShot').disabled = true; }
+}
+function closeCamera() {
+  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.stream = null; $('#camVideo').srcObject = null; $('#cam').classList.add('hidden');
+  cam.thumbs.forEach(u => URL.revokeObjectURL(u)); cam.thumbs = [];
+}
+async function addRecPhoto(blob, w, h, t) {
+  if (!rec) return;
+  const ph = { id: uid(), rec: rec.id, t: +t.toFixed(2), blob, w, h, created: Date.now() };
+  try { await db.putPhoto(ph); } catch { toast('Bilden kunde inte sparas. Är lagringen full?'); return; }
+  rec.photos++; cam.thumbs.push(URL.createObjectURL(blob)); renderCamThumbs();
+  $('#camLbl').textContent = 'Fota (' + rec.photos + ')';
+  $('#camCount').textContent = rec.photos + (rec.photos === 1 ? ' bild' : ' bilder');
+}
+$('#btnCam').onclick = openCamera;
+$('#camDone').onclick = closeCamera;
+$('#camShot').onclick = async () => {
+  const v = $('#camVideo'); if (!rec || !v.videoWidth) return;
+  const t = recNow(); // tiden när knappen trycktes
+  const f = $('#camFlash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
+  try { navigator.vibrate && navigator.vibrate(25); } catch {}
+  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  if (blob) await addRecPhoto(blob, c.width, c.height, t);
+};
+$('#camPick').onclick = () => $('#camFile').click();
+$('#camFile').onchange = async (e) => {
+  const files = [...e.target.files]; e.target.value = ''; const t = recNow();
+  for (const fl of files) { if (!/^image\//.test(fl.type)) continue; const { blob, w, h } = await shrinkImage(fl); await addRecPhoto(blob, w, h, t); }
+};
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cam').classList.contains('hidden')) closeCamera(); });
+
 /* ---------- Uppladdning ---------- */
 $('#btnUpload').onclick = () => { if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; } $('#fileIn').click(); };
 $('#fileIn').onchange = async (e) => {
@@ -1542,7 +1962,7 @@ $('#fileIn').onchange = async (e) => {
   let d;
   try { d = await decodeTo16k(f); }
   catch { notice('Filen <b>' + esc(f.name) + '</b> gick inte att läsa som ljud. Prova en vanlig ljudfil (mp3, m4a, wav) eller en mp4-video.', 'err'); return; }
-  const item = { id: uid(), title: f.name.replace(/\.[^.]+$/, ''), created: Date.now(), duration: d.duration, audio: f, mime: f.type || 'audio/mpeg', fileName: f.name, status: 'new', peaks: computePeaks(d.audio), marks: [] };
+  const item = { id: uid(), title: f.name.replace(/\.[^.]+$/, ''), created: Date.now(), duration: d.duration, audio: f, mime: f.type || 'audio/mpeg', fileName: f.name, status: 'new', peaks: computePeaks(d.audio), marks: [], course: settings.course || undefined };
   await db.put(item); startJob(item.id);
 };
 
@@ -1606,7 +2026,7 @@ async function onWorker(ev) {
     }
     const it = await db.get(m.id);
     if (it && kind === 'diar') {
-      it.transcript = buildTranscript(m.words, m.voices, true);
+      it.transcript = buildTranscript(m.words, m.voices, true, courseWords(it.course));
       await suggestVoices(it.transcript);
       await db.put(it);
       if (job.warn) notice(esc(job.warn));
@@ -1616,7 +2036,7 @@ async function onWorker(ev) {
       return;
     }
     if (it) {
-      it.transcript = buildTranscript(m.words, m.voices, job.speakers);
+      it.transcript = buildTranscript(m.words, m.voices, job.speakers, courseWords(it.course));
       await suggestVoices(it.transcript);
       it.status = 'done'; it.model = m.model; it.transcribed = Date.now();
       it.template = it.template || (Object.keys(it.transcript.speakers).length > 1 ? 'mote' : 'diktat');
@@ -1653,10 +2073,10 @@ function renderProc() {
 $('#btnProcBack').onclick = () => show('list');
 
 /* ---------- Bygg stycken med talare ---------- */
-function buildTranscript(words, voices, spkMode) {
+function buildTranscript(words, voices, spkMode, extra = []) {
   // talaren för varje ord kommer färdig från bakgrundsprocessen
   words = words.map(w => { const o = { t: w.t, s: w.s, e: w.e }; if (w.fix) o.fix = w.fix; if (Number.isInteger(w.spk)) o.spk = w.spk; return o; });
-  applyDict(words);
+  applyDict(words, extra);
   let multi = !!spkMode && words.some(w => Number.isInteger(w.spk));
   const order = new Map();
   if (multi) {
@@ -1733,12 +2153,15 @@ async function renderVoices() {
 }
 
 /* ---------- Detaljvy ---------- */
-let cur = null, editing = false, wordSpans = [], lastNow = null;
+let cur = null, editing = false, wordSpans = [], lastNow = null, curPhotos = [], placing = null;
 const audioEl = $('#audio');
 async function openItem(id, q) {
   cur = await db.get(id); editing = false;
   if (!cur) { show('list'); return; }
-  normTranscript(cur.transcript); cur.marks = cur.marks || [];
+  normTranscript(cur.transcript); cur.marks = cur.marks || []; placing = null;
+  curPhotos.forEach(ph => ph.url && URL.revokeObjectURL(ph.url));
+  try { curPhotos = (await db.photosFor(id)).sort((a, b) => a.t - b.t); } catch { curPhotos = []; }
+  curPhotos.forEach(ph => { ph.url = URL.createObjectURL(ph.blob); });
   if (audioEl._url) URL.revokeObjectURL(audioEl._url);
   audioEl._url = URL.createObjectURL(cur.audio); audioEl.src = audioEl._url; audioEl.playbackRate = +$('#pSpeed').value;
   if (!cur.peaks) { try { cur.peaks = computePeaks((await decodeTo16k(cur.audio)).audio); db.put(cur); } catch { cur.peaks = []; } }
@@ -1755,6 +2178,7 @@ function renderDetail() {
   $('#btnExport').disabled = !has; $('#btnEdit').classList.toggle('hidden', !has || editing);
   $('.tplrow').classList.toggle('hidden', !has);
   $$('#tplSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (cur.template || 'diktat')));
+  fillCourseSelect($('#dCourse'), cur.course);
   $('#editBar').classList.toggle('hidden', !editing);
   $('#modeHint').textContent = !has || editing ? '' : 'Klicka på ett ord för att höra ljudet just där.' + (showChips(T) ? ' Klicka på en talare för att skriva namnet. Fel talare? Markera orden och tryck Byt talare.' : '');
   const E = $('#dEmpty');
@@ -1763,11 +2187,20 @@ function renderDetail() {
   else E.classList.add('hidden');
   renderSide();
   const box = $('#transcript'); box.innerHTML = '';
-  if (!has) { wordSpans = []; return; }
+  box.classList.toggle('placing', !!placing);
+  if (placing) {
+    const bar = document.createElement('div'); bar.className = 'placebar';
+    bar.innerHTML = '<span>📍 Tryck på ordet där bilden ska stå</span><button class="btn">Avbryt</button>';
+    bar.querySelector('button').onclick = () => { placing = null; renderDetail(); };
+    box.appendChild(bar);
+  }
+  const P = curPhotos; let pi = 0;
+  if (!has) { wordSpans = []; P.forEach(ph => box.appendChild(photoCard(ph))); return; }
   const chips = showChips(T);
   const qTokens = searchTerm ? searchTerm.toLowerCase().split(/\s+/).map(norm).filter(t => t.length >= 2) : [];
   const hitRe = searchTerm ? new RegExp('(' + reEsc(searchTerm) + ')', 'gi') : null;
   T.segments.forEach((s, si) => {
+    const nextStart = T.segments[si + 1] ? T.segments[si + 1].start : Infinity;
     const p = document.createElement('div'); p.className = 'para';
     const ts = document.createElement('button'); ts.className = 'ts'; ts.innerHTML = '[' + fmt2(s.start) + ']' + (markInSeg(s, T.segments[si + 1]) ? '<span class="star">★</span>' : ''); ts.title = 'Spela härifrån'; ts.onclick = () => playFrom(s.start);
     const body = document.createElement('div'); body.style.minWidth = '0';
@@ -1778,14 +2211,18 @@ function renderDetail() {
       body.appendChild(c); body.appendChild(document.createElement('br'));
     }
     const tx = document.createElement('div'); tx.className = 'txt';
-    if (editing) { tx.contentEditable = 'true'; tx.spellcheck = true; tx.textContent = segText(s); tx.addEventListener('blur', () => commitEdit(si, tx)); }
-    else if (s.edited) { tx.innerHTML = hitRe ? esc(s.text).replace(hitRe, '<mark class="hit">$1</mark>') : esc(s.text); tx.style.cursor = 'pointer'; tx.onclick = () => playFrom(s.start); }
+    // bilder som hör till stycket: i redigeringsläget och i omskrivna stycken före texten
+    const cardsBefore = () => { while (pi < P.length && P[pi].t < nextStart) body.appendChild(photoCard(P[pi++])); };
+    if (editing) { cardsBefore(); tx.contentEditable = 'true'; tx.spellcheck = true; tx.textContent = segText(s); tx.addEventListener('blur', () => commitEdit(si, tx)); }
+    else if (s.edited) { cardsBefore(); tx.innerHTML = hitRe ? esc(s.text).replace(hitRe, '<mark class="hit">$1</mark>') : esc(s.text); tx.style.cursor = 'pointer'; tx.onclick = () => { if (placing) { placePhoto(placing, s.start); return; } playFrom(s.start); }; }
     else s.words.forEach((w, wi) => {
+      while (pi < P.length && P[pi].t < w.s) tx.appendChild(photoCard(P[pi++]));
       const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.t; sp.dataset.s = w.s; sp.dataset.e = w.e; sp.dataset.si = si; sp.dataset.wi = wi;
       if (w.fix) { sp.classList.add('fixed'); sp.title = 'Rättat automatiskt från "' + w.fix + '"'; }
       if (qTokens.length && qTokens.some(q => norm(w.t).includes(q))) sp.classList.add('hit');
-      sp.onclick = () => { const g = getSelection(); if (g && !g.isCollapsed) return; playFrom(Math.max(0, w.s - 0.15)); }; tx.appendChild(sp);
+      sp.onclick = () => { if (placing) { placePhoto(placing, w.s - 0.01); return; } const g = getSelection(); if (g && !g.isCollapsed) return; playFrom(Math.max(0, w.s - 0.15)); }; tx.appendChild(sp);
     });
+    if (!editing && !s.edited) while (pi < P.length && P[pi].t < nextStart) tx.appendChild(photoCard(P[pi++]));
     body.appendChild(tx); p.append(ts, body); box.appendChild(p);
   });
   wordSpans = [...box.querySelectorAll('.w')];
@@ -1873,7 +2310,7 @@ $('#mDelete').onclick = async () => {
   closeMenus();
   if (cur.id === job.id) { toast('Vänta tills utskriften är klar.'); return; }
   if (!await confirmBox('Radera "' + cur.title + '"?', 'Ljudet och texten tas bort från den här enheten. Det går inte att ångra.', 'Radera')) return;
-  await db.del(cur.id); cur = null; show('list'); toast('Raderad');
+  await db.del(cur.id); await db.clearPhotos(cur.id).catch(() => {}); cur = null; curPhotos.forEach(ph => ph.url && URL.revokeObjectURL(ph.url)); curPhotos = []; show('list'); toast('Raderad');
 };
 function renameItem(id) {
   db.get(id).then(it => { if (!it) return; askText('Byt namn', it.title, async (v) => {
@@ -1918,6 +2355,133 @@ function openSpeaker(k, si) {
   $('#spkName').onkeydown = (e) => { if (e.key === 'Enter') { moveTo = null; apply(); } };
   d.showModal(); setTimeout(() => $('#spkName').focus(), 60);
 }
+/* ---------- Bilder i texten ---------- */
+function photoCard(ph) {
+  const f = document.createElement('figure'); f.className = 'photo'; f.dataset.id = ph.id; f.contentEditable = 'false';
+  f.innerHTML = `<img alt="Bild vid ${fmt(ph.t)}" src="${ph.url}"><figcaption><span class="grip" role="button" title="Håll och dra bilden till rätt ord" aria-label="Dra bilden">⠿</span><button data-a="play" title="Spela upp här">▶ ${fmt(ph.t)}</button><span class="sp"></span><button data-a="move">Flytta</button><button data-a="del">Ta bort</button></figcaption>`;
+  f.querySelector('img').onclick = () => { $('#pbImg').src = ph.url; $('#dlgPhoto').showModal(); };
+  f.querySelector('[data-a=play]').onclick = () => playFrom(Math.max(0, ph.t - 2));
+  f.querySelector('[data-a=move]').onclick = () => { placing = ph.id; renderDetail(); const b = $('.placebar'); if (b) b.scrollIntoView({ block: 'nearest' }); };
+  f.querySelector('[data-a=del]').onclick = () => deletePhoto(ph.id);
+  f.querySelector('.grip').addEventListener('pointerdown', (e) => dragPhoto(e, ph, f));
+  return f;
+}
+async function placePhoto(id, t) {
+  const ph = curPhotos.find(x => x.id === id); placing = null;
+  if (!ph) { renderDetail(); return; }
+  ph.t = +Math.max(-0.01, t).toFixed(2); await db.putPhoto(ph); // -0,01 = före allra första ordet
+  curPhotos.sort((a, b) => a.t - b.t); renderDetail(); toast('Bilden är flyttad');
+}
+async function deletePhoto(id) {
+  const ph = curPhotos.find(x => x.id === id); if (!ph) return;
+  curPhotos = curPhotos.filter(x => x.id !== id); await db.delPhoto(id); renderDetail();
+  toast('Bilden är borttagen', { label: 'Ångra', fn: async () => { await db.putPhoto(ph); if (cur && cur.id === ph.rec) { curPhotos.push(ph); curPhotos.sort((a, b) => a.t - b.t); renderDetail(); } } });
+}
+// Dra i handtaget ⠿ och släpp på ordet där bilden ska stå (fungerar med mus och finger)
+function dragPhoto(e, ph, fig) {
+  e.preventDefault();
+  const grip = e.currentTarget; try { grip.setPointerCapture(e.pointerId); } catch {}
+  const ghost = document.createElement('img'); ghost.src = ph.url; ghost.className = 'photoghost'; document.body.appendChild(ghost);
+  fig.classList.add('lifted');
+  let target = null, raf = 0, lastY = e.clientY;
+  const move = (ev) => {
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; lastY = ev.clientY;
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const w = el && el.closest ? el.closest('#transcript .w') : null;
+    if (w !== target) { if (target) target.classList.remove('drop'); target = w; if (target) target.classList.add('drop'); }
+  };
+  const scroll = () => { const m = 80; if (lastY < m) scrollBy(0, -14); else if (lastY > innerHeight - m) scrollBy(0, 14); raf = requestAnimationFrame(scroll); };
+  const up = async () => {
+    cancelAnimationFrame(raf);
+    grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
+    ghost.remove(); fig.classList.remove('lifted');
+    if (target) { target.classList.remove('drop'); await placePhoto(ph.id, +target.dataset.s - 0.01); }
+  };
+  grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  move(e); raf = requestAnimationFrame(scroll);
+}
+// Bilder som läggs till i efterhand: tiden när fotot togs avgör var det hamnar
+async function addPhotosToItem(files, at = null) {
+  if (!cur) return;
+  const item = cur, now = at ?? audioEl.currentTime ?? 0; let byTime = 0, here = 0;
+  for (const fl of files) {
+    if (!/^image\//.test(fl.type)) continue;
+    let t = null;
+    if (at === null) {
+      let ms = null;
+      try { ms = exifDate(await fl.slice(0, 256 * 1024).arrayBuffer()); } catch {}
+      ms = ms ?? (fl.lastModified || null); // utan EXIF: filens tid (oftast när bilden togs)
+      if (ms) { const rel = (ms - item.created) / 1000; if (rel >= -5 && rel <= item.duration + 5) t = Math.min(item.duration, Math.max(0, rel)); }
+    }
+    if (t === null) { t = now; here++; } else byTime++;
+    const { blob, w, h } = await shrinkImage(fl);
+    const ph = { id: uid(), rec: item.id, t: +t.toFixed(2), blob, w, h, created: Date.now() };
+    await db.putPhoto(ph);
+    if (cur === item) { ph.url = URL.createObjectURL(blob); curPhotos.push(ph); }
+  }
+  if (cur !== item) return;
+  curPhotos.sort((a, b) => a.t - b.t); renderDetail();
+  const n = (k) => k === 1 ? '1 bild' : k + ' bilder';
+  if (byTime && here) toast(n(byTime) + ' placerades efter när de togs, ' + n(here) + ' där ljudet står nu.');
+  else if (byTime) toast(n(byTime).replace(/^1 bild$/, 'Bilden') + ' placerades efter när ' + (byTime === 1 ? 'den' : 'de') + ' togs.');
+  else if (here) toast((here === 1 ? 'Bilden' : n(here)) + ' lades vid ' + fmt(now) + ', där ljudet står. Dra dit den hör hemma.');
+}
+$('#btnAddPhoto').onclick = () => $('#photoIn').click();
+$('#photoIn').onchange = async (e) => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await addPhotosToItem(fs); };
+document.addEventListener('paste', (e) => {
+  if (curView !== 'detail' || editing || !cur) return;
+  const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => /^image\//.test(f.type));
+  if (!files.length) return; e.preventDefault(); addPhotosToItem(files, audioEl.currentTime || 0);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && placing) { placing = null; renderDetail(); } });
+
+/* ---------- Kursens ordlista i en inspelning ---------- */
+async function setItemCourse(id) {
+  cur.course = id || undefined; await db.put(cur);
+  const ws = courseWords(id); let n = 0;
+  if (ws.length && cur.transcript) {
+    for (const sg of cur.transcript.segments) if (!sg.edited) n += applyDict(sg.words, ws);
+    await db.put(cur);
+  }
+  renderDetail();
+  const c = courseById(id);
+  toast(!c ? 'Ingen kurs vald' : n ? n + ' ord rättades med ordlistan för ' + c.name : 'Kursen är ' + c.name + (ws.length ? '' : '. Lägg till fackord under Ordlista.'));
+}
+$('#dCourse').onchange = (e) => {
+  if (e.target.value === '__new') { fillCourseSelect(e.target, cur.course); newCourse(c => setItemCourse(c.id)); return; }
+  setItemCourse(e.target.value);
+};
+function chooseBox(title, text, options) {
+  return new Promise(res => {
+    const d = $('#dlgChoose'), O = $('#chOpts'); $('#chTitle').textContent = title; $('#chText').textContent = text; O.innerHTML = '';
+    let done = false;
+    for (const [val, label] of options) { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; b.onclick = () => { done = true; d.close(); res(val); }; O.appendChild(b); }
+    d.onclose = () => { if (!done) res(null); };
+    d.showModal();
+  });
+}
+async function ensureCourse() {
+  if (courseById(cur.course)) return courseById(cur.course);
+  const v = await chooseBox('Vilken kurs hör inspelningen till?', 'Fackorden sparas i kursens ordlista och används i alla inspelningar från kursen.', [...courses.map(c => [c.id, c.name]), ['__new', '+ Ny kurs…']]);
+  if (!v) return null;
+  if (v !== '__new') { cur.course = v; await db.put(cur); renderDetail(); return courseById(v); }
+  return await new Promise(res => newCourse(async c => { cur.course = c.id; await db.put(cur); renderDetail(); res(c); }));
+}
+$('#mOcr').onclick = async () => {
+  closeMenus();
+  if (!curPhotos.length) { toast('Inspelningen har inga bilder än. Lägg till med knappen Bild.'); return; }
+  const c = await ensureCourse(); if (!c) return;
+  const item = cur;
+  const n = notice('<b>Läser texten i bilderna…</b> <span class="ocrp"></span><br><span class="sub">Första gången laddas textigenkänningen ner (ca 10 MB).</span>');
+  try {
+    const text = await ocrImages(curPhotos.map(ph => ph.blob), (i, tot) => { n.querySelector('.ocrp').textContent = (i + 1) + ' av ' + tot; });
+    n.remove();
+    const terms = extractTerms(text, [...c.words, ...dict.words]);
+    if (!terms.length) { toast('Hittade inga nya fackord i bilderna.'); return; }
+    openTerms(terms, c, 'bilderna i ' + item.title, async () => { if (cur === item) await setItemCourse(c.id); });
+  } catch { n.remove(); notice('Texten i bilderna gick inte att läsa. Kontrollera internetanslutningen (textigenkänningen laddas ner första gången) och försök igen.', 'err'); }
+};
+
 /* gör om talarigenkänningen */
 $('#mSpk').onclick = async () => {
   closeMenus();
@@ -2037,14 +2601,17 @@ function anonText(s, rep) {
   return s;
 }
 function who(T, k, rep) { return rep && rep.speakers[k] ? rep.speakers[k] : spkExport(T, k); }
-function exportModel(it, rep) {
+function exportModel(it, rep, photos = []) {
   const T = it.transcript, tpl = it.template || 'diktat', chips = showChips(T), keys = Object.keys(T.speakers).map(Number);
   const A = (s) => anonText(s, rep);
   const title = A(it.title), date = dateStr(it.created) + ' · ' + fmt(it.duration);
   const out = { title, lines: [] }, L = (type, text, extra = {}) => out.lines.push({ type, text, ...extra });
   const marks = (it.marks || []).slice().sort((a, b) => a - b).map(m => { const seg = T.segments.find(s => s.end >= m - 0.5) || T.segments.at(-1); return { m, text: seg ? A(segText(seg)) : '' }; });
   const people = keys.map(k => who(T, k, rep));
-  const body = (labelFn) => T.segments.forEach(s => L('seg', A(segText(s)), { time: fmt(s.start), who: labelFn ? labelFn(s.speaker) : null }));
+  // bilderna läggs efter det stycke där de togs
+  let pi = 0; const P = photos.slice().sort((a, b) => a.t - b.t);
+  const imgs = (si) => { const next = T.segments[si + 1] ? T.segments[si + 1].start : Infinity; while (pi < P.length && P[pi].t < next) { L('img', '', { photo: P[pi], time: fmt(P[pi].t) }); pi++; } };
+  const body = (labelFn) => T.segments.forEach((s, si) => { L('seg', A(segText(s)), { time: fmt(s.start), who: labelFn ? labelFn(s.speaker) : null }); imgs(si); });
   if (tpl === 'mote') {
     L('sub', 'Mötesanteckningar · ' + date);
     if (chips && people.length) L('p', 'Deltagare: ' + people.join(', '));
@@ -2064,12 +2631,12 @@ function exportModel(it, rep) {
     L('h', 'Samtalet'); body(chips ? (k) => who(T, k, rep) : null);
   } else {
     L('sub', date);
-    T.segments.forEach(s => L('plain', A(segText(s))));
+    T.segments.forEach((s, si) => { L('plain', A(segText(s))); imgs(si); });
   }
   return out;
 }
-function exportTxt(it, rep) {
-  const M = exportModel(it, rep), lines = [M.title];
+function exportTxt(it, rep, photos = (!rep && cur && it.id === cur.id) ? curPhotos : []) {
+  const M = exportModel(it, rep, photos), lines = [M.title];
   for (const l of M.lines) {
     if (l.type === 'sub') lines.push(l.text, '');
     else if (l.type === 'h') lines.push('', l.text.toUpperCase(), '');
@@ -2077,12 +2644,15 @@ function exportTxt(it, rep) {
     else if (l.type === 'li') lines.push(`• [${l.time}] ${l.text}`);
     else if (l.type === 'seg') lines.push(`[${l.time}] ` + (l.who ? l.who + ': ' : '') + l.text, '');
     else if (l.type === 'plain') lines.push(l.text, '');
+    else if (l.type === 'img') lines.push(`[Bild ${l.time}]`, '');
   }
   return lines.join('\n');
 }
 async function exportDocx(it, rep) {
   const D = await import('https://cdn.jsdelivr.net/npm/docx@9.5.1/+esm');
-  const M = exportModel(it, rep), ch = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(M.title)] })];
+  // anonymiserad export tar inte med bilder (de kan visa namn)
+  const photos = rep ? [] : await db.photosFor(it.id).catch(() => []);
+  const M = exportModel(it, rep, photos), ch = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(M.title)] })];
   for (const l of M.lines) {
     if (l.type === 'sub') ch.push(new D.Paragraph({ children: [new D.TextRun({ text: l.text, color: '6B6F76' })], spacing: { after: 160 } }));
     else if (l.type === 'h') ch.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun(l.text)], spacing: { before: 280 } }));
@@ -2090,6 +2660,15 @@ async function exportDocx(it, rep) {
     else if (l.type === 'li') ch.push(new D.Paragraph({ bullet: { level: 0 }, children: [new D.TextRun({ text: '[' + l.time + ']  ', color: '6B6F76' }), new D.TextRun(l.text)] }));
     else if (l.type === 'seg') { const r = [new D.TextRun({ text: '[' + l.time + ']  ', color: '6B6F76' })]; if (l.who) r.push(new D.TextRun({ text: l.who + ': ', bold: true })); r.push(new D.TextRun(l.text)); ch.push(new D.Paragraph({ children: r, spacing: { before: 160 } })); }
     else if (l.type === 'plain') ch.push(new D.Paragraph({ children: [new D.TextRun(l.text)], spacing: { after: 200 } }));
+    else if (l.type === 'img') {
+      try {
+        const ph = l.photo; let w = ph.w, h = ph.h;
+        if (!w || !h) { const b = await createImageBitmap(ph.blob); w = b.width; h = b.height; if (b.close) b.close(); }
+        const k = Math.min(1, 470 / w, 360 / h);
+        ch.push(new D.Paragraph({ spacing: { before: 120, after: 60 }, children: [new D.ImageRun({ type: /png/.test(ph.blob.type) ? 'png' : 'jpg', data: await ph.blob.arrayBuffer(), transformation: { width: Math.round(w * k), height: Math.round(h * k) } })] }));
+        ch.push(new D.Paragraph({ spacing: { after: 160 }, children: [new D.TextRun({ text: 'Bild vid ' + l.time, color: '6B6F76', size: 18 })] }));
+      } catch {}
+    }
   }
   return await D.Packer.toBlob(new D.Document({ styles: { default: { document: { run: { font: 'Calibri', size: 24 } } } }, sections: [{ children: ch }] }));
 }
@@ -2125,6 +2704,8 @@ $$('#menuExport [data-exp]').forEach(b => b.onclick = async () => {
       toast('Packar zip-filen…');
       const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.2/+esm');
       const z = new JSZip(); z.file(base + '.docx', await exportDocx(it)); z.file(base + '.txt', exportTxt(it)); z.file(base + '.srt', exportSrt(it)); z.file(base + audioExt(it), it.audio);
+      const phs = (await db.photosFor(it.id).catch(() => [])).sort((a, b) => a.t - b.t);
+      phs.forEach((ph, i) => { const s = Math.floor(ph.t); z.file('bilder/bild-' + String(i + 1).padStart(2, '0') + '-' + Math.floor(s / 60) + 'm' + String(s % 60).padStart(2, '0') + 's' + (/png/.test(ph.blob.type) ? '.png' : '.jpg'), ph.blob); });
       download(await z.generateAsync({ type: 'blob' }), base + '.zip');
     }
   } catch { toast('Det gick inte att skapa filen. Kontrollera internetanslutningen och försök igen.'); }
@@ -2307,7 +2888,7 @@ async function checkRecovery() {
       const item = { id, title: 'Räddad inspelning ' + dateStr(m.created), created: m.created, duration: a.duration, audio: a.blob, mime: a.blob.type, status: 'new', peaks: a.peaks, marks: marks && marks.id === id ? marks.marks : [] };
       await db.put(item); await db.clearChunks(id); startJob(item.id);
     };
-    n.querySelector('[data-a=drop]').onclick = async () => { n.remove(); await db.clearChunks(id); localStorage.removeItem('diktera.activeRec'); };
+    n.querySelector('[data-a=drop]').onclick = async () => { n.remove(); await db.clearChunks(id); await db.clearPhotos(id).catch(() => {}); localStorage.removeItem('diktera.activeRec'); };
   }
 }
 
