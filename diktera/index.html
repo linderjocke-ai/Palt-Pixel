@@ -185,8 +185,7 @@ section.enter .card{animation:enter .5s var(--ease) both}
 section.enter .card:nth-child(2){animation-delay:.05s}
 section.enter .card:nth-child(3){animation-delay:.1s}
 @keyframes enter{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
-.list .item{animation:enter .4s var(--ease) both}
-.list .item:nth-child(2){animation-delay:.04s}.list .item:nth-child(3){animation-delay:.08s}.list .item:nth-child(4){animation-delay:.12s}.list .item:nth-child(n+5){animation-delay:.16s}
+.list .itemrow:nth-child(2){animation-delay:.04s}.list .itemrow:nth-child(3){animation-delay:.08s}.list .itemrow:nth-child(4){animation-delay:.12s}.list .itemrow:nth-child(n+5){animation-delay:.16s}
 
 /* inspelningsvyn */
 .recview{padding:34px 20px 26px}
@@ -248,6 +247,14 @@ dialog input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow
 .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:1.25rem;background:var(--grad);box-shadow:0 6px 18px rgba(255,61,90,.35);margin-right:-2px}
 header.top{gap:10px}
 @media (max-width:560px){.toolbar .spacer{display:none}.toolbar .btn{flex:1 1 auto}}
+.titlerow{display:flex;align-items:flex-start;gap:10px}
+.dtitle{flex:1;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin:0;cursor:pointer;word-break:break-word}
+.iconbtn{padding:8px 12px;flex:none;white-space:nowrap}
+.itemrow{display:flex;gap:8px;align-items:stretch}
+.itemrow .item{flex:1;min-width:0}
+.itemrow .iconbtn{border-radius:16px;font-size:1.05rem;padding:0 14px}
+.itemrow{animation:enter .4s var(--ease) both}
+.item .t{overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -327,7 +334,7 @@ header.top{gap:10px}
   <section id="detail" class="hidden">
     <div class="row" style="margin-bottom:10px"><button class="btn" id="btnBack">← Alla transkriberingar</button></div>
     <div class="card">
-      <input class="titlein" id="dTitle" aria-label="Titel">
+      <div class="titlerow"><h2 class="dtitle" id="dTitle"></h2><button class="btn iconbtn" id="btnRename" aria-label="Byt namn">✏️ Byt namn</button></div>
       <div class="meta" id="dMeta"></div>
       <div class="toolbar">
         <button class="btn primary" id="btnSave">⤓ Spara…</button>
@@ -378,6 +385,12 @@ header.top{gap:10px}
   <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Stäng</button></div>
 </dialog>
 
+<dialog id="dlgName">
+  <h3>Byt namn</h3>
+  <input type="text" id="nameIn" maxlength="120" aria-label="Nytt namn">
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Avbryt</button><button class="btn accent" id="nameSave">Spara</button></div>
+</dialog>
+
 <dialog id="dlgConfirm">
   <h3 id="cfTitle"></h3>
   <p id="cfText" style="margin:0 0 16px;color:var(--muted)"></p>
@@ -390,6 +403,10 @@ header.top{gap:10px}
 <script type="text/js-worker" id="workerSrc">
 import { pipeline, AutoProcessor, AutoModelForAudioFrameClassification, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 env.allowLocalModels = false;
+// Använd alla processorkärnor när sidan tillåter det (kräver särskilda servrar-headers)
+try {
+  if (self.crossOriginIsolated) env.backends.onnx.wasm.numThreads = Math.min(8, Math.max(2, (navigator.hardwareConcurrency || 4) - 1));
+} catch {}
 
 const MODELS = {
   fast: ['KBLab/kb-whisper-base', 'onnx-community/kb-whisper-base-ONNX', 'onnx-community/whisper-base'],
@@ -443,10 +460,12 @@ async function loadASR(quality) {
       post({ type: 'stage', stage: 'load', model: a.id, device: a.device });
       asr = await pipeline('automatic-speech-recognition', a.id, { device: a.device, dtype: a.dtype, progress_callback: progressCb });
       // snabbtest så att vi vet att modellen faktiskt fungerar på den här enheten
+      if (a.device === 'webgpu') {
       const probe = new Float32Array(32000);
       for (let i = 0; i < probe.length; i++) probe[i] = 0.3 * Math.sin(i / 8) * Math.sin(i / 3000);
       const test = await asr(probe, { language: 'sv', task: 'transcribe' });
-      if (a.device === 'webgpu' && isGarbage(test && test.text)) throw new Error('webgpu-garbage');
+      if (isGarbage(test && test.text)) throw new Error('webgpu-garbage');
+      }
       asrKey = quality; asrDevice = a.device; wordMode = true;
       post({ type: 'loaded', model: a.id, device: a.device });
       return;
@@ -635,15 +654,16 @@ function safeName(s) { return (s || 'transkribering').replace(/[^\p{L}\p{N} ._-]
 
 /* ---------- Inställningar ---------- */
 const settings = (() => { try { return JSON.parse(localStorage.getItem('diktera.settings')) || {}; } catch { return {}; } })();
-settings.quality = settings.quality || 'accurate';
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+settings.quality = settings.quality || (isMobile ? 'fast' : 'accurate');
 if (settings.speakers === undefined) settings.speakers = true;
 const saveSettings = () => { try { localStorage.setItem('diktera.settings', JSON.stringify(settings)); } catch {} };
 function renderSettings() {
   document.querySelectorAll('#qualSeg button').forEach(b => b.classList.toggle('on', b.dataset.q === settings.quality));
   $('#spkChk').checked = settings.speakers;
   $('#qualHint').textContent = settings.quality === 'fast'
-    ? 'Snabb: mindre modell som går fort även på äldre datorer, men gör fler fel.'
-    : 'Noggrann: bäst på svenska. Tar längre tid. Första gången laddas modellen ner (några hundra MB) och sparas sedan.';
+    ? 'Snabb: mindre modell som går fort, även på mobilen. Gör lite fler fel – rätta dem med Redigera text.'
+    : 'Noggrann: bäst på svenska men tar längre tid' + (isMobile ? ' – på mobilen betydligt längre' : '') + '. Första gången laddas modellen ner (några hundra MB).';
 }
 document.querySelectorAll('#qualSeg button').forEach(b => b.onclick = () => { settings.quality = b.dataset.q; saveSettings(); renderSettings(); });
 $('#spkChk').onchange = (e) => { settings.speakers = e.target.checked; saveSettings(); };
@@ -655,6 +675,7 @@ async function renderList() {
   const L = $('#list'); L.innerHTML = '';
   if (!items.length) { L.innerHTML = '<p class="empty">Inga transkriberingar än. Tryck på <strong>Spela in</strong> eller ladda upp en fil.</p>'; return; }
   for (const it of items) {
+    const row = document.createElement('div'); row.className = 'itemrow';
     const b = document.createElement('button'); b.className = 'item';
     const st = it.status === 'done' ? '<span class="badge done">Klar</span>'
       : it.id === job.id ? '<span class="badge work">Skriver ut…</span>'
@@ -662,7 +683,9 @@ async function renderList() {
     const words = it.transcript ? it.transcript.segments.reduce((n, s) => n + segText(s).split(/\s+/).filter(Boolean).length, 0) : 0;
     b.innerHTML = `<div><div class="t">${esc(it.title)}</div><div class="m">${dateStr(it.created)} · ${fmt(it.duration)}${words ? ' · ' + words + ' ord' : ''}</div></div>${st}`;
     b.onclick = () => openItem(it.id);
-    L.appendChild(b);
+    const rn = document.createElement('button'); rn.className = 'btn iconbtn'; rn.textContent = '✏️'; rn.title = 'Byt namn'; rn.setAttribute('aria-label', 'Byt namn på ' + it.title);
+    rn.onclick = () => renameItem(it.id);
+    row.append(b, rn); L.appendChild(row);
   }
 }
 
@@ -883,7 +906,7 @@ async function openItem(id) {
   if (!cur) { show('home'); renderList(); return; }
   if (audioEl._url) URL.revokeObjectURL(audioEl._url);
   audioEl._url = URL.createObjectURL(cur.audio); audioEl.src = audioEl._url;
-  $('#dTitle').value = cur.title;
+  $('#dTitle').textContent = cur.title;
   renderDetail();
   show('detail');
 }
@@ -944,7 +967,20 @@ $('#btnEdit').onclick = async () => {
   editing = !editing; renderDetail();
   if (editing) { const f = $('#transcript .txt'); f && f.focus(); }
 };
-$('#dTitle').onchange = async () => { cur.title = $('#dTitle').value.trim() || cur.title; await db.put(cur); };
+$('#btnRename').onclick = () => renameItem(cur.id);
+$('#dTitle').onclick = () => renameItem(cur.id);
+async function renameItem(id) {
+  const it = await db.get(id); if (!it) return;
+  const d = $('#dlgName'), inp = $('#nameIn'); inp.value = it.title;
+  const save = async () => {
+    const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    it.title = v; const fresh = await db.get(id); if (fresh) { fresh.title = v; await db.put(fresh); }
+    if (cur && cur.id === id) { cur.title = v; $('#dTitle').textContent = v; }
+    d.close(); renderList(); toast('Namnet är ändrat');
+  };
+  $('#nameSave').onclick = save; inp.onkeydown = (e) => { if (e.key === 'Enter') save(); };
+  d.showModal(); setTimeout(() => { inp.focus(); inp.select(); }, 60);
+}
 $('#btnBack').onclick = async () => { if (editing) { document.activeElement.blur(); await new Promise(r => setTimeout(r, 30)); } audioEl.pause(); show('home'); renderList(); };
 $('#btnDelete').onclick = async () => {
   if (cur.id === job.id) { toast('Vänta tills utskriften är klar.'); return; }
@@ -1018,7 +1054,7 @@ $('#pSeek').onchange = () => { audioEl.currentTime = $('#pSeek').value / 1000 * 
 /* ---------- Export ---------- */
 function exportTxt(it) {
   const T = it.transcript; const lines = [it.title, dateStr(it.created) + ' · ' + fmt(it.duration), ''];
-  for (const s of T.segments) lines.push(`[${fmtHMS(s.start)}] ` + (T.hasSpeakers ? T.speakers[s.speaker] + ': ' : '') + segText(s), '');
+  for (const s of T.segments) lines.push(`[${fmt(s.start)}] ` + (T.hasSpeakers ? T.speakers[s.speaker] + ': ' : '') + segText(s), '');
   return lines.join('\n');
 }
 function srtTime(t) { const ms = Math.round(t * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; }
@@ -1041,7 +1077,7 @@ async function exportDocx(it) {
   ch.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(it.title)] }));
   ch.push(new D.Paragraph({ children: [new D.TextRun({ text: dateStr(it.created) + ' · ' + fmt(it.duration), color: '6B6F76' })] }));
   for (const s of T.segments) {
-    const runs = [new D.TextRun({ text: '[' + fmtHMS(s.start) + ']  ', color: '6B6F76' })];
+    const runs = [new D.TextRun({ text: '[' + fmt(s.start) + ']  ', color: '6B6F76' })];
     if (T.hasSpeakers) runs.push(new D.TextRun({ text: T.speakers[s.speaker] + ': ', bold: true }));
     runs.push(new D.TextRun(segText(s)));
     ch.push(new D.Paragraph({ children: runs, spacing: { before: 160 } }));
