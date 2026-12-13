@@ -5,8 +5,8 @@
   "start_url": "/diktera/",
   "scope": "/diktera/",
   "display": "standalone",
-  "background_color": "#0a0d1f",
-  "theme_color": "#0a0d1f",
+  "background_color": "#1a1d22",
+  "theme_color": "#1a1d22",
   "lang": "sv",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
