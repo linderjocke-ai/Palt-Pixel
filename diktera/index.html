@@ -281,6 +281,9 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
 .txt .w.fixed{text-decoration:underline dotted rgba(52,211,153,.8);text-underline-offset:4px}
 .tplrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .seg.small button{padding:4px 11px;font-size:.84rem}
+.opts.nspk{margin-top:12px;gap:10px}
+.selbtn{position:fixed;z-index:40;transform:translate(-50%,-100%);margin-top:-8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#transcript{position:relative}
 .starbtn{color:#facc15}
 .para .star{color:#facc15;font-size:.8rem;margin-left:4px}
 .markrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
@@ -401,6 +404,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
           <span class="seg" id="qualSeg"><button data-q="fast">Snabb</button><button data-q="accurate">Noggrann</button></span>
           <label class="switch"><input type="checkbox" id="spkChk" checked> Känn igen talare</label>
         </div>
+        <div class="opts nspk" id="nspkRow"><span class="sub">Hur många pratar?</span><span class="seg small" id="nspkSeg"><button data-n="0">Vet inte</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5+</button></span></div>
         <p class="hint" id="qualHint"></p>
       </div>
       <div class="recent" id="recentWrap">
@@ -469,6 +473,7 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
               <button id="mRename"><svg><use href="#i-edit"/></svg>Byt namn</button>
               <button id="mCopy"><svg><use href="#i-copy"/></svg>Kopiera texten</button>
               <button id="mRedo"><svg><use href="#i-redo"/></svg><span>Skriv ut igen<small>Med vald kvalitet</small></span></button>
+              <button id="mSpk"><svg><use href="#i-users"/></svg><span>Gör om talarigenkänningen<small>Texten behålls</small></span></button>
               <hr><button id="mDelete" style="color:#fb7185"><svg style="color:#fb7185"><use href="#i-trash"/></svg>Radera</button>
             </div></div>
         </div>
@@ -615,6 +620,23 @@ mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
   </div>
   <div class="dfoot"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="spkSave">Spara</button></div>
 </dialog>
+
+<dialog id="dlgCount">
+  <h3>Gör om talarigenkänningen</h3>
+  <p class="sub" style="margin:0 0 4px">Hur många personer pratar i inspelningen? Om du vet det blir det bättre.</p>
+  <div class="choices" id="countOpts"></div>
+  <p class="sub" style="margin:10px 0 0;font-size:.85rem">Texten och dina rättade ord behålls. Talarnamnen skriver du in igen – röster du har sparat föreslås automatiskt.</p>
+  <div class="dfoot"><button class="btn" data-close>Avbryt</button></div>
+</dialog>
+
+<dialog id="dlgSel">
+  <h3>Vem säger det här?</h3>
+  <p class="sub" id="selQuote" style="margin:0 0 4px;font-style:italic"></p>
+  <div class="choices" id="selOpts"></div>
+  <div class="dfoot"><button class="btn" data-close>Avbryt</button></div>
+</dialog>
+
+<button class="btn primary selbtn hidden" id="selBtn"><svg><use href="#i-users"/></svg><span>Byt talare</span></button>
 
 <dialog id="dlgAnon">
   <h3>Anonymiserad export</h3>
@@ -798,20 +820,237 @@ async function transcribe(audio) {
   return words;
 }
 
-async function diarize(audio) {
-  if (!segModel) {
-    post({ type: 'stage', stage: 'loadseg' });
-    segProc = await AutoProcessor.from_pretrained(SEG_MODEL, { progress_callback: progressCb });
-    segModel = await AutoModelForAudioFrameClassification.from_pretrained(SEG_MODEL, { device: 'wasm', dtype: 'fp32', progress_callback: progressCb });
+// ===== DIAR-CORE START =====
+// Talarigenkänning i tre steg:
+// 1) pyannote ser 10 s åt gången (glidande fönster) och säger vilka "lokala" talare som pratar
+// 2) varje lokal talare får ett röstavtryck, och alla avtryck klustras ihop till globala talare
+// 3) varje ord får den talare som pratar mest under just det ordet
+const CONFLICT = -1; // två talare i samma fönster: starkt emot att slå ihop dem
+const DIAR = { WIN: 10, STEP: 5, MIN_CLEAN: 0.8, MIN_ACTIVE: 0.3, AUTO_SIM: 0.78 };
+
+// pyannote 3.0 "powerset": 0 = tyst, 1–3 = en talare, 4–6 = två samtidigt
+const POWERSET = [[], [0], [1], [2], [0, 1], [0, 2], [1, 2]];
+function decodePowerset(data, F, n) {
+  const act = new Uint8Array(F * 3);
+  for (let f = 0; f < F; f++) {
+    let best = 0, bv = -Infinity;
+    for (let c = 0; c < n; c++) { const v = data[f * n + c]; if (v > bv) { bv = v; best = c; } }
+    const set = n === 7 ? POWERSET[best] : (best > 0 ? [Math.min(2, best - 1)] : []);
+    for (const j of set) act[f * 3 + j] = 1;
   }
+  return act;
+}
+// tar bort lokala talare som bara "pratar" några enstaka bildrutor (brus, harklingar)
+function pruneWindow(w) {
+  for (let j = 0; j < 3; j++) {
+    let n = 0; for (let f = 0; f < w.F; f++) n += w.act[f * 3 + j];
+    if (n * w.fd < DIAR.MIN_ACTIVE) for (let f = 0; f < w.F; f++) w.act[f * 3 + j] = 0;
+  }
+}
+// tidsintervall (sekunder, globalt) där bara talare j pratar i fönstret
+function cleanRanges(w, j) {
+  const out = []; let open = -1;
+  for (let f = 0; f <= w.F; f++) {
+    const only = f < w.F && w.act[f * 3 + j] && (w.act[f * 3] + w.act[f * 3 + 1] + w.act[f * 3 + 2]) === 1;
+    if (only && open < 0) open = f;
+    if (!only && open >= 0) { out.push([w.start + open * w.fd, w.start + f * w.fd]); open = -1; }
+  }
+  return out;
+}
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+function unit(v) { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; const o = new Float32Array(v.length); for (let i = 0; i < v.length; i++) o[i] = v[i] / n; return o; }
+
+// Agglomerativ klustring (medelvärdeslänkning). Två lokala talare i samma fönster
+// är alltid olika personer och slås aldrig ihop.
+function clusterItems(items) {
+  const N = items.length; if (!N) return [];
+  const S = new Float32Array(N * N);
+  for (let i = 0; i < N; i++) for (let k = i; k < N; k++) {
+    const v = i === k ? -Infinity : (items[i].w === items[k].w ? CONFLICT : dot(items[i].emb, items[k].emb));
+    S[i * N + k] = v; S[k * N + i] = v;
+  }
+  const alive = new Uint8Array(N).fill(1), size = new Float32Array(N).fill(1), parent = Array.from({ length: N }, (_, i) => i);
+  const best = new Int32Array(N), bestV = new Float32Array(N);
+  const rowBest = (i) => { let b = -1, bv = -Infinity; for (let k = 0; k < N; k++) if (alive[k] && k !== i && S[i * N + k] > bv) { bv = S[i * N + k]; b = k; } best[i] = b; bestV[i] = bv; };
+  for (let i = 0; i < N; i++) rowBest(i);
+  let count = N;
+  while (count > 1) {
+    let a = -1, av = -Infinity;
+    for (let i = 0; i < N; i++) if (alive[i] && bestV[i] > av) { av = bestV[i]; a = i; }
+    if (a < 0 || av === -Infinity) break;
+    if (av < DIAR.AUTO_SIM) break;
+    const b = best[a];
+    for (let k = 0; k < N; k++) {
+      if (!alive[k] || k === a || k === b) continue;
+      const sa = S[a * N + k], sb = S[b * N + k];
+      const v = (size[a] * sa + size[b] * sb) / (size[a] + size[b]);
+      S[a * N + k] = v; S[k * N + a] = v;
+    }
+    alive[b] = 0; size[a] += size[b]; count--;
+    for (let i = 0; i < N; i++) if (parent[i] === b) parent[i] = a;
+    for (let i = 0; i < N; i++) {
+      if (!alive[i]) continue;
+      if (i === a || best[i] === a || best[i] === b) rowBest(i);
+      else if (S[i * N + a] > bestV[i]) { bestV[i] = S[i * N + a]; best[i] = a; }
+    }
+  }
+  // numrera klustren 0, 1, 2 …
+  const ids = new Map(); const lab = new Int32Array(N);
+  for (let i = 0; i < N; i++) { const r = parent[i]; if (!ids.has(r)) ids.set(r, ids.size); lab[i] = ids.get(r); }
+  return Array.from(lab);
+}
+function centroids(items, lab) {
+  const K = lab.length ? Math.max(...lab) + 1 : 0, dim = items.length ? items[0].emb.length : 0;
+  const c = Array.from({ length: K }, () => new Float32Array(dim)), dur = new Float32Array(K);
+  items.forEach((it, i) => { const v = c[lab[i]]; for (let d = 0; d < dim; d++) v[d] += it.emb[d] * it.dur; dur[lab[i]] += it.dur; });
+  return { c: c.map(unit), dur, K };
+}
+// Städa: små klungor (en hostning, ett skratt, ett brusigt klipp) går till den mest lika talaren.
+// En verklig talare som bara säger lite (en fråga i en föreläsning) får vara kvar om rösten skiljer sig.
+function mergeInto(lab, from, to) { for (let i = 0; i < lab.length; i++) { if (lab[i] === from) lab[i] = to; } for (let i = 0; i < lab.length; i++) if (lab[i] > from) lab[i]--; }
+function tidyClusters(items, lab, nSpk) {
+  for (;;) {
+    const { c, dur, K } = centroids(items, lab);
+    if (K <= 1) break;
+    const total = dur.reduce((a, b) => a + b, 0);
+    let done = true;
+    const order = Array.from({ length: K }, (_, k) => k).sort((a, b) => dur[a] - dur[b]);
+    for (const k of order) {
+      let to = -1, tv = -Infinity;
+      for (let o = 0; o < K; o++) if (o !== k && dur[o] > dur[k]) { const v = dot(c[k], c[o]); if (v > tv) { tv = v; to = o; } }
+      if (to < 0) continue;
+      const tiny = dur[k] < 3, small = dur[k] < Math.max(8, total * 0.03) && tv >= DIAR.AUTO_SIM - 0.08;
+      if (tiny || small) { mergeInto(lab, k, to); done = false; break; }
+    }
+    if (done) break;
+  }
+  // känt antal: slå ihop de mest lika tills det stämmer
+  if (nSpk > 0) for (;;) {
+    const { c, K } = centroids(items, lab);
+    if (K <= nSpk) break;
+    let a = -1, b = -1, bv = -Infinity;
+    for (let i = 0; i < K; i++) for (let k = i + 1; k < K; k++) { const v = dot(c[i], c[k]); if (v > bv) { bv = v; a = i; b = k; } }
+    mergeInto(lab, b, a);
+  }
+  return lab;
+}
+// Lokala talare utan eget röstavtryck får etikett via grannfönstren (de överlappar i tid)
+function linkByOverlap(wins, labels) {
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    for (let wi = 0; wi < wins.length; wi++) {
+      const w = wins[wi];
+      for (let j = 0; j < 3; j++) {
+        if (labels[wi][j] !== -1) continue;
+        let any = 0; for (let f = 0; f < w.F; f++) any += w.act[f * 3 + j]; if (!any) continue;
+        const score = new Map();
+        for (const oi of [wi - 2, wi - 1, wi + 1, wi + 2]) {
+          const o = wins[oi]; if (!o) continue;
+          for (let f = 0; f < w.F; f++) {
+            if (!w.act[f * 3 + j]) continue;
+            const g = Math.round((w.start + f * w.fd - o.start) / o.fd); if (g < 0 || g >= o.F) continue;
+            for (let k = 0; k < 3; k++) { const L = labels[oi][k]; if (L >= 0 && o.act[g * 3 + k]) score.set(L, (score.get(L) || 0) + 1); }
+          }
+        }
+        // en talare som redan finns i samma fönster kan inte vara samma person
+        for (let k = 0; k < 3; k++) if (k !== j && labels[wi][k] >= 0) score.delete(labels[wi][k]);
+        let b = -1, bv = 0; for (const [L, v] of score) if (v > bv) { bv = v; b = L; }
+        if (b >= 0) { labels[wi][j] = b; changed = true; }
+      }
+    }
+    if (!changed) break;
+  }
+  return labels;
+}
+// Sätter ihop alla fönster till en tidslinje: andel av fönstren där talare k hörs, per bildruta
+function reconstruct(wins, labels, K, duration) {
+  const fd = wins[0].fd, G = Math.ceil(duration / fd) + 1;
+  const act = new Float32Array(G * K), cnt = new Float32Array(G);
+  wins.forEach((w, wi) => {
+    for (let f = 0; f < w.F; f++) {
+      const g = Math.round((w.start + f * w.fd) / fd); if (g < 0 || g >= G) continue;
+      if (w.start + f * w.fd > duration) continue;
+      cnt[g]++;
+      const seen = new Set();
+      for (let j = 0; j < 3; j++) { const L = labels[wi][j]; if (L >= 0 && w.act[f * 3 + j] && !seen.has(L)) { seen.add(L); act[g * K + L]++; } }
+    }
+  });
+  for (let g = 0; g < G; g++) if (cnt[g]) for (let k = 0; k < K; k++) act[g * K + k] /= cnt[g];
+  return { act, fd, G, K };
+}
+// Ger varje ord en talare. Hela ordets tid räknas, inte bara mitten.
+function assignWords(words, tl) {
+  const { act, fd, G, K } = tl, res = [];
+  const sumAt = (a, b) => { const sc = new Float32Array(K); for (let g = Math.max(0, a); g <= Math.min(G - 1, b); g++) for (let k = 0; k < K; k++) sc[k] += act[g * K + k]; return sc; };
+  for (const w of words) {
+    let sc = sumAt(Math.floor((w.s - 0.04) / fd), Math.ceil((w.e + 0.04) / fd));
+    let tot = sc.reduce((a, b) => a + b, 0);
+    // tyst enligt modellen: titta allt längre ut tills någon hörs (max 3 s)
+    for (let r = 0.25; !tot && r <= 3; r += 0.25) { sc = sumAt(Math.floor((w.s - r) / fd), Math.ceil((w.e + r) / fd)); tot = sc.reduce((a, b) => a + b, 0); }
+    let b = -1, bv = 0, sv = 0;
+    for (let k = 0; k < K; k++) { if (sc[k] > bv) { sv = bv; bv = sc[k]; b = k; } else if (sc[k] > sv) sv = sc[k]; }
+    res.push({ spk: b, margin: tot ? (bv - sv) / tot : 0 });
+  }
+  for (let i = 0; i < res.length; i++) if (res[i].spk < 0) res[i].spk = i ? res[i - 1].spk : 0;
+  for (let i = 0; i < res.length; i++) if (res[i].spk < 0) res[i].spk = 0;
+  // ett ensamt ord mitt i någon annans tal flyttas bara om modellen var osäker på det
+  for (let i = 1; i < res.length - 1; i++) {
+    const p = res[i - 1].spk, n = res[i + 1].spk;
+    if (p === n && res[i].spk !== p && res[i].margin < 0.35) res[i].spk = p;
+  }
+  return res.map(r => r.spk);
+}
+// ===== DIAR-CORE END =====
+
+async function loadSeg() {
+  if (segModel) return;
+  post({ type: 'stage', stage: 'loadseg' });
+  segProc = await AutoProcessor.from_pretrained(SEG_MODEL, { progress_callback: progressCb });
+  segModel = await AutoModelForAudioFrameClassification.from_pretrained(SEG_MODEL, { device: 'wasm', dtype: 'fp32', progress_callback: progressCb });
+}
+// nSpk = 0 betyder "vet inte"
+async function diarize(audio, words, nSpk) {
+  await loadSeg();
   post({ type: 'stage', stage: 'diar' });
-  const inputs = await segProc(audio);
-  const { logits } = await segModel(inputs);
-  const segs = segProc.post_process_speaker_diarization(logits, audio.length)[0];
-  const n = (segModel.config && segModel.config.num_labels) || logits.dims.at(-1);
-  // pyannote 3.0 använder "powerset": 0 = tyst, 1-3 = en talare, 4-6 = två samtidigt
-  const map = n === 7 ? [-1, 0, 1, 2, 0, 0, 1] : null;
-  return segs.map(s => ({ spk: map ? map[s.id] : s.id, s: s.start, e: s.end })).filter(s => s.spk >= 0);
+  const sr = 16000, W = DIAR.WIN * sr, dur = audio.length / sr;
+  const starts = []; for (let s = 0; s + W < audio.length; s += DIAR.STEP * sr) starts.push(s);
+  if (!starts.length || starts.at(-1) + W < audio.length) starts.push(Math.max(0, audio.length - W));
+  const wins = [];
+  for (let i = 0; i < starts.length; i++) {
+    const chunk = new Float32Array(W); chunk.set(audio.subarray(starts[i], Math.min(audio.length, starts[i] + W)));
+    const { logits } = await segModel(await segProc(chunk));
+    const F = logits.dims[1], n = logits.dims[2];
+    const w = { start: starts[i] / sr, F, fd: DIAR.WIN / F, act: decodePowerset(logits.data, F, n) };
+    pruneWindow(w); wins.push(w);
+    if (i % 8 === 0) post({ type: 'diarprog', done: (i + 1) / starts.length * 0.35 });
+  }
+  // röstavtryck för varje lokal talare (vid långa inspelningar vartannat fönster – grannarna knyts ihop i tid)
+  await loadVoice();
+  post({ type: 'stage', stage: 'voice' });
+  const every = dur > 900 ? 2 : 1, cap = (dur > 900 ? 4 : 6) * sr, items = [];
+  for (let wi = 0; wi < wins.length; wi += every) {
+    for (let j = 0; j < 3; j++) {
+      const ranges = cleanRanges(wins[wi], j);
+      const total = ranges.reduce((n, [a, b]) => n + b - a, 0);
+      if (total < DIAR.MIN_CLEAN) continue;
+      const buf = new Float32Array(Math.min(cap, Math.ceil(total * sr) + 16)); let o = 0;
+      for (const [a, b] of ranges) { const part = audio.subarray(Math.floor(a * sr), Math.min(audio.length, Math.floor(b * sr))); const n = Math.min(part.length, buf.length - o); buf.set(part.subarray(0, n), o); o += n; if (o >= buf.length) break; }
+      if (o < sr * 0.5) continue;
+      items.push({ w: wi, j, dur: o / sr, emb: unit(await embed(buf.subarray(0, o))) });
+    }
+    post({ type: 'diarprog', done: 0.35 + (wi + 1) / wins.length * 0.6 });
+  }
+  if (!items.length) return null;
+  let lab = clusterItems(items);
+  lab = tidyClusters(items, lab, nSpk);
+  const K = Math.max(...lab) + 1;
+  const labels = wins.map(() => [-1, -1, -1]); items.forEach((it, i) => { labels[it.w][it.j] = lab[i]; });
+  linkByOverlap(wins, labels);
+  const spk = assignWords(words, reconstruct(wins, labels, K, dur));
+  const { c } = centroids(items, lab), voices = {};
+  c.forEach((v, k) => { voices[k] = Array.from(v, x => +x.toFixed(5)); });
+  post({ type: 'diarprog', done: 1 });
+  return { spk, voices };
 }
 
 // Röstavtryck: ett tal-"fingeravtryck" per talare som kan jämföras med tidigare röster
@@ -862,25 +1101,30 @@ async function voiceprints(audio, diar, words) {
   return res;
 }
 
+async function speakersFor(audio, words, nSpk) {
+  let voices = {};
+  if (nSpk !== 1) try {
+    const d = await diarize(audio, words, nSpk || 0);
+    if (d) { d.spk.forEach((k, i) => { words[i].spk = k; }); return d.voices; }
+  } catch (e) { post({ type: 'warn', msg: 'Talarigenkänningen misslyckades, så texten visas utan talare. (' + (e.message || e) + ')' }); }
+  try { voices = await voiceprints(audio, null, words); } catch { voices = {}; }
+  return voices;
+}
 self.onmessage = async (ev) => {
-  const { cmd, id, audio, quality, speakers } = ev.data;
+  const { cmd, id, audio, quality, speakers, nSpk } = ev.data;
+  if (cmd === 'diar') {
+    try { const words = ev.data.words; const voices = await speakersFor(audio, words, nSpk); post({ type: 'done', id, words, voices }); }
+    catch (e) { post({ type: 'error', id, msg: e && e.message ? e.message : String(e) }); }
+    return;
+  }
   if (cmd !== 'run') return;
   if (ev.data.noGpu && !noGpu) { noGpu = true; asr = null; asrKey = null; }
   try {
     await loadASR(quality);
     post({ type: 'stage', stage: 'asr' });
     const words = await transcribe(audio);
-    let diar = null;
-    if (speakers && words.length) {
-      try { diar = await diarize(audio); }
-      catch (e) { post({ type: 'warn', msg: 'Talarigenkänningen misslyckades, så texten visas utan talare. (' + (e.message || e) + ')' }); }
-    }
-    let voices = {};
-    if (speakers && words.length) {
-      try { voices = await voiceprints(audio, diar, words); }
-      catch (e) { voices = {}; }
-    }
-    post({ type: 'done', id, words, diar, voices, model: asrKey, wordMode });
+    const voices = speakers && words.length ? await speakersFor(audio, words, nSpk) : {};
+    post({ type: 'done', id, words, voices, model: asrKey, wordMode });
   } catch (e) {
     post({ type: 'error', id, msg: e && e.message ? e.message : String(e) });
   }
@@ -1011,16 +1255,20 @@ $$('[data-go]').forEach(b => b.addEventListener('click', () => {
 const settings = (() => { try { return JSON.parse(localStorage.getItem('diktera.settings')) || {}; } catch { return {}; } })();
 settings.quality = settings.quality || (isMobile ? 'fast' : 'accurate');
 if (settings.speakers === undefined) settings.speakers = true;
+if (settings.nSpk === undefined) settings.nSpk = 0;
 const saveSettings = () => { try { localStorage.setItem('diktera.settings', JSON.stringify(settings)); } catch {} };
 function renderSettings() {
   $$('#qualSeg button').forEach(b => b.classList.toggle('on', b.dataset.q === settings.quality));
   $('#spkChk').checked = settings.speakers;
+  $('#nspkRow').classList.toggle('hidden', !settings.speakers);
+  $$('#nspkSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === settings.nSpk));
   $('#qualHint').textContent = settings.quality === 'fast'
     ? 'Snabb: går fort, även på mobilen. Gör lite fler fel – rätta dem med Redigera text.'
     : 'Noggrann: bäst på svenska men tar längre tid' + (isMobile ? ' – på mobilen betydligt längre' : '') + '.';
 }
 $$('#qualSeg button').forEach(b => b.onclick = () => { settings.quality = b.dataset.q; saveSettings(); renderSettings(); });
-$('#spkChk').onchange = (e) => { settings.speakers = e.target.checked; saveSettings(); };
+$('#spkChk').onchange = (e) => { settings.speakers = e.target.checked; saveSettings(); renderSettings(); };
+$$('#nspkSeg button').forEach(b => b.onclick = () => { settings.nSpk = +b.dataset.n; saveSettings(); renderSettings(); });
 renderSettings();
 
 /* ---------- Ordlista och rättelseminne ---------- */
@@ -1312,12 +1560,26 @@ async function startJob(id, kind = 'item') {
   if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; }
   const it = kind === 'read' ? await db.getRead(id) : await db.get(id);
   const speakers = kind === 'item' && settings.speakers;
-  Object.assign(job, { id, kind, dl: {}, stage: 'decode', progress: 0, total: it.duration, warn: null, done: new Set(), speakers });
+  Object.assign(job, { id, kind, dl: {}, diarPct: 0, stage: 'decode', progress: 0, total: it.duration, warn: null, done: new Set(), speakers });
   renderProc(); show('processing');
   let audio;
   try { audio = new Float32Array((await decodeTo16k(it.audio)).audio); } catch { failJob('Ljudet gick inte att läsa.'); return; }
   job.stage = 'start'; renderProc();
-  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers, noGpu: localStorage.getItem('diktera.noGpu') === '1' }, [audio.buffer]);
+  // 1 talare = ingen talarigenkänning behövs; 5+ = räkna själv
+  const nSpk = settings.nSpk >= 2 && settings.nSpk <= 4 ? settings.nSpk : 0;
+  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers, nSpk: settings.nSpk === 1 ? 1 : nSpk, noGpu: localStorage.getItem('diktera.noGpu') === '1' }, [audio.buffer]);
+}
+// Gör om bara talarigenkänningen – texten och rättelserna i orden behålls
+async function startDiarJob(id, n) {
+  if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; }
+  const it = await db.get(id); if (!it || !it.transcript) return;
+  const words = it.transcript.segments.flatMap(sg => sg.words.map(w => { const o = { t: w.t, s: w.s, e: w.e }; if (w.fix) o.fix = w.fix; return o; }));
+  Object.assign(job, { id, kind: 'diar', dl: {}, diarPct: 0, stage: 'decode', progress: 0, total: it.duration, warn: null, done: new Set(), speakers: true });
+  renderProc(); show('processing');
+  let audio;
+  try { audio = new Float32Array((await decodeTo16k(it.audio)).audio); } catch { failJob('Ljudet gick inte att läsa.'); return; }
+  job.stage = 'start'; renderProc();
+  getWorker().postMessage({ cmd: 'diar', id, audio, words, nSpk: n >= 2 && n <= 4 ? n : 0 }, [audio.buffer]);
 }
 function failJob(msg) {
   const id = job.id, kind = job.kind; job.id = null;
@@ -1330,6 +1592,7 @@ async function onWorker(ev) {
   else if (m.type === 'stage') { stageDone(job.stage); job.stage = m.stage; if (m.device) job.device = m.device; renderProc(); }
   else if (m.type === 'loaded') { job.device = m.device; }
   else if (m.type === 'asrprog') { job.stage = 'asr'; job.progress = m.done; job.total = m.total; renderProc(); }
+  else if (m.type === 'diarprog') { job.diarPct = m.done; renderProc(); }
   else if (m.type === 'warn') { job.warn = m.msg; }
   else if (m.type === 'gpubad') { try { localStorage.setItem('diktera.noGpu', '1'); } catch {} job.device = 'wasm'; renderProc(); }
   else if (m.type === 'error') failJob(m.msg);
@@ -1342,8 +1605,18 @@ async function onWorker(ev) {
       return;
     }
     const it = await db.get(m.id);
+    if (it && kind === 'diar') {
+      it.transcript = buildTranscript(m.words, m.voices, true);
+      await suggestVoices(it.transcript);
+      await db.put(it);
+      if (job.warn) notice(esc(job.warn));
+      const n = Object.keys(it.transcript.speakers).length;
+      if (curView === 'processing' || (curView === 'detail' && cur && cur.id === m.id)) openItem(m.id);
+      toast(n > 1 ? 'Klart – ' + n + ' talare. Skriv namnen igen.' : 'Klart – bara en talare hittades.');
+      return;
+    }
     if (it) {
-      it.transcript = buildTranscript(m.words, m.diar, m.voices, job.speakers);
+      it.transcript = buildTranscript(m.words, m.voices, job.speakers);
       await suggestVoices(it.transcript);
       it.status = 'done'; it.model = m.model; it.transcribed = Date.now();
       it.template = it.template || (Object.keys(it.transcript.speakers).length > 1 ? 'mote' : 'diktat');
@@ -1358,7 +1631,7 @@ const STAGE_GROUP = { decode: 'prep', start: 'prep', load: 'model', asr: 'asr', 
 function stageDone(s) { if (s) job.done.add(STAGE_GROUP[s]); }
 function renderProc() {
   const bar = $('#procBar'), fill = bar.firstElementChild;
-  let title = job.kind === 'read' ? 'Lyssnar på läsningen…' : 'Skriver ut texten…', text = '', pct = null;
+  let title = job.kind === 'read' ? 'Lyssnar på läsningen…' : job.kind === 'diar' ? 'Känner igen talarna…' : 'Skriver ut texten…', text = '', pct = null;
   const files = Object.values(job.dl), loaded = files.reduce((n, f) => n + f.loaded, 0), total = files.reduce((n, f) => n + f.total, 0);
   const st = job.stage;
   if (st === 'decode' || st === 'start') title = 'Förbereder ljudet…';
@@ -1366,12 +1639,12 @@ function renderProc() {
     title = st === 'load' ? 'Laddar språkmodellen…' : st === 'loadseg' ? 'Laddar talarigenkänningen…' : 'Laddar röstigenkänningen…';
     if (total && loaded < total) { pct = loaded / total; text = `Laddar ner ${(loaded / 1e6).toFixed(0)} av ${(total / 1e6).toFixed(0)} MB – behövs bara första gången.`; } else text = 'Startar…';
   } else if (st === 'asr') { pct = job.total ? job.progress / job.total : null; text = `${fmt(job.progress)} av ${fmt(job.total)} utskrivet`; }
-  else if (st === 'diar') title = 'Känner igen vem som pratar…';
-  else if (st === 'voice') title = 'Jämför rösterna med ditt röstbibliotek…';
+  else if (st === 'diar') { title = 'Lyssnar efter vem som pratar…'; if (job.diarPct) pct = job.diarPct; }
+  else if (st === 'voice') { title = 'Skiljer rösterna åt…'; if (job.diarPct) pct = job.diarPct; text = 'Det här tar längre tid när många pratar tätt inpå varandra.'; }
   $('#procTitle').textContent = title; $('#procText').textContent = text;
   bar.classList.toggle('indet', pct === null); fill.style.width = pct === null ? '' : Math.round(pct * 100) + '%';
-  const groups = [['prep', 'Förbereder ljudet'], ['model', 'Laddar språkmodellen'], ['asr', job.kind === 'read' ? 'Lyssnar på läsningen' : 'Skriver ut texten']];
-  if (job.speakers) groups.push(['spk', 'Känner igen talare'], ['voice', 'Jämför röster']);
+  const groups = job.kind === 'diar' ? [['prep', 'Förbereder ljudet']] : [['prep', 'Förbereder ljudet'], ['model', 'Laddar språkmodellen'], ['asr', job.kind === 'read' ? 'Lyssnar på läsningen' : 'Skriver ut texten']];
+  if (job.speakers) groups.push(['spk', 'Hittar talarbyten'], ['voice', 'Skiljer rösterna åt']);
   const cg = STAGE_GROUP[st] || 'prep';
   $('#steps').innerHTML = groups.map(([g, l]) => { const ok = job.done.has(g) && g !== cg; const now = g === cg; return `<div class="step ${ok ? 'ok' : now ? 'now' : ''}"><span class="d">${ok ? '✓' : ''}</span>${l}</div>`; }).join('');
   $('#procHint').textContent = job.device === 'wasm' ? 'Den här enheten kör utan grafikacceleration, så det går långsammare. Låt sidan vara öppen tills det är klart.' : 'Låt fliken vara öppen tills det är klart. Ljudet är redan sparat.';
@@ -1380,18 +1653,14 @@ function renderProc() {
 $('#btnProcBack').onclick = () => show('list');
 
 /* ---------- Bygg stycken med talare ---------- */
-function buildTranscript(words, diar, voices, spkMode) {
-  words = words.map(w => ({ t: w.t, s: w.s, e: w.e }));
+function buildTranscript(words, voices, spkMode) {
+  // talaren för varje ord kommer färdig från bakgrundsprocessen
+  words = words.map(w => { const o = { t: w.t, s: w.s, e: w.e }; if (w.fix) o.fix = w.fix; if (Number.isInteger(w.spk)) o.spk = w.spk; return o; });
   applyDict(words);
-  let multi = !!(diar && diar.length);
+  let multi = !!spkMode && words.some(w => Number.isInteger(w.spk));
   const order = new Map();
   if (multi) {
-    for (const w of words) {
-      const mid = (w.s + w.e) / 2; let best = null, bestD = Infinity;
-      for (const d of diar) { if (mid >= d.s && mid <= d.e) { best = d; break; } const dist = Math.min(Math.abs(mid - d.s), Math.abs(mid - d.e)); if (dist < bestD) { bestD = dist; best = d; } }
-      w.spk = best ? best.spk : 0;
-    }
-    for (let i = 1; i < words.length - 1; i++) if (words[i - 1].spk === words[i + 1].spk && words[i].spk !== words[i - 1].spk) words[i].spk = words[i - 1].spk;
+    for (const w of words) if (!Number.isInteger(w.spk)) w.spk = 0;
     for (const w of words) if (!order.has(w.spk)) order.set(w.spk, order.size);
     for (const w of words) w.spk = order.get(w.spk);
     if (order.size < 2) multi = false;
@@ -1487,7 +1756,7 @@ function renderDetail() {
   $('.tplrow').classList.toggle('hidden', !has);
   $$('#tplSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (cur.template || 'diktat')));
   $('#editBar').classList.toggle('hidden', !editing);
-  $('#modeHint').textContent = !has || editing ? '' : 'Klicka på ett ord för att höra ljudet just där.' + (showChips(T) ? ' Klicka på en talare för att skriva namnet.' : '');
+  $('#modeHint').textContent = !has || editing ? '' : 'Klicka på ett ord för att höra ljudet just där.' + (showChips(T) ? ' Klicka på en talare för att skriva namnet. Fel talare? Markera orden och tryck Byt talare.' : '');
   const E = $('#dEmpty');
   if (!T) { E.classList.remove('hidden'); E.innerHTML = cur.id === job.id ? 'Texten skrivs ut just nu…' : `Ljudet är sparat men inte utskrivet än.<div class="row" style="margin-top:12px"><button class="btn primary" id="btnFirst">Skriv ut texten</button></div>`; const f = $('#btnFirst'); if (f) f.onclick = () => startJob(cur.id); }
   else if (!has) { E.classList.remove('hidden'); E.textContent = 'Inget tal hittades i inspelningen.'; }
@@ -1511,11 +1780,11 @@ function renderDetail() {
     const tx = document.createElement('div'); tx.className = 'txt';
     if (editing) { tx.contentEditable = 'true'; tx.spellcheck = true; tx.textContent = segText(s); tx.addEventListener('blur', () => commitEdit(si, tx)); }
     else if (s.edited) { tx.innerHTML = hitRe ? esc(s.text).replace(hitRe, '<mark class="hit">$1</mark>') : esc(s.text); tx.style.cursor = 'pointer'; tx.onclick = () => playFrom(s.start); }
-    else s.words.forEach(w => {
-      const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.t; sp.dataset.s = w.s; sp.dataset.e = w.e;
+    else s.words.forEach((w, wi) => {
+      const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.t; sp.dataset.s = w.s; sp.dataset.e = w.e; sp.dataset.si = si; sp.dataset.wi = wi;
       if (w.fix) { sp.classList.add('fixed'); sp.title = 'Rättat automatiskt från "' + w.fix + '"'; }
       if (qTokens.length && qTokens.some(q => norm(w.t).includes(q))) sp.classList.add('hit');
-      sp.onclick = () => playFrom(Math.max(0, w.s - 0.15)); tx.appendChild(sp);
+      sp.onclick = () => { const g = getSelection(); if (g && !g.isCollapsed) return; playFrom(Math.max(0, w.s - 0.15)); }; tx.appendChild(sp);
     });
     body.appendChild(tx); p.append(ts, body); box.appendChild(p);
   });
@@ -1648,6 +1917,68 @@ function openSpeaker(k, si) {
   $('#spkSave').onclick = () => { moveTo = null; apply(); };
   $('#spkName').onkeydown = (e) => { if (e.key === 'Enter') { moveTo = null; apply(); } };
   d.showModal(); setTimeout(() => $('#spkName').focus(), 60);
+}
+/* gör om talarigenkänningen */
+$('#mSpk').onclick = async () => {
+  closeMenus();
+  if (!cur || !cur.transcript || !cur.transcript.segments.length) { toast('Skriv ut texten först.'); return; }
+  if (cur.id === job.id || job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; }
+  if (cur.transcript.segments.some(sg => sg.edited) && !await confirmBox('Gör om talarigenkänningen?', 'Stycken som du har skrivit om för hand får tillbaka sin ursprungliga text. Rättade enstaka ord behålls.', 'Fortsätt')) return;
+  const O = $('#countOpts'); O.innerHTML = ''; const d = $('#dlgCount');
+  [[0, 'Vet inte – räkna själv'], [2, '2 personer'], [3, '3 personer'], [4, '4 personer'], [5, '5 eller fler']].forEach(([n, label]) => {
+    const b = document.createElement('button'); b.className = 'choice'; b.textContent = label;
+    b.onclick = () => { d.close(); startDiarJob(cur.id, n); }; O.appendChild(b);
+  });
+  d.showModal();
+};
+
+/* markera ord och byt talare */
+function selectedWords() {
+  const g = getSelection(); if (!g || g.isCollapsed || !g.rangeCount || editing || curView !== 'detail') return null;
+  const r = g.getRangeAt(0), box = $('#transcript'); if (!box.contains(r.commonAncestorContainer)) return null;
+  const spans = wordSpans.filter(sp => r.intersectsNode(sp));
+  return spans.length ? { spans, rect: r.getBoundingClientRect() } : null;
+}
+function placeSelBtn() {
+  const b = $('#selBtn'), sel = cur && cur.transcript && showChips(cur.transcript) ? selectedWords() : null;
+  if (!sel) { b.classList.add('hidden'); return; }
+  b.querySelector('span').textContent = sel.spans.length === 1 ? 'Byt talare för ordet' : 'Byt talare för ' + sel.spans.length + ' ord';
+  b.style.left = Math.min(innerWidth - 110, Math.max(110, sel.rect.left + sel.rect.width / 2)) + 'px';
+  b.style.top = Math.max(60, sel.rect.top) + 'px';
+  b.classList.remove('hidden');
+}
+let selT = null;
+document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(placeSelBtn, 120); });
+addEventListener('scroll', () => $('#selBtn').classList.add('hidden'), true);
+$('#selBtn').addEventListener('mousedown', (e) => e.preventDefault()); // behåll markeringen
+$('#selBtn').onclick = () => {
+  const sel = selectedWords(); if (!sel) return;
+  $('#selBtn').classList.add('hidden');
+  const T = cur.transcript, keys = new Set(sel.spans.map(sp => sp.dataset.si + ':' + sp.dataset.wi));
+  const q = sel.spans.map(sp => sp.textContent).join('').trim();
+  $('#selQuote').textContent = '"' + (q.length > 140 ? q.slice(0, 137) + '…' : q) + '"';
+  const O = $('#selOpts'); O.innerHTML = ''; const d = $('#dlgSel');
+  const ids = Object.keys(T.speakers).map(Number).sort((a, b) => a - b);
+  const add = (k, label) => { const b = document.createElement('button'); b.className = 'choice'; b.innerHTML = `<span class="sw" style="background:${spkColor(k)}"></span>${esc(label)}`; b.onclick = async () => { d.close(); await setSpeakerForWords(keys, k); }; O.appendChild(b); };
+  for (const k of ids) add(k, spkLabel(T, k));
+  const nid = (ids.length ? Math.max(...ids) : -1) + 1; add(nid, 'En ny talare (Talare ' + (nid + 1) + ')');
+  d.showModal();
+};
+async function setSpeakerForWords(keys, to) {
+  const T = cur.transcript; if (!(to in T.speakers)) T.speakers[to] = null;
+  const out = [];
+  T.segments.forEach((sg, si) => {
+    if (sg.edited) { out.push(sg); return; }
+    let run = null;
+    sg.words.forEach((w, wi) => {
+      const spk = keys.has(si + ':' + wi) ? to : sg.speaker;
+      if (!run || run.speaker !== spk) { run = { speaker: spk, start: w.s, end: w.e, words: [] }; out.push(run); }
+      run.words.push(w); run.end = w.e;
+    });
+  });
+  T.segments = out; mergeNeighbours();
+  getSelection().removeAllRanges();
+  await db.put(cur); renderDetail(); toast('Talaren är bytt');
 }
 function mergeNeighbours() {
   const T = cur.transcript, out = [];
