@@ -255,7 +255,15 @@ const MODELS = {
 };
 const SEG_MODEL = 'onnx-community/pyannote-segmentation-3.0';
 
-let asr = null, asrKey = null, asrDevice = null, wordMode = true;
+let asr = null, asrKey = null, asrDevice = null, wordMode = true, noGpu = false;
+
+// Trasiga GPU-beräkningar ger text som bara består av t.ex. "!!!!!"
+function isGarbage(text) {
+  const t = (text || '').replace(/\s+/g, '');
+  if (t.length < 4) return false;
+  const letters = (t.match(/[\p{L}\p{N}]/gu) || []).length;
+  return letters / t.length < 0.35;
+}
 let segProc = null, segModel = null;
 
 const post = (m) => self.postMessage(m);
@@ -274,7 +282,8 @@ async function hasWebGPU() {
 async function loadASR(quality) {
   if (asr && asrKey === quality) return;
   asr = null;
-  const adapter = await hasWebGPU();
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  const adapter = (noGpu || mobile) ? null : await hasWebGPU();
   const f16 = adapter && adapter.features && adapter.features.has('shader-f16');
   const attempts = [];
   for (const id of MODELS[quality]) {
@@ -292,7 +301,10 @@ async function loadASR(quality) {
       post({ type: 'stage', stage: 'load', model: a.id, device: a.device });
       asr = await pipeline('automatic-speech-recognition', a.id, { device: a.device, dtype: a.dtype, progress_callback: progressCb });
       // snabbtest så att vi vet att modellen faktiskt fungerar på den här enheten
-      await asr(new Float32Array(16000), { language: 'sv', task: 'transcribe' });
+      const probe = new Float32Array(32000);
+      for (let i = 0; i < probe.length; i++) probe[i] = 0.3 * Math.sin(i / 8) * Math.sin(i / 3000);
+      const test = await asr(probe, { language: 'sv', task: 'transcribe' });
+      if (a.device === 'webgpu' && isGarbage(test && test.text)) throw new Error('webgpu-garbage');
       asrKey = quality; asrDevice = a.device; wordMode = true;
       post({ type: 'loaded', model: a.id, device: a.device });
       return;
@@ -321,6 +333,22 @@ function splitWindows(audio, sr = 16000) {
 }
 
 async function runWindow(win) {
+  const ws = await runWindowRaw(win);
+  if (isGarbage(ws.map(w => w.t).join(''))) {
+    if (asrDevice === 'webgpu') {
+      // byt till det säkra läget och gör om biten
+      noGpu = true; const q = asrKey; asr = null; asrKey = null;
+      post({ type: 'gpubad' });
+      await loadASR(q);
+      post({ type: 'stage', stage: 'asr' });
+      const again = await runWindowRaw(win);
+      return isGarbage(again.map(w => w.t).join('')) ? [] : again;
+    }
+    return [];
+  }
+  return ws;
+}
+async function runWindowRaw(win) {
   if (wordMode) {
     try {
       const r = await asr(win, { language: 'sv', task: 'transcribe', return_timestamps: 'word' });
@@ -386,6 +414,7 @@ async function diarize(audio) {
 self.onmessage = async (ev) => {
   const { cmd, id, audio, quality, speakers } = ev.data;
   if (cmd !== 'run') return;
+  if (ev.data.noGpu && !noGpu) { noGpu = true; asr = null; asrKey = null; }
   try {
     await loadASR(quality);
     post({ type: 'stage', stage: 'asr' });
@@ -607,7 +636,7 @@ async function startJob(id) {
   try { audio = new Float32Array((await decodeTo16k(it.audio)).audio); }
   catch { failJob('Ljudet gick inte att läsa.'); return; }
   job.stage = 'start'; renderProc();
-  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers: settings.speakers }, [audio.buffer]);
+  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers: settings.speakers, noGpu: localStorage.getItem('diktera.noGpu') === '1' }, [audio.buffer]);
 }
 function failJob(msg) {
   const id = job.id; job.id = null;
@@ -621,6 +650,7 @@ async function onWorker(ev) {
   else if (m.type === 'loaded') { job.device = m.device; }
   else if (m.type === 'asrprog') { job.stage = 'asr'; job.progress = m.done; job.total = m.total; renderProc(); }
   else if (m.type === 'warn') { job.warn = m.msg; }
+  else if (m.type === 'gpubad') { try { localStorage.setItem('diktera.noGpu', '1'); } catch {} job.device = 'wasm'; renderProc(); }
   else if (m.type === 'error') failJob(m.msg);
   else if (m.type === 'done') {
     const it = await db.get(m.id);
@@ -653,7 +683,7 @@ function renderProc() {
   $('#procTitle').textContent = title; $('#procText').textContent = text;
   bar.classList.toggle('indet', pct === null);
   fill.style.width = pct === null ? '' : Math.round(pct * 100) + '%';
-  $('#procHint').textContent = job.device === 'wasm' ? 'Din webbläsare saknar grafikacceleration (WebGPU), så det går långsammare. Chrome eller Edge brukar vara snabbast.' : 'Låt fliken vara öppen tills det är klart. Ljudet är redan sparat.';
+  $('#procHint').textContent = job.device === 'wasm' ? 'Den här enheten kör utan grafikacceleration, så det går långsammare – på mobilen kan "Snabb" vara ett bra val. Låt sidan vara öppen tills det är klart.' : 'Låt fliken vara öppen tills det är klart. Ljudet är redan sparat.';
 }
 $('#btnProcBack').onclick = () => { show('home'); renderList(); };
 
