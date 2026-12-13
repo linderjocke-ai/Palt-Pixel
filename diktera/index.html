@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0f22">
+<meta name="theme-color" content="#0a0d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Diktera – tal till text</title>
 <style>
 :root{
@@ -40,6 +44,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .nav:hover{background:rgba(148,163,255,.08);color:var(--ink)}
 .nav.on{background:rgba(99,102,241,.18);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(139,92,246,.35)}
 .nav svg{width:20px;height:20px;flex:none}
+.nav .count:empty{display:none}
 .nav .count{margin-left:auto;font-size:.78rem;background:rgba(148,163,255,.14);border-radius:99px;padding:1px 8px;color:var(--muted)}
 .store{margin-top:auto;padding:12px;font-size:.8rem;color:var(--dim)}
 .store .bar{height:5px;border-radius:99px;background:rgba(148,163,255,.12);margin-top:8px;overflow:hidden}
@@ -262,6 +267,73 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
   .voice .row{margin-left:56px}
   .toast{bottom:96px}
 }
+/* ---------- nya delar ---------- */
+.ctl.star svg{color:#facc15}
+.ctl.star.flash .c{background:rgba(250,204,21,.3);transform:scale(1.12)}
+.readref{font-size:1.5rem;line-height:1.8;text-align:left;max-height:46vh;overflow:auto;margin:18px 0 0;padding:18px 20px;border-radius:16px;background:rgba(10,13,34,.55);border:1px solid var(--line);color:#f5f6ff}
+.searchbox{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:14px;transition:border-color .2s,box-shadow .2s}
+.searchbox:focus-within{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+.searchbox svg{width:18px;height:18px;color:var(--muted);flex:none}
+.searchbox input{flex:1;border:0;background:none;padding:13px 0;outline:none;color:var(--ink)}
+.snip{color:var(--muted);font-size:.85rem;margin-top:3px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+mark{background:rgba(250,204,21,.3);color:#fff;border-radius:3px;padding:0 1px}
+.txt .w.hit{background:rgba(250,204,21,.3)}
+.txt .w.fixed{text-decoration:underline dotted rgba(52,211,153,.8);text-underline-offset:4px}
+.tplrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.seg.small button{padding:4px 11px;font-size:.84rem}
+.starbtn{color:#facc15}
+.para .star{color:#facc15;font-size:.8rem;margin-left:4px}
+.markrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.markrow:first-of-type{border-top:0}
+.markrow .go{border:0;background:none;padding:0;color:var(--ink);text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.markrow .go b{color:#facc15;font-variant-numeric:tabular-nums;margin-right:6px}
+.markrow .x{border:0;background:none;color:var(--dim);padding:2px 6px;border-radius:6px}
+.markrow .x:hover{color:#fb7185}
+.inp{width:100%;min-width:0;padding:11px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(148,163,255,.07);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s;resize:vertical}
+.inp:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.13)}
+.lbl2{display:block;font-size:.86rem;color:var(--muted);margin:0 0 6px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 6px 5px 12px;background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.3);font-weight:600;font-size:.9rem;animation:enter .3s var(--ease) both}
+.tag button{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);padding:0;font-size:.9rem}
+.tag button:hover{color:#fff;background:rgba(244,63,94,.5)}
+.fixrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.fixrow:first-child{border-top:0}
+.fixrow s{color:#fb7185}
+.fixrow b{color:var(--green)}
+.fixrow button{margin-left:auto;border:0;background:none;color:var(--dim);border-radius:6px;padding:2px 6px}
+.fixrow button:hover{color:#fb7185}
+.anonlist{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.anonrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(148,163,255,.06);border:1px solid var(--line);cursor:pointer}
+.anonrow input{width:18px;height:18px;accent-color:var(--violet);margin:0}
+.anonrow .arrow{color:var(--dim)}
+.anonrow .to{margin-left:auto;color:var(--cyan);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;animation:enter .5s var(--ease) both}
+.stat .n{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat .n.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{color:var(--muted);font-size:.85rem;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.legend .ok,.rw.ok{background:rgba(52,211,153,.18)} .legend .sub_{background:rgba(244,63,94,.35)} .legend .skip_{background:rgba(148,163,255,.25)} .legend .ins{background:rgba(250,204,21,.35)} .legend .nr{background:transparent;border:1px dashed var(--dim)}
+.readtext{font-size:1.25rem;line-height:2.1}
+.rw{border-radius:5px;padding:1px 3px;cursor:pointer;transition:filter .15s}
+.rw:hover{filter:brightness(1.4)}
+.rw.ok{color:#d1fae5}
+.rw.bad{background:rgba(244,63,94,.3);color:#fff}
+.rw.bad small{display:inline-block;font-size:.7em;color:#fda4af;margin-left:4px;vertical-align:1px}
+.rw.miss{background:rgba(148,163,255,.2);color:var(--muted);text-decoration:line-through}
+.rw.ins{background:rgba(250,204,21,.25);color:#fef3c7;font-size:.8em;font-style:italic}
+.rw.nr{color:var(--dim);cursor:default}
+.rw.nr:hover{filter:none}
+.rw.now{box-shadow:0 0 0 2px var(--cyan)}
+.histrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.histrow:first-child{border-top:0}
+.histrow .bar{flex:1;height:8px;border-radius:99px;background:rgba(148,163,255,.12);overflow:hidden}
+.histrow .bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.histrow .v{font-weight:700;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.histrow.cur{color:#fff}.histrow.cur .v{color:var(--cyan)}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.stat .n{font-size:1.6rem}.readref{font-size:1.25rem}.readtext{font-size:1.1rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -287,6 +359,13 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
   <symbol id="i-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></symbol>
   <symbol id="i-zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M11 6h2M11 9h2M11 12h2M10.5 15h3v3h-3z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></symbol>
+  <symbol id="i-dict" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 5 14M6 14h6"/><path d="M15 9h6M15 13h4M15 17h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-1 6-1.5 9-1.5S18 8 21 9c0 5-3 8-6 8-1.5 0-2-1.5-3-1.5S10.5 17 9 17c-3 0-6-3-6-8z"/><circle cx="8.5" cy="11.5" r="1.3"/><circle cx="15.5" cy="11.5" r="1.3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-installapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
@@ -295,8 +374,11 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
     <div class="brand"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>Diktera</div>
     <button class="newbtn" data-go="new"><span style="font-size:1.2rem;line-height:1">+</span> Ny diktering</button>
     <button class="nav" data-go="list"><svg><use href="#i-folder"/></svg>Mina inspelningar<span class="count" id="cntItems"></span></button>
+    <button class="nav" data-go="read"><svg><use href="#i-book"/></svg>Läsflyt<span class="count" id="cntReads"></span></button>
     <button class="nav" data-go="voices"><svg><use href="#i-users"/></svg>Röstbibliotek<span class="count" id="cntVoices"></span></button>
+    <button class="nav" data-go="dict"><svg><use href="#i-dict"/></svg>Ordlista<span class="count" id="cntDict"></span></button>
     <button class="nav" data-go="about"><svg><use href="#i-info"/></svg>Om Diktera</button>
+    <button class="nav installbtn hidden"><svg><use href="#i-installapp"/></svg>Installera appen</button>
     <div class="store"><span class="pill lock">🔒 Allt stannar på din enhet</span><div id="storeTxt" style="margin-top:12px"></div><div class="bar"><i id="storeBar"></i></div></div>
   </aside>
 
@@ -331,16 +413,18 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
     <section id="v-recording" class="view hidden">
       <div class="panel recwrap">
         <div class="rechead">
-          <div><div style="font-weight:700;font-size:1.05rem">Ny inspelning</div><div class="sub">Svenska · sparas löpande</div></div>
+          <div><div style="font-weight:700;font-size:1.05rem" id="recTitle">Ny inspelning</div><div class="sub" id="recSub">Svenska · sparas löpande</div></div>
           <div style="text-align:right"><div class="rectime" id="recTime">00:00</div><div style="margin-top:8px"><span class="pill live" id="recPill">Lyssnar…</span></div></div>
         </div>
+        <div class="readref hidden" id="readRef"></div>
         <canvas class="wavecv" id="recWave"></canvas>
         <div class="reccontrols">
           <button class="ctl" id="btnPause"><span class="c"><svg id="pauseIco"><use href="#i-pause"/></svg></span><span id="pauseLbl">Pausa</span></button>
           <button class="ctl big" id="btnStop"><span class="c"><span class="sq"></span></span>KLAR</button>
-          <button class="ctl danger" id="btnCancelRec"><span class="c"><svg><use href="#i-x"/></svg></span>Släng</button>
+          <button class="ctl star" id="btnMark"><span class="c"><svg><use href="#i-star"/></svg></span><span id="markLbl">Markera</span></button>
         </div>
-        <p class="hint" style="margin-top:22px">Om fliken stängs av misstag kan du rädda inspelningen nästa gång du öppnar Diktera.</p>
+        <p class="hint" style="margin-top:22px" id="recHint">Tryck ⭐ när något viktigt sägs. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.</p>
+        <button class="btn ghost danger" id="btnCancelRec" style="margin-top:6px">× Släng inspelningen</button>
       </div>
     </section>
 
@@ -359,6 +443,7 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
     <!-- LISTA -->
     <section id="v-list" class="view hidden">
       <div class="row" style="justify-content:space-between;margin-bottom:16px"><h1 class="title">Mina inspelningar</h1><button class="btn primary" data-go="new">+ Ny diktering</button></div>
+      <div class="searchbox"><svg><use href="#i-search"/></svg><input type="search" id="q" placeholder="Sök i alla transkriberingar…" autocomplete="off"></div>
       <div class="list" id="list"></div>
     </section>
 
@@ -366,7 +451,8 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
     <section id="v-detail" class="view hidden">
       <div class="crumb"><button data-go="list">Mina inspelningar</button><span>›</span><span id="crumbName"></span></div>
       <div class="dhead">
-        <div style="min-width:0"><h1 class="title dtitle" id="dTitle" title="Byt namn"></h1><div class="sub" id="dMeta"></div></div>
+        <div style="min-width:0"><h1 class="title dtitle" id="dTitle" title="Byt namn"></h1><div class="sub" id="dMeta"></div>
+          <div class="tplrow"><span class="sub">Mall:</span><span class="seg small" id="tplSeg"><button data-t="mote">Möte</button><button data-t="intervju">Intervju</button><button data-t="samtal">Utv.samtal</button><button data-t="diktat">Diktat</button></span></div></div>
         <div class="row">
           <div class="menuwrap"><button class="btn primary" id="btnExport"><svg><use href="#i-download"/></svg>Exportera ▾</button>
             <div class="menu hidden" id="menuExport">
@@ -375,6 +461,7 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
               <button data-exp="srt"><svg><use href="#i-film"/></svg><span>Undertexter (.srt)</span></button>
               <button data-exp="audio"><svg><use href="#i-audio"/></svg><span>Ljudfilen</span></button>
               <hr><button data-exp="zip"><svg><use href="#i-zip"/></svg><span>Allt i en zip-fil</span></button>
+              <hr><button id="mAnon"><svg><use href="#i-mask"/></svg><span>Anonymiserad export…<small>Byt ut namn mot Person A, B…</small></span></button>
             </div></div>
           <button class="btn" id="btnEdit"><svg><use href="#i-edit"/></svg>Redigera text</button>
           <div class="menuwrap"><button class="btn" id="btnMore" aria-label="Fler val"><svg><use href="#i-dots"/></svg></button>
@@ -392,6 +479,7 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
           <button class="pp" id="pp" aria-label="Spela/pausa"><svg id="ppIco"><use href="#i-play"/></svg></button>
           <span class="ptime"><span id="pCur">0:00</span> / <span id="pDur">0:00</span></span>
           <span class="sp"></span>
+          <button class="skip starbtn" id="pMark" aria-label="Markera här" title="Markera här"><svg style="width:15px;height:15px"><use href="#i-star"/></svg></button>
           <button class="skip" id="back10" aria-label="Tillbaka 10 sekunder">−10</button>
           <button class="skip" id="fwd10" aria-label="Framåt 10 sekunder">+10</button>
           <select class="speed" id="pSpeed" aria-label="Hastighet"><option value="0.75">0,75×</option><option value="1" selected>1,0×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2,0×</option></select>
@@ -406,6 +494,69 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
           <div id="transcript"></div>
         </div>
         <aside class="panel spkpanel" id="spkPanel"></aside>
+      </div>
+    </section>
+
+    <!-- LÄSFLYT -->
+    <section id="v-read" class="view hidden">
+      <h1 class="title" style="margin-bottom:6px">Läsflyt</h1>
+      <p class="sub" style="margin:0 0 18px">Eleven läser en text högt. Diktera räknar rätt lästa ord per minut och visar var det blev fel.</p>
+      <div class="panel">
+        <h2>Ny läsning</h2>
+        <label class="lbl2" for="rStudent">Elev (namn eller kod)</label>
+        <input class="inp" id="rStudent" list="studentList" placeholder="T.ex. Elev 7 eller EA" autocomplete="off"><datalist id="studentList"></datalist>
+        <div class="row" style="justify-content:space-between;margin:16px 0 6px"><label class="lbl2" for="rText" style="margin:0">Text som eleven ska läsa</label><select class="speed" id="rTextPick"><option value="">Tidigare texter…</option></select></div>
+        <textarea class="inp" id="rText" rows="6" placeholder="Klistra in eller skriv texten här."></textarea>
+        <div class="row" style="justify-content:space-between;margin-top:14px">
+          <label class="switch"><input type="checkbox" id="rOneMin" checked> Stoppa efter 1 minut</label>
+          <button class="btn rec" id="btnStartRead"><svg><use href="#i-mic"/></svg>Starta läsningen</button>
+        </div>
+        <p class="hint">Texten visas stort på skärmen medan eleven läser. Ljudet stannar på den här enheten.</p>
+      </div>
+      <div class="row" style="justify-content:space-between;margin:24px 2px 10px"><h2 style="margin:0">Tidigare läsningar</h2></div>
+      <div class="list" id="readList"></div>
+    </section>
+
+    <section id="v-readresult" class="view hidden">
+      <div class="crumb"><button data-go="read">Läsflyt</button><span>›</span><span id="rrCrumb"></span></div>
+      <div class="dhead"><div><h1 class="title" id="rrTitle"></h1><div class="sub" id="rrMeta"></div></div>
+        <div class="row"><button class="btn" id="rrPlay"><svg id="rrPlayIco"><use href="#i-play"/></svg>Lyssna</button><button class="btn" id="rrRedo"><svg><use href="#i-redo"/></svg>Räkna om</button><button class="btn danger" id="rrDelete"><svg><use href="#i-trash"/></svg></button></div></div>
+      <div class="stats" id="rrStats"></div>
+      <div class="dgrid">
+        <div class="panel"><div class="legend"><span><i class="ok"></i>Rätt läst</span><span><i class="sub_"></i>Fel läst</span><span><i class="skip_"></i>Överhoppat</span><span><i class="ins"></i>Extra ord</span><span><i class="nr"></i>Hann inte</span></div><div class="readtext" id="rrText"></div>
+          <p class="hint">Klicka på ett ord för att höra hur eleven läste det. Taligenkänningen kan ibland "rätta" felläsningar – lyssna själv vid osäkerhet.</p></div>
+        <aside class="panel"><h2 id="rrHistTitle">Utveckling</h2><div id="rrHist"></div></aside>
+      </div>
+      <audio id="rrAudio" preload="metadata"></audio>
+    </section>
+
+    <!-- ORDLISTA -->
+    <section id="v-dict" class="view hidden">
+      <h1 class="title" style="margin-bottom:6px">Ordlista</h1>
+      <p class="sub" style="margin:0 0 18px">Lär Diktera dina ord. Namn med stor bokstav används också när du anonymiserar.</p>
+      <div class="dgrid">
+        <div class="panel">
+          <h2>Mina ord</h2>
+          <div class="row" style="flex-wrap:nowrap"><input class="inp" id="dictIn" placeholder="T.ex. Stöcke, Lodjuren, Elin" autocomplete="off"><button class="btn primary" id="dictAdd" style="flex:none">Lägg till</button></div>
+          <div class="tags" id="dictWords"></div>
+          <p class="hint">Ord som liknar något i listan rättas automatiskt, t.ex. "Stöke" → "Stöcke".</p>
+        </div>
+        <aside class="panel">
+          <h2>Inlärda rättelser</h2>
+          <div id="dictFixes"></div>
+          <p class="hint">När du rättar ett ord med Redigera text kommer Diktera ihåg det till nästa gång.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MER (mobil) -->
+    <section id="v-more" class="view hidden">
+      <h1 class="title" style="margin-bottom:16px">Mer</h1>
+      <div class="list">
+        <button class="item" data-go="voices"><span class="ic"><svg><use href="#i-users"/></svg></span><div><div class="t">Röstbibliotek</div><div class="m">Röster som Diktera känner igen</div></div></button>
+        <button class="item" data-go="dict"><span class="ic"><svg><use href="#i-dict"/></svg></span><div><div class="t">Ordlista</div><div class="m">Dina ord och inlärda rättelser</div></div></button>
+        <button class="item installbtn hidden"><span class="ic"><svg><use href="#i-installapp"/></svg></span><div><div class="t">Installera appen</div><div class="m">Ikon på hemskärmen, fungerar utan internet</div></div></button>
+        <button class="item" data-go="about"><span class="ic"><svg><use href="#i-info"/></svg></span><div><div class="t">Om Diktera</div><div class="m">Integritet och licenser</div></div></button>
       </div>
     </section>
 
@@ -428,6 +579,7 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
       <div class="panel about">
         <p style="margin-top:0">Diktera skriver ut tal till text direkt i din webbläsare. <b>Inget ljud och ingen text skickas till någon server</b> – bara själva språkmodellerna laddas ner första gången och sparas sedan i webbläsaren.</p>
         <p>Inspelningar, texter och röstavtryck sparas i den här webbläsaren på den här enheten. Spara ner viktiga filer med <b>Exportera</b>, eftersom webbläsardata kan rensas.</p>
+        <p><button class="btn installbtn hidden"><svg><use href="#i-installapp"/></svg>Installera appen</button></p>
         <p>Gjord av en lärare från Piteå som jobbar i Umeå. En del av <a href="/">Palt &amp; pixel</a>.</p>
         <h2 style="margin-top:22px">Modeller och licenser</h2>
         <p style="margin-bottom:0">Taligenkänning: <a href="https://huggingface.co/KBLab/kb-whisper-small" target="_blank" rel="noopener">KB-Whisper</a> av KBLab, Kungliga biblioteket (Apache 2.0), byggd på OpenAI Whisper (MIT).<br>
@@ -442,8 +594,8 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
 <nav class="tabbar">
   <button class="tab" data-go="new"><svg><use href="#i-mic"/></svg>Diktera</button>
   <button class="tab" data-go="list"><svg><use href="#i-folder"/></svg>Mina filer</button>
-  <button class="tab" data-go="voices"><svg><use href="#i-users"/></svg>Röster</button>
-  <button class="tab" data-go="about"><svg><use href="#i-info"/></svg>Om</button>
+  <button class="tab" data-go="read"><svg><use href="#i-book"/></svg>Läsflyt</button>
+  <button class="tab" data-go="more"><svg><use href="#i-more"/></svg>Mer</button>
 </nav>
 
 <dialog id="dlgName">
@@ -462,6 +614,22 @@ dialog .choice .sw{width:12px;height:12px;border-radius:50%;flex:none}
     <div class="choices" id="spkOpts"></div>
   </div>
   <div class="dfoot"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="spkSave">Spara</button></div>
+</dialog>
+
+<dialog id="dlgAnon">
+  <h3>Anonymiserad export</h3>
+  <p class="sub" style="margin:0 0 10px">Kryssade namn byts ut i texten, filnamnet och talarnamnen. Ljudet följer inte med.</p>
+  <div id="anonList" class="anonlist"></div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:10px"><input type="text" id="anonExtra" placeholder="Lägg till ett namn som saknas…"><button class="btn" id="anonAdd">Lägg till</button></div>
+  <p class="lbl" style="margin:16px 0 8px">Exportera som:</p>
+  <div class="row"><button class="btn primary" data-anon="docx"><svg><use href="#i-word"/></svg>Word</button><button class="btn" data-anon="txt"><svg><use href="#i-text"/></svg>Text</button><button class="btn" data-anon="srt"><svg><use href="#i-film"/></svg>Undertexter</button></div>
+  <div class="dfoot"><button class="btn" data-close>Stäng</button></div>
+</dialog>
+
+<dialog id="dlgInstall">
+  <h3>Installera Diktera</h3>
+  <p style="color:var(--muted);margin:0">Öppna webbläsarens meny (⋮ eller dela-knappen) och välj <b>Installera app</b> eller <b>Lägg till på hemskärmen</b>. Då får du en ikon och Diktera fungerar även utan internet.</p>
+  <div class="dfoot"><button class="btn primary" data-close>Okej</button></div>
 </dialog>
 
 <dialog id="dlgConfirm">
@@ -731,12 +899,13 @@ const VOICE_MATCH = 0.80; // hur lika röstavtrycken måste vara för att föres
 
 /* ---------- Lagring (IndexedDB) ---------- */
 const DB = await new Promise((res, rej) => {
-  const r = indexedDB.open('diktera', 2);
+  const r = indexedDB.open('diktera', 3);
   r.onupgradeneeded = () => {
     const d = r.result;
     if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
     if (!d.objectStoreNames.contains('chunks')) { const c = d.createObjectStore('chunks', { autoIncrement: true }); c.createIndex('rec', 'rec'); }
     if (!d.objectStoreNames.contains('voices')) d.createObjectStore('voices', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('reads')) d.createObjectStore('reads', { keyPath: 'id' });
   };
   r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
 });
@@ -755,6 +924,10 @@ const db = {
   voices: () => tx('voices', 'readonly', s => s.getAll()),
   putVoice: (v) => tx('voices', 'readwrite', s => s.put(v)),
   delVoice: (id) => tx('voices', 'readwrite', s => s.delete(id)),
+  reads: () => tx('reads', 'readonly', s => s.getAll()),
+  getRead: (id) => tx('reads', 'readonly', s => s.get(id)),
+  putRead: (r) => tx('reads', 'readwrite', s => s.put(r)),
+  delRead: (id) => tx('reads', 'readwrite', s => s.delete(id)),
   addChunk: (rec, idx, blob) => tx('chunks', 'readwrite', s => s.add({ rec, idx, blob })),
   chunksFor: (rec) => tx('chunks', 'readonly', s => s.index('rec').getAll(rec)),
   allChunks: () => tx('chunks', 'readonly', s => s.getAll()),
@@ -771,10 +944,24 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const fmt = (sec) => { sec = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 const fmt2 = (sec) => { sec = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
 const dateStr = (ts) => new Date(ts).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const dayStr = (ts) => new Date(ts).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const svg = (id) => `<svg><use href="#${id}"/></svg>`;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+const norm = (s) => (s || '').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '');
+function lev(a, b) {
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
+}
+function toast(msg, action) {
+  const t = $('#toast'); t.innerHTML = esc(msg) + (action ? ` <button class="btn" style="margin-left:8px;padding:3px 10px">${esc(action.label)}</button>` : '');
+  t.style.pointerEvents = action ? 'auto' : 'none';
+  if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('show'); };
+  t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2600);
+}
 function confirmBox(title, text, yes = 'OK') {
   return new Promise(res => {
     const d = $('#dlgConfirm'); $('#cfTitle').textContent = title; $('#cfText').textContent = text; $('#cfYes').textContent = yes;
@@ -796,22 +983,27 @@ const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] 
 const unit = (v) => { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => +(x / n).toFixed(5)); };
 
 /* ---------- Navigering ---------- */
-const VIEWS = ['new', 'recording', 'processing', 'list', 'detail', 'voices', 'about'];
-const NAVMAP = { new: 'new', recording: 'new', processing: 'new', list: 'list', detail: 'list', voices: 'voices', about: 'about' };
+const VIEWS = ['new', 'recording', 'processing', 'list', 'detail', 'read', 'readresult', 'voices', 'dict', 'about', 'more'];
+const SIDE = { new: 'new', recording: 'new', processing: 'new', list: 'list', detail: 'list', read: 'read', readresult: 'read', voices: 'voices', dict: 'dict', about: 'about', more: 'more' };
+const TAB = { ...SIDE, voices: 'more', dict: 'more', about: 'more' };
 let curView = 'new';
 function show(v) {
-  if (curView === 'detail' && v !== 'detail') { audioEl.pause(); stopEditing(); }
+  if (curView === 'detail' && v !== 'detail') { audioEl.pause(); stopEditing(); searchTerm = ''; }
+  if (curView === 'readresult' && v !== 'readresult') $('#rrAudio').pause();
   curView = v;
   VIEWS.forEach(n => { const el = $('#v-' + n); const on = n === v; if (on && el.classList.contains('hidden')) { el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; } else if (!on) el.classList.add('hidden'); });
-  $$('[data-go]').forEach(b => b.classList.toggle('on', (b.classList.contains('nav') || b.classList.contains('tab')) && b.dataset.go === NAVMAP[v]));
+  let side = SIDE[v], tab = TAB[v];
+  if ((v === 'recording' || v === 'processing') && (rec ? rec.kind : job.kind) === 'read') { side = tab = 'read'; }
+  $$('.nav[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === side));
+  $$('.tab[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   closeMenus();
-  if (v === 'list') renderList(); if (v === 'new') renderRecent(); if (v === 'voices') renderVoices();
+  if (v === 'list') renderList(); if (v === 'new') renderRecent(); if (v === 'voices') renderVoices(); if (v === 'read') renderReadHome(); if (v === 'dict') renderDict();
   idleWave.active = v === 'new';
   window.scrollTo(0, 0);
 }
 $$('[data-go]').forEach(b => b.addEventListener('click', () => {
   if (rec) { toast('Avsluta inspelningen först.'); return; }
-  if (b.dataset.go === 'new' && job.id && curView === 'processing') return;
+  if (curView === 'processing' && (b.dataset.go === 'new')) return;
   show(b.dataset.go);
 }));
 
@@ -831,38 +1023,119 @@ $$('#qualSeg button').forEach(b => b.onclick = () => { settings.quality = b.data
 $('#spkChk').onchange = (e) => { settings.speakers = e.target.checked; saveSettings(); };
 renderSettings();
 
-/* ---------- Listor ---------- */
+/* ---------- Ordlista och rättelseminne ---------- */
+const dict = (() => { try { const d = JSON.parse(localStorage.getItem('diktera.dict')); if (d && d.words && d.fixes) return d; } catch {} return { words: [], fixes: {} }; })();
+const saveDict = () => { try { localStorage.setItem('diktera.dict', JSON.stringify(dict)); } catch {} updateCounts(); };
+const SPLIT = /^([^\p{L}\p{N}]*)([\p{L}\p{N}][\p{L}\p{N}'’-]*)([^\p{L}\p{N}]*)$/u;
+function matchCase(src, rep) { if (/^\p{Lu}/u.test(src) && /^\p{Ll}/u.test(rep)) return rep[0].toUpperCase() + rep.slice(1); return rep; }
+function fixWord(core) {
+  const k = core.toLowerCase();
+  if (dict.fixes[k]) return matchCase(core, dict.fixes[k]);
+  for (const dw of dict.words) {
+    const d = dw.toLowerCase();
+    if (k === d) return core === dw || !/\p{Lu}/u.test(dw) ? null : dw;
+    if (d.length >= 4 && k.length >= 3 && k[0] === d[0] && Math.abs(k.length - d.length) <= 2 && lev(k, d) <= (d.length >= 8 ? 2 : 1)) return dw;
+  }
+  return null;
+}
+function applyDict(words) {
+  if (!dict.words.length && !Object.keys(dict.fixes).length) return 0;
+  let n = 0;
+  for (const w of words) {
+    const lead = w.t.match(/^\s*/)[0], m = w.t.trim().match(SPLIT); if (!m) continue;
+    const rep = fixWord(m[2]);
+    if (rep && rep !== m[2]) { w.fix = m[2]; w.t = lead + m[1] + rep + m[3]; n++; }
+  }
+  return n;
+}
+function learnFromEdit(oldText, newText) {
+  const A = oldText.split(/\s+/).filter(Boolean), B = newText.split(/\s+/).filter(Boolean);
+  const a = A.map(norm), b = B.map(norm), n = a.length, m = b.length;
+  if (n > 400 || m > 400) return [];
+  const L = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) { i++; j++; continue; }
+    const si = i, sj = j;
+    while ((i < n || j < m) && !(i < n && j < m && a[i] === b[j])) { if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) j++; else i++; }
+    if (i - si === 1 && j - sj === 1) {
+      const wm = A[si].match(SPLIT), rm = B[sj].match(SPLIT);
+      if (wm && rm && wm[2].toLowerCase() !== rm[2].toLowerCase() && rm[2].length > 1) out.push([wm[2].toLowerCase(), rm[2]]);
+    }
+  }
+  return out;
+}
+function renderDict() {
+  const W = $('#dictWords'); W.innerHTML = '';
+  if (!dict.words.length) W.innerHTML = '<span class="empty">Inga ord än.</span>';
+  dict.words.slice().sort((x, y) => x.localeCompare(y, 'sv')).forEach(w => {
+    const t = document.createElement('span'); t.className = 'tag'; t.innerHTML = `${esc(w)}<button aria-label="Ta bort ${esc(w)}">×</button>`;
+    t.querySelector('button').onclick = () => { dict.words = dict.words.filter(x => x !== w); saveDict(); renderDict(); };
+    W.appendChild(t);
+  });
+  const F = $('#dictFixes'); F.innerHTML = '';
+  const fx = Object.entries(dict.fixes);
+  if (!fx.length) F.innerHTML = '<p class="empty" style="margin:0">Inga rättelser än.</p>';
+  fx.forEach(([k, v]) => {
+    const r = document.createElement('div'); r.className = 'fixrow'; r.innerHTML = `<s>${esc(k)}</s> → <b>${esc(v)}</b><button aria-label="Glöm rättelsen">×</button>`;
+    r.querySelector('button').onclick = () => { delete dict.fixes[k]; saveDict(); renderDict(); };
+    F.appendChild(r);
+  });
+}
+function addDictWord() {
+  const v = $('#dictIn').value.trim().replace(/\s+/g, ' '); if (!v) return;
+  for (const w of v.split(/[,;]+/).map(x => x.trim()).filter(Boolean)) if (!dict.words.some(x => x.toLowerCase() === w.toLowerCase())) dict.words.push(w);
+  $('#dictIn').value = ''; saveDict(); renderDict(); $('#dictIn').focus();
+}
+$('#dictAdd').onclick = addDictWord; $('#dictIn').onkeydown = (e) => { if (e.key === 'Enter') addDictWord(); };
+
+/* ---------- Listor och sök ---------- */
 const spkNames = (it) => { const T = it.transcript; if (!T || !T.speakers) return []; return Object.values(T.speakers).filter(Boolean); };
 const wordCount = (T) => T ? T.segments.reduce((n, s) => n + segText(s).split(/\s+/).filter(Boolean).length, 0) : 0;
-function itemRow(it) {
+const fullText = (it) => it.transcript ? it.transcript.segments.map(segText).join(' ') : '';
+let searchTerm = '';
+function snippet(text, q) {
+  const i = text.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) return '';
+  const a = Math.max(0, i - 22), b = Math.min(text.length, i + q.length + 80);
+  return (a ? '…' : '') + esc(text.slice(a, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, b)) + (b < text.length ? '…' : '');
+}
+function itemRow(it, q) {
   const row = document.createElement('div'); row.className = 'itemrow';
   const b = document.createElement('button'); b.className = 'item';
   const st = it.status === 'done' ? '<span class="badge done">Klar</span>' : it.id === job.id ? '<span class="badge work">Skriver ut…</span>' : '<span class="badge">Ej utskriven</span>';
-  const words = wordCount(it.transcript), names = spkNames(it);
-  b.innerHTML = `<span class="ic">${svg('i-audio')}</span><div style="min-width:0"><div class="t">${esc(it.title)}</div><div class="m">${dateStr(it.created)} · ${fmt(it.duration)}${words ? ' · ' + words + ' ord' : ''}${names.length ? ' · ' + esc(names.join(', ')) : ''}</div></div>${st}`;
-  b.onclick = () => openItem(it.id);
+  const words = wordCount(it.transcript), names = spkNames(it), marks = (it.marks || []).length;
+  const sn = q ? snippet(fullText(it), q) : '';
+  const title = q && it.title.toLowerCase().includes(q.toLowerCase()) ? snippet(it.title, q).replace(/^…|…$/g, '') : esc(it.title);
+  b.innerHTML = `<span class="ic">${svg('i-audio')}</span><div style="min-width:0;flex:1"><div class="t">${title}</div><div class="m">${dateStr(it.created)} · ${fmt(it.duration)}${words ? ' · ' + words + ' ord' : ''}${marks ? ' · ⭐ ' + marks : ''}${names.length ? ' · ' + esc(names.join(', ')) : ''}</div>${sn ? `<div class="snip">${sn}</div>` : ''}</div>${st}`;
+  b.onclick = () => openItem(it.id, q);
   const rn = document.createElement('button'); rn.className = 'iconbtn'; rn.innerHTML = svg('i-edit'); rn.title = 'Byt namn'; rn.setAttribute('aria-label', 'Byt namn på ' + it.title);
   rn.onclick = () => renameItem(it.id);
   row.append(b, rn); return row;
 }
 async function sortedItems() { return (await db.all()).sort((a, b) => b.created - a.created); }
 async function renderList() {
-  const items = await sortedItems(); const L = $('#list'); L.innerHTML = '';
-  if (!items.length) { L.innerHTML = '<div class="panel empty">Inga inspelningar än. Tryck på <b>+ Ny diktering</b> för att börja.</div>'; }
-  items.forEach((it, i) => { const r = itemRow(it); r.style.animationDelay = Math.min(i, 8) * 0.035 + 's'; L.appendChild(r); });
-  updateCounts(items);
+  const q = $('#q').value.trim();
+  let items = await sortedItems(); const total = items.length;
+  if (q) items = items.filter(it => it.title.toLowerCase().includes(q.toLowerCase()) || fullText(it).toLowerCase().includes(q.toLowerCase()));
+  const L = $('#list'); L.innerHTML = '';
+  if (!total) L.innerHTML = '<div class="panel empty">Inga inspelningar än. Tryck på <b>+ Ny diktering</b> för att börja.</div>';
+  else if (!items.length) L.innerHTML = `<div class="panel empty">Inget hittades för "${esc(q)}".</div>`;
+  items.forEach((it, i) => { const r = itemRow(it, q); r.style.animationDelay = Math.min(i, 8) * 0.03 + 's'; L.appendChild(r); });
+  updateCounts();
 }
+let qTimer; $('#q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(renderList, 150); };
 async function renderRecent() {
   const items = (await sortedItems()).slice(0, 3); const L = $('#recent'); L.innerHTML = '';
   $('#recentWrap').classList.toggle('hidden', !items.length);
   items.forEach(it => L.appendChild(itemRow(it)));
 }
-async function updateCounts(items) {
-  items = items || await db.all(); const v = await db.voices();
-  $('#cntItems').textContent = items.length || ''; $('#cntVoices').textContent = v.length || '';
+async function updateCounts() {
+  const items = await db.all(), v = await db.voices(), r = await db.reads();
+  $('#cntItems').textContent = items.length || ''; $('#cntVoices').textContent = v.length || ''; $('#cntReads').textContent = r.length || '';
+  $('#cntDict').textContent = (dict.words.length + Object.keys(dict.fixes).length) || '';
   try {
-    const e = await navigator.storage.estimate();
-    const used = (e.usage || 0) / 1e6;
+    const e = await navigator.storage.estimate(); const used = (e.usage || 0) / 1e6;
     $('#storeTxt').textContent = (used >= 1000 ? (used / 1000).toFixed(1) + ' GB' : Math.round(used) + ' MB') + ' används i webbläsaren';
     $('#storeBar').style.width = Math.min(100, (e.usage / Math.max(1, e.quota)) * 100 * 8) + '%';
   } catch {}
@@ -923,17 +1196,17 @@ function pickMime() {
   for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
   return '';
 }
-$('#btnRecord').onclick = async () => {
+async function startRecording(kind = 'item', opts = {}) {
   if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; }
   if (!window.MediaRecorder) { notice('Din webbläsare kan inte spela in ljud här. Prova Chrome, Edge eller Safari – eller ladda upp en ljudfil.', 'err'); return; }
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: kind !== 'read', channelCount: 1 } }); }
   catch { notice('Diktera fick inte använda mikrofonen. Tillåt mikrofonen för den här sidan (ikonen vid adressfältet) och försök igen.', 'err'); return; }
   const mime = pickMime();
   const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
   const id = uid(); let idx = 0;
-  rec = { id, mr, stream, mime: mr.mimeType || mime || 'audio/webm', start: Date.now(), elapsed: 0, paused: false, lastTick: Date.now(), cancelled: false };
-  localStorage.setItem('diktera.activeRec', JSON.stringify({ id, mime: rec.mime, created: rec.start }));
+  rec = { id, kind, opts, mr, stream, mime: mr.mimeType || mime || 'audio/webm', start: Date.now(), elapsed: 0, paused: false, lastTick: Date.now(), cancelled: false, marks: [] };
+  localStorage.setItem('diktera.activeRec', JSON.stringify({ id, mime: rec.mime, created: rec.start, kind }));
   mr.ondataavailable = (e) => { if (e.data && e.data.size) db.addChunk(id, idx++, e.data).catch(() => {}); };
   mr.onstop = () => finishRecording();
   mr.start(5000);
@@ -945,10 +1218,26 @@ $('#btnRecord').onclick = async () => {
     const loop = () => { if (!rec || rec.mr !== mr) return; an.getFloatTimeDomainData(data); let s = 0; for (const v of data) s += v * v; recWave.target = rec.paused ? 0 : Math.min(1, Math.sqrt(s / data.length) * 7); requestAnimationFrame(loop); };
     loop();
   } catch {}
-  rec.timer = setInterval(() => { if (!rec.paused) { const n = Date.now(); rec.elapsed += n - rec.lastTick; rec.lastTick = n; } $('#recTime').textContent = fmt2(rec.elapsed / 1000); }, 250);
-  $('#recTime').textContent = '00:00'; setPaused(false); recWave.active = true;
+  const limit = kind === 'read' && opts.oneMin ? 60 : 0;
+  rec.timer = setInterval(() => {
+    if (!rec.paused) { const n = Date.now(); rec.elapsed += n - rec.lastTick; rec.lastTick = n; }
+    const sec = rec.elapsed / 1000;
+    $('#recTime').textContent = limit ? fmt2(Math.max(0, limit - sec)) : fmt2(sec);
+    if (limit && sec >= limit && rec.mr.state !== 'inactive') { rec.mr.stop(); }
+  }, 200);
+  const isRead = kind === 'read';
+  $('#readRef').classList.toggle('hidden', !isRead);
+  if (isRead) $('#readRef').textContent = opts.text;
+  $('#recWave').style.height = isRead ? '90px' : '';
+  $('#btnMark').classList.toggle('hidden', isRead);
+  $('#recTitle').textContent = isRead ? 'Läsning: ' + opts.student : 'Ny inspelning';
+  $('#recSub').textContent = isRead ? (limit ? 'Stoppar automatiskt efter 1 minut' : 'Tryck KLAR när eleven har läst klart') : 'Svenska · sparas löpande';
+  $('#recHint').textContent = isRead ? 'Låt eleven läsa högt från texten ovan i sin egen takt.' : 'Tryck ⭐ när något viktigt sägs. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.';
+  $('#markLbl').textContent = 'Markera';
+  $('#recTime').textContent = limit ? '01:00' : '00:00'; setPaused(false); recWave.active = true;
   show('recording');
-};
+}
+$('#btnRecord').onclick = () => startRecording('item');
 function setPaused(p) {
   $('#recPill').className = 'pill ' + (p ? 'paused' : 'live'); $('#recPill').textContent = p ? 'Pausad' : 'Lyssnar…';
   $('#pauseIco').innerHTML = `<use href="#${p ? 'i-mic' : 'i-pause'}"/>`; $('#pauseLbl').textContent = p ? 'Fortsätt' : 'Pausa';
@@ -958,6 +1247,13 @@ $('#btnPause').onclick = () => {
   if (!rec) return;
   if (rec.paused) { rec.mr.resume(); rec.paused = false; rec.lastTick = Date.now(); } else { rec.mr.pause(); rec.paused = true; }
   setPaused(rec.paused);
+};
+$('#btnMark').onclick = () => {
+  if (!rec) return;
+  rec.marks.push(+(rec.elapsed / 1000).toFixed(1));
+  try { localStorage.setItem('diktera.activeMarks', JSON.stringify({ id: rec.id, marks: rec.marks })); } catch {}
+  $('#markLbl').textContent = 'Markerat (' + rec.marks.length + ')';
+  const b = $('#btnMark'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 350);
 };
 $('#btnStop').onclick = () => { if (rec && rec.mr.state !== 'inactive') rec.mr.stop(); };
 $('#btnCancelRec').onclick = async () => {
@@ -969,20 +1265,26 @@ async function finishRecording() {
   const r = rec; rec = null; recWave.active = false;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => t.stop()); try { r.ac && r.ac.close(); } catch {} try { r.lock && r.lock.release(); } catch {}
   await new Promise(res => setTimeout(res, 300));
-  if (r.cancelled) { await db.clearChunks(r.id); localStorage.removeItem('diktera.activeRec'); show('new'); return; }
-  const item = await assembleRecording(r.id, r.mime, r.start, r.elapsed / 1000);
+  localStorage.removeItem('diktera.activeMarks');
+  if (r.cancelled) { await db.clearChunks(r.id); localStorage.removeItem('diktera.activeRec'); show(r.kind === 'read' ? 'read' : 'new'); return; }
+  const a = await assembleAudio(r.id, r.mime, r.elapsed / 1000);
   localStorage.removeItem('diktera.activeRec');
-  if (item) startJob(item.id); else show('new');
+  if (!a) { show(r.kind === 'read' ? 'read' : 'new'); return; }
+  if (r.kind === 'read') {
+    const rd = { id: r.id, student: r.opts.student, text: r.opts.text, created: r.start, duration: a.duration, audio: a.blob, mime: a.blob.type, oneMin: !!r.opts.oneMin, status: 'new' };
+    await db.putRead(rd); await db.clearChunks(r.id); startJob(rd.id, 'read');
+  } else {
+    const item = { id: r.id, title: 'Inspelning ' + dateStr(r.start), created: r.start, duration: a.duration, audio: a.blob, mime: a.blob.type, status: 'new', peaks: a.peaks, marks: r.marks };
+    await db.put(item); await db.clearChunks(r.id); startJob(item.id);
+  }
 }
-async function assembleRecording(id, mime, created, durationGuess) {
+async function assembleAudio(id, mime, durationGuess) {
   const chunks = (await db.chunksFor(id)).sort((a, b) => a.idx - b.idx);
   if (!chunks.length) { await db.clearChunks(id); return null; }
   const blob = new Blob(chunks.map(c => c.blob), { type: (mime || 'audio/webm').split(';')[0] });
   let duration = durationGuess || 0, peaks = null;
   try { const d = await decodeTo16k(blob); duration = d.duration || duration; peaks = computePeaks(d.audio); } catch {}
-  const item = { id, title: 'Inspelning ' + dateStr(created), created, duration, audio: blob, mime: blob.type, status: 'new', peaks };
-  await db.put(item); await db.clearChunks(id);
-  return item;
+  return { blob, duration, peaks };
 }
 
 /* ---------- Uppladdning ---------- */
@@ -992,13 +1294,13 @@ $('#fileIn').onchange = async (e) => {
   let d;
   try { d = await decodeTo16k(f); }
   catch { notice('Filen <b>' + esc(f.name) + '</b> gick inte att läsa som ljud. Prova en vanlig ljudfil (mp3, m4a, wav) eller en mp4-video.', 'err'); return; }
-  const item = { id: uid(), title: f.name.replace(/\.[^.]+$/, ''), created: Date.now(), duration: d.duration, audio: f, mime: f.type || 'audio/mpeg', fileName: f.name, status: 'new', peaks: computePeaks(d.audio) };
+  const item = { id: uid(), title: f.name.replace(/\.[^.]+$/, ''), created: Date.now(), duration: d.duration, audio: f, mime: f.type || 'audio/mpeg', fileName: f.name, status: 'new', peaks: computePeaks(d.audio), marks: [] };
   await db.put(item); startJob(item.id);
 };
 
 /* ---------- Utskrift i bakgrunden ---------- */
 let worker = null;
-const job = { id: null, dl: {}, stage: '', progress: 0, total: 0, warn: null, done: new Set() };
+const job = { id: null, kind: 'item', dl: {}, stage: '', progress: 0, total: 0, warn: null, done: new Set() };
 function getWorker() {
   if (worker) return worker;
   worker = new Worker(URL.createObjectURL(new Blob([$('#workerSrc').textContent], { type: 'text/javascript' })), { type: 'module' });
@@ -1006,20 +1308,21 @@ function getWorker() {
   worker.onerror = (e) => { failJob('Bakgrundsprocessen kraschade. ' + (e.message || '')); worker = null; };
   return worker;
 }
-async function startJob(id) {
-  if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); openItem(id); return; }
-  const it = await db.get(id);
-  Object.assign(job, { id, dl: {}, stage: 'decode', progress: 0, total: it.duration, warn: null, done: new Set(), speakers: settings.speakers });
+async function startJob(id, kind = 'item') {
+  if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; }
+  const it = kind === 'read' ? await db.getRead(id) : await db.get(id);
+  const speakers = kind === 'item' && settings.speakers;
+  Object.assign(job, { id, kind, dl: {}, stage: 'decode', progress: 0, total: it.duration, warn: null, done: new Set(), speakers });
   renderProc(); show('processing');
   let audio;
   try { audio = new Float32Array((await decodeTo16k(it.audio)).audio); } catch { failJob('Ljudet gick inte att läsa.'); return; }
   job.stage = 'start'; renderProc();
-  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers: settings.speakers, noGpu: localStorage.getItem('diktera.noGpu') === '1' }, [audio.buffer]);
+  getWorker().postMessage({ cmd: 'run', id, audio, quality: settings.quality, speakers, noGpu: localStorage.getItem('diktera.noGpu') === '1' }, [audio.buffer]);
 }
 function failJob(msg) {
-  const id = job.id; job.id = null;
-  notice('<b>Utskriften misslyckades.</b> ' + esc(msg) + '<br>Ljudet är sparat – öppna det och välj <b>⋯ → Skriv ut igen</b>. Prova gärna kvalitet <b>Snabb</b> eller Chrome/Edge.', 'err');
-  if (id && curView === 'processing') openItem(id); else if (curView === 'list') renderList();
+  const id = job.id, kind = job.kind; job.id = null;
+  notice('<b>Utskriften misslyckades.</b> ' + esc(msg) + '<br>Ljudet är sparat – försök igen. Prova gärna kvalitet <b>Snabb</b> eller Chrome/Edge.', 'err');
+  if (id && curView === 'processing') { kind === 'read' ? openRead(id) : openItem(id); } else if (curView === 'list') renderList();
 }
 async function onWorker(ev) {
   const m = ev.data;
@@ -1031,25 +1334,31 @@ async function onWorker(ev) {
   else if (m.type === 'gpubad') { try { localStorage.setItem('diktera.noGpu', '1'); } catch {} job.device = 'wasm'; renderProc(); }
   else if (m.type === 'error') failJob(m.msg);
   else if (m.type === 'done') {
+    const kind = job.kind; job.id = null;
+    if (kind === 'read') {
+      const rd = await db.getRead(m.id);
+      if (rd) { rd.words = m.words; rd.result = scoreReading(rd); rd.status = 'done'; await db.putRead(rd); }
+      if (curView === 'processing' || curView === 'readresult') openRead(m.id); else toast('Läsningen är klar');
+      return;
+    }
     const it = await db.get(m.id);
     if (it) {
       it.transcript = buildTranscript(m.words, m.diar, m.voices, job.speakers);
       await suggestVoices(it.transcript);
       it.status = 'done'; it.model = m.model; it.transcribed = Date.now();
+      it.template = it.template || (Object.keys(it.transcript.speakers).length > 1 ? 'mote' : 'diktat');
       await db.put(it);
     }
-    job.id = null;
     if (job.warn) notice(esc(job.warn));
     if (curView === 'processing' || (curView === 'detail' && cur && cur.id === m.id)) openItem(m.id);
     else { toast('Utskriften är klar: ' + (it ? it.title : '')); if (curView === 'list') renderList(); if (curView === 'new') renderRecent(); }
   }
 }
-const STAGE_ORDER = ['load', 'asr', 'loadseg', 'diar', 'loadvoice', 'voice'];
 const STAGE_GROUP = { decode: 'prep', start: 'prep', load: 'model', asr: 'asr', loadseg: 'spk', diar: 'spk', loadvoice: 'voice', voice: 'voice' };
 function stageDone(s) { if (s) job.done.add(STAGE_GROUP[s]); }
 function renderProc() {
   const bar = $('#procBar'), fill = bar.firstElementChild;
-  let title = 'Skriver ut texten…', text = '', pct = null;
+  let title = job.kind === 'read' ? 'Lyssnar på läsningen…' : 'Skriver ut texten…', text = '', pct = null;
   const files = Object.values(job.dl), loaded = files.reduce((n, f) => n + f.loaded, 0), total = files.reduce((n, f) => n + f.total, 0);
   const st = job.stage;
   if (st === 'decode' || st === 'start') title = 'Förbereder ljudet…';
@@ -1057,21 +1366,23 @@ function renderProc() {
     title = st === 'load' ? 'Laddar språkmodellen…' : st === 'loadseg' ? 'Laddar talarigenkänningen…' : 'Laddar röstigenkänningen…';
     if (total && loaded < total) { pct = loaded / total; text = `Laddar ner ${(loaded / 1e6).toFixed(0)} av ${(total / 1e6).toFixed(0)} MB – behövs bara första gången.`; } else text = 'Startar…';
   } else if (st === 'asr') { pct = job.total ? job.progress / job.total : null; text = `${fmt(job.progress)} av ${fmt(job.total)} utskrivet`; }
-  else if (st === 'diar') { title = 'Känner igen vem som pratar…'; }
-  else if (st === 'voice') { title = 'Jämför rösterna med ditt röstbibliotek…'; }
+  else if (st === 'diar') title = 'Känner igen vem som pratar…';
+  else if (st === 'voice') title = 'Jämför rösterna med ditt röstbibliotek…';
   $('#procTitle').textContent = title; $('#procText').textContent = text;
   bar.classList.toggle('indet', pct === null); fill.style.width = pct === null ? '' : Math.round(pct * 100) + '%';
-  const groups = [['prep', 'Förbereder ljudet'], ['model', 'Laddar språkmodellen'], ['asr', 'Skriver ut texten']];
+  const groups = [['prep', 'Förbereder ljudet'], ['model', 'Laddar språkmodellen'], ['asr', job.kind === 'read' ? 'Lyssnar på läsningen' : 'Skriver ut texten']];
   if (job.speakers) groups.push(['spk', 'Känner igen talare'], ['voice', 'Jämför röster']);
   const cg = STAGE_GROUP[st] || 'prep';
   $('#steps').innerHTML = groups.map(([g, l]) => { const ok = job.done.has(g) && g !== cg; const now = g === cg; return `<div class="step ${ok ? 'ok' : now ? 'now' : ''}"><span class="d">${ok ? '✓' : ''}</span>${l}</div>`; }).join('');
   $('#procHint').textContent = job.device === 'wasm' ? 'Den här enheten kör utan grafikacceleration, så det går långsammare. Låt sidan vara öppen tills det är klart.' : 'Låt fliken vara öppen tills det är klart. Ljudet är redan sparat.';
+  $('#btnProcBack').classList.toggle('hidden', job.kind === 'read');
 }
 $('#btnProcBack').onclick = () => show('list');
 
 /* ---------- Bygg stycken med talare ---------- */
 function buildTranscript(words, diar, voices, spkMode) {
   words = words.map(w => ({ t: w.t, s: w.s, e: w.e }));
+  applyDict(words);
   let multi = !!(diar && diar.length);
   const order = new Map();
   if (multi) {
@@ -1092,7 +1403,8 @@ function buildTranscript(words, diar, voices, spkMode) {
     const endsSentence = cur && /[.!?]$/.test(cur.words.at(-1).t.trim());
     const tooLong = cur && (w.s - cur.start > 60 || (endsSentence && w.s - cur.start > 25));
     if (!cur || cur.speaker !== w.spk || gap > 2.5 || tooLong) { cur = { speaker: w.spk, start: w.s, end: w.e, words: [] }; segments.push(cur); }
-    cur.words.push({ t: w.t, s: w.s, e: w.e }); cur.end = w.e;
+    const nw = { t: w.t, s: w.s, e: w.e }; if (w.fix) nw.fix = w.fix;
+    cur.words.push(nw); cur.end = w.e;
   }
   const speakers = {}, voiceEmb = {};
   if (spkMode) {
@@ -1154,15 +1466,17 @@ async function renderVoices() {
 /* ---------- Detaljvy ---------- */
 let cur = null, editing = false, wordSpans = [], lastNow = null;
 const audioEl = $('#audio');
-async function openItem(id) {
+async function openItem(id, q) {
   cur = await db.get(id); editing = false;
   if (!cur) { show('list'); return; }
-  normTranscript(cur.transcript);
+  normTranscript(cur.transcript); cur.marks = cur.marks || [];
   if (audioEl._url) URL.revokeObjectURL(audioEl._url);
   audioEl._url = URL.createObjectURL(cur.audio); audioEl.src = audioEl._url; audioEl.playbackRate = +$('#pSpeed').value;
   if (!cur.peaks) { try { cur.peaks = computePeaks((await decodeTo16k(cur.audio)).audio); db.put(cur); } catch { cur.peaks = []; } }
-  show('detail'); renderDetail(); drawWave();
+  show('detail'); searchTerm = q || ''; renderDetail(); drawWave();
+  if (searchTerm) { const h = $('#transcript .hit'); if (h) setTimeout(() => h.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); }
 }
+function markInSeg(s, next) { return (cur.marks || []).some(m => m >= s.start - 1 && m < (next ? next.start - 1 : Infinity)); }
 function renderDetail() {
   const T = cur.transcript;
   $('#dTitle').textContent = cur.title; $('#crumbName').textContent = cur.title;
@@ -1170,19 +1484,23 @@ function renderDetail() {
   $('#dMeta').textContent = dateStr(cur.created) + ' · ' + fmt(cur.duration) + (nWords ? ' · ' + nWords + ' ord' : '') + (nSpk > 1 ? ' · ' + nSpk + ' talare' : '');
   const has = !!(T && T.segments.length);
   $('#btnExport').disabled = !has; $('#btnEdit').classList.toggle('hidden', !has || editing);
+  $('.tplrow').classList.toggle('hidden', !has);
+  $$('#tplSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === (cur.template || 'diktat')));
   $('#editBar').classList.toggle('hidden', !editing);
   $('#modeHint').textContent = !has || editing ? '' : 'Klicka på ett ord för att höra ljudet just där.' + (showChips(T) ? ' Klicka på en talare för att skriva namnet.' : '');
   const E = $('#dEmpty');
   if (!T) { E.classList.remove('hidden'); E.innerHTML = cur.id === job.id ? 'Texten skrivs ut just nu…' : `Ljudet är sparat men inte utskrivet än.<div class="row" style="margin-top:12px"><button class="btn primary" id="btnFirst">Skriv ut texten</button></div>`; const f = $('#btnFirst'); if (f) f.onclick = () => startJob(cur.id); }
   else if (!has) { E.classList.remove('hidden'); E.textContent = 'Inget tal hittades i inspelningen.'; }
   else E.classList.add('hidden');
-  renderSpeakers();
+  renderSide();
   const box = $('#transcript'); box.innerHTML = '';
   if (!has) { wordSpans = []; return; }
   const chips = showChips(T);
+  const qTokens = searchTerm ? searchTerm.toLowerCase().split(/\s+/).map(norm).filter(t => t.length >= 2) : [];
+  const hitRe = searchTerm ? new RegExp('(' + reEsc(searchTerm) + ')', 'gi') : null;
   T.segments.forEach((s, si) => {
     const p = document.createElement('div'); p.className = 'para';
-    const ts = document.createElement('button'); ts.className = 'ts'; ts.textContent = '[' + fmt2(s.start) + ']'; ts.title = 'Spela härifrån'; ts.onclick = () => playFrom(s.start);
+    const ts = document.createElement('button'); ts.className = 'ts'; ts.innerHTML = '[' + fmt2(s.start) + ']' + (markInSeg(s, T.segments[si + 1]) ? '<span class="star">★</span>' : ''); ts.title = 'Spela härifrån'; ts.onclick = () => playFrom(s.start);
     const body = document.createElement('div'); body.style.minWidth = '0';
     if (chips) {
       const c = document.createElement('button'); c.className = 'chip'; const col = spkColor(s.speaker);
@@ -1192,28 +1510,47 @@ function renderDetail() {
     }
     const tx = document.createElement('div'); tx.className = 'txt';
     if (editing) { tx.contentEditable = 'true'; tx.spellcheck = true; tx.textContent = segText(s); tx.addEventListener('blur', () => commitEdit(si, tx)); }
-    else if (s.edited) { tx.textContent = s.text; tx.style.cursor = 'pointer'; tx.onclick = () => playFrom(s.start); }
-    else s.words.forEach(w => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.t; sp.dataset.s = w.s; sp.dataset.e = w.e; sp.onclick = () => playFrom(Math.max(0, w.s - 0.15)); tx.appendChild(sp); });
+    else if (s.edited) { tx.innerHTML = hitRe ? esc(s.text).replace(hitRe, '<mark class="hit">$1</mark>') : esc(s.text); tx.style.cursor = 'pointer'; tx.onclick = () => playFrom(s.start); }
+    else s.words.forEach(w => {
+      const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.t; sp.dataset.s = w.s; sp.dataset.e = w.e;
+      if (w.fix) { sp.classList.add('fixed'); sp.title = 'Rättat automatiskt från "' + w.fix + '"'; }
+      if (qTokens.length && qTokens.some(q => norm(w.t).includes(q))) sp.classList.add('hit');
+      sp.onclick = () => playFrom(Math.max(0, w.s - 0.15)); tx.appendChild(sp);
+    });
     body.appendChild(tx); p.append(ts, body); box.appendChild(p);
   });
   wordSpans = [...box.querySelectorAll('.w')];
 }
-function renderSpeakers() {
-  const P = $('#spkPanel'), T = cur.transcript;
-  if (!T || !showChips(T)) { P.classList.add('hidden'); return; }
+$$('#tplSeg button').forEach(b => b.onclick = async () => { cur.template = b.dataset.t; await db.put(cur); renderDetail(); toast('Mall: ' + b.textContent + ' – används när du exporterar'); });
+function renderSide() {
+  const P = $('#spkPanel'), T = cur.transcript, marks = (cur.marks || []).slice().sort((a, b) => a - b);
+  const chips = T && showChips(T);
+  if (!T || (!chips && !marks.length)) { P.classList.add('hidden'); return; }
   P.classList.remove('hidden');
-  const dur = {}; let tot = 0;
-  for (const s of T.segments) { const d = Math.max(0.1, s.end - s.start); dur[s.speaker] = (dur[s.speaker] || 0) + d; tot += d; }
-  const keys = Object.keys(T.speakers).map(Number).sort((a, b) => a - b);
-  let html = `<h2 style="display:flex;align-items:center;gap:8px"><svg style="width:18px;height:18px;color:#c4b5fd"><use href="#i-users"/></svg>Talare</h2>`;
-  for (const k of keys) {
-    const col = spkColor(k), sg = T.suggest[k], pct = tot ? Math.round((dur[k] || 0) / tot * 100) : 0;
-    html += `<div class="spk"><div class="top"><span class="sw" style="background:${col}"></span><span class="nm">${esc(spkLabel(T, k))}</span><button class="mini" data-k="${k}" data-a="name">${T.speakers[k] ? 'Ändra' : 'Skriv namn'}</button></div>
-      <div class="share"><i style="width:${pct}%;background:${col}"></i></div><div class="sub" style="font-size:.78rem">Pratar ${pct} % av tiden${T.links[k] ? ' · <span class="known">✓ rösten är känd</span>' : ''}</div>
-      ${sg ? `<div class="suggest"><svg style="width:15px;height:15px;color:#a5f3fc;vertical-align:-2px"><use href="#i-spark"/></svg> Rösten för <b>Talare ${k + 1}</b> låter som <b>${esc(sg.name)}</b>. Stämmer det?<div class="row"><button class="btn primary" data-k="${k}" data-a="yes">Ja, det är ${esc(sg.name)}</button><button class="btn" data-k="${k}" data-a="no">Nej</button></div></div>` : ''}</div>`;
+  let html = '';
+  if (chips) {
+    const dur = {}; let tot = 0;
+    for (const s of T.segments) { const d = Math.max(0.1, s.end - s.start); dur[s.speaker] = (dur[s.speaker] || 0) + d; tot += d; }
+    const keys = Object.keys(T.speakers).map(Number).sort((a, b) => a - b);
+    html += `<h2 style="display:flex;align-items:center;gap:8px"><svg style="width:18px;height:18px;color:#c4b5fd"><use href="#i-users"/></svg>Talare</h2>`;
+    for (const k of keys) {
+      const col = spkColor(k), sg = T.suggest[k], pct = tot ? Math.round((dur[k] || 0) / tot * 100) : 0;
+      html += `<div class="spk"><div class="top"><span class="sw" style="background:${col}"></span><span class="nm">${esc(spkLabel(T, k))}</span><button class="mini" data-k="${k}" data-a="name">${T.speakers[k] ? 'Ändra' : 'Skriv namn'}</button></div>
+        <div class="share"><i style="width:${pct}%;background:${col}"></i></div><div class="sub" style="font-size:.78rem">Pratar ${pct} % av tiden${T.links[k] ? ' · <span class="known">✓ rösten är känd</span>' : ''}</div>
+        ${sg ? `<div class="suggest"><svg style="width:15px;height:15px;color:#a5f3fc;vertical-align:-2px"><use href="#i-spark"/></svg> Rösten för <b>Talare ${k + 1}</b> låter som <b>${esc(sg.name)}</b>. Stämmer det?<div class="row"><button class="btn primary" data-k="${k}" data-a="yes">Ja, det är ${esc(sg.name)}</button><button class="btn" data-k="${k}" data-a="no">Nej</button></div></div>` : ''}</div>`;
+    }
+    if (cur.template === 'intervju' && keys.length > 1) {
+      html += `<div class="spk"><label class="sub" for="ivSel">Vem är intervjuare?</label><select class="speed" id="ivSel" style="width:100%">${keys.map(k => `<option value="${k}" ${(T.interviewer ?? 0) === k ? 'selected' : ''}>${esc(spkLabel(T, k))}</option>`).join('')}</select></div>`;
+    }
+    html += `<p class="voicehint">${Object.keys(T.voiceEmb).length ? 'Tips: skriv namn och kryssa i "Kom ihåg rösten", så känner Diktera igen personen nästa gång.' : 'Röstigenkänning finns för nya transkriberingar med "Känn igen talare" påslaget.'}</p>`;
   }
-  const lib = Object.keys(T.voiceEmb).length;
-  html += `<p class="voicehint">${lib ? 'Tips: skriv namn och kryssa i "Kom ihåg rösten", så känner Diktera igen personen nästa gång.' : 'Röstigenkänning finns för nya transkriberingar med "Känn igen talare" påslaget.'}</p>`;
+  html += `<h2 style="display:flex;align-items:center;gap:8px;margin-top:${chips ? 22 : 0}px"><svg style="width:17px;height:17px;color:#facc15"><use href="#i-star"/></svg>Markeringar</h2>`;
+  if (!marks.length) html += '<p class="voicehint" style="margin:0">Tryck ⭐ under inspelningen eller i spelaren för att markera viktiga ställen.</p>';
+  for (const m of marks) {
+    const seg = T.segments.find(s => s.end >= m - 0.5) || T.segments.at(-1);
+    const txt = seg ? segText(seg).slice(0, 80) : '';
+    html += `<div class="markrow"><button class="go" data-m="${m}"><b>${fmt(m)}</b>${esc(txt)}</button><button class="x" data-del="${m}" aria-label="Ta bort markering">×</button></div>`;
+  }
   P.innerHTML = html;
   P.querySelectorAll('button[data-a]').forEach(b => b.onclick = async () => {
     const k = +b.dataset.k, a = b.dataset.a;
@@ -1221,14 +1558,33 @@ function renderSpeakers() {
     else if (a === 'yes') { const sg = T.suggest[k]; T.speakers[k] = sg.name; T.links[k] = await rememberVoice(sg.name, T.voiceEmb[k], sg.voiceId); delete T.suggest[k]; await db.put(cur); renderDetail(); toast('Talare ' + (k + 1) + ' heter nu ' + sg.name); }
     else if (a === 'no') { delete T.suggest[k]; await db.put(cur); renderDetail(); }
   });
+  const iv = $('#ivSel'); if (iv) iv.onchange = async () => { T.interviewer = +iv.value; await db.put(cur); };
+  P.querySelectorAll('[data-m]').forEach(b => b.onclick = () => playFrom(Math.max(0, +b.dataset.m - 3)));
+  P.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const v = +b.dataset.del; cur.marks = cur.marks.filter(x => x !== v); await db.put(cur); renderDetail(); drawWave(); });
 }
+$('#pMark').onclick = async () => {
+  if (!cur) return; const t = +audioEl.currentTime.toFixed(1);
+  cur.marks = [...(cur.marks || []), t]; await db.put(cur); renderDetail(); drawWave(); toast('Markerat vid ' + fmt(t));
+};
 async function commitEdit(si, el) {
-  const s = cur.transcript.segments[si]; const nt = el.innerText.replace(/\s+/g, ' ').trim();
-  if (nt === segText(s)) return; s.edited = true; s.text = nt; await db.put(cur);
+  const s = cur.transcript.segments[si]; const old = segText(s); const nt = el.innerText.replace(/\s+/g, ' ').trim();
+  if (nt === old) return;
+  s.edited = true; s.text = nt;
+  const learned = learnFromEdit(old, nt).filter(([w, r]) => dict.fixes[w] !== r); let other = 0;
+  for (const [wrong, right] of learned) {
+    dict.fixes[wrong] = right;
+    for (const seg of cur.transcript.segments) if (!seg.edited) for (const w of seg.words) { const m = w.t.trim().match(SPLIT); if (m && m[2].toLowerCase() === wrong) { w.fix = m[2]; w.t = w.t.match(/^\s*/)[0] + m[1] + matchCase(m[2], right) + m[3]; other++; } }
+  }
+  await db.put(cur);
+  if (learned.length) {
+    saveDict();
+    const [w, r] = learned[0];
+    toast(`Diktera kommer ihåg: ${w} → ${r}` + (other ? ` (rättat på ${other} ställen till)` : ''), { label: 'Ångra', fn: () => { for (const [a] of learned) delete dict.fixes[a]; saveDict(); toast('Rättelsen är glömd'); } });
+  }
 }
 function stopEditing() { if (editing) { document.activeElement && document.activeElement.blur && document.activeElement.blur(); editing = false; } }
 $('#btnEdit').onclick = () => { editing = true; renderDetail(); const f = $('#transcript .txt'); f && f.focus(); };
-$('#btnEditDone').onclick = async () => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); await new Promise(r => setTimeout(r, 30)); editing = false; renderDetail(); toast('Ändringarna är sparade'); };
+$('#btnEditDone').onclick = async () => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); await new Promise(r => setTimeout(r, 40)); editing = false; renderDetail(); };
 $('#dTitle').onclick = () => renameItem(cur.id);
 
 /* menyer */
@@ -1309,13 +1665,14 @@ function drawWave() {
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   const peaks = cur.peaks && cur.peaks.length ? cur.peaks : new Array(120).fill(0.15);
-  const bw = 3, gap = 2, n = Math.floor(w / (bw + gap)), pos = durOf() ? audioEl.currentTime / durOf() : 0;
+  const bw = 3, gap = 2, n = Math.floor(w / (bw + gap)), D = durOf(), pos = D ? audioEl.currentTime / D : 0;
   const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#22d3ee'); g.addColorStop(1, '#8b5cf6');
   for (let i = 0; i < n; i++) {
-    const p = peaks[Math.floor(i / n * peaks.length)] || 0, bh = Math.max(3, p * (h - 6)), x = i * (bw + gap), played = i / n <= pos;
+    const p = peaks[Math.floor(i / n * peaks.length)] || 0, bh = Math.max(3, p * (h - 10)), x = i * (bw + gap), played = i / n <= pos;
     ctx.fillStyle = played ? g : 'rgba(148,163,255,.28)';
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, (h - bh) / 2, bw, bh, 1.5) : ctx.rect(x, (h - bh) / 2, bw, bh); ctx.fill();
   }
+  if (D) for (const m of cur.marks || []) { const x = m / D * w; ctx.fillStyle = '#facc15'; ctx.fillRect(x - 1, 0, 2, h); ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.lineTo(x + 5, 0); ctx.lineTo(x, 7); ctx.fill(); }
   const px = pos * w; ctx.fillStyle = '#fff'; ctx.fillRect(px - 1, 2, 2, h - 4);
   ctx.beginPath(); ctx.arc(px, 4, 4, 0, Math.PI * 2); ctx.fill();
 }
@@ -1341,17 +1698,75 @@ wb.addEventListener('pointerdown', (e) => { seekAt(e); wb.setPointerCapture(e.po
 wb.addEventListener('pointermove', (e) => { if (wb._drag) seekAt(e); });
 wb.addEventListener('pointerup', () => { wb._drag = false; });
 
-/* ---------- Export ---------- */
-function exportTxt(it) {
-  const T = it.transcript; const lines = [it.title, dateStr(it.created) + ' · ' + fmt(it.duration), ''];
-  for (const s of T.segments) lines.push(`[${fmt(s.start)}] ` + (showChips(T) ? spkExport(T, s.speaker) + ': ' : '') + segText(s), '');
+/* ---------- Export med mallar ---------- */
+// rep = { names: Map(namn → ersättning), speakers: {k: etikett} } för anonymisering
+function anonText(s, rep) {
+  if (!rep || !rep.names.size) return s;
+  for (const [n, r] of [...rep.names].sort((a, b) => b[0].length - a[0].length)) s = s.replace(new RegExp('(?<![\\p{L}\\p{N}])' + reEsc(n) + '(?![\\p{L}\\p{N}])', 'gu'), r);
+  return s;
+}
+function who(T, k, rep) { return rep && rep.speakers[k] ? rep.speakers[k] : spkExport(T, k); }
+function exportModel(it, rep) {
+  const T = it.transcript, tpl = it.template || 'diktat', chips = showChips(T), keys = Object.keys(T.speakers).map(Number);
+  const A = (s) => anonText(s, rep);
+  const title = A(it.title), date = dateStr(it.created) + ' · ' + fmt(it.duration);
+  const out = { title, lines: [] }, L = (type, text, extra = {}) => out.lines.push({ type, text, ...extra });
+  const marks = (it.marks || []).slice().sort((a, b) => a - b).map(m => { const seg = T.segments.find(s => s.end >= m - 0.5) || T.segments.at(-1); return { m, text: seg ? A(segText(seg)) : '' }; });
+  const people = keys.map(k => who(T, k, rep));
+  const body = (labelFn) => T.segments.forEach(s => L('seg', A(segText(s)), { time: fmt(s.start), who: labelFn ? labelFn(s.speaker) : null }));
+  if (tpl === 'mote') {
+    L('sub', 'Mötesanteckningar · ' + date);
+    if (chips && people.length) L('p', 'Deltagare: ' + people.join(', '));
+    if (marks.length) { L('h', 'Markerade punkter'); marks.forEach(x => L('li', x.text, { time: fmt(x.m) })); }
+    L('h', 'Transkribering'); body(chips ? (k) => who(T, k, rep) : null);
+  } else if (tpl === 'intervju') {
+    L('sub', 'Intervju · ' + date);
+    const iv = T.interviewer ?? 0, others = keys.filter(k => k !== iv);
+    const tag = (k) => k === iv ? 'I' : others.length > 1 ? 'IP' + (others.indexOf(k) + 1) : 'IP';
+    if (chips) { L('p', `I = intervjuare (${who(T, iv, rep)})`); others.forEach(k => L('p', `${tag(k)} = intervjuperson (${who(T, k, rep)})`)); }
+    if (marks.length) { L('h', 'Markerade ställen'); marks.forEach(x => L('li', x.text, { time: fmt(x.m) })); }
+    L('h', 'Transkribering'); body(chips ? tag : null);
+  } else if (tpl === 'samtal') {
+    L('sub', 'Utvecklingssamtal · ' + date);
+    if (chips && people.length) L('p', 'Närvarande: ' + people.join(', '));
+    if (marks.length) { L('h', 'Viktigt att komma ihåg'); marks.forEach(x => L('li', x.text, { time: fmt(x.m) })); }
+    L('h', 'Samtalet'); body(chips ? (k) => who(T, k, rep) : null);
+  } else {
+    L('sub', date);
+    T.segments.forEach(s => L('plain', A(segText(s))));
+  }
+  return out;
+}
+function exportTxt(it, rep) {
+  const M = exportModel(it, rep), lines = [M.title];
+  for (const l of M.lines) {
+    if (l.type === 'sub') lines.push(l.text, '');
+    else if (l.type === 'h') lines.push('', l.text.toUpperCase(), '');
+    else if (l.type === 'p') lines.push(l.text);
+    else if (l.type === 'li') lines.push(`• [${l.time}] ${l.text}`);
+    else if (l.type === 'seg') lines.push(`[${l.time}] ` + (l.who ? l.who + ': ' : '') + l.text, '');
+    else if (l.type === 'plain') lines.push(l.text, '');
+  }
   return lines.join('\n');
 }
+async function exportDocx(it, rep) {
+  const D = await import('https://cdn.jsdelivr.net/npm/docx@9.5.1/+esm');
+  const M = exportModel(it, rep), ch = [new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(M.title)] })];
+  for (const l of M.lines) {
+    if (l.type === 'sub') ch.push(new D.Paragraph({ children: [new D.TextRun({ text: l.text, color: '6B6F76' })], spacing: { after: 160 } }));
+    else if (l.type === 'h') ch.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun(l.text)], spacing: { before: 280 } }));
+    else if (l.type === 'p') ch.push(new D.Paragraph({ children: [new D.TextRun(l.text)] }));
+    else if (l.type === 'li') ch.push(new D.Paragraph({ bullet: { level: 0 }, children: [new D.TextRun({ text: '[' + l.time + ']  ', color: '6B6F76' }), new D.TextRun(l.text)] }));
+    else if (l.type === 'seg') { const r = [new D.TextRun({ text: '[' + l.time + ']  ', color: '6B6F76' })]; if (l.who) r.push(new D.TextRun({ text: l.who + ': ', bold: true })); r.push(new D.TextRun(l.text)); ch.push(new D.Paragraph({ children: r, spacing: { before: 160 } })); }
+    else if (l.type === 'plain') ch.push(new D.Paragraph({ children: [new D.TextRun(l.text)], spacing: { after: 200 } }));
+  }
+  return await D.Packer.toBlob(new D.Document({ styles: { default: { document: { run: { font: 'Calibri', size: 24 } } } }, sections: [{ children: ch }] }));
+}
 function srtTime(t) { const ms = Math.round(t * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; }
-function exportSrt(it) {
+function exportSrt(it, rep) {
   const T = it.transcript, cues = [], multi = Object.keys(T.speakers).length > 1;
   for (const s of T.segments) {
-    const pre = multi ? spkExport(T, s.speaker) + ': ' : '';
+    const pre = multi ? who(T, s.speaker, rep) + ': ' : '';
     if (s.edited || !s.words.length) { cues.push({ s: s.start, e: s.end, t: pre + segText(s) }); continue; }
     let c = null, first = true;
     for (const w of s.words) {
@@ -1359,20 +1774,7 @@ function exportSrt(it) {
       c.t += w.t; c.e = w.e;
     }
   }
-  return cues.map((c, i) => `${i + 1}\n${srtTime(c.s)} --> ${srtTime(Math.max(c.e, c.s + 0.5))}\n${c.t.replace(/\s+/g, ' ').trim()}\n`).join('\n');
-}
-async function exportDocx(it) {
-  const D = await import('https://cdn.jsdelivr.net/npm/docx@9.5.1/+esm');
-  const T = it.transcript, ch = [], chips = showChips(T);
-  ch.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun(it.title)] }));
-  ch.push(new D.Paragraph({ children: [new D.TextRun({ text: dateStr(it.created) + ' · ' + fmt(it.duration), color: '6B6F76' })] }));
-  for (const s of T.segments) {
-    const runs = [new D.TextRun({ text: '[' + fmt(s.start) + ']  ', color: '6B6F76' })];
-    if (chips) runs.push(new D.TextRun({ text: spkExport(T, s.speaker) + ': ', bold: true }));
-    runs.push(new D.TextRun(segText(s)));
-    ch.push(new D.Paragraph({ children: runs, spacing: { before: 160 } }));
-  }
-  return await D.Packer.toBlob(new D.Document({ styles: { default: { document: { run: { font: 'Calibri', size: 24 } } } }, sections: [{ children: ch }] }));
+  return cues.map((c, i) => `${i + 1}\n${srtTime(c.s)} --> ${srtTime(Math.max(c.e, c.s + 0.5))}\n${anonText(c.t.replace(/\s+/g, ' ').trim(), rep)}\n`).join('\n');
 }
 function audioExt(it) {
   if (it.fileName && /\.[a-z0-9]+$/i.test(it.fileName)) return it.fileName.match(/\.[a-z0-9]+$/i)[0].toLowerCase();
@@ -1397,16 +1799,198 @@ $$('#menuExport [data-exp]').forEach(b => b.onclick = async () => {
   } catch { toast('Det gick inte att skapa filen. Kontrollera internetanslutningen och försök igen.'); }
 });
 
+/* ---------- Anonymisering ---------- */
+const NOT_NAMES = new Set(['jag', 'ja', 'nej', 'okej', 'ok', 'tack', 'hej', 'och', 'men', 'det', 'den', 'vi', 'du', 'ni', 'de', 'han', 'hon', 'så', 'nu', 'då', 'eller', 'att', 'om', 'i', 'på', 'för', 'med', 'är', 'var', 'vad', 'hur', 'när', 'varför', 'bra', 'jo', 'precis', 'alltså', 'gud', 'herregud']);
+function findNames(it) {
+  const T = it.transcript, found = new Map(); // namn → antal
+  const add = (n, c = 1) => { n = n.trim(); if (n.length < 2) return; found.set(n, (found.get(n) || 0) + c); };
+  Object.values(T.speakers).filter(Boolean).forEach(n => add(n, 0));
+  const text = T.segments.map(segText).join(' ');
+  for (const w of dict.words) if (/^\p{Lu}/u.test(w)) { const c = (text.match(new RegExp('(?<![\\p{L}])' + reEsc(w) + '(?![\\p{L}])', 'gu')) || []).length; if (c) add(w, c); }
+  for (const s of T.segments) {
+    const toks = segText(s).split(/\s+/);
+    toks.forEach((tk, i) => {
+      if (!i || /[.!?:]["”»]?$/.test(toks[i - 1])) return;
+      const m = tk.match(SPLIT); if (!m) return;
+      const w = m[2];
+      if (/^\p{Lu}[\p{Ll}'’-]+$/u.test(w) && !NOT_NAMES.has(w.toLowerCase())) add(w);
+    });
+  }
+  return found;
+}
+let anonState = null;
+function openAnon() {
+  closeMenus();
+  const it = cur, T = it.transcript; if (!T) return;
+  const found = findNames(it);
+  const spkKeys = Object.keys(T.speakers).map(Number).sort((a, b) => a - b);
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const speakers = {}; spkKeys.forEach((k, i) => { speakers[k] = 'Person ' + letters[i]; });
+  const rows = []; let nr = 0;
+  for (const k of spkKeys) if (T.speakers[k]) rows.push({ name: T.speakers[k], to: speakers[k], on: true, count: found.get(T.speakers[k]) || 0, spk: true });
+  for (const [n, c] of [...found].sort((a, b) => b[1] - a[1])) if (!rows.some(r => r.name === n)) rows.push({ name: n, to: '[Namn ' + (++nr) + ']', on: true, count: c });
+  anonState = { rows, speakers, nr };
+  renderAnon(); $('#dlgAnon').showModal();
+}
+function renderAnon() {
+  const L = $('#anonList'); L.innerHTML = '';
+  if (!anonState.rows.length) L.innerHTML = '<p class="empty" style="margin:0">Inga namn hittades. Lägg till namn nedan om något saknas.</p>';
+  anonState.rows.forEach(r => {
+    const d = document.createElement('label'); d.className = 'anonrow';
+    d.innerHTML = `<input type="checkbox" ${r.on ? 'checked' : ''}><span>${esc(r.name)}${r.count ? ` <span class="sub">(${r.count}×)</span>` : r.spk ? ' <span class="sub">(talare)</span>' : ''}</span><span class="arrow">→</span><span class="to">${esc(r.to)}</span>`;
+    d.querySelector('input').onchange = (e) => { r.on = e.target.checked; };
+    L.appendChild(d);
+  });
+}
+$('#mAnon').onclick = openAnon;
+$('#anonAdd').onclick = () => { const v = $('#anonExtra').value.trim(); if (!v) return; anonState.rows.push({ name: v, to: '[Namn ' + (++anonState.nr) + ']', on: true, count: 0 }); $('#anonExtra').value = ''; renderAnon(); };
+$('#anonExtra').onkeydown = (e) => { if (e.key === 'Enter') $('#anonAdd').click(); };
+$$('[data-anon]').forEach(b => b.onclick = async () => {
+  const names = new Map(); for (const r of anonState.rows) if (r.on) names.set(r.name, r.to);
+  const rep = { names, speakers: anonState.speakers };
+  const it = cur, base = safeName(anonText(it.title, rep)) + ' (anonym)';
+  try {
+    if (b.dataset.anon === 'txt') download(new Blob([exportTxt(it, rep)], { type: 'text/plain;charset=utf-8' }), base + '.txt');
+    else if (b.dataset.anon === 'srt') download(new Blob([exportSrt(it, rep)], { type: 'application/x-subrip;charset=utf-8' }), base + '.srt');
+    else { toast('Skapar Word-filen…'); download(await exportDocx(it, rep), base + '.docx'); }
+    $('#dlgAnon').close(); toast('Anonymiserad fil sparad');
+  } catch { toast('Det gick inte att skapa filen.'); }
+});
+
+/* ---------- Läsflyt ---------- */
+const rTokens = (text) => text.split(/\s+/).filter(Boolean).map(w => ({ w, n: norm(w) })).filter(t => t.n);
+function scoreReading(rd) {
+  const R = rTokens(rd.text), H = (rd.words || []).map(w => ({ w: w.t.trim(), n: norm(w.t), s: w.s, e: w.e })).filter(h => h.n);
+  const n = R.length, m = H.length;
+  const sim = (a, b) => a === b ? 0 : (a.length >= 4 && lev(a, b) <= 1 ? 0.6 : 1); // små skillnader räknas som fel men ger hellre "fel läst" än överhopp
+  const dp = Array.from({ length: n + 1 }, () => new Float32Array(m + 1)), bt = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
+  for (let i = 1; i <= n; i++) { dp[i][0] = i; bt[i][0] = 2; }
+  for (let j = 1; j <= m; j++) { dp[0][j] = j; bt[0][j] = 3; }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const c = sim(R[i - 1].n, H[j - 1].n), a = dp[i - 1][j - 1] + c, b = dp[i - 1][j] + 1, d = dp[i][j - 1] + 1;
+    if (a <= b && a <= d) { dp[i][j] = a; bt[i][j] = 1; } else if (b <= d) { dp[i][j] = b; bt[i][j] = 2; } else { dp[i][j] = d; bt[i][j] = 3; }
+  }
+  // hur långt i texten kom eleven? lägst kostnad, vid lika: längst
+  let end = 0, best = Infinity;
+  for (let i = 0; i <= n; i++) if (dp[i][m] <= best + 1e-6) { best = Math.min(best, dp[i][m]); end = i; }
+  const ops = []; let i = end, j = m;
+  while (i > 0 || j > 0) {
+    const k = bt[i][j];
+    if (k === 1) { const ok = R[i - 1].n === H[j - 1].n; ops.push({ t: ok ? 'ok' : 'sub', r: i - 1, h: j - 1 }); i--; j--; }
+    else if (k === 2) { ops.push({ t: 'skip', r: i - 1 }); i--; }
+    else { ops.push({ t: 'ins', h: j - 1 }); j--; }
+  }
+  ops.reverse();
+  // överhopp i början räknas inte (eleven kan ha börjat senare) – men visas
+  const correct = ops.filter(o => o.t === 'ok').length, subs = ops.filter(o => o.t === 'sub').length, skips = ops.filter(o => o.t === 'skip').length, ins = ops.filter(o => o.t === 'ins').length;
+  const first = H.length ? H[0].s : 0, last = H.length ? H.at(-1).e : 0;
+  const readSec = rd.oneMin ? Math.min(60, Math.max(1, rd.duration)) : Math.max(1, last - Math.min(first, 1.5));
+  return { ops, hyp: H.map(h => ({ w: h.w, s: h.s, e: h.e })), correct, subs, skips, ins, errors: subs + skips, reached: end, total: n, readSec: +readSec.toFixed(1), wcpm: Math.round(correct / (readSec / 60)), accuracy: correct + subs + skips ? Math.round(correct / (correct + subs + skips) * 100) : 0 };
+}
+async function renderReadHome() {
+  const reads = (await db.reads()).sort((a, b) => b.created - a.created);
+  const students = [...new Set(reads.map(r => r.student))], texts = [...new Map(reads.map(r => [r.text, r])).values()];
+  $('#studentList').innerHTML = students.map(s => `<option value="${esc(s)}">`).join('');
+  $('#rTextPick').innerHTML = '<option value="">Tidigare texter…</option>' + texts.map((r, i) => `<option value="${i}">${esc(r.text.slice(0, 50))}${r.text.length > 50 ? '…' : ''}</option>`).join('');
+  $('#rTextPick').onchange = (e) => { const r = texts[+e.target.value]; if (r) $('#rText').value = r.text; e.target.value = ''; };
+  const L = $('#readList'); L.innerHTML = '';
+  if (!reads.length) { L.innerHTML = '<div class="panel empty">Inga läsningar än.</div>'; return; }
+  reads.forEach((r, i) => {
+    const b = document.createElement('button'); b.className = 'item'; b.style.animation = `enter .4s var(--ease) ${Math.min(i, 8) * 0.03}s both`;
+    const res = r.result;
+    b.innerHTML = `<span class="ic">${svg('i-book')}</span><div style="min-width:0;flex:1"><div class="t">${esc(r.student)}</div><div class="m">${dateStr(r.created)} · ${esc(r.text.slice(0, 40))}…</div></div>${res ? `<span class="badge done">${res.wcpm} ord/min</span>` : r.id === job.id ? '<span class="badge work">Räknar…</span>' : '<span class="badge">Ej klar</span>'}`;
+    b.onclick = () => openRead(r.id);
+    L.appendChild(b);
+  });
+}
+$('#btnStartRead').onclick = () => {
+  const student = $('#rStudent').value.trim(), text = $('#rText').value.trim();
+  if (!student) { $('#rStudent').focus(); toast('Skriv elevens namn eller kod'); return; }
+  if (rTokens(text).length < 5) { $('#rText').focus(); toast('Skriv eller klistra in texten som eleven ska läsa'); return; }
+  startRecording('read', { student, text, oneMin: $('#rOneMin').checked });
+};
+let curRead = null, rrSpans = [];
+const rrAudio = $('#rrAudio');
+async function openRead(id) {
+  curRead = await db.getRead(id); if (!curRead) { show('read'); return; }
+  if (rrAudio._url) URL.revokeObjectURL(rrAudio._url);
+  rrAudio._url = URL.createObjectURL(curRead.audio); rrAudio.src = rrAudio._url;
+  show('readresult'); renderRead();
+}
+async function renderRead() {
+  const r = curRead, res = r.result;
+  $('#rrTitle').textContent = r.student; $('#rrCrumb').textContent = r.student;
+  $('#rrMeta').textContent = dateStr(r.created) + ' · inspelning ' + fmt(r.duration) + (r.oneMin ? ' · 1-minutstest' : '');
+  if (!res) { $('#rrStats').innerHTML = ''; $('#rrText').innerHTML = r.id === job.id ? 'Räknar…' : '<div class="row"><button class="btn primary" id="rrFirst">Räkna ut resultatet</button></div>'; const f = $('#rrFirst'); if (f) f.onclick = () => startJob(r.id, 'read'); $('#rrHist').innerHTML = ''; return; }
+  const stat = (n, l, g, d) => `<div class="stat" style="animation-delay:${d}s"><div class="n ${g ? 'grad' : ''}">${n}</div><div class="l">${l}</div></div>`;
+  $('#rrStats').innerHTML = stat(res.wcpm, 'rätt lästa ord per minut', true, 0) + stat(res.accuracy + ' %', 'träffsäkerhet', false, .05) + stat(res.errors, `fel (${res.subs} fel lästa, ${res.skips} överhoppade)`, false, .1) + stat(`${res.reached}/${res.total}`, 'ord i texten hann eleven till', false, .15);
+  const R = rTokens(r.text), byR = {}, ins = {};
+  for (const o of res.ops) { if (o.r !== undefined) byR[o.r] = o; else (ins[lastR(res.ops, o)] = ins[lastR(res.ops, o)] || []).push(o); }
+  let html = '';
+  for (const x of ins[-1] || []) { const hh = res.hyp[x.h]; html += `<span class="rw ins" data-s="${hh.s}" data-e="${hh.e}" title="Extra ord">${esc(hh.w)}</span> `; }
+  R.forEach((t, i) => {
+    const o = byR[i], h = o && o.h !== undefined ? res.hyp[o.h] : null;
+    if (i >= res.reached && !o) html += `<span class="rw nr">${esc(t.w)}</span> `;
+    else if (o.t === 'ok') html += `<span class="rw ok" data-s="${h.s}" data-e="${h.e}">${esc(t.w)}</span> `;
+    else if (o.t === 'sub') html += `<span class="rw bad" data-s="${h.s}" data-e="${h.e}" title="Eleven läste: ${esc(h.w)}">${esc(t.w)}<small>${esc(h.w)}</small></span> `;
+    else html += `<span class="rw miss" title="Överhoppat">${esc(t.w)}</span> `;
+    for (const x of ins[i] || []) { const hh = res.hyp[x.h]; html += `<span class="rw ins" data-s="${hh.s}" data-e="${hh.e}" title="Extra ord">${esc(hh.w)}</span> `; }
+  });
+  $('#rrText').innerHTML = html;
+  rrSpans = [...$$('#rrText .rw[data-s]')];
+  rrSpans.forEach(sp => sp.onclick = () => { rrAudio.currentTime = Math.max(0, +sp.dataset.s - 0.2); rrAudio.play().catch(() => {}); rrStopAt = +sp.dataset.e + 0.4; });
+  // historik
+  const hist = (await db.reads()).filter(x => x.student === r.student && x.result).sort((a, b) => a.created - b.created);
+  const mx = Math.max(1, ...hist.map(x => x.result.wcpm));
+  $('#rrHistTitle').textContent = 'Utveckling för ' + r.student;
+  $('#rrHist').innerHTML = hist.length < 2 ? '<p class="voicehint" style="margin:0">Gör fler läsningar med samma elev för att se utvecklingen här.</p>' + histRows(hist, mx, r.id) : histRows(hist, mx, r.id);
+  $$('#rrHist [data-id]').forEach(b => b.onclick = () => openRead(b.dataset.id));
+}
+function lastR(ops, o) { let r = -1; for (const x of ops) { if (x === o) break; if (x.r !== undefined) r = x.r; } return r; }
+const histRows = (hist, mx, curId) => hist.map(x => `<div class="histrow ${x.id === curId ? 'cur' : ''}" data-id="${x.id}" style="cursor:pointer"><span style="width:58px">${dayStr(x.created)}</span><span class="bar"><i style="width:${x.result.wcpm / mx * 100}%"></i></span><span class="v">${x.result.wcpm}</span></div>`).join('');
+let rrStopAt = null;
+$('#rrPlay').onclick = () => { rrStopAt = null; rrAudio.paused ? rrAudio.play().catch(() => {}) : rrAudio.pause(); };
+rrAudio.onplay = () => { $('#rrPlayIco').innerHTML = '<use href="#i-pause"/>'; rrTick(); };
+rrAudio.onpause = () => { $('#rrPlayIco').innerHTML = '<use href="#i-play"/>'; };
+let rrLast = null;
+function rrTick() {
+  const t = rrAudio.currentTime;
+  if (rrStopAt && t >= rrStopAt) { rrAudio.pause(); rrStopAt = null; }
+  let now = null; for (const sp of rrSpans) if (t >= +sp.dataset.s && t < +sp.dataset.e + 0.05) { now = sp; break; }
+  if (now !== rrLast) { rrLast && rrLast.classList.remove('now'); now && now.classList.add('now'); rrLast = now; }
+  if (!rrAudio.paused) requestAnimationFrame(rrTick);
+}
+$('#rrRedo').onclick = async () => { if (!curRead || curRead.id === job.id) return; if (await confirmBox('Räkna om läsningen?', 'Ljudet lyssnas igenom på nytt med vald kvalitet.', 'Räkna om')) startJob(curRead.id, 'read'); };
+$('#rrDelete').onclick = async () => { if (!curRead) return; if (await confirmBox('Radera läsningen?', 'Ljudet och resultatet för ' + curRead.student + ' tas bort.', 'Radera')) { await db.delRead(curRead.id); curRead = null; show('read'); toast('Raderad'); } };
+
 /* ---------- Rädda avbruten inspelning ---------- */
 async function checkRecovery() {
   const chunks = await db.allChunks(); if (!chunks.length) return;
-  let meta = null; try { meta = JSON.parse(localStorage.getItem('diktera.activeRec')); } catch {}
+  let meta = null, marks = null; try { meta = JSON.parse(localStorage.getItem('diktera.activeRec')); marks = JSON.parse(localStorage.getItem('diktera.activeMarks')); } catch {}
   for (const id of [...new Set(chunks.map(c => c.rec))]) {
     const n = notice(`<b>En inspelning avbröts.</b> Den sparades löpande och kan räddas.<div class="row" style="margin-top:10px"><button class="btn primary" data-a="save">Rädda och skriv ut</button><button class="btn danger" data-a="drop">Släng</button></div>`);
-    n.querySelector('[data-a=save]').onclick = async () => { n.remove(); const m = meta && meta.id === id ? meta : { mime: 'audio/webm', created: Date.now() }; const item = await assembleRecording(id, m.mime, m.created, 0); localStorage.removeItem('diktera.activeRec'); if (item) startJob(item.id); };
+    n.querySelector('[data-a=save]').onclick = async () => {
+      n.remove(); const m = meta && meta.id === id ? meta : { mime: 'audio/webm', created: Date.now() };
+      const a = await assembleAudio(id, m.mime, 0); localStorage.removeItem('diktera.activeRec'); localStorage.removeItem('diktera.activeMarks');
+      if (!a) return;
+      const item = { id, title: 'Räddad inspelning ' + dateStr(m.created), created: m.created, duration: a.duration, audio: a.blob, mime: a.blob.type, status: 'new', peaks: a.peaks, marks: marks && marks.id === id ? marks.marks : [] };
+      await db.put(item); await db.clearChunks(id); startJob(item.id);
+    };
     n.querySelector('[data-a=drop]').onclick = async () => { n.remove(); await db.clearChunks(id); localStorage.removeItem('diktera.activeRec'); };
   }
 }
+
+/* ---------- Installera som app ---------- */
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $$('.installbtn').forEach(b => b.classList.remove('hidden')); });
+if (!standalone && /iPhone|iPad|iPod/i.test(navigator.userAgent)) $$('.installbtn').forEach(b => b.classList.remove('hidden'));
+$$('.installbtn').forEach(b => b.addEventListener('click', async () => {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') { $$('.installbtn').forEach(x => x.classList.add('hidden')); toast('Diktera är installerad'); } installEvt = null; }
+  else $('#dlgInstall').showModal();
+}));
+window.addEventListener('appinstalled', () => $$('.installbtn').forEach(x => x.classList.add('hidden')));
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- Levande knappar ---------- */
 document.addEventListener('pointerdown', (e) => {
