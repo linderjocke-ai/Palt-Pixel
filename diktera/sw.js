@@ -1,6 +1,6 @@
 // Diktera – gör appen installerbar och användbar utan internet.
 // Språkmodellerna sparas separat av Transformers.js i webbläsarens cache.
-const CACHE = 'diktera-v7';
+const CACHE = 'diktera-v8';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

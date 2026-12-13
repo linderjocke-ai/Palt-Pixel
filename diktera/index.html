@@ -315,6 +315,15 @@ select.coursesel{border:1px solid var(--line2);background:rgba(148,163,255,.08);
 .camthumbs img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.7);animation:pop .3s var(--spring)}
 .cammsg{position:absolute;inset:0 0 120px;display:grid;place-items:center;text-align:center;padding:30px;color:#fff;line-height:1.6}
 dialog.photodlg{max-width:min(1100px,96vw);padding:12px}
+.qrbox{background:#fff;padding:12px;border-radius:18px;width:max-content;margin:16px auto 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.qrbox svg{display:block;width:232px;height:232px}
+.pairst{text-align:center;font-weight:600;margin:6px 0 12px;color:var(--muted)}
+.pairst.ok{color:var(--green)}.pairst.err{color:#fda4af}
+#pairLink{word-break:break-all;color:var(--cyan)}
+details.sub summary{cursor:pointer;margin:4px 0}
+.btnpair.on{border-color:rgba(52,211,153,.5);color:var(--green)}
+.camera.phone .camtop .rec{font-variant-numeric:tabular-nums}
+.cammsg .btn{margin-top:14px}
 dialog.photodlg img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:12px}
 /* kurser */
 .course{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;margin-top:10px}
@@ -474,6 +483,7 @@ dialog.photodlg img{display:block;max-width:100%;max-height:78vh;margin:0 auto;b
           <button class="ctl" id="btnCam"><span class="c"><svg><use href="#i-camera"/></svg></span><span id="camLbl">Fota</span></button>
         </div>
         <p class="hint" style="margin-top:22px" id="recHint">Tryck ⭐ när något viktigt sägs. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.</p>
+        <div><button class="btn btnpair" id="btnPair" style="margin-top:16px"><svg><use href="#i-camera"/></svg><span id="pairLbl">Fota med mobilen</span></button></div>
         <button class="btn ghost danger" id="btnCancelRec" style="margin-top:6px">× Släng inspelningen</button>
       </div>
     </section>
@@ -644,7 +654,7 @@ dialog.photodlg img{display:block;max-width:100%;max-height:78vh;margin:0 auto;b
         <h2 style="margin-top:22px">Modeller och licenser</h2>
         <p style="margin-bottom:0">Taligenkänning: <a href="https://huggingface.co/KBLab/kb-whisper-small" target="_blank" rel="noopener">KB-Whisper</a> av KBLab, Kungliga biblioteket (Apache 2.0), byggd på OpenAI Whisper (MIT).<br>
         Talare: <a href="https://huggingface.co/pyannote/segmentation-3.0" target="_blank" rel="noopener">pyannote segmentation 3.0</a> (MIT).<br>
-        Text i bilder: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache 2.0). PDF: <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener">pdf.js</a> (Apache 2.0). Bilder och kursmaterial läses på enheten och skickas inte vidare.<br>
+        Text i bilder: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache 2.0). PDF: <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener">pdf.js</a> (Apache 2.0). QR-kod: <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a> (MIT). Bilder och kursmaterial läses på enheten och skickas inte vidare.<br>
         Röstavtryck: <a href="https://huggingface.co/microsoft/wavlm-base-plus-sv" target="_blank" rel="noopener">WavLM Base Plus SV</a> av Microsoft.<br>
         Körs med <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache 2.0).</p>
       </div>
@@ -693,6 +703,16 @@ dialog.photodlg img{display:block;max-width:100%;max-height:78vh;margin:0 auto;b
   <div class="termgrid" id="termGrid"></div>
   <div class="row" style="gap:6px"><button class="btn ghost" id="termsAll">Markera alla</button><button class="btn ghost" id="termsNone">Avmarkera alla</button></div>
   <div class="dfoot"><button class="btn" data-close>Avbryt</button><button class="btn primary" id="termsSave">Lägg till</button></div>
+</dialog>
+
+<dialog id="dlgPair">
+  <h3>Fota med mobilen</h3>
+  <p class="sub" style="margin:0">Skanna koden med mobilens kamera. Det du fotar med mobilen hamnar i den här inspelningen – på rätt ställe i texten.</p>
+  <div class="qrbox" id="pairQR"></div>
+  <p class="pairst" id="pairSt">Kopplar upp…</p>
+  <details class="sub"><summary>Går det inte att skanna?</summary><p style="margin:6px 0 0">Öppna den här länken på mobilen: <a id="pairLink" target="_blank" rel="noopener"></a></p></details>
+  <p class="sub" style="font-size:.8rem;margin:12px 0 0">Bilderna krypteras på mobilen och kan bara öppnas på den här datorn. De skickas via internet men sparas inte på vägen. Koden gäller bara den här inspelningen.</p>
+  <div class="dfoot"><button class="btn primary" data-close>Klar</button></div>
 </dialog>
 
 <dialog id="dlgChoose">
@@ -1838,6 +1858,7 @@ async function startRecording(kind = 'item', opts = {}) {
   $('#recWave').style.height = isRead ? '90px' : '';
   $('#btnMark').classList.toggle('hidden', isRead);
   $('#btnCam').classList.toggle('hidden', isRead); $('#camLbl').textContent = 'Fota';
+  $('#btnPair').classList.toggle('hidden', isRead || isMobile); updatePairBtn();
   $('#recTitle').textContent = isRead ? 'Läsning: ' + opts.student : 'Ny inspelning';
   $('#recSub').textContent = isRead ? (limit ? 'Stoppar automatiskt efter 1 minut' : 'Tryck KLAR när eleven har läst klart') : 'Svenska · sparas löpande';
   $('#recHint').textContent = isRead ? 'Låt eleven läsa högt från texten ovan i sin egen takt.' : 'Tryck ⭐ när något viktigt sägs och 📷 för att fota tavlan eller skärmen – bilden hamnar på rätt ställe i texten. Om fliken stängs av misstag kan du rädda inspelningen nästa gång.';
@@ -1853,8 +1874,8 @@ function setPaused(p) {
 }
 $('#btnPause').onclick = () => {
   if (!rec) return;
-  if (rec.paused) { rec.mr.resume(); rec.paused = false; rec.lastTick = Date.now(); } else { rec.mr.pause(); rec.paused = true; }
-  setPaused(rec.paused);
+  if (rec.paused) { rec.mr.resume(); rec.paused = false; rec.lastTick = Date.now(); } else { const n = Date.now(); rec.elapsed += n - rec.lastTick; rec.lastTick = n; rec.mr.pause(); rec.paused = true; }
+  setPaused(rec.paused); pairPaused(rec);
 };
 $('#btnMark').onclick = () => {
   if (!rec) return;
@@ -1871,7 +1892,8 @@ $('#btnCancelRec').onclick = async () => {
 };
 async function finishRecording() {
   closeCamera();
-  const r = rec; rec = null; recWave.active = false;
+  const r = rec; pairEnd(r); if ($('#dlgPair').open) $('#dlgPair').close();
+  rec = null; recWave.active = false;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => t.stop()); try { r.ac && r.ac.close(); } catch {} try { r.lock && r.lock.release(); } catch {}
   await new Promise(res => setTimeout(res, 300));
   localStorage.removeItem('diktera.activeMarks');
@@ -1911,20 +1933,28 @@ async function shrinkImage(src, max = 1600) {
   } catch { return { blob: src, w: 0, h: 0 }; }
 }
 function renderCamThumbs() { $('#camThumbs').innerHTML = cam.thumbs.slice(-3).map(u => `<img src="${u}" alt="">`).join(''); }
-async function openCamera() {
-  if (!rec) return;
-  $('#cam').classList.remove('hidden'); $('#camMsg').classList.add('hidden'); renderCamThumbs();
-  $('#camCount').textContent = rec.photos ? rec.photos + (rec.photos === 1 ? ' bild' : ' bilder') : 'Inspelningen fortsätter medan du fotar';
+async function startCamStream() {
+  $('#camMsg').classList.add('hidden');
   try {
     cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    if (!rec) { closeCamera(); return; }
     const v = $('#camVideo'); v.srcObject = cam.stream; await v.play().catch(() => {});
-    $('#camShot').disabled = false;
-  } catch { $('#camMsg').classList.remove('hidden'); $('#camShot').disabled = true; }
+    $('#camShot').disabled = false; return true;
+  } catch {
+    $('#camMsg').innerHTML = 'Kameran gick inte att starta.<br>Tillåt kameran för sidan (ikonen vid adressfältet), eller tryck <b>Välj bild</b>.';
+    $('#camMsg').classList.remove('hidden'); $('#camShot').disabled = true; return false;
+  }
+}
+function stopCamStream() { if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; $('#camVideo').srcObject = null; }
+async function openCamera() {
+  if (!rec) return;
+  $('#cam').classList.remove('hidden'); renderCamThumbs();
+  $('#camCount').textContent = rec.photos ? rec.photos + (rec.photos === 1 ? ' bild' : ' bilder') : 'Inspelningen fortsätter medan du fotar';
+  await startCamStream();
+  if (!rec) closeCamera();
 }
 function closeCamera() {
-  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
-  cam.stream = null; $('#camVideo').srcObject = null; $('#cam').classList.add('hidden');
+  if (phone) return; // mobilläget har egen stängning
+  stopCamStream(); $('#cam').classList.add('hidden');
   cam.thumbs.forEach(u => URL.revokeObjectURL(u)); cam.thumbs = [];
 }
 async function addRecPhoto(blob, w, h, t) {
@@ -1936,24 +1966,227 @@ async function addRecPhoto(blob, w, h, t) {
   $('#camCount').textContent = rec.photos + (rec.photos === 1 ? ' bild' : ' bilder');
 }
 $('#btnCam').onclick = openCamera;
-$('#camDone').onclick = closeCamera;
+$('#camDone').onclick = () => phone ? phoneCamOff() : closeCamera();
 $('#camShot').onclick = async () => {
-  const v = $('#camVideo'); if (!rec || !v.videoWidth) return;
+  const v = $('#camVideo'); if ((!rec && !phone) || !v.videoWidth) return;
   const t = recNow(); // tiden när knappen trycktes
+  if (phone) phoneShot(); // datorn får veta direkt att en bild togs
   const f = $('#camFlash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
   try { navigator.vibrate && navigator.vibrate(25); } catch {}
   const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
   const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
-  if (blob) await addRecPhoto(blob, c.width, c.height, t);
+  if (!blob) return;
+  if (phone) phoneSend(blob); else await addRecPhoto(blob, c.width, c.height, t);
 };
 $('#camPick').onclick = () => $('#camFile').click();
 $('#camFile').onchange = async (e) => {
   const files = [...e.target.files]; e.target.value = ''; const t = recNow();
-  for (const fl of files) { if (!/^image\//.test(fl.type)) continue; const { blob, w, h } = await shrinkImage(fl); await addRecPhoto(blob, w, h, t); }
+  for (const fl of files) {
+    if (!/^image\//.test(fl.type)) continue;
+    if (phone) phoneShot();
+    const { blob, w, h } = await shrinkImage(fl);
+    if (phone) phoneSend(blob); else await addRecPhoto(blob, w, h, t);
+  }
 };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cam').classList.contains('hidden')) closeCamera(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !phone && !$('#cam').classList.contains('hidden')) closeCamera(); });
+
+/* ---------- Fota med mobilen (QR-kod) ----------
+   Datorn visar en QR-kod med en slumpad kanal och en nyckel (efter # – skickas aldrig till någon server).
+   Mobilen krypterar varje bild med nyckeln och skickar den i bitar via Supabase Realtime.
+   Datorn sätter tiden när mobilen säger "bild tagen", tar emot bitarna, dekrypterar och lägger in bilden. */
+const PAIR_PART = 48000;
+const b64u = {
+  enc: (u8) => { let str = ''; for (let i = 0; i < u8.length; i += 0x8000) str += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec: (str) => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const b = atob(str), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+};
+const te = new TextEncoder(), td = new TextDecoder();
+const pairKey = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(key, bytes) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64u.enc(out); }
+async function unseal(key, str) { const u = b64u.dec(str); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12))); }
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+let sbP = null;
+function sbClient() {
+  if (!sbP) sbP = (async () => {
+    if (!window.supabase) await loadScript('/assets/vendor/supabase.js');
+    if (!window.PP_KONFIG) await loadScript('/assets/js/konfig.js');
+    const k = window.PP_KONFIG || {};
+    if (!window.supabase || !k.supabaseUrl) throw new Error('konfig');
+    return window.supabase.createClient(k.supabaseUrl, k.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'diktera-mobil' } });
+  })().catch(e => { sbP = null; throw e; });
+  return sbP;
+}
+async function pairChannel(id, key, onMsg, onStatus) {
+  const sb = await sbClient();
+  const ch = sb.channel('diktera-' + id, { config: { broadcast: { self: false, ack: true } } });
+  const P = {
+    ch, key, sb,
+    send: async (obj) => ch.send({ type: 'broadcast', event: 'm', payload: { c: await seal(key, te.encode(JSON.stringify(obj))) } }),
+    part: (p) => ch.send({ type: 'broadcast', event: 'm', payload: { p } }),
+    close: () => { try { sb.removeChannel(ch); } catch {} }
+  };
+  ch.on('broadcast', { event: 'm' }, async ({ payload }) => {
+    try {
+      if (payload && payload.c) onMsg(JSON.parse(td.decode(await unseal(key, payload.c))));
+      else if (payload && payload.p) onMsg({ type: 'part', ...payload.p });
+    } catch {} // fel nyckel eller trasigt meddelande: ignoreras
+  });
+  ch.subscribe((st) => { if (onStatus) onStatus(st); });
+  return P;
+}
+
+/* datorn */
+function setPairStatus(text, kind = '') { const el = $('#pairSt'); el.textContent = text; el.className = 'pairst ' + kind; }
+function updatePairBtn() {
+  const pr = rec && rec.pair, b = $('#btnPair');
+  b.classList.toggle('on', !!(pr && pr.phone));
+  $('#pairLbl').textContent = pr && pr.phone ? 'Mobilen är kopplad' + (pr.got ? ' · ' + pr.got + (pr.got === 1 ? ' bild' : ' bilder') : '') : 'Fota med mobilen';
+}
+async function drawQR(url) {
+  const box = $('#pairQR'); $('#pairLink').href = url; $('#pairLink').textContent = url;
+  try {
+    if (!window.qrcode) await loadScript('./qrcode.js');
+    const q = window.qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    box.innerHTML = `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR-kod för att koppla mobilen"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0a0d1f"/></svg>`;
+  } catch { box.innerHTML = '<p style="color:#333;margin:20px;max-width:200px">QR-koden kunde inte visas. Använd länken nedan i stället.</p>'; }
+}
+async function openPair() {
+  if (!rec) return;
+  $('#dlgPair').showModal();
+  const r = rec;
+  if (r.pair) { drawQR(r.pair.url); updatePairStatusText(); return; }
+  const id = b64u.enc(crypto.getRandomValues(new Uint8Array(12))), raw = crypto.getRandomValues(new Uint8Array(32));
+  const url = location.origin + location.pathname + '?foto=' + id + '#' + b64u.enc(raw);
+  r.pair = { id, url, phone: false, got: 0, pending: new Map(), parts: new Map(), P: null };
+  setPairStatus('Kopplar upp…'); drawQR(url);
+  try {
+    const key = await pairKey(raw);
+    r.pair.P = await pairChannel(id, key, (m) => onPhoneMsg(r, m), (st) => {
+      if (rec !== r) return;
+      if (st === 'SUBSCRIBED') updatePairStatusText();
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setPairStatus('Kunde inte koppla upp. Kontrollera internetanslutningen och försök igen.', 'err');
+    });
+  } catch { if (rec === r) { r.pair = null; setPairStatus('Kunde inte koppla upp. Kontrollera internetanslutningen och försök igen.', 'err'); } }
+}
+function updatePairStatusText() {
+  const pr = rec && rec.pair; if (!pr) return;
+  if (pr.phone) setPairStatus('✓ Mobilen är kopplad' + (pr.got ? ' – ' + pr.got + (pr.got === 1 ? ' bild har kommit' : ' bilder har kommit') : '. Fota med den när du vill.'), 'ok');
+  else setPairStatus('Väntar på mobilen…');
+}
+async function onPhoneMsg(r, m) {
+  const pr = r.pair; if (!pr || rec !== r) return;
+  if (m.type === 'hello') {
+    const first = !pr.phone; pr.phone = true;
+    await pr.P.send({ type: 'welcome', t: recNow(), paused: r.paused });
+    updatePairBtn(); updatePairStatusText();
+    if (first) { toast('📱 Mobilen är kopplad'); setTimeout(() => { if ($('#dlgPair').open && rec === r) $('#dlgPair').close(); }, 1600); }
+  } else if (m.type === 'shot' && typeof m.id === 'string') {
+    if (!pr.pending.has(m.id)) pr.pending.set(m.id, recNow());
+  } else if (m.type === 'part' && typeof m.id === 'string' && m.n > 0 && m.n < 400 && m.i >= 0 && m.i < m.n) {
+    let a = pr.parts.get(m.id); if (!a) { a = { n: m.n, got: 0, arr: new Array(m.n) }; pr.parts.set(m.id, a); }
+    if (a.arr[m.i] === undefined) { a.arr[m.i] = String(m.d || ''); a.got++; }
+    if (a.got < a.n) return;
+    pr.parts.delete(m.id);
+    const t = pr.pending.has(m.id) ? pr.pending.get(m.id) : recNow(); pr.pending.delete(m.id);
+    try {
+      const bytes = await unseal(pr.P.key, a.arr.join(''));
+      const { blob, w, h } = await shrinkImage(new Blob([bytes], { type: 'image/jpeg' }));
+      if (rec !== r) return;
+      await addRecPhoto(blob, w, h, t); pr.got++;
+      await pr.P.send({ type: 'got', id: m.id });
+      updatePairBtn(); updatePairStatusText();
+    } catch {}
+  }
+}
+function pairPaused(r) { if (r && r.pair && r.pair.P && r.pair.phone) r.pair.P.send({ type: 'status', t: recNow(), paused: r.paused }).catch(() => {}); }
+function pairEnd(r) {
+  if (!r || !r.pair || !r.pair.P) return;
+  const P = r.pair.P; P.send({ type: 'ended' }).catch(() => {}).finally(() => setTimeout(P.close, 1500));
+}
+$('#btnPair').onclick = openPair;
+
+/* mobilen */
+let phone = null;
+function phoneStatus() {
+  if (!phone) return;
+  const n = phone.sent, q = phone.sending;
+  $('#camCount').textContent = phone.ended ? 'Inspelningen är klar' : !phone.ok ? phone.msg : (n ? n + (n === 1 ? ' bild skickad' : ' bilder skickade') : 'Kopplad till datorn') + (q ? ' · ' + q + ' skickas…' : '');
+}
+function phoneTick() {
+  if (!phone || !phone.ok || phone.ended) return;
+  const t = phone.t + (phone.paused ? 0 : (Date.now() - phone.tAt) / 1000);
+  $('#camTime').textContent = (phone.paused ? 'Pausad ' : '') + fmt2(t);
+}
+async function startPhoneCam(id, keyStr) {
+  phone = { id, ok: false, ended: false, sent: 0, sending: 0, queue: Promise.resolve(), t: 0, tAt: Date.now(), paused: false, msg: 'Kopplar till datorn…', P: null };
+  try { history.replaceState(null, '', location.pathname); } catch {} // nyckeln ska inte ligga kvar i adressfältet
+  const C = $('#cam'); C.classList.add('phone'); C.classList.remove('hidden');
+  $('#camDone').textContent = 'Stäng'; $('#camTime').textContent = 'Diktera'; phoneStatus();
+  let key;
+  try { key = await pairKey(b64u.dec(keyStr || '')); if (!id) throw 0; }
+  catch { phone.msg = 'Länken är inte hel'; phoneStatus(); phoneMessage('Länken saknar en del. Skanna QR-koden på datorn igen.'); return; }
+  startCamStream();
+  try { if (navigator.wakeLock) phone.lock = await navigator.wakeLock.request('screen'); } catch {}
+  try {
+    phone.P = await pairChannel(id, key, onHostMsg, (st) => {
+      if (st === 'SUBSCRIBED') setTimeout(() => { if (phone.P) phone.P.send({ type: 'hello' }).catch(() => {}); }, 0);
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { phone.msg = 'Ingen anslutning – kontrollera internet'; phoneStatus(); }
+    });
+  } catch { phone.msg = 'Ingen anslutning – kontrollera internet'; phoneStatus(); return; }
+  // fråga igen tills datorn svarar
+  phone.helloT = setInterval(() => { if (!phone.ok && !phone.ended && phone.P) phone.P.send({ type: 'hello' }).catch(() => {}); }, 3000);
+  setTimeout(() => { if (phone && !phone.ok && !phone.ended) { phone.msg = 'Hittar inte inspelningen. Är den igång på datorn?'; phoneStatus(); } }, 9000);
+  setInterval(phoneTick, 500);
+}
+function onHostMsg(m) {
+  if (!phone) return;
+  if (m.type === 'welcome' || m.type === 'status') {
+    if (!phone.ok) { phone.ok = true; clearInterval(phone.helloT); try { navigator.vibrate && navigator.vibrate(40); } catch {} }
+    phone.t = +m.t || 0; phone.tAt = Date.now(); phone.paused = !!m.paused; phoneStatus(); phoneTick();
+  } else if (m.type === 'got') { phone.sent++; phone.sending = Math.max(0, phone.sending - 1); phoneStatus(); }
+  else if (m.type === 'ended') {
+    phone.ended = true; stopCamStream(); $('#camShot').disabled = true; $('#camTime').textContent = 'Klart';
+    phoneStatus(); phoneMessage(phone.sent ? 'Inspelningen är klar. Dina ' + phone.sent + (phone.sent === 1 ? ' bild finns' : ' bilder finns') + ' i Diktera på datorn.<br>Du kan stänga den här sidan.' : 'Inspelningen är klar. Du kan stänga den här sidan.');
+  }
+}
+function phoneMessage(html, again = false) {
+  const el = $('#camMsg'); el.innerHTML = html + (again ? '<div><button class="btn primary" id="camAgain">Fota mer</button></div>' : ''); el.classList.remove('hidden');
+  const b = $('#camAgain'); if (b) b.onclick = () => { el.classList.add('hidden'); startCamStream(); };
+}
+function phoneCamOff() {
+  if (!phone) return;
+  stopCamStream(); $('#camShot').disabled = true;
+  if (!phone.ended) phoneMessage('Kameran är avstängd. Inspelningen på datorn fortsätter.', true);
+}
+const phoneIds = [];
+function phoneShot() {
+  if (!phone || phone.ended || !phone.P) return;
+  const id = uid(); phoneIds.push(id);
+  const f = $('#camFlash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
+  phone.P.send({ type: 'shot', id }).catch(() => {});
+}
+function phoneSend(blob) {
+  if (!phone || phone.ended || !phone.P) return;
+  const id = phoneIds.shift() || uid();
+  phone.sending++; phoneStatus();
+  cam.thumbs.push(URL.createObjectURL(blob)); renderCamThumbs();
+  phone.queue = phone.queue.then(async () => {
+    const c = await seal(phone.P.key, new Uint8Array(await blob.arrayBuffer()));
+    const n = Math.ceil(c.length / PAIR_PART);
+    for (let i = 0; i < n; i++) {
+      const p = { id, i, n, d: c.slice(i * PAIR_PART, (i + 1) * PAIR_PART) };
+      let r = await phone.P.part(p).catch(() => 'error');
+      for (let k = 0; r !== 'ok' && k < 3; k++) { await new Promise(res => setTimeout(res, 800 * (k + 1))); r = await phone.P.part(p).catch(() => 'error'); }
+    }
+  }).catch(() => { phone.sending = Math.max(0, phone.sending - 1); phoneStatus(); toast('En bild kunde inte skickas. Försök igen.'); });
+}
+{
+  const q = new URLSearchParams(location.search).get('foto');
+  if (q) startPhoneCam(q, location.hash.slice(1));
+}
 
 /* ---------- Uppladdning ---------- */
 $('#btnUpload').onclick = () => { if (job.id) { toast('Vänta tills den pågående utskriften är klar.'); return; } $('#fileIn').click(); };
