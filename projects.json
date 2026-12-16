@@ -208,31 +208,31 @@
     {
       "id": "farglagg",
       "namn": "Räkna och färglägg",
-      "text": "Färgläggningsbilder där varje fält har ett tal – räkna ut svaret och välj rätt krita.",
+      "text": "Färgläggningsbilder där varje fält har ett tal – välj räknesätt, talområde och hur många tal, räkna och färglägg.",
       "typ": "app",
       "kategori": "Skola",
       "ikon": "app",
       "storlek": "liten",
       "farg": "hjortron",
       "bild": "",
-      "alt": "Räkna och färglägg: en fjäril där varje fält har ett plustal och kritor med svaren bredvid",
+      "alt": "Räkna och färglägg: en segelbåt uppdelad i fält med plustal och kritor med svaren bredvid",
       "lank": "/farglagg/",
       "ar": 2026,
-      "genre": "Matematik – plus och minus",
+      "genre": "Matematik – de fyra räknesätten",
       "knapp": "Öppna",
-      "spelare": "För elever i F–3",
-      "ingress": "Räkna ut talet i varje fält och färglägg med kritan som har samma svar.",
+      "spelare": "För elever i F–6",
+      "ingress": "Välj teckning, räknesätt, talområde och hur många tal. Räkna, färglägg – och se teckningen få liv.",
       "beskrivning": [
-        "Räkna och färglägg är det klassiska målarbladet, fast på skärmen. Varje fält i bilden har ett tal, och varje krita har ett svar. Eleven väljer en krita, räknar och klickar i alla fält där svaret stämmer – tills hela bilden är färglagd.",
-        "Det finns ritade bilder och rutbilder där motivet växer fram ruta för ruta, och fem nivåer: plus till 6, plus till 10, minus till 10, plus och minus blandat och plus till 20. Fel svar syns direkt, så eleven kan räkna om. Talen blir nya varje gång, och bladet går också att skriva ut."
+        "Räkna och färglägg är det klassiska målarbladet, fast på skärmen. Varje fält i teckningen har ett tal och varje krita har ett svar. Eleven väljer en krita, räknar och klickar i alla fält där svaret stämmer – tills hela teckningen är färglagd.",
+        "Först väljer eleven teckning, sedan räknesätt (plus, minus, båda, gånger eller delat), talområde från 0–10 upp till 0–1 000 och hur många tal teckningen ska ha: få, några, fler eller många. Fel svar syns direkt. När teckningen är klar får den liv: vågorna rör sig, båten guppar, solen strålar och fjärilen flaxar."
       ],
       "hojdpunkter": [
-        "Sju bilder: ritade bilder och rutbilder",
-        "Fem nivåer från plus till 6 upp till plus till 20",
-        "Fel svar syns direkt – räkna igen",
-        "Nya tal varje gång",
-        "Skriv ut bladet med färgnyckel",
-        "Ingen inloggning – öppna och kör"
+        "15 teckningar: ritade bilder och rutbilder",
+        "Plus, minus, båda, gånger och delat",
+        "Talområde 0–10, 0–20, 0–50, 0–100 och 0–1 000",
+        "Välj antal tal: få, några, fler eller många",
+        "Teckningen får liv när den är klar",
+        "Skriv ut bladet med färgnyckel"
       ],
       "poster": "/assets/video/farglagg-poster.jpg",
       "sida": "/projekt/farglagg/",
@@ -247,7 +247,7 @@
       },
       "format": "bred",
       "skarmbild": "/assets/video/farglagg-stod.jpg",
-      "malgrupp": "För eleven · F–3",
+      "malgrupp": "För eleven · F–6",
       "amne": [
         "Matematik"
       ],

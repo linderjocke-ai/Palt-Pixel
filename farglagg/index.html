@@ -4,86 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Räkna och färglägg | Palt &amp; pixel</title>
-<meta name="description" content="Färgläggningsbilder där varje fält har ett tal. Räkna ut svaret, välj rätt krita och färglägg.">
+<meta name="description" content="Färgläggningsbilder där varje fält har ett tal. Välj teckning, räknesätt, talområde och hur många tal – räkna och färglägg.">
 <link rel="icon" href="/assets/ikoner/farglagg.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Andika;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/andika-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Andika;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/andika-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Andika;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/andika-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Andika;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/andika-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{
-  --papper:#F3EFE6; --vit:#FFFFFF; --black:#2A2622; --dampad:#5E574F; --linje:#D9D2C4;
-  --rod:#C2362E; --gron:#1F7A3F; --fokus:#2F6FD6;
-}
+:root{--papper:#F3EFE6;--vit:#FFFFFF;--svart:#2A2622;--dampad:#5E574F;--linje:#D9D2C4;--rod:#B3261E;--gron:#1F7A3F;--fokus:#2F6FD6}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--papper);color:var(--black);font-family:Andika,"Segoe UI",system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--papper);color:var(--svart);font-family:Andika,"Segoe UI",system-ui,sans-serif}
 button{font-family:inherit;color:inherit}
-button:focus-visible,a:focus-visible,.zon:focus-visible{outline:3px solid var(--fokus);outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible,a:focus-visible,.bit:focus-visible{outline:3px solid var(--fokus);outline-offset:3px}
 .dold{display:none !important}
-
-/* ---------- Startsidan ---------- */
-#start{height:100%;overflow:auto;padding:24px clamp(16px,4vw,48px) 32px}
-.topp{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.tillbaka{display:inline-flex;align-items:center;gap:6px;color:var(--dampad);text-decoration:none;font-size:17px;padding:8px 4px}
-.tillbaka:hover{color:var(--black)}
-h1{margin:0;font-size:clamp(32px,4vw,46px);line-height:1.05}
-.underrubrik{margin:6px 0 0;font-size:19px;color:var(--dampad)}
-.steg{max-width:1240px;margin:22px auto 0}
-.steg h2{margin:0 0 12px;font-size:23px;display:flex;align-items:center;gap:10px}
-.nummer{width:34px;height:34px;border-radius:50%;background:var(--black);color:var(--vit);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
-.nivaer{display:flex;flex-wrap:wrap;gap:10px}
-.niva{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;padding:12px 18px;border-radius:14px;border:3px solid var(--linje);background:var(--vit);font-size:19px;font-weight:700;text-align:left}
-.niva small{font-size:16px;font-weight:400;color:var(--dampad)}
-.niva[aria-pressed="true"]{border-color:var(--black);box-shadow:0 4px 0 var(--black)}
-.bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.bildkort{cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:2px solid var(--linje);background:var(--vit);text-align:left;transition:transform .15s, box-shadow .15s}
-.bildkort:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(60,40,10,.1)}
-.bildkort svg{width:100%;height:auto;aspect-ratio:600/560;display:block;border-radius:6px;background:#fff}
-.bildkort svg.skiss .zon{opacity:.28}
-.bildkort-rad{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bildkort-namn{font-size:20px;font-weight:700}
-.stjarnor{display:inline-flex;gap:2px}
-.stjarnor svg{width:22px;height:22px;aspect-ratio:auto;background:none}
-.typ{font-size:15px;color:var(--dampad)}
-
-/* ---------- Spelet ---------- */
-#spel{height:100%;display:flex;flex-direction:column;padding:14px clamp(12px,2.5vw,32px) 16px;gap:12px}
-.spel-topp{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.spel-topp h1{font-size:clamp(24px,2.6vw,32px)}
-.etikett{padding:5px 12px;border-radius:999px;background:var(--vit);border:2px solid var(--linje);font-size:16px;color:var(--dampad)}
-.knapp{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--black);background:var(--vit);font-size:17px;font-weight:700}
+h1{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.05}
+.tillbaka{display:inline-flex;align-items:center;gap:6px;color:var(--dampad);text-decoration:none;font-size:17px;padding:6px 2px;border:0;background:none;cursor:pointer}
+.tillbaka:hover{color:var(--svart)}
+.knapp{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--svart);background:var(--vit);font-size:17px;font-weight:700}
 .knapp:hover{background:#FBF8F2}
-.knapp svg{width:20px;height:20px}
-.knapp-mork{background:var(--black);color:var(--vit)}
+.knapp svg{width:20px;height:20px;flex-shrink:0}
+.knapp-mork{background:var(--svart);color:var(--vit)}
 .knapp-mork:hover{background:#443d36}
-.hoger{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.spel-yta{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
-.ark{min-height:0;background:var(--vit);border-radius:8px;box-shadow:0 2px 0 var(--linje),0 12px 30px rgba(60,40,10,.08);padding:14px;display:flex;align-items:center;justify-content:center;position:relative}
-#bild{width:100%;height:100%;display:block}
-.zon{cursor:pointer;transition:fill .25s}
-.zon:hover{stroke-width:8px}
-.zon.fel{animation:skaka .45s}
-@keyframes skaka{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-.zon.pling{animation:pling .5s}
-@keyframes pling{0%{filter:brightness(1.6)}100%{filter:brightness(1)}}
-.lbl{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round;font-family:Andika,sans-serif;font-weight:700;fill:var(--black)}
-.statisk{pointer-events:none}
 
+/* Stegvisare */
+.stegrad{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:10px 0 0;padding:0;list-style:none;font-size:16px;color:var(--dampad)}
+.stegrad li{display:flex;align-items:center;gap:6px}
+.stegrad li+li::before{content:"";width:18px;height:2px;background:var(--linje);margin:0 4px}
+.stegrad b{width:26px;height:26px;border-radius:50%;border:2px solid var(--linje);display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:var(--vit)}
+.stegrad b svg{width:15px;height:15px}
+.stegrad .nu{color:var(--svart);font-weight:700}
+.stegrad .nu b{background:var(--svart);border-color:var(--svart);color:var(--vit)}
+.stegrad .klart b{background:#E3F1E7;border-color:#8BC29C;color:var(--gron)}
+
+/* Steg 1 */
+.sida{height:100%;overflow:auto;padding:20px clamp(16px,4vw,48px) 32px}
+.inre{max-width:1240px;margin:0 auto}
+.galleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:18px}
+.bildkort{cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;border:2px solid var(--linje);background:var(--vit);text-align:left;transition:transform .15s,box-shadow .15s}
+.bildkort:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(60,40,10,.1)}
+.bildkort>svg{width:100%;height:auto;aspect-ratio:600/560;display:block}
+.bildkort-rad{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bildkort-namn{font-size:19px;font-weight:700}
+.stjarnor{display:inline-flex;gap:1px}
+.stjarnor svg{width:20px;height:20px}
+.skiss .bit{opacity:.3}
+
+/* Steg 2–4 */
+.val-yta{display:grid;grid-template-columns:minmax(260px,480px) minmax(0,1fr);gap:28px;margin-top:16px;align-items:start}
+.forhands{background:var(--vit);border-radius:14px;padding:14px;box-shadow:0 2px 0 var(--linje);display:flex;flex-direction:column;gap:8px}
+.forhands-bild svg{width:100%;height:auto;aspect-ratio:600/560;display:block}
+.forhands-rad{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.lank-knapp{cursor:pointer;border:0;background:none;color:#1F4E9E;font-size:17px;text-decoration:underline;padding:6px 0}
+.val-sektioner{display:flex;flex-direction:column;gap:16px}
+.val-sektion h2{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:10px}
+.nummer{width:32px;height:32px;border-radius:50%;background:var(--svart);color:var(--vit);display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.valrad{display:flex;flex-wrap:wrap;gap:8px}
+.val{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:104px;min-height:64px;padding:8px 14px;border-radius:14px;border:3px solid var(--linje);background:var(--vit);font-size:18px;font-weight:700}
+.val small{font-size:15px;font-weight:400;color:var(--dampad);min-height:1.2em}
+.val .tecken{font-size:28px;line-height:1}
+.val[aria-pressed="true"]{border-color:var(--svart);box-shadow:0 4px 0 var(--svart)}
+.starta{min-height:64px;font-size:22px;width:100%;margin-top:4px}
+
+/* Steg 5 */
+#s-spel{height:100%;display:flex;flex-direction:column;padding:12px clamp(12px,2.5vw,32px) 14px;gap:10px}
+.spel-topp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spel-topp h1{font-size:clamp(22px,2.4vw,30px)}
+.etikett{padding:5px 12px;border-radius:999px;background:var(--vit);border:2px solid var(--linje);font-size:16px;color:var(--dampad)}
+.hoger{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.spel-yta{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+.ark{min-height:0;background:var(--vit);border-radius:8px;box-shadow:0 2px 0 var(--linje),0 12px 30px rgba(60,40,10,.08);padding:12px;display:flex;align-items:center;justify-content:center}
+#bild{width:100%;height:100%;display:block}
+.bit{cursor:pointer;transition:fill .25s}
+.bit:hover{stroke-width:7px}
+.ruta:hover{stroke:#2A2622;stroke-width:4px}
+.bit.fel{animation:felblink .6s}
+@keyframes felblink{0%,100%{fill:#FFFFFF}30%,70%{fill:#F6B8B1}}
+.bit.pling{animation:pling .5s}
+@keyframes pling{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+.lbl{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-linejoin:round;font-family:Andika,sans-serif;font-weight:700;fill:var(--svart)}
+.statisk{pointer-events:none}
+.etiketter{transition:opacity 1.2s}
 .panel{min-height:0;display:flex;flex-direction:column;gap:10px}
-.panel h2{margin:0;font-size:21px}
-.kritor{display:flex;flex-direction:column;gap:6px}
+.panel h2{margin:0;font-size:20px}
+.kritor{display:flex;flex-direction:column;gap:6px;border-radius:10px}
 .kritor.blinka{animation:blinka .9s}
 @keyframes blinka{0%,100%{background:transparent}30%,70%{background:#FFE9A8}}
 .krita{cursor:pointer;display:flex;align-items:center;gap:10px;height:50px;padding:0;border:0;background:none;text-align:left;transition:transform .2s}
 .krita[aria-pressed="true"]{transform:translateX(16px)}
-.krita-tal{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--vit);border:3px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.krita-tal{min-width:50px;height:46px;flex-shrink:0;border-radius:23px;background:var(--vit);border:3px solid var(--svart);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:700;padding:0 6px;white-space:nowrap}
+.krita-tal.lang{font-size:18px;min-width:66px}
 .krita[aria-pressed="true"] .krita-tal{border-width:5px;border-color:var(--krita)}
 .krita-kropp{display:flex;align-items:center;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
 .krita-bak{width:16px;height:36px;background:var(--mork);border-radius:6px 0 0 6px}
-.krita-mitt{width:140px;height:36px;background:var(--krita);border-top:4px solid var(--mork);border-bottom:4px solid var(--mork);display:flex;align-items:center;padding-left:12px;font-size:18px;font-weight:700;color:var(--blck)}
-.krita-spets{width:30px;height:36px;background:var(--krita);clip-path:polygon(0 0,100% 42%,100% 58%,0 100%)}
-.krita-klar{margin-left:6px;width:26px;height:26px;border-radius:50%;background:var(--gron);color:#fff;display:flex;align-items:center;justify-content:center}
+.krita-mitt{width:118px;height:36px;background:var(--krita);border-top:4px solid var(--mork);border-bottom:4px solid var(--mork);display:flex;align-items:center;padding-left:12px;font-size:18px;font-weight:700;color:var(--ktext)}
+.krita-spets{width:28px;height:36px;background:var(--krita);clip-path:polygon(0 0,100% 42%,100% 58%,0 100%)}
+.krita-klar{margin-left:4px;width:26px;height:26px;border-radius:50%;background:var(--gron);color:#fff;display:flex;align-items:center;justify-content:center}
 .krita-klar svg{width:16px;height:16px}
 .meddelande{margin:0;min-height:48px;font-size:18px;line-height:1.35;color:#4A443D}
 .meddelande.fel{color:var(--rod);font-weight:700}
@@ -94,125 +109,193 @@ h1{margin:0;font-size:clamp(32px,4vw,46px);line-height:1.05}
 .panel-knappar{display:flex;gap:8px}
 .panel-knappar .knapp{flex:1}
 .sudd[aria-pressed="true"]{background:#F3D9D0}
-
-/* ---------- Klar ---------- */
-#klar{position:fixed;inset:0;background:rgba(42,38,34,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
-.klar-ruta{background:var(--vit);border-radius:20px;padding:30px 36px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:upp .4s cubic-bezier(.2,1.4,.4,1)}
-@keyframes upp{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.klar-ruta h2{margin:0;font-size:34px}
-.klar-ruta p{margin:8px 0 0;font-size:19px;color:var(--dampad)}
-.klar-stjarnor{display:flex;justify-content:center;gap:8px;margin:16px 0 6px}
-.klar-stjarnor svg{width:54px;height:54px}
-.klar-knappar{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.klar-knappar .knapp{min-height:52px;font-size:19px}
+.klar-kort{background:var(--vit);border-radius:16px;padding:22px 20px;text-align:center;box-shadow:0 2px 0 var(--linje),0 12px 30px rgba(60,40,10,.1);display:flex;flex-direction:column;gap:10px;animation:upp .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes upp{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.klar-kort h2{margin:0;font-size:30px}
+.klar-kort p{margin:0;font-size:18px;color:var(--dampad);line-height:1.35}
+.klar-stjarnor{display:flex;justify-content:center;gap:6px}
+.klar-stjarnor svg{width:48px;height:48px}
+.klar-kort .knapp{min-height:50px;font-size:18px}
 #konfetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 
-/* ---------- Utskrift ---------- */
+/* Dekorationer som syns först när bilden är klar */
+.fx{opacity:0;transition:opacity .8s}
+.levande .fx{opacity:1}
+.levande .etiketter{opacity:0}
+
+/* Animationer när bilden är klar */
+.levande .a-snurra{animation:snurra 16s linear infinite}
+.levande .a-snurra-lang{animation:snurra 40s linear infinite}
+.levande .a-snurra-snabb{animation:snurra 1.1s linear infinite}
+.levande .a-pulsera{animation:pulsera 2.4s ease-in-out infinite}
+.levande .a-gupp{animation:gupp 3.2s ease-in-out infinite}
+.levande .a-vag{animation:vag 5s linear infinite}
+.levande .a-svaja{animation:svaja 4s ease-in-out infinite}
+.levande .a-simma{animation:simma 6s ease-in-out infinite}
+.levande .a-flaxa{animation:flaxa .7s ease-in-out infinite}
+.levande .a-bubbla{animation:bubbla 3s ease-in infinite}
+.levande .a-puff{animation:puff 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.levande .a-blink{animation:blink 4s infinite}
+.levande .a-pulsa{animation:pulsa 2.2s ease-in-out infinite}
+.levande .a-tindra{animation:tindra 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.levande .a-driva{animation:driva 14s linear infinite}
+.levande .a-moln{animation:moln 9s ease-in-out infinite}
+.levande .a-hopp{animation:hopp 3.4s ease-in-out infinite}
+.levande .a-norrsken{animation:norrsken 5s ease-in-out infinite alternate}
+.levande .a-fontan{animation:fontan 1.6s ease-in-out infinite}
+.levande .a-raket{animation:raket 2.6s ease-in-out infinite}
+.levande .a-flimmer{animation:flimmer .25s ease-in-out infinite alternate}
+.levande .a-ballong{animation:ballong 7s ease-in-out infinite}
+.levande .a-studs{animation:studs .5s ease-in-out infinite}
+.levande .a-vagstreck{animation:vagstreck .9s linear infinite}
+.levande .ruta{animation:ruta 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes snurra{to{transform:rotate(360deg)}}
+@keyframes pulsera{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes gupp{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(10px) rotate(3deg)}}
+@keyframes vag{from{transform:translateX(0)}to{transform:translateX(-150px)}}
+@keyframes svaja{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes simma{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-40px) rotate(-3deg)}75%{transform:translateX(30px) rotate(3deg)}}
+@keyframes flaxa{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.45)}}
+@keyframes bubbla{0%{transform:translateY(40px);opacity:0}15%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(26px,-90px) scale(1.5);opacity:0}}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
+@keyframes pulsa{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes tindra{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
+@keyframes driva{from{transform:translateX(0)}to{transform:translateX(760px)}}
+@keyframes moln{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+@keyframes hopp{0%,55%,100%{transform:translateY(40px) rotate(20deg)}75%{transform:translateY(-50px) rotate(-15deg)}}
+@keyframes norrsken{0%{transform:skewX(-8deg) translateX(-20px);opacity:.75}100%{transform:skewX(8deg) translateX(20px);opacity:1}}
+@keyframes fontan{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.25)}}
+@keyframes raket{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-14px)}50%{transform:translate(-2px,-26px)}75%{transform:translate(2px,-12px)}}
+@keyframes flimmer{from{transform:scaleY(.7)}to{transform:scaleY(1.2)}}
+@keyframes ballong{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-34px)}}
+@keyframes studs{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes vagstreck{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+@keyframes ruta{0%,100%{transform:scale(1)}50%{transform:scale(.86)}}
+
+/* Utskrift */
 #utskrift{display:none}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   body{background:#fff}
-  #start,#spel,#klar,#konfetti{display:none !important}
+  .sida,#s-spel,#konfetti{display:none !important}
   #utskrift{display:block;font-family:Andika,sans-serif;color:#000}
-  #utskrift h1{font-size:28px}
+  #utskrift h1{font-size:26px}
   .utskrift-namn{margin:6px 0 10px;font-size:16px}
-  #utskrift svg.utskrift-bild{width:100%;height:auto;max-height:165mm}
-  #utskrift .zon{fill:#fff !important}
+  #utskrift svg{width:100%;height:auto;max-height:170mm}
   .utskrift-nyckel{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:18px}
   .utskrift-nyckel span{display:inline-flex;align-items:center;gap:8px}
   .utskrift-nyckel i{width:30px;height:18px;border:2px solid #000;border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-
+@media (max-width:900px){
+  .val-yta{grid-template-columns:1fr}
+  .forhands{max-width:460px}
+}
 @media (max-width:860px){
   .spel-yta{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .panel{gap:8px}
-  .kritor{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .kritor{flex-direction:row;flex-wrap:wrap}
   .krita{height:auto}
   .krita-kropp,.krita-klar{display:none}
   .krita[aria-pressed="true"]{transform:translateY(-4px)}
-  .krita-tal{width:52px;height:52px;background:var(--krita);color:var(--blck);border-color:var(--mork)}
-  .krita[aria-pressed="true"] .krita-tal{border-color:var(--black)}
+  .krita-tal{background:var(--krita);color:var(--ktext);border-color:var(--mork);height:52px}
+  .krita[aria-pressed="true"] .krita-tal{border-color:var(--svart)}
   .panel h2,.framsteg{display:none}
   .meddelande{min-height:0}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media (prefers-reduced-motion:reduce){*,.levande *{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 
-<main id="start" aria-labelledby="start-rubrik">
-  <div class="topp">
-    <div>
-      <a class="tillbaka" href="/projekt/farglagg/">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Palt &amp; pixel</a>
-      <h1 id="start-rubrik">Räkna och färglägg</h1>
-      <p class="underrubrik">Räkna ut talet i varje fält. Svaret visar vilken krita du ska använda.</p>
-    </div>
+<!-- Steg 1: välj teckning -->
+<main id="s-teckning" class="sida" aria-labelledby="r-teckning">
+  <div class="inre">
+    <a class="tillbaka" href="/projekt/farglagg/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Palt &amp; pixel</a>
+    <h1 id="r-teckning">Räkna och färglägg</h1>
+    <ol class="stegrad" data-steg="1"></ol>
+    <div class="galleri" id="galleri"></div>
   </div>
-
-  <section class="steg" aria-labelledby="niva-rubrik">
-    <h2 id="niva-rubrik"><span class="nummer">1</span>Välj vad du vill räkna</h2>
-    <div class="nivaer" id="nivaer"></div>
-  </section>
-
-  <section class="steg" aria-labelledby="bild-rubrik">
-    <h2 id="bild-rubrik"><span class="nummer">2</span>Välj en bild</h2>
-    <div class="bilder" id="bilder"></div>
-  </section>
 </main>
 
-<main id="spel" class="dold" aria-labelledby="spel-rubrik">
+<!-- Steg 2–4: räknesätt, talområde och antal tal -->
+<main id="s-val" class="sida dold" aria-labelledby="r-val">
+  <div class="inre">
+    <button class="tillbaka" type="button" data-till="teckning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Alla teckningar</button>
+    <h1 id="r-val">Räkna och färglägg</h1>
+    <ol class="stegrad" data-steg="2"></ol>
+    <div class="val-yta">
+      <div class="forhands">
+        <div class="forhands-bild" id="forhands-bild"></div>
+        <div class="forhands-rad"><span id="forhands-namn">Teckning</span><button class="lank-knapp" type="button" data-till="teckning">Byt teckning</button></div>
+      </div>
+      <div class="val-sektioner">
+        <section class="val-sektion" aria-labelledby="r-satt">
+          <h2 id="r-satt"><span class="nummer">2</span>Välj räknesätt</h2>
+          <div class="valrad" id="val-satt"></div>
+        </section>
+        <section class="val-sektion" aria-labelledby="r-omrade">
+          <h2 id="r-omrade"><span class="nummer">3</span>Välj talområde</h2>
+          <div class="valrad" id="val-omrade"></div>
+        </section>
+        <section class="val-sektion" aria-labelledby="r-antal">
+          <h2 id="r-antal"><span class="nummer">4</span>Välj antal tal</h2>
+          <div class="valrad" id="val-antal"></div>
+        </section>
+        <button class="knapp knapp-mork starta" id="starta" type="button"><span class="nummer" style="background:#fff;color:var(--svart)">5</span>Börja färglägga</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Steg 5: färglägg -->
+<main id="s-spel" class="dold" aria-labelledby="r-spel">
   <div class="spel-topp">
-    <button class="knapp" id="till-bilder" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Alla bilder</button>
-    <h1 id="spel-rubrik">Bild</h1>
-    <span class="etikett" id="spel-niva">Nivå</span>
+    <button class="knapp" type="button" data-till="teckning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Alla teckningar</button>
+    <h1 id="r-spel">Teckning</h1>
+    <span class="etikett" id="spel-val">Plus</span>
     <div class="hoger">
-      <button class="knapp" id="nya-tal" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Nya tal</button>
-      <button class="knapp" id="skriv-ut" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Skriv ut</button>
+      <button class="knapp" type="button" data-till="val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ändra</button>
+      <button class="knapp" type="button" id="nya-tal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Nya tal</button>
+      <button class="knapp" type="button" id="skriv-ut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Skriv ut</button>
     </div>
   </div>
   <div class="spel-yta">
     <div class="ark"><svg id="bild" role="group" aria-label="Färgläggningsbild"></svg></div>
     <div class="panel">
-      <h2>1. Välj en krita</h2>
-      <div class="kritor" id="kritor" role="group" aria-label="Kritor"></div>
-      <h2>2. Räkna och klicka</h2>
-      <p class="meddelande" id="meddelande" role="status" aria-live="polite"></p>
-      <div class="framsteg">
-        <div class="framsteg-rad"><span>Färglagt</span><span id="raknare">0 av 0</span></div>
-        <div class="stapel"><div id="stapel"></div></div>
+      <div id="panel-spel" class="panel">
+        <h2>Välj en krita</h2>
+        <div class="kritor" id="kritor" role="group" aria-label="Kritor"></div>
+        <h2>Räkna och klicka</h2>
+        <p class="meddelande" id="meddelande" role="status" aria-live="polite"></p>
+        <div class="framsteg">
+          <div class="framsteg-rad"><span>Färglagt</span><span id="raknare">0 av 0</span></div>
+          <div class="stapel"><div id="stapel"></div></div>
+        </div>
+        <div class="panel-knappar">
+          <button class="knapp sudd" id="sudd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8l-5-5 11-11 7 7-6 6"/><path d="M7 9l7 7"/></svg>Sudd</button>
+          <button class="knapp" id="borja-om" type="button">Börja om</button>
+        </div>
       </div>
-      <div class="panel-knappar">
-        <button class="knapp sudd" id="sudd" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8l-5-5 11-11 7 7-6 6"/><path d="M7 9l7 7"/></svg>Sudd</button>
-        <button class="knapp" id="borja-om" type="button">Börja om</button>
+      <div id="panel-klar" class="klar-kort dold" role="status">
+        <h2>Snyggt gjort!</h2>
+        <div class="klar-stjarnor" id="klar-stjarnor"></div>
+        <p id="klar-text">Du har färglagt hela teckningen.</p>
+        <button class="knapp knapp-mork" id="klar-nasta" type="button">Nästa teckning</button>
+        <button class="knapp" id="klar-igen" type="button">Samma teckning, nya tal</button>
+        <button class="knapp" type="button" data-till="teckning">Alla teckningar</button>
       </div>
     </div>
   </div>
 </main>
 
-<div id="klar" class="dold" role="dialog" aria-modal="true" aria-labelledby="klar-rubrik">
-  <div class="klar-ruta">
-    <h2 id="klar-rubrik">Snyggt gjort!</h2>
-    <div class="klar-stjarnor" id="klar-stjarnor"></div>
-    <p id="klar-text">Du har färglagt hela bilden.</p>
-    <div class="klar-knappar">
-      <button class="knapp knapp-mork" id="klar-nasta" type="button">Nästa bild</button>
-      <button class="knapp" id="klar-igen" type="button">Samma bild med nya tal</button>
-      <button class="knapp" id="klar-alla" type="button">Alla bilder</button>
-    </div>
-  </div>
-</div>
 <canvas id="konfetti" aria-hidden="true"></canvas>
-
 <div id="utskrift" aria-hidden="true"></div>
 
+<script src="/farglagg/teckningar.js?v=2"></script>
 <script>
 "use strict";
-/* ================= Kritor ================= */
+/* ================= Inställningar ================= */
 const KRITOR = {
   bla:     { namn: "Blå",     hex: "#2F6FD6", mork: "#1F4E9E", text: "#FFFFFF" },
   ljusbla: { namn: "Ljusblå", hex: "#8FC9F2", mork: "#5A9CC9", text: "#2A2622" },
@@ -222,278 +305,475 @@ const KRITOR = {
   brun:    { namn: "Brun",    hex: "#8B5A2B", mork: "#5E3B1A", text: "#FFFFFF" },
   orange:  { namn: "Orange",  hex: "#F28C28", mork: "#BF6510", text: "#2A2622" },
   lila:    { namn: "Lila",    hex: "#8E5CC9", mork: "#643C97", text: "#FFFFFF" },
-  rosa:    { namn: "Rosa",    hex: "#F08DB7", mork: "#C25E8A", text: "#2A2622" }
+  rosa:    { namn: "Rosa",    hex: "#F08DB7", mork: "#C25E8A", text: "#2A2622" },
+  gra:     { namn: "Grå",     hex: "#A2A9AF", mork: "#6E767D", text: "#2A2622" },
+  svart:   { namn: "Svart",   hex: "#3B3B3B", mork: "#151515", text: "#FFFFFF" }
 };
-
-/* ================= Nivåer ================= */
-const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const NIVAER = [
-  { id: "plus6",   namn: "Plus till 6",    exempel: "2 + 3",  varden: range(1, 6),  ops: ["+"] },
-  { id: "plus10",  namn: "Plus till 10",   exempel: "4 + 5",  varden: range(3, 10), ops: ["+"] },
-  { id: "minus10", namn: "Minus till 10",  exempel: "9 − 4",  varden: range(1, 8),  ops: ["-"] },
-  { id: "blandat", namn: "Plus och minus", exempel: "7 − 2",  varden: range(2, 9),  ops: ["+", "-"] },
-  { id: "plus20",  namn: "Plus till 20",   exempel: "8 + 7",  varden: range(11, 20), ops: ["+"] }
+const RAKNESATT = [
+  { id: "plus", namn: "Plus", tecken: "+" },
+  { id: "minus", namn: "Minus", tecken: "−" },
+  { id: "blandat", namn: "Plus och minus", tecken: "±" },
+  { id: "ganger", namn: "Gånger", tecken: "·" },
+  { id: "delat", namn: "Delat", tecken: "/" }
 ];
+const OMRADEN = [10, 20, 50, 100, 1000];
+const ANTAL = [{ id: "fa", namn: "Få" }, { id: "nagra", namn: "Några" }, { id: "fler", namn: "Fler" }, { id: "manga", namn: "Många" }];
 
-function uppgifter(v, op, niva) {
-  const ut = [];
-  if (op === "+") {
-    const min = niva.id === "plus20" ? 2 : (v < 2 ? 0 : 1);
-    const max = niva.id === "plus20" ? 12 : 10;
-    for (let a = min; a <= v - min; a++) { const b = v - a; if (a <= max && b <= max) ut.push(a + " + " + b); }
-  } else {
-    for (let b = 1; v + b <= 10; b++) ut.push((v + b) + " − " + b);
-  }
-  return ut;
-}
-
-/* ================= Bilder ================= */
-const S = 'stroke="#2A2622" stroke-width="5" stroke-linejoin="round"';
-const BILDER = [
-  { id: "huset", namn: "Huset", typ: "Bild", zoner: [
-    ["himmel", "ljusbla", 'rect x="4" y="4" width="592" height="400"', 230, 92, 30],
-    ["sol", "gul", 'circle cx="505" cy="92" r="56"', 505, 101, 24],
-    ["gras", "gron", 'path d="M4 400 Q150 372 300 392 T596 384 L596 556 L4 556 Z"', 300, 500, 30],
-    ["skorsten", "rod", 'rect x="396" y="165" width="46" height="80"', 419, 190, 14],
-    ["vagg", "orange", 'rect x="232" y="262" width="240" height="180"', 279, 412, 24],
-    ["tak", "rod", 'polygon points="208,268 352,148 496,268"', 352, 240, 26],
-    ["dorr", "brun", 'rect x="322" y="344" width="62" height="98" rx="4"', 353, 386, 17],
-    ["fonster1", "gul", 'rect x="248" y="288" width="62" height="52"', 279, 320, 17],
-    ["fonster2", "gul", 'rect x="394" y="288" width="62" height="52"', 425, 320, 17],
-    ["stam", "brun", 'rect x="86" y="300" width="50" height="124"', 111, 376, 15],
-    ["krona", "gron", 'path d="M60 290 C20 285 22 225 62 220 C55 175 110 160 130 190 C160 160 205 190 190 230 C225 245 210 300 170 296 C150 320 85 320 60 290 Z"', 115, 252, 26]
-  ], extra: '<circle cx="372" cy="396" r="4" fill="#2A2622"/>' },
-
-  { id: "batten", namn: "Segelbåten", typ: "Bild", zoner: [
-    ["himmel", "ljusbla", 'rect x="4" y="4" width="592" height="380"', 470, 200, 30],
-    ["sol", "gul", 'circle cx="100" cy="96" r="58"', 100, 105, 24],
-    ["hav", "bla", 'path d="M4 380 Q79 356 154 380 T304 380 T454 380 T596 376 L596 556 L4 556 Z"', 300, 515, 30],
-    ["skrov", "brun", 'path d="M130 388 L470 388 L415 468 L185 468 Z"', 300, 450, 24],
-    ["fonster1", "gul", 'circle cx="230" cy="416" r="20"', 230, 421, 13],
-    ["fonster2", "gul", 'circle cx="370" cy="416" r="20"', 370, 421, 13],
-    ["segel1", "rod", 'polygon points="290,96 290,372 150,372"', 252, 330, 24],
-    ["segel2", "orange", 'polygon points="310,124 310,372 432,372"', 346, 330, 22],
-    ["flagga", "rod", 'polygon points="304,40 384,66 304,92"', 334, 72, 15]
-  ], extra: '<rect x="291" y="36" width="18" height="352" fill="#2A2622"/>' },
-
-  { id: "fisken", namn: "Fisken", typ: "Bild", zoner: [
-    ["hav", "bla", 'rect x="4" y="4" width="592" height="552"', 420, 90, 30],
-    ["sand", "gul", 'path d="M4 470 Q150 445 300 465 T596 460 L596 556 L4 556 Z"', 300, 520, 28],
-    ["tang1", "gron", 'path d="M60 482 C38 430 88 392 62 340 C44 300 88 266 70 226 L104 230 C118 270 76 300 98 340 C124 392 80 430 100 480 Z"', 82, 412, 14],
-    ["tang2", "gron", 'path d="M498 476 C480 440 522 418 506 380 L540 382 C556 420 516 442 536 472 Z"', 520, 440, 13],
-    ["fena", "rod", 'path d="M222 186 Q288 92 368 182 Z"', 300, 165, 17],
-    ["stjart", "rod", 'polygon points="420,262 528,170 528,354"', 492, 270, 22],
-    ["kropp", "orange", 'ellipse cx="290" cy="262" rx="150" ry="92"', 312, 290, 30],
-    ["bubbla1", "ljusbla", 'circle cx="150" cy="130" r="24"', 150, 135, 14],
-    ["bubbla2", "ljusbla", 'circle cx="112" cy="70" r="24"', 112, 75, 14],
-    ["bubbla3", "ljusbla", 'circle cx="168" cy="34" r="22"', 168, 39, 13]
-  ], extra: '<circle cx="200" cy="236" r="17" fill="#FFFFFF" stroke="#2A2622" stroke-width="4"/><circle cx="196" cy="236" r="7" fill="#2A2622"/><path d="M146 278 Q160 290 176 282" fill="none" stroke="#2A2622" stroke-width="4" stroke-linecap="round"/>' },
-
-  { id: "fjarilen", namn: "Fjärilen", typ: "Bild", zoner: [
-    ["himmel", "ljusbla", 'rect x="4" y="4" width="592" height="552"', 300, 60, 30],
-    ["gras", "gron", 'path d="M4 470 Q300 436 596 470 L596 556 L4 556 Z"', 300, 520, 28],
-    ["vinge1", "lila", 'path d="M290 220 C200 70 50 96 84 202 C104 262 220 262 290 250 Z"', 236, 226, 22],
-    ["vinge2", "lila", 'path d="M310 220 C400 70 550 96 516 202 C496 262 380 262 310 250 Z"', 364, 226, 22],
-    ["vinge3", "rosa", 'path d="M290 266 C200 270 112 330 152 392 C192 446 270 384 292 302 Z"', 214, 340, 22],
-    ["vinge4", "rosa", 'path d="M310 266 C400 270 488 330 448 392 C408 446 330 384 308 302 Z"', 386, 340, 22],
-    ["prick1", "gul", 'circle cx="152" cy="168" r="30"', 152, 174, 16],
-    ["prick2", "gul", 'circle cx="448" cy="168" r="30"', 448, 174, 16],
-    ["kropp", "brun", 'ellipse cx="300" cy="262" rx="26" ry="112"', 300, 270, 14]
-  ], extra: '<path d="M292 154 Q270 110 246 96 M308 154 Q330 110 354 96" fill="none" stroke="#2A2622" stroke-width="5" stroke-linecap="round"/><circle cx="244" cy="94" r="8" fill="#2A2622"/><circle cx="356" cy="94" r="8" fill="#2A2622"/>' },
-
-  { id: "flugsvampen", namn: "Flugsvampen", typ: "Rutbild",
-    karta: ["BBBBBBBB", "BBRRRRBB", "BRYRRYRB", "RRRRYRRR", "BBBSSBBB", "BBBSSBBB", "GGGSSGGG", "GGGGGGGG"],
-    farger: { B: "ljusbla", R: "rod", Y: "gul", S: "brun", G: "gron" } },
-
-  { id: "julgranen", namn: "Julgranen", typ: "Rutbild",
-    karta: ["BBBYYBBB", "BBBTTBBB", "BBTTRTBB", "BBTRTTBB", "BTTTTRTB", "BTRTTTTB", "TTTTRTTT", "BBBPPBBB", "BBBPPBBB"],
-    farger: { B: "bla", Y: "gul", T: "gron", R: "rod", P: "brun" } },
-
-  { id: "hjartat", namn: "Hjärtat", typ: "Rutbild",
-    karta: ["PPPPPPPP", "PRRPPRRP", "RORRRRRR", "RORRRRRR", "PRRRRRRP", "PPRRRRPP", "PPPRRPPP", "PPPPPPPP"],
-    farger: { P: "rosa", R: "rod", O: "orange" } }
-];
-
-// Gör rutbilderna till zoner
+const BILDER = window.TECKNINGAR;
 const RUTA = 70;
 BILDER.forEach((b) => {
-  if (!b.karta) { b.vb = "0 0 600 560"; return; }
-  const rader = b.karta.length, kol = b.karta[0].length;
-  b.vb = "0 0 " + (kol * RUTA + 8) + " " + (rader * RUTA + 8);
-  b.zoner = [];
-  b.karta.forEach((rad, r) => rad.split("").forEach((k, c) => {
-    const x = 4 + c * RUTA, y = 4 + r * RUTA;
-    b.zoner.push([r + "-" + c, b.farger[k], 'rect x="' + x + '" y="' + y + '" width="' + RUTA + '" height="' + RUTA + '"', x + RUTA / 2, y + RUTA / 2 + 7, 19, true]);
-  }));
+  if (b.karta) {
+    b.kol = b.karta[0].length; b.rader = b.karta.length;
+    b.vb = "0 0 " + (b.kol * RUTA + 8) + " " + (b.rader * RUTA + 8);
+    b.farglista = [...new Set(b.karta.join("").split(""))].map((k) => b.farger[k]);
+  } else {
+    b.vb = "0 0 600 560";
+    b.zoner = b.items.filter((it) => it.z);
+    b.zonIndex = {}; b.zoner.forEach((z, i) => { b.zonIndex[z.z] = i; });
+    b.farglista = [...new Set(b.zoner.map((z) => z.f))];
+  }
 });
 
 /* ================= Sparning ================= */
-const NYCKEL = "paltpixel-farglagg-v1";
+const NYCKEL = "paltpixel-farglagg-v2";
 function lasSpar() { try { return JSON.parse(localStorage.getItem(NYCKEL)) || {}; } catch (e) { return {}; } }
-function skrivSpar(d) { try { localStorage.setItem(NYCKEL, JSON.stringify(d)); } catch (e) {} }
-let spar = lasSpar();
-if (!spar.stjarnor) spar.stjarnor = {};
+function skrivSpar() { try { localStorage.setItem(NYCKEL, JSON.stringify(spar)); } catch (e) {} }
+const spar = Object.assign({ stjarnor: {}, klara: {}, val: { satt: "plus", omrade: 10, antal: "nagra" } }, lasSpar());
 
 /* ================= Hjälpare ================= */
 const $ = (id) => document.getElementById(id);
-const blanda = (a) => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+const fmt = (n) => (n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : String(n));
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function slump(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const blanda = (arr, r = Math.random) => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 const STJARNA = (fylld) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="' + (fylld ? "#F2B705" : "#E6E0D4") + '" stroke="' + (fylld ? "#B98500" : "#CFC6B4") + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const BOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const taggNamn = (s) => s.split(" ")[0];
 
-function ritaSvg(b, fargMap, medEtiketter, uppg) {
-  let h = "";
-  b.zoner.forEach((z) => {
-    const [id, , form] = z;
-    const fyll = fargMap && fargMap[id] ? KRITOR[fargMap[id]].hex : "#FFFFFF";
-    const linje = z[6] ? 'stroke="#7C858D" stroke-width="2"' : S;
-    const tagg = form.split(" ")[0];
-    h += "<" + form + ' class="zon" data-zon="' + id + '" fill="' + fyll + '" ' + linje + "></" + tagg + ">";
-  });
-  if (b.karta) {
-    h += '<rect x="4" y="4" width="' + (b.karta[0].length * RUTA) + '" height="' + (b.karta.length * RUTA) + '" fill="none" stroke="#2A2622" stroke-width="5" class="statisk"/>';
+/* ================= Tal och uppgifter ================= */
+// Ungefärlig längd på en uppgift, så att bitarna blir stora nog för texten
+const textLangd = (M) => String(M).length * 2 + 3;
+
+function vardePool(satt, M) {
+  if (satt === "plus") return range(2, M);
+  if (satt === "minus") return range(1, M - 1);
+  if (satt === "blandat") return range(2, M - 1);
+  if (satt === "ganger") {
+    const s = new Set(), bmax = M >= 1000 ? 100 : 10;
+    for (let a = 2; a <= 10; a++) for (let b = 2; b <= bmax; b++) if (a * b <= M) s.add(a * b);
+    if (s.size < 8) range(1, Math.min(M, 10)).forEach((v) => s.add(v));
+    return [...s].sort((x, y) => x - y);
   }
-  if (b.extra) h += '<g class="statisk">' + b.extra + "</g>";
-  if (medEtiketter) {
-    b.zoner.forEach((z) => {
-      h += '<text class="lbl" x="' + z[3] + '" y="' + z[4] + '" text-anchor="middle" font-size="' + z[5] + '">' + uppg[z[0]] + "</text>";
+  const qmax = M >= 1000 ? 100 : 10;
+  const p = range(1, Math.min(qmax, Math.floor(M / 2)));
+  if (p.length < 8) p.unshift(0);
+  return p;
+}
+
+function uppgift(v, satt, M, r) {
+  const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+  let op = satt;
+  if (op === "blandat") op = r() < 0.5 ? "minus" : "plus";
+  if (op === "plus") {
+    if (v < 2) { const a = ri(0, v); return fmt(a) + " + " + fmt(v - a); }
+    let lo = 1, hi = v - 1;
+    if (v > 20) { lo = Math.round(v * 0.12); hi = Math.round(v * 0.88); }
+    const a = ri(lo, hi);
+    return fmt(a) + " + " + fmt(v - a);
+  }
+  if (op === "minus") {
+    const hi = M - v;
+    const b = M > 20 ? ri(Math.max(1, Math.round(hi * 0.1)), hi) : ri(1, hi);
+    return fmt(v + b) + " − " + fmt(b);
+  }
+  if (op === "ganger") {
+    const bmax = M >= 1000 ? 100 : 10, par = [];
+    for (let a = 2; a <= 10; a++) if (v % a === 0) { const b = v / a; if (b >= 2 && b <= bmax) par.push([a, b]); }
+    if (!par.length) par.push([1, v]);
+    const [a, b] = par[ri(0, par.length - 1)];
+    return r() < 0.5 ? a + " · " + b : b + " · " + a;
+  }
+  const bmax = v === 0 ? 10 : Math.min(10, Math.floor(M / v));
+  const b = ri(2, Math.max(2, bmax));
+  return fmt(v * b) + " / " + b;
+}
+
+/* ================= Uppdelning i bitar ================= */
+const cache = {};
+
+// Ritar teckningen med en egen färg per fält och läser av pixlarna: vilket fält syns var?
+function idKarta(b) {
+  if (b._id) return Promise.resolve(b._id);
+  const s = 0.5, W = 600 * s, H = 560 * s;
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + b.vb + '" width="' + W + '" height="' + H + '" shape-rendering="crispEdges"><defs><clipPath id="r"><rect x="4" y="4" width="592" height="552"/></clipPath></defs><rect width="600" height="560" fill="#000"/><g clip-path="url(#r)">';
+  b.items.forEach((it) => {
+    if (it.z) svg += "<" + it.s + ' fill="rgb(' + (b.zonIndex[it.z] + 1) + ',200,50)" stroke="none"/>';
+    else if (!it.fx) svg += "<g>" + it.x.replace(/class="[^"]*"/g, "") + "</g>";
+  });
+  svg += "</g></svg>";
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, 0, 0, W, H);
+        const d = ctx.getImageData(0, 0, W, H).data, grid = new Int16Array(W * H);
+        for (let i = 0; i < W * H; i++) { const p = i * 4; grid[i] = d[p + 1] === 200 && d[p + 2] === 50 && d[p] > 0 ? d[p] - 1 : -1; }
+        b._id = { W, H, s, grid }; ok(b._id);
+      } catch (e) { b._id = idKartaReserv(b, W, H, s); ok(b._id); }
+    };
+    img.onerror = () => { b._id = idKartaReserv(b, W, H, s); ok(b._id); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+// Reserv om webbläsaren inte låter oss läsa pixlarna
+function idKartaReserv(b, W, H, s) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", b.vb); svg.style.cssText = "position:absolute;left:-9999px;width:600px;height:560px;visibility:hidden";
+  svg.innerHTML = b.zoner.map((z) => "<" + z.s + "></" + taggNamn(z.s) + ">").join("");
+  document.body.appendChild(svg);
+  const els = [...svg.children], grid = new Int16Array(W * H).fill(-1), pt = svg.createSVGPoint();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    pt.x = (x + 0.5) / s; pt.y = (y + 0.5) / s;
+    if (pt.x < 4 || pt.y < 4 || pt.x > 596 || pt.y > 556) continue;
+    for (let i = els.length - 1; i >= 0; i--) if (els[i].isPointInFill(pt)) { grid[y * W + x] = i; break; }
+  }
+  svg.remove();
+  return { W, H, s, grid };
+}
+
+const MAL = { fa: 1, nagra: 1.8, fler: 2.7, manga: 3.9 };
+
+async function layout(b, antal, M) {
+  const nyckel = b.id + "|" + antal + "|" + M;
+  if (cache[nyckel]) return cache[nyckel];
+  const L = b.karta ? layoutRutor(b, antal) : await layoutRitad(b, antal, M);
+  cache[nyckel] = L;
+  return L;
+}
+
+function layoutRitad(b, antal, M) {
+  return idKarta(b).then(({ W, H, s, grid }) => {
+    const nz = b.zoner.length, r = slump(hash(b.id + antal + M));
+    const pix = Array.from({ length: nz }, () => []);
+    for (let i = 0; i < grid.length; i++) if (grid[i] >= 0) pix[grid[i]].push(i);
+    const enhet = 1 / s, yta = pix.map((p) => p.length * enhet * enhet);
+    // Fördela bitar: de största fälten delas först, men ingen bit blir för liten för sitt tal
+    const len = textLangd(M), minYta = Math.pow(len * 0.56 * 15 + 18, 2);
+    const antalBitar = pix.map((p) => (p.length > 20 ? 1 : 0));
+    let tot = antalBitar.reduce((a, c) => a + c, 0);
+    const mal = Math.round(tot * MAL[antal]);
+    while (tot < mal) {
+      let bast = -1, bv = 0;
+      for (let z = 0; z < nz; z++) { if (!antalBitar[z]) continue; const v = yta[z] / (antalBitar[z] + 1); if (v >= minYta && v > bv) { bv = v; bast = z; } }
+      if (bast < 0) break;
+      antalBitar[bast]++; tot++;
+    }
+    const px = (i) => ((i % W) + 0.5) * enhet, py = (i) => (Math.floor(i / W) + 0.5) * enhet;
+    const bitGrid = new Int32Array(W * H).fill(-1);
+    const bitar = [], perZon = Array.from({ length: nz }, () => []);
+    for (let z = 0; z < nz; z++) {
+      const p = pix[z], k = antalBitar[z];
+      if (!k) continue;
+      let fron = [];
+      if (k === 1) {
+        fron = [[0, 0]];
+        p.forEach((i) => { bitGrid[i] = bitar.length; });
+      } else {
+        const steg = Math.max(1, Math.floor(p.length / 2500)), urval = [];
+        for (let j = 0; j < p.length; j += steg) urval.push(p[j]);
+        const forsta = urval[Math.floor(r() * urval.length)];
+        fron.push([px(forsta), py(forsta)]);
+        // Första frön så långt ifrån varandra som möjligt, sedan k-medel
+        const avst = urval.map((i) => { const dx = px(i) - fron[0][0], dy = py(i) - fron[0][1]; return dx * dx + dy * dy; });
+        while (fron.length < k) {
+          let m = 0; for (let j = 1; j < urval.length; j++) if (avst[j] > avst[m]) m = j;
+          const f = [px(urval[m]), py(urval[m])]; fron.push(f);
+          for (let j = 0; j < urval.length; j++) { const dx = px(urval[j]) - f[0], dy = py(urval[j]) - f[1]; avst[j] = Math.min(avst[j], dx * dx + dy * dy); }
+        }
+        for (let it = 0; it < 14; it++) {
+          const sx = new Float64Array(k), sy = new Float64Array(k), n = new Float64Array(k);
+          urval.forEach((i) => { const x = px(i), y = py(i); let m = 0, md = Infinity; for (let q = 0; q < k; q++) { const dx = x - fron[q][0], dy = y - fron[q][1], d = dx * dx + dy * dy; if (d < md) { md = d; m = q; } } sx[m] += x; sy[m] += y; n[m]++; });
+          for (let q = 0; q < k; q++) if (n[q]) fron[q] = [sx[q] / n[q], sy[q] / n[q]];
+        }
+        p.forEach((i) => { const x = px(i), y = py(i); let m = 0, md = Infinity; for (let q = 0; q < k; q++) { const dx = x - fron[q][0], dy = y - fron[q][1], d = dx * dx + dy * dy; if (d < md) { md = d; m = q; } } bitGrid[i] = bitar.length + m; });
+      }
+      for (let q = 0; q < k; q++) {
+        const bit = { id: "b" + bitar.length, zon: b.zoner[z].z, farg: b.zoner[z].f, poly: k > 1 ? voronoi(fron, q) : null, lx: 300, ly: 280, rad: 0 };
+        perZon[z].push(bit); bitar.push(bit);
+      }
+    }
+    // Avstånd till närmaste kant: talet hamnar där biten är som bredast
+    const d = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      const id = bitGrid[i];
+      if (id < 0) { d[i] = 0; continue; }
+      const x = i % W, y = (i / W) | 0;
+      d[i] = x === 0 || y === 0 || x === W - 1 || y === H - 1 || bitGrid[i - 1] !== id || bitGrid[i + 1] !== id || bitGrid[i - W] !== id || bitGrid[i + W] !== id ? 1 : 1e9;
+    }
+    for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (d[i] > 1) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - W] + 1, d[i - W - 1] + 1.414, d[i - W + 1] + 1.414); }
+    for (let y = H - 2; y >= 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; if (d[i] > 1) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + W] + 1, d[i + W + 1] + 1.414, d[i + W - 1] + 1.414); }
+    const bast = new Float32Array(bitar.length), bastI = new Int32Array(bitar.length).fill(-1);
+    for (let i = 0; i < W * H; i++) { const id = bitGrid[i]; if (id >= 0 && d[i] > bast[id]) { bast[id] = d[i]; bastI[id] = i; } }
+    bitar.forEach((bit, n) => { if (bastI[n] >= 0) { bit.lx = px(bastI[n]); bit.ly = py(bastI[n]); bit.rad = bast[n] * enhet; } });
+    return { bitar, perZon, rutor: false };
+  });
+}
+
+// Voronoi-cell för frö q: den del av planet som ligger närmast just det fröet
+function voronoi(fron, q) {
+  let poly = [[-300, -300], [1000, -300], [1000, 900], [-300, 900]];
+  const a = fron[q];
+  for (let j = 0; j < fron.length; j++) {
+    if (j === q) continue;
+    const bb = fron[j], nx = bb[0] - a[0], ny = bb[1] - a[1], c = (bb[0] * bb[0] + bb[1] * bb[1] - a[0] * a[0] - a[1] * a[1]) / 2;
+    const inne = (p) => nx * p[0] + ny * p[1] <= c;
+    const ut = [];
+    for (let i = 0; i < poly.length; i++) {
+      const P = poly[i], Q = poly[(i + 1) % poly.length], pi = inne(P), qi = inne(Q);
+      if (pi) ut.push(P);
+      if (pi !== qi) { const t = (c - nx * P[0] - ny * P[1]) / (nx * (Q[0] - P[0]) + ny * (Q[1] - P[1])); ut.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
+    }
+    poly = ut;
+  }
+  return poly.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+}
+
+function layoutRutor(b, antal) {
+  const g = { fa: 8, nagra: 4, fler: 2, manga: 1 }[antal];
+  const r = slump(hash(b.id + antal));
+  const sett = b.karta.map((rad) => rad.split("").map(() => false));
+  const bitar = [], cellBit = b.karta.map((rad) => rad.split("").map(() => -1));
+  for (let y = 0; y < b.rader; y++) for (let x = 0; x < b.kol; x++) {
+    if (sett[y][x]) continue;
+    const k = b.karta[y][x], komp = [], ko = [[y, x]]; sett[y][x] = true;
+    while (ko.length) {
+      const [cy, cx] = ko.pop(); komp.push([cy, cx]);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dy, dx]) => { const ny = cy + dy, nx = cx + dx; if (ny >= 0 && nx >= 0 && ny < b.rader && nx < b.kol && !sett[ny][nx] && b.karta[ny][nx] === k) { sett[ny][nx] = true; ko.push([ny, nx]); } });
+    }
+    const n = Math.max(1, Math.ceil(komp.length / g));
+    let fron = blanda(komp, r).slice(0, n).map(([cy, cx]) => [cx, cy]);
+    let tilldelning = komp.map(() => 0);
+    for (let it = 0; it < 10; it++) {
+      tilldelning = komp.map(([cy, cx]) => { let m = 0, md = Infinity; fron.forEach((f, q) => { const dd = (f[0] - cx) ** 2 + (f[1] - cy) ** 2; if (dd < md) { md = dd; m = q; } }); return m; });
+      fron = fron.map((f, q) => { const c = komp.filter((_, i) => tilldelning[i] === q); return c.length ? [c.reduce((s, p) => s + p[1], 0) / c.length, c.reduce((s, p) => s + p[0], 0) / c.length] : f; });
+    }
+    fron.forEach((f, q) => {
+      const celler = komp.filter((_, i) => tilldelning[i] === q);
+      if (!celler.length) return;
+      let mitt = celler[0], md = Infinity;
+      celler.forEach((c) => { const dd = (c[1] - f[0]) ** 2 + (c[0] - f[1]) ** 2; if (dd < md) { md = dd; mitt = c; } });
+      const bit = { id: "b" + bitar.length, farg: b.farger[k], celler, mitt, lx: 4 + mitt[1] * RUTA + RUTA / 2, ly: 4 + mitt[0] * RUTA + RUTA / 2, rad: RUTA / 2 - 2 };
+      celler.forEach(([cy, cx]) => { cellBit[cy][cx] = bitar.length; });
+      bitar.push(bit);
     });
   }
-  return h;
+  return { bitar, cellBit, rutor: true };
 }
 
-/* ================= Startsidan ================= */
-let valdNiva = NIVAER.find((n) => n.id === spar.niva) || NIVAER[1];
+/* ================= Ritning ================= */
+let uid = 0;
+// o: { fyllt, uppg, etiketter, enkel, fargAlla }
+function ritaSvg(b, L, o) {
+  o = o || {};
+  const pre = "t" + (uid++) + "-";
+  const fyll = (bit) => (o.fyllt && o.fyllt[bit.id] ? KRITOR[o.fyllt[bit.id]].hex : o.fargAlla ? KRITOR[bit.farg].hex : "#FFFFFF");
+  const aria = (bit) => (o.etiketter ? ' tabindex="0" role="button" aria-label="Fält ' + o.uppg[bit.id] + '"' : "");
+  let defs = '<clipPath id="' + pre + 'ram"><rect x="4" y="4" width="592" height="552"/></clipPath>';
+  let h = "";
+  if (b.karta) {
+    for (let y = 0; y < b.rader; y++) for (let x = 0; x < b.kol; x++) {
+      const bi = L ? L.cellBit[y][x] : -1, bit = bi >= 0 ? L.bitar[bi] : null;
+      const f = bit ? fyll(bit) : o.fargAlla ? KRITOR[b.farger[b.karta[y][x]]].hex : "#FFFFFF";
+      const forsta = bit && bit.mitt[0] === y && bit.mitt[1] === x;
+      h += '<rect class="bit ruta" ' + (bit ? 'data-bit="' + bit.id + '"' + (forsta ? aria(bit) : "") : "") + ' style="animation-delay:-' + ((x + y) * 0.12).toFixed(2) + 's" x="' + (4 + x * RUTA) + '" y="' + (4 + y * RUTA) + '" width="' + RUTA + '" height="' + RUTA + '" fill="' + f + '"/>';
+    }
+    let linjer = "";
+    for (let y = 0; y < b.rader; y++) for (let x = 0; x < b.kol; x++) {
+      const a = L ? L.cellBit[y][x] : -2;
+      if (x < b.kol - 1 && (!L || L.cellBit[y][x + 1] !== a)) linjer += "M" + (4 + (x + 1) * RUTA) + " " + (4 + y * RUTA) + "v" + RUTA;
+      if (y < b.rader - 1 && (!L || L.cellBit[y + 1][x] !== a)) linjer += "M" + (4 + x * RUTA) + " " + (4 + (y + 1) * RUTA) + "h" + RUTA;
+    }
+    h += '<path class="statisk" d="' + linjer + '" stroke="#7C858D" stroke-width="2.5" fill="none"/>';
+    h += '<rect class="statisk" x="4" y="4" width="' + b.kol * RUTA + '" height="' + b.rader * RUTA + '" fill="none" stroke="#2A2622" stroke-width="6"/>';
+  } else {
+    let grupp = null;
+    const oppna = (g) => { const gr = b.grupper && b.grupper[g]; return '<g class="' + (gr ? gr[0] : "") + '" style="transform-origin:' + (gr ? gr[1] : "0 0") + (gr && gr[2] ? ";animation-delay:" + gr[2] : "") + '">'; };
+    h += '<g clip-path="url(#' + pre + 'ram)">';
+    b.items.forEach((it) => {
+      if ((it.g || null) !== grupp) { if (grupp) h += "</g>"; grupp = it.g || null; if (grupp) h += oppna(grupp); }
+      if (it.x) { if (!(it.fx && o.enkel)) h += '<g class="statisk' + (it.fx ? " fx" : "") + '">' + it.x + "</g>"; return; }
+      const zi = b.zonIndex[it.z], bitarna = L ? L.perZon[zi] : [];
+      const tagg = taggNamn(it.s);
+      if (bitarna.length <= 1) {
+        const bit = bitarna[0];
+        const f = bit ? fyll(bit) : o.fargAlla ? KRITOR[it.f].hex : "#FFFFFF";
+        h += "<" + it.s + ' class="bit"' + (bit ? ' data-bit="' + bit.id + '"' + aria(bit) : "") + ' fill="' + f + '" stroke="#2A2622" stroke-width="5" stroke-linejoin="round"></' + tagg + ">";
+      } else {
+        const kid = pre + "k" + zi;
+        defs += '<clipPath id="' + kid + '"><' + it.s + "></" + tagg + "></clipPath>";
+        bitarna.forEach((bit) => {
+          h += '<polygon class="bit" data-bit="' + bit.id + '"' + aria(bit) + ' points="' + bit.poly + '" clip-path="url(#' + kid + ')" fill="' + fyll(bit) + '" stroke="#2A2622" stroke-width="2.5" stroke-linejoin="round"/>';
+        });
+        h += "<" + it.s + ' class="statisk" fill="none" stroke="#2A2622" stroke-width="5" stroke-linejoin="round"></' + tagg + ">";
+      }
+    });
+    if (grupp) h += "</g>";
+    h += "</g>";
+    h += '<rect class="statisk" x="4" y="4" width="592" height="552" fill="none" stroke="#2A2622" stroke-width="6"/>';
+  }
+  if (o.etiketter && L) {
+    h += '<g class="etiketter">';
+    L.bitar.forEach((bit) => {
+      const t = o.uppg[bit.id], n = t.length;
+      const fs = Math.max(9, Math.min(30, (2 * bit.rad - 4) / (0.56 * n), bit.rad * 1.3));
+      h += '<text class="lbl" x="' + bit.lx.toFixed(1) + '" y="' + (bit.ly + fs * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fs.toFixed(1) + '" stroke-width="' + Math.max(3, fs * 0.24).toFixed(1) + '">' + t + "</text>";
+    });
+    h += "</g>";
+  }
+  return "<defs>" + defs + "</defs>" + h;
+}
 
-function visaStart() {
-  $("spel").classList.add("dold");
-  $("klar").classList.add("dold");
-  $("start").classList.remove("dold");
-  const nivaer = $("nivaer");
-  nivaer.innerHTML = "";
-  NIVAER.forEach((n) => {
-    const k = document.createElement("button");
-    k.type = "button"; k.className = "niva";
-    k.setAttribute("aria-pressed", n === valdNiva ? "true" : "false");
-    k.innerHTML = n.namn + "<small>till exempel " + n.exempel + "</small>";
-    k.onclick = () => { valdNiva = n; spar.niva = n.id; skrivSpar(spar); visaStart(); };
-    nivaer.appendChild(k);
+/* ================= Navigering ================= */
+const STEG = ["Teckning", "Räknesätt", "Talområde", "Antal tal", "Färglägg"];
+function ritaStegrad() {
+  document.querySelectorAll(".stegrad").forEach((ol) => {
+    const nu = Number(ol.dataset.steg);
+    ol.innerHTML = STEG.map((n, i) => {
+      const s = i + 1, aktiv = (nu === 1 && s === 1) || (nu === 2 && s >= 2 && s <= 4), klart = s < nu;
+      return '<li class="' + (aktiv ? "nu" : klart ? "klart" : "") + '"><b>' + (klart ? BOCK : s) + "</b>" + n + "</li>";
+    }).join("");
   });
-  const bilder = $("bilder");
-  bilder.innerHTML = "";
+}
+function visa(skarm) {
+  ["s-teckning", "s-val", "s-spel"].forEach((id) => $(id).classList.toggle("dold", id !== "s-" + skarm));
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-till]");
+  if (!t) return;
+  if (t.dataset.till === "teckning") visaTeckningar();
+  else visaVal();
+});
+
+/* ================= Steg 1 ================= */
+let bild = BILDER[0];
+function visaTeckningar() {
+  visa("teckning");
+  const g = $("galleri");
+  g.innerHTML = "";
   BILDER.forEach((b) => {
-    const st = spar.stjarnor[b.id + "|" + valdNiva.id] || 0;
-    const klar = spar.klara && spar.klara[b.id];
-    const fargMap = klar || b.karta ? Object.fromEntries(b.zoner.map((z) => [z[0], z[1]])) : null;
+    const st = spar.stjarnor[b.id] || 0, klar = spar.klara[b.id];
     const k = document.createElement("button");
     k.type = "button"; k.className = "bildkort";
-    k.setAttribute("aria-label", b.namn + ", " + st + " av 3 stjärnor");
-    k.innerHTML = '<svg viewBox="' + b.vb + '" aria-hidden="true"' + (b.karta && !klar ? ' class="skiss"' : "") + '>' + ritaSvg(b, fargMap, false) + "</svg>" +
-      '<div class="bildkort-rad"><span><span class="bildkort-namn">' + b.namn + '</span><br><span class="typ">' + b.typ + " · " + new Set(b.zoner.map((z) => z[1])).size + ' färger</span></span><span class="stjarnor">' + [1, 2, 3].map((i) => STJARNA(i <= st)).join("") + "</span></div>";
-    k.onclick = () => starta(b);
-    bilder.appendChild(k);
+    k.setAttribute("aria-label", b.namn + (st ? ", " + st + " av 3 stjärnor" : ""));
+    const skiss = b.karta && !klar;
+    k.innerHTML = '<svg viewBox="' + b.vb + '" aria-hidden="true"' + (skiss ? ' class="skiss"' : "") + ">" + ritaSvg(b, null, { enkel: true, fargAlla: klar || skiss }) + "</svg>" +
+      '<div class="bildkort-rad"><span class="bildkort-namn">' + b.namn + '</span><span class="stjarnor">' + [1, 2, 3].map((i) => STJARNA(i <= st)).join("") + "</span></div>";
+    k.onclick = () => { bild = b; visaVal(); };
+    g.appendChild(k);
   });
 }
 
-/* ================= Spelet ================= */
-let bild, svar, uppg, fyllt, vald, fel;
+/* ================= Steg 2–4 ================= */
+function visaVal() {
+  visa("val");
+  $("s-val").scrollTop = 0;
+  $("forhands-namn").textContent = bild.namn;
+  const valKnappar = (rad, lista, nyckel, text) => {
+    const box = $(rad); box.innerHTML = "";
+    lista.forEach((v) => {
+      const id = typeof v === "object" ? v.id : v;
+      const k = document.createElement("button");
+      k.type = "button"; k.className = "val";
+      k.setAttribute("aria-pressed", spar.val[nyckel] === id ? "true" : "false");
+      k.innerHTML = text(v);
+      k.onclick = () => { spar.val[nyckel] = id; skrivSpar(); visaVal(); };
+      box.appendChild(k);
+    });
+  };
+  valKnappar("val-satt", RAKNESATT, "satt", (v) => '<span class="tecken" aria-hidden="true">' + v.tecken + "</span>" + v.namn);
+  valKnappar("val-omrade", OMRADEN, "omrade", (v) => "0–" + fmt(v));
+  valKnappar("val-antal", ANTAL, "antal", (v) => v.namn + '<small data-antal="' + v.id + '"></small>');
+  const M = spar.val.omrade, b = bild;
+  layout(b, spar.val.antal, M).then((L2) => { if (bild === b) $("forhands-bild").innerHTML = '<svg viewBox="' + b.vb + '" role="img" aria-label="Förhandsvisning: ' + b.namn + " med " + L2.bitar.length + ' tal">' + ritaSvg(b, L2, { enkel: true }) + "</svg>"; });
+  ANTAL.forEach((a) => layout(b, a.id, M).then((L2) => { const el = document.querySelector('[data-antal="' + a.id + '"]'); if (el && bild === b) el.textContent = L2.bitar.length + " tal"; }));
+}
+$("starta").onclick = () => starta(bild);
 
-function starta(b, behallTal) {
+/* ================= Steg 5: färglägg ================= */
+let L, svar, uppg, fyllt, vald, fel, klar;
+
+async function starta(b, behallTal) {
   bild = b;
-  if (!behallTal) skapaTal(b);
-  fyllt = {}; vald = null; fel = 0;
-  visaSpel();
-}
-
-function skapaTal(b) {
-  const farger = [...new Set(b.zoner.map((z) => z[1]))];
-  const storst = Math.max(...farger.map((f) => b.zoner.filter((z) => z[1] === f).length));
-  let varden = blanda(valdNiva.varden).slice(0, farger.length);
-  // Rutbilder har många fält i samma färg: se till att minst ett svar har många olika uppgifter
-  if (storst > 12) {
-    const bredast = valdNiva.varden.slice().sort((x, y) => valdNiva.ops.reduce((s, op) => s + uppgifter(y, op, valdNiva).length - uppgifter(x, op, valdNiva).length, 0))[0];
-    if (!varden.includes(bredast)) varden[0] = bredast;
-  }
-  // Färgen med flest fält får det svar som har flest olika uppgifter, så att talen inte upprepas
-  const antal = (f) => b.zoner.filter((z) => z[1] === f).length;
-  const bredd = (v) => valdNiva.ops.reduce((s, op) => s + uppgifter(v, op, valdNiva).length, 0);
-  const vardenEfterBredd = varden.slice().sort((x, y) => bredd(y) - bredd(x) || Math.random() - 0.5);
-  svar = {};
-  blanda(farger).sort((x, y) => antal(y) - antal(x)).forEach((f, i) => { svar[f] = vardenEfterBredd[i]; });
-  const anvanda = {};
-  uppg = {};
-  blanda(b.zoner).forEach((z) => {
-    const v = svar[z[1]];
-    const op = valdNiva.ops[Math.floor(Math.random() * valdNiva.ops.length)];
-    let lista = uppgifter(v, op, valdNiva);
-    if (!lista.length) lista = uppgifter(v, "+", valdNiva);
-    const nyck = v + op;
-    anvanda[nyck] = anvanda[nyck] || [];
-    let fria = lista.filter((u) => !anvanda[nyck].includes(u));
-    if (!fria.length) { anvanda[nyck] = []; fria = lista; }
-    const u = fria[Math.floor(Math.random() * fria.length)];
-    anvanda[nyck].push(u);
-    uppg[z[0]] = u;
-  });
-}
-
-function visaSpel() {
-  const b = bild;
-  $("start").classList.add("dold");
-  $("klar").classList.add("dold");
-  $("spel").classList.remove("dold");
-  $("spel-rubrik").textContent = b.namn;
-  $("spel-niva").textContent = valdNiva.namn;
+  const M = spar.val.omrade, satt = spar.val.satt;
+  L = await layout(b, spar.val.antal, M);
+  if (!behallTal) skapaTal(satt, M);
+  fyllt = {}; vald = null; fel = 0; klar = false;
+  visa("spel");
+  $("r-spel").textContent = b.namn;
+  const rs = RAKNESATT.find((x) => x.id === satt);
+  $("spel-val").textContent = rs.namn + " · 0–" + fmt(M) + " · " + L.bitar.length + " tal";
+  $("panel-spel").classList.remove("dold");
+  $("panel-klar").classList.add("dold");
   const svg = $("bild");
+  svg.classList.remove("levande");
   svg.setAttribute("viewBox", b.vb);
-  svg.innerHTML = ritaSvg(b, fyllt, true, uppg);
-  svg.querySelectorAll(".zon").forEach((el) => {
-    const id = el.dataset.zon;
-    el.setAttribute("tabindex", "0");
-    el.setAttribute("role", "button");
-    el.setAttribute("aria-label", "Fält " + uppg[id]);
-    el.addEventListener("click", () => klickaZon(el));
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); klickaZon(el); } });
-  });
+  svg.innerHTML = ritaSvg(b, L, { fyllt, uppg, etiketter: true });
   ritaKritor();
-  meddela("Välj en krita. Siffran på kritan är svaret den hör till.");
+  meddela("Välj en krita. Talet på kritan är svaret den hör till.");
   uppdateraFramsteg();
 }
 
+function skapaTal(satt, M) {
+  const farger = bild.farglista;
+  const varden = blanda(vardePool(satt, M)).slice(0, farger.length);
+  // Färgen med flest bitar får det svar som har flest olika uppgifter, så att samma tal inte upprepas
+  const variation = (v) => { const s = new Set(); for (let i = 0; i < 60; i++) s.add(uppgift(v, satt, M, Math.random)); return s.size; };
+  const vSorterade = varden.map((v) => [v, variation(v)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  const antalBitar = (f) => L.bitar.filter((b) => b.farg === f).length;
+  svar = {};
+  blanda(farger).sort((a, b) => antalBitar(b) - antalBitar(a)).forEach((f, i) => { svar[f] = vSorterade[i % vSorterade.length]; });
+  uppg = {};
+  const anvanda = {};
+  L.bitar.forEach((bit) => {
+    const v = svar[bit.farg];
+    anvanda[v] = anvanda[v] || new Set();
+    let u, forsok = 0;
+    do { u = uppgift(v, satt, M, Math.random); } while (anvanda[v].has(u) && ++forsok < 30);
+    anvanda[v].add(u);
+    uppg[bit.id] = u;
+  });
+}
+
 function ritaKritor() {
-  const box = $("kritor");
-  box.innerHTML = "";
-  const farger = Object.keys(svar).sort((a, b) => svar[a] - svar[b]);
-  farger.forEach((f) => {
+  const box = $("kritor"); box.innerHTML = "";
+  Object.keys(svar).sort((a, b) => svar[a] - svar[b]).forEach((f) => {
     const k = KRITOR[f];
-    const zoner = bild.zoner.filter((z) => z[1] === f);
-    const klar = zoner.every((z) => fyllt[z[0]] === f);
+    const klarFarg = L.bitar.filter((b) => b.farg === f).every((b) => fyllt[b.id] === f);
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "krita";
-    btn.style.setProperty("--krita", k.hex);
-    btn.style.setProperty("--mork", k.mork);
-    btn.style.setProperty("--blck", k.text);
+    btn.style.setProperty("--krita", k.hex); btn.style.setProperty("--mork", k.mork); btn.style.setProperty("--ktext", k.text);
     btn.setAttribute("aria-pressed", vald === f ? "true" : "false");
-    btn.setAttribute("aria-label", k.namn + " krita, svaret " + svar[f] + (klar ? ", klar" : ""));
-    btn.innerHTML = '<span class="krita-tal">' + svar[f] + '</span><span class="krita-kropp"><span class="krita-bak"></span><span class="krita-mitt">' + k.namn + '</span><span class="krita-spets"></span></span>' + (klar ? '<span class="krita-klar">' + BOCK + "</span>" : "");
-    btn.onclick = () => {
-      vald = f; ritaKritor(); $("sudd").setAttribute("aria-pressed", "false");
-      meddela("Du har valt " + k.namn.toLowerCase() + ". Färglägg alla fält där svaret blir " + svar[f] + ".");
-    };
+    btn.setAttribute("aria-label", k.namn + " krita, svaret " + fmt(svar[f]) + (klarFarg ? ", klar" : ""));
+    const tal = fmt(svar[f]);
+    btn.innerHTML = '<span class="krita-tal' + (tal.length > 2 ? " lang" : "") + '">' + tal + '</span><span class="krita-kropp"><span class="krita-bak"></span><span class="krita-mitt">' + k.namn + '</span><span class="krita-spets"></span></span>' + (klarFarg ? '<span class="krita-klar">' + BOCK + "</span>" : "");
+    btn.onclick = () => { vald = f; ritaKritor(); $("sudd").setAttribute("aria-pressed", "false"); meddela("Du har valt " + k.namn.toLowerCase() + ". Färglägg alla fält där svaret blir " + fmt(svar[f]) + "."); };
     box.appendChild(btn);
   });
 }
 
-function meddela(text, arFel) {
-  const m = $("meddelande");
-  m.textContent = text;
-  m.classList.toggle("fel", !!arFel);
-}
+function meddela(text, arFel) { const m = $("meddelande"); m.textContent = text; m.classList.toggle("fel", !!arFel); }
+function delarAv(id) { return $("bild").querySelectorAll('[data-bit="' + id + '"]'); }
+function animera(els, klass) { els.forEach((el) => { el.classList.remove(klass); void el.getBBox(); el.classList.add(klass); }); }
 
-function klickaZon(el) {
-  const id = el.dataset.zon;
-  const zon = bild.zoner.find((z) => z[0] === id);
+function klickaBit(id) {
+  if (klar) return;
+  const bit = L.bitar.find((b) => b.id === id);
+  if (!bit) return;
+  const els = delarAv(id);
   if (vald === "sudd") {
-    if (fyllt[id]) { delete fyllt[id]; el.setAttribute("fill", "#FFFFFF"); ritaKritor(); uppdateraFramsteg(); }
+    if (fyllt[id]) { delete fyllt[id]; els.forEach((el) => el.setAttribute("fill", "#FFFFFF")); ritaKritor(); uppdateraFramsteg(); }
     return;
   }
   if (!vald) {
@@ -502,43 +782,49 @@ function klickaZon(el) {
     return;
   }
   if (fyllt[id] === vald) return;
-  if (zon[1] !== vald) {
+  if (bit.farg !== vald) {
     fel++;
-    el.classList.remove("fel"); void el.getBBox(); el.classList.add("fel");
-    meddela(uppg[id] + " blir inte " + svar[vald] + ". Räkna en gång till!", true);
+    animera(els, "fel");
+    meddela(uppg[id] + " blir inte " + fmt(svar[vald]) + ". Räkna en gång till!", true);
     return;
   }
   fyllt[id] = vald;
-  el.setAttribute("fill", KRITOR[vald].hex);
-  el.classList.remove("pling"); void el.getBBox(); el.classList.add("pling");
-  const kvar = bild.zoner.filter((z) => z[1] === vald && fyllt[z[0]] !== vald).length;
-  if (kvar) meddela("Rätt! " + uppg[id] + " = " + svar[vald] + ".");
-  else meddela("Rätt! Nu är allt " + KRITOR[vald].namn.toLowerCase() + " klart. Välj en ny krita.");
+  els.forEach((el) => el.setAttribute("fill", KRITOR[vald].hex));
+  animera(els, "pling");
+  const kvar = L.bitar.filter((b) => b.farg === vald && fyllt[b.id] !== vald).length;
+  meddela(kvar ? "Rätt! " + uppg[id] + " = " + fmt(svar[vald]) + "." : "Rätt! Nu är allt " + KRITOR[vald].namn.toLowerCase() + " klart. Välj en ny krita.");
   ritaKritor();
   uppdateraFramsteg();
 }
+$("bild").addEventListener("click", (e) => { const t = e.target.closest("[data-bit]"); if (t) klickaBit(t.dataset.bit); });
+$("bild").addEventListener("keydown", (e) => { const t = e.target.closest("[data-bit]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); klickaBit(t.dataset.bit); } });
 
 function uppdateraFramsteg() {
-  const tot = bild.zoner.length;
-  const klara = bild.zoner.filter((z) => fyllt[z[0]] === z[1]).length;
+  const tot = L.bitar.length, klara = L.bitar.filter((b) => fyllt[b.id] === b.farg).length;
   $("raknare").textContent = klara + " av " + tot;
   $("stapel").style.width = Math.round((klara / tot) * 100) + "%";
-  if (klara === tot) setTimeout(visaKlar, 500);
+  if (klara === tot && !klar) { klar = true; setTimeout(visaKlar, 450); }
 }
 
 function visaKlar() {
-  const tot = bild.zoner.length;
+  const tot = L.bitar.length;
   const st = fel === 0 ? 3 : fel <= Math.max(2, Math.round(tot * 0.1)) ? 2 : 1;
-  const nyck = bild.id + "|" + valdNiva.id;
-  spar.stjarnor[nyck] = Math.max(spar.stjarnor[nyck] || 0, st);
-  spar.klara = spar.klara || {}; spar.klara[bild.id] = true;
-  skrivSpar(spar);
+  spar.stjarnor[bild.id] = Math.max(spar.stjarnor[bild.id] || 0, st);
+  spar.klara[bild.id] = true;
+  skrivSpar();
+  $("bild").classList.add("levande");
   $("klar-stjarnor").innerHTML = [1, 2, 3].map((i) => STJARNA(i <= st)).join("");
-  $("klar-text").textContent = fel === 0 ? "Hela bilden – och inte ett enda fel!" : "Du färglade hela bilden. Du rättade " + fel + " fel" + " på vägen.";
-  $("klar").classList.remove("dold");
-  $("klar-nasta").focus();
+  $("klar-text").textContent = fel === 0 ? "Hela teckningen utan ett enda fel! Titta, nu lever den." : "Du färglade hela teckningen och rättade " + fel + " fel på vägen. Titta, nu lever den!";
+  $("panel-spel").classList.add("dold");
+  $("panel-klar").classList.remove("dold");
+  $("klar-nasta").focus({ preventScroll: true });
   konfetti();
 }
+$("klar-nasta").onclick = () => starta(BILDER[(BILDER.indexOf(bild) + 1) % BILDER.length]);
+$("klar-igen").onclick = () => starta(bild);
+$("nya-tal").onclick = () => starta(bild);
+$("borja-om").onclick = () => starta(bild, true);
+$("sudd").onclick = () => { vald = "sudd"; ritaKritor(); $("sudd").setAttribute("aria-pressed", "true"); meddela("Suddet är valt. Klicka på ett fält för att sudda bort färgen."); };
 
 /* ================= Konfetti ================= */
 function konfetti() {
@@ -546,43 +832,29 @@ function konfetti() {
   const c = $("konfetti"), ctx = c.getContext("2d");
   c.width = innerWidth; c.height = innerHeight;
   const farger = Object.values(KRITOR).map((k) => k.hex);
-  const bitar = Array.from({ length: 140 }, () => ({
-    x: c.width / 2, y: c.height / 2.4, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
-    r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, f: farger[Math.floor(Math.random() * farger.length)], s: 6 + Math.random() * 7
-  }));
+  const bitar = Array.from({ length: 140 }, () => ({ x: c.width / 2, y: c.height / 2.4, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, f: farger[Math.floor(Math.random() * farger.length)], s: 6 + Math.random() * 7 }));
   let t = 0;
   (function steg() {
     ctx.clearRect(0, 0, c.width, c.height);
     bitar.forEach((b) => { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.r += b.vr; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.f; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore(); });
-    if (++t < 160) requestAnimationFrame(steg); else ctx.clearRect(0, 0, c.width, c.height);
+    if (++t < 150) requestAnimationFrame(steg); else ctx.clearRect(0, 0, c.width, c.height);
   })();
 }
 
 /* ================= Utskrift ================= */
 function forberedUtskrift() {
+  if (!L || $("s-spel").classList.contains("dold")) return;
   const farger = Object.keys(svar).sort((a, b) => svar[a] - svar[b]);
   $("utskrift").innerHTML = "<h1>Räkna och färglägg: " + bild.namn + "</h1>" +
     '<div class="utskrift-namn">Namn: ______________________________</div>' +
-    '<svg class="utskrift-bild" viewBox="' + bild.vb + '">' + ritaSvg(bild, {}, true, uppg) + "</svg>" +
-    '<div class="utskrift-nyckel">' + farger.map((f) => '<span><b>' + svar[f] + '</b> = <i style="background:' + KRITOR[f].hex + '"></i>' + KRITOR[f].namn.toLowerCase() + "</span>").join("") + "</div>";
+    '<svg viewBox="' + bild.vb + '">' + ritaSvg(bild, L, { fyllt: {}, uppg, etiketter: true }) + "</svg>" +
+    '<div class="utskrift-nyckel">' + farger.map((f) => "<span><b>" + fmt(svar[f]) + '</b> = <i style="background:' + KRITOR[f].hex + '"></i>' + KRITOR[f].namn.toLowerCase() + "</span>").join("") + "</div>";
 }
-
-/* ================= Knappar ================= */
-$("till-bilder").onclick = visaStart;
-$("klar-alla").onclick = visaStart;
-$("klar-igen").onclick = () => starta(bild);
-$("klar-nasta").onclick = () => starta(BILDER[(BILDER.indexOf(bild) + 1) % BILDER.length]);
-$("nya-tal").onclick = () => starta(bild);
-$("borja-om").onclick = () => starta(bild, true);
-$("sudd").onclick = () => {
-  vald = "sudd"; ritaKritor(); $("sudd").setAttribute("aria-pressed", "true");
-  meddela("Suddet är valt. Klicka på ett fält för att sudda bort färgen.");
-};
 $("skriv-ut").onclick = () => { forberedUtskrift(); window.print(); };
-window.addEventListener("beforeprint", () => { if (bild && !$("spel").classList.contains("dold")) forberedUtskrift(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("klar").classList.contains("dold")) visaStart(); });
+window.addEventListener("beforeprint", forberedUtskrift);
 
-visaStart();
+ritaStegrad();
+visaTeckningar();
 </script>
 </body>
 </html>
