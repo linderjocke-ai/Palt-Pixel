@@ -206,6 +206,56 @@
       "nytt": true
     },
     {
+      "id": "farglagg",
+      "namn": "Räkna och färglägg",
+      "text": "Färgläggningsbilder där varje fält har ett tal – räkna ut svaret och välj rätt krita.",
+      "typ": "app",
+      "kategori": "Skola",
+      "ikon": "app",
+      "storlek": "liten",
+      "farg": "hjortron",
+      "bild": "",
+      "alt": "Räkna och färglägg: en fjäril där varje fält har ett plustal och kritor med svaren bredvid",
+      "lank": "/farglagg/",
+      "ar": 2026,
+      "genre": "Matematik – plus och minus",
+      "knapp": "Öppna",
+      "spelare": "För elever i F–3",
+      "ingress": "Räkna ut talet i varje fält och färglägg med kritan som har samma svar.",
+      "beskrivning": [
+        "Räkna och färglägg är det klassiska målarbladet, fast på skärmen. Varje fält i bilden har ett tal, och varje krita har ett svar. Eleven väljer en krita, räknar och klickar i alla fält där svaret stämmer – tills hela bilden är färglagd.",
+        "Det finns ritade bilder och rutbilder där motivet växer fram ruta för ruta, och fem nivåer: plus till 6, plus till 10, minus till 10, plus och minus blandat och plus till 20. Fel svar syns direkt, så eleven kan räkna om. Talen blir nya varje gång, och bladet går också att skriva ut."
+      ],
+      "hojdpunkter": [
+        "Sju bilder: ritade bilder och rutbilder",
+        "Fem nivåer från plus till 6 upp till plus till 20",
+        "Fel svar syns direkt – räkna igen",
+        "Nya tal varje gång",
+        "Skriv ut bladet med färgnyckel",
+        "Ingen inloggning – öppna och kör"
+      ],
+      "poster": "/assets/video/farglagg-poster.jpg",
+      "sida": "/projekt/farglagg/",
+      "tema": {
+        "topp": "#2A2622",
+        "botten": "#F3EFE6",
+        "ord": "#E7DFCF",
+        "ljus": "#FBF8F2",
+        "ink": "#2A2622",
+        "knapp": "#D8343A",
+        "knappText": "#FFFFFF"
+      },
+      "format": "bred",
+      "skarmbild": "/assets/video/farglagg-stod.jpg",
+      "malgrupp": "För eleven · F–3",
+      "amne": [
+        "Matematik"
+      ],
+      "mobil": false,
+      "ikonbild": "/assets/ikoner/farglagg.svg",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",

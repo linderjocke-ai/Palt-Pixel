@@ -10,7 +10,7 @@ const projekt = alla.filter((p) => !p.dold);
 const V = "8";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TYP = { spel: "Spel", app: "App" };
-const PLATTFORM = { frontlinjen: "Webbläsare – bäst på dator eller surfplatta", julkalender: "Dator, Chromebook och storskärm", godmorgon: "Storskärm, dator och Chromebook" };
+const PLATTFORM = { frontlinjen: "Webbläsare – bäst på dator eller surfplatta", julkalender: "Dator, Chromebook och storskärm", godmorgon: "Storskärm, dator och Chromebook", farglagg: "Dator, Chromebook och surfplatta" };
 const AMNEN = ["Svenska", "Matematik", "Geografi och SO", "NO och teknik", "Programmering", "Språk", "För läraren", "Fritid"];
 const GENRER = ["Pussel", "Ordspel", "Quiz", "Bygg och mys", "Strategi", "Reaktion"];
 
