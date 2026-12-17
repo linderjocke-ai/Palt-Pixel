@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>För eleverna – Palt & pixel</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFF8EC">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/typsnitt.css?v=8">
+  <link rel="stylesheet" href="/assets/css/elev.css?v=8">
+</head>
+<body>
+  <header class="elev-topp">
+    <div class="elev-marke"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt &amp; pixel</span></div>
+    <div class="elev-halsning">
+      <h1>Hej! Vad vill du göra?</h1>
+      <button type="button" class="lyssna" data-ljud="/elev/ljud/3c3ae099a3.mp3" aria-label="Lyssna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    </div>
+  </header>
+  <main class="elev-rutnat">
+    <article class="elev-kort" style="--farg:#FFE9A8">
+      <a href="/robot/" class="elev-lank">
+        <img src="/assets/img/kodstigen-elev.jpg" alt="" loading="eager" decoding="async">
+        <span class="elev-namn">Kodstigen</span>
+        <span class="elev-text">Styr roboten Pixel till palten.</span>
+      </a>
+      <button type="button" class="lyssna" data-ljud="/elev/ljud/f26f683e49.mp3" aria-label="Lyssna: Kodstigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    </article>
+    <article class="elev-kort" style="--farg:#D8ECF8">
+      <a href="/farglagg/" class="elev-lank">
+        <img src="/assets/video/farglagg-poster.jpg" alt="" loading="eager" decoding="async">
+        <span class="elev-namn">Räkna och färglägg</span>
+        <span class="elev-text">Räkna rätt och färglägg en teckning.</span>
+      </a>
+      <button type="button" class="lyssna" data-ljud="/elev/ljud/03f406720a.mp3" aria-label="Lyssna: Räkna och färglägg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    </article>
+  </main>
+  <script>
+    try { sessionStorage.setItem("pp_elev", "1"); } catch (e) {}
+    let spelar = null;
+    document.querySelectorAll("[data-ljud]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (spelar) { spelar.pause(); document.querySelectorAll(".lyssna.spelar").forEach((x) => x.classList.remove("spelar")); }
+      spelar = new Audio(b.dataset.ljud);
+      b.classList.add("spelar");
+      spelar.addEventListener("ended", () => b.classList.remove("spelar"));
+      spelar.play().catch(() => b.classList.remove("spelar"));
+    }));
+  </script>
+</body>
+</html>
