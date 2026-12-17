@@ -44,10 +44,14 @@ h1{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.05}
 .fraga{margin:0;font-size:clamp(26px,3vw,36px);line-height:1.15}
 .valt-bild{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:17px;color:var(--dampad)}
 .valt-bild svg{width:52px;height:auto;aspect-ratio:600/560;border-radius:4px;border:1px solid var(--linje);background:#fff}
-.alternativ{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:22px}
+.alternativ{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:26px;padding-top:6px}
 .alt{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:16px;border-radius:18px;border:3px solid var(--linje);background:var(--vit);text-align:center;transition:transform .15s}
 .alt:hover{transform:translateY(-3px)}
-.alt[aria-pressed="true"]{border-color:var(--svart);box-shadow:0 5px 0 var(--svart)}
+.alt{position:relative}
+.alt[aria-pressed="true"]{background:var(--svart);color:var(--vit);border-color:var(--svart);box-shadow:0 6px 0 #000;transform:translateY(-3px)}
+.alt[aria-pressed="true"] .exempel{color:#EDE7DB}
+.alt[aria-pressed="true"]::after{content:"";position:absolute;top:-12px;right:-12px;width:38px;height:38px;border-radius:50%;border:3px solid var(--vit);background:#2E8B4E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.alt[aria-pressed="false"]{opacity:.92}
 .alt .stor{font-size:54px;line-height:1;font-weight:700}
 .alt .namn{font-size:22px;font-weight:700}
 .alt .exempel{font-size:17px;color:var(--dampad)}
