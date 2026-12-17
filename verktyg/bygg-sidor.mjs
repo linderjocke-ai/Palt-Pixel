@@ -298,14 +298,9 @@ function startsida() {
 }
 
 
-// Elevsidan (/elev/): stora bilder för de egna eleverna. Innehållet styrs av elev.json.
+// Elevsidan (/elev/): stora bilder för de egna eleverna, utan uppläsning. Innehållet styrs av elev.json.
 function elevsida() {
   const elev = JSON.parse(fs.readFileSync(path.join(ROT, "elev.json"), "utf8"));
-  let ljud = {};
-  try { ljud = JSON.parse(fs.readFileSync(path.join(ROT, "elev", "ljud", "index.json"), "utf8")); } catch (e) { /* inga inspelningar än */ }
-  const lyssna = (text, etikett) => ljud[text]
-    ? `<button type="button" class="lyssna" data-ljud="/elev/ljud/${ljud[text]}" aria-label="${esc(etikett)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>`
-    : "";
   const html = `<!doctype html>
 <html lang="sv">
 <head>
@@ -323,7 +318,6 @@ function elevsida() {
     <div class="elev-marke"><img src="/assets/logo.svg" alt="" width="34" height="27"><span>Palt &amp; pixel</span></div>
     <div class="elev-halsning">
       <h1>${esc(elev.rubrik)}</h1>
-      ${lyssna(elev.lasupp, "Lyssna")}
     </div>
   </header>
   <main class="elev-rutnat">
@@ -333,20 +327,10 @@ function elevsida() {
         <span class="elev-namn">${esc(s.namn)}</span>
         <span class="elev-text">${esc(s.text)}</span>
       </a>
-      ${lyssna(s.lasupp, "Lyssna: " + s.namn)}
     </article>`).join("\n    ")}
   </main>
   <script>
     try { sessionStorage.setItem("pp_elev", "1"); } catch (e) {}
-    let spelar = null;
-    document.querySelectorAll("[data-ljud]").forEach((b) => b.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (spelar) { spelar.pause(); document.querySelectorAll(".lyssna.spelar").forEach((x) => x.classList.remove("spelar")); }
-      spelar = new Audio(b.dataset.ljud);
-      b.classList.add("spelar");
-      spelar.addEventListener("ended", () => b.classList.remove("spelar"));
-      spelar.play().catch(() => b.classList.remove("spelar"));
-    }));
   </script>
 </body>
 </html>
