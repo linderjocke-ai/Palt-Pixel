@@ -15,6 +15,34 @@
       "bild": "/assets/video/farglagg-poster.jpg",
       "text": "Räkna rätt och färglägg en teckning.",
       "farg": "#D8ECF8"
+    },
+    {
+      "namn": "Ordflätan",
+      "lank": "/elev/ordflata/",
+      "bild": "/assets/img/elev-ordflata.jpg",
+      "text": "Titta på bilderna och bygg orden.",
+      "farg": "#E6F2D9"
+    },
+    {
+      "namn": "Köp i affären",
+      "lank": "/elev/kiosken/",
+      "bild": "/assets/img/elev-kiosken.jpg",
+      "text": "Betala med rätt mynt i kiosken.",
+      "farg": "#FDE3D3"
+    },
+    {
+      "namn": "Hitta 5 fel",
+      "lank": "/elev/hitta-fel/",
+      "bild": "/assets/img/elev-hitta-fel.jpg",
+      "text": "Hitta skillnaderna mellan bilderna.",
+      "farg": "#E3E9FA"
+    },
+    {
+      "namn": "Rita efter mönster",
+      "lank": "/elev/pixelrita/",
+      "bild": "/assets/img/elev-pixelrita.jpg",
+      "text": "Måla rutorna likadant som mönstret.",
+      "farg": "#F6E1EE"
     }
   ]
 }
