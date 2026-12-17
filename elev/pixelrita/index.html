@@ -13,14 +13,16 @@
   .p-kort { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
   .p-mall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 330px, calc(100vh - 330px)); align-self: center; padding: 8px; background: #F3EBDD; border-radius: 12px; }
   .p-mall span { aspect-ratio: 1; border-radius: 4px; background: #fff; }
-  .p-steg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .p-steg li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #FBF6EC; border: 1.5px solid var(--kant); font: 600 19px/1.3 "Inter", sans-serif; }
-  .p-steg li .bock { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #CFC3AE; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .p-steg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .p-steg li { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; background: #FBF6EC; border: 1.5px solid var(--kant); font: 600 16px/1.3 "Inter", sans-serif; }
+  .p-steg li .bock { width: 24px; height: 24px; font-size: 13px; border-radius: 50%; border: 2px solid #CFC3AE; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-weight: 800; }
   .p-steg li.klar { background: var(--gron-ljus); border-color: #9FD199; }
   .p-steg li.klar .bock { background: var(--gron); border-color: var(--gron); }
   .p-steg li .txt { flex: 1; }
+  .p-steg .lyssna.liten { width: 32px; height: 32px; }
   .p-ritrad { display: flex; gap: 18px; align-items: flex-start; }
-  .p-rit { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 400px, calc(100vh - 330px)); padding: 8px; background: #E9DFCC; border-radius: 12px; touch-action: none; user-select: none; }
+  .p-nr { display: grid; place-items: center; font: 700 15px var(--rubrik); color: #8A7E69; }
+  .p-rit { display: grid; grid-template-columns: 22px repeat(8, 1fr); grid-template-rows: 22px;  gap: 3px; width: min(100%, 400px, calc(100vh - 330px)); padding: 8px; background: #E9DFCC; border-radius: 12px; touch-action: none; user-select: none; }
   .p-rit button { aspect-ratio: 1; border-radius: 5px; border: 0; background: #fff; padding: 0; }
   .p-rit button:hover { box-shadow: inset 0 0 0 3px rgba(0,0,0,.15); }
   .p-palett { display: grid; grid-template-columns: repeat(2, 46px); gap: 10px; align-content: start; }
@@ -51,7 +53,7 @@
       <div id="vanster"></div>
     </section>
     <section class="o-kort p-kort">
-      <div><h2 class="o-kort-rubrik">Din ruta</h2><p class="o-kort-under">Välj en färg och tryck på rutorna. Tryck igen för att sudda.</p></div>
+      <div><h2 class="o-kort-rubrik">Din ruta</h2><p class="o-kort-under">Välj en färg och tryck på rutorna. Tryck igen för att sudda. Siffrorna visar rad och ruta.</p></div>
       <div class="p-ritrad">
         <div class="p-rit" id="rit" aria-label="Rutnät att rita i"></div>
         <div class="p-palett" id="palett" role="group" aria-label="Färger"></div>
@@ -71,33 +73,48 @@
   const $ = (id) => document.getElementById(id);
   const F = { r: ["#E5484D", "röd"], o: ["#F28C28", "orange"], y: ["#FFD43B", "gul"], g: ["#3BA55C", "grön"], b: ["#3B82F6", "blå"], p: ["#F59AC0", "rosa"], n: ["#8B5A2B", "brun"], c: ["#CBB89A", "beige"], a: ["#A3A9B2", "grå"], k: ["#2D2D2D", "svart"] };
   const N = 8;
+  // Rad och ruta räknas från 1, så som eleverna ser siffrorna runt rutnätet.
+  const rad = (r, fran, till) => Array.from({ length: till - fran + 1 }, (_, i) => [r - 1, fran - 1 + i]);
   // Mönster att rita av (8 × 8). Punkt = tom ruta.
   const UPPGIFTER = [
     { namn: "Hjärtat", typ: "monster", rutor: ["........", ".rr..rr.", "rrrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr..", "...rr...", "........"] },
     { namn: "Solen", typ: "monster", rutor: ["...yy...", ".y....y.", "..yyyy..", "y.yyyy.y", "y.yyyy.y", "..yyyy..", ".y....y.", "...yy..."] },
-    { namn: "Uppdrag 1", typ: "uppdrag", steg: [
-      { text: "Gör 3 röda rutor längst ner till vänster.", farg: "r", celler: [[7, 0], [7, 1], [7, 2]] },
-      { text: "Gör 3 blå rutor längst ner till höger.", farg: "b", celler: [[7, 5], [7, 6], [7, 7]] },
-      { text: "Gör en gul ruta högst upp i hörnet till höger.", farg: "y", celler: [[0, 7]] },
+    { namn: "Hemligt uppdrag 1", motiv: "ett träd", typ: "uppdrag", steg: [
+      { text: "Rad 8, längst ner: måla alla rutor gröna.", farg: "g", celler: rad(8, 1, 8) },
+      { text: "Rad 6 och 7: måla ruta 4 och 5 bruna.", farg: "n", celler: [...rad(6, 4, 5), ...rad(7, 4, 5)] },
+      { text: "Rad 4: måla ruta 2 till 7 gröna.", farg: "g", celler: rad(4, 2, 7) },
+      { text: "Rad 3 och 5: måla ruta 3 till 6 gröna.", farg: "g", celler: [...rad(3, 3, 6), ...rad(5, 3, 6)] },
+      { text: "Rad 2: måla ruta 4 och 5 gröna.", farg: "g", celler: rad(2, 4, 5) },
+      { text: "Rad 1: måla ruta 8 gul.", farg: "y", celler: rad(1, 8, 8) },
     ] },
     { namn: "Granen", typ: "monster", rutor: ["...yy...", "...gg...", "..gggg..", ".gggggg.", "..gggg..", ".gggggg.", "gggggggg", "...nn..."] },
     { namn: "Huset", typ: "monster", rutor: ["...rr...", "..rrrr..", ".rrrrrr.", "rrrrrrrr", ".yyyyyy.", ".ybyyny.", ".yyyyny.", "gggggggg"] },
-    { namn: "Uppdrag 2", typ: "uppdrag", steg: [
-      { text: "Måla hela raden längst ner grön.", farg: "g", celler: [[7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 7]] },
-      { text: "Måla 4 röda rutor i mitten.", farg: "r", celler: [[3, 3], [3, 4], [4, 3], [4, 4]] },
-      { text: "Gör en gul ruta i varje hörn högst upp.", farg: "y", celler: [[0, 0], [0, 7]] },
+    { namn: "Hemligt uppdrag 2", motiv: "ett hus", typ: "uppdrag", steg: [
+      { text: "Rad 8, längst ner: måla alla rutor gröna.", farg: "g", celler: rad(8, 1, 8) },
+      { text: "Rad 5, 6 och 7: måla ruta 2 till 7 gula.", farg: "y", celler: [...rad(5, 2, 7), ...rad(6, 2, 7), ...rad(7, 2, 7)] },
+      { text: "Rad 6 och 7: måla ruta 6 brun.", farg: "n", celler: [...rad(6, 6, 6), ...rad(7, 6, 6)] },
+      { text: "Rad 6: måla ruta 3 blå.", farg: "b", celler: rad(6, 3, 3) },
+      { text: "Rad 4: måla ruta 2 till 7 röda.", farg: "r", celler: rad(4, 2, 7) },
+      { text: "Rad 3: måla ruta 3 till 6 röda.", farg: "r", celler: rad(3, 3, 6) },
+      { text: "Rad 2: måla ruta 4 och 5 röda.", farg: "r", celler: rad(2, 4, 5) },
     ] },
     { namn: "Roboten Pixel", typ: "monster", rutor: ["...rr...", "...aa...", ".aaaaaa.", ".abaaba.", ".aaaaaa.", ".akkkka.", ".aaaaaa.", "..a..a.."] },
     { namn: "Palten", typ: "monster", rutor: ["........", "..cccc..", ".cccccc.", "cccyyccc", "cccyyccc", "cccccccr", ".cccccrr", "..cccc.."] },
     { namn: "Svampen", typ: "monster", rutor: ["..rrrr..", ".ryrryr.", "rrrrrrrr", "rryrryrr", "...cc...", "...cc...", "...cc...", "..gggg.."] },
-    { namn: "Uppdrag 3", typ: "uppdrag", steg: [
-      { text: "Måla den översta raden blå.", farg: "b", celler: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7]] },
-      { text: "Gör 2 bruna rutor längst ner i mitten.", farg: "n", celler: [[7, 3], [7, 4]] },
-      { text: "Gör 2 gröna rutor ovanför de bruna.", farg: "g", celler: [[6, 3], [6, 4]] },
+    { namn: "Hemligt uppdrag 3", motiv: "en segelbåt", typ: "uppdrag", steg: [
+      { text: "Rad 8, längst ner: måla alla rutor blå.", farg: "b", celler: rad(8, 1, 8) },
+      { text: "Rad 7: måla ruta 1, 2, 7 och 8 blå.", farg: "b", celler: [...rad(7, 1, 2), ...rad(7, 7, 8)] },
+      { text: "Rad 7: måla ruta 3 till 6 bruna.", farg: "n", celler: rad(7, 3, 6) },
+      { text: "Rad 6: måla ruta 2 till 7 bruna.", farg: "n", celler: rad(6, 2, 7) },
+      { text: "Rad 2, 3, 4 och 5: måla ruta 4 brun.", farg: "n", celler: [2, 3, 4, 5].flatMap((r) => rad(r, 4, 4)) },
+      { text: "Rad 2: måla ruta 5 röd.", farg: "r", celler: rad(2, 5, 5) },
+      { text: "Rad 3: måla ruta 5 och 6 röda.", farg: "r", celler: rad(3, 5, 6) },
+      { text: "Rad 4: måla ruta 5, 6 och 7 röda.", farg: "r", celler: rad(4, 5, 7) },
+      { text: "Rad 1: måla ruta 1 gul.", farg: "y", celler: rad(1, 1, 1) },
     ] },
   ];
   const INSTR_M = "Rita likadant som mönstret. Välj en färg och tryck på rutorna.";
-  const INSTR_U = "Läs uppdraget och rita. Tryck på högtalaren om du vill höra.";
+  const INSTR_U = "Läs uppdraget och rita. Raderna och rutorna har siffror. Vad blir det för bild?";
   let nr = 0, rit, farg = "r", klarade = new Set();
   try { klarade = new Set(JSON.parse(localStorage.getItem("pp-pixelrita") || "[]")); } catch (e) {}
 
@@ -122,7 +139,7 @@
   }
 
   function ritaRit() {
-    $("rit").innerHTML = rit.map((rad, r) => rad.map((c, k) => `<button type="button" data-r="${r}" data-c="${k}" aria-label="Rad ${r + 1}, ruta ${k + 1}" style="${c !== "." ? `background:${F[c][0]}` : ""}"></button>`).join("")).join("");
+    $("rit").innerHTML = `<span></span>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<span class="p-nr">${n}</span>`).join("")}` + rit.map((rad, r) => `<span class="p-nr">${r + 1}</span>` + rad.map((c, k) => `<button type="button" data-r="${r}" data-c="${k}" aria-label="Rad ${r + 1}, ruta ${k + 1}" style="${c !== "." ? `background:${F[c][0]}` : ""}"></button>`).join("")).join("");
   }
   function satt(r, c, f) {
     rit[r][c] = f;
@@ -140,7 +157,9 @@
     if (u.typ === "monster") {
       klar = u.rutor.every((rad, r) => rad.split("").every((c, k) => rit[r][k] === c));
     } else {
-      const ok = u.steg.map((s) => s.celler.every(([r, c]) => rit[r][c] === s.farg));
+      const slut = {};
+      u.steg.forEach((s) => s.celler.forEach(([r, c]) => { slut[r + "," + c] = s.farg; }));
+      const ok = u.steg.map((s) => s.celler.filter(([r, c]) => slut[r + "," + c] === s.farg).every(([r, c]) => rit[r][c] === s.farg));
       document.querySelectorAll(".p-steg li").forEach((li, k) => li.classList.toggle("klar", ok[k]));
       klar = ok.every(Boolean);
     }
@@ -149,7 +168,7 @@
       klarade.add(nr);
       try { localStorage.setItem("pp-pixelrita", JSON.stringify([...klarade])); } catch (e) {}
       ritaPoang();
-      setTimeout(() => Ovning.klart({ rubrik: "Snyggt ritat!", text: u.typ === "monster" ? "Det blev precis som mönstret." : "Du klarade hela uppdraget.", lasText: "Snyggt ritat!", knappText: "Nästa →", knappGor: () => starta(nr + 1) }), 300);
+      setTimeout(() => Ovning.klart({ rubrik: "Snyggt ritat!", text: u.typ === "monster" ? "Det blev precis som mönstret." : `Det blev ${u.motiv}!`, lasText: u.typ === "monster" ? "Snyggt ritat!" : `Snyggt ritat! Det blev ${u.motiv}!`, knappText: "Nästa →", knappGor: () => starta(nr + 1) }), 300);
     }
   }
 
