@@ -221,17 +221,18 @@
       "genre": "Matematik – de fyra räknesätten",
       "knapp": "Öppna",
       "spelare": "För elever i F–6",
-      "ingress": "Välj teckning, räknesätt, talområde och hur många tal. Räkna, färglägg – och se teckningen få liv.",
+      "ingress": "Välj teckning, räknesätt, talområde och hur många tal. Räkna, färglägg – och se teckningen kliva ut ur pappret.",
       "beskrivning": [
         "Räkna och färglägg är det klassiska målarbladet, fast på skärmen. Varje fält i teckningen har ett tal och varje krita har ett svar. Eleven väljer en krita, räknar och klickar i alla fält där svaret stämmer – tills hela teckningen är färglagd.",
-        "Först väljer eleven teckning, sedan räknesätt (plus, minus, båda, gånger eller delat), talområde från 0–10 upp till 0–1 000 och hur många tal teckningen ska ha: få, några, fler eller många. Fel svar syns direkt. När teckningen är klar får den liv: vågorna rör sig, båten guppar, solen strålar och fjärilen flaxar."
+        "Eleven väljer ett steg i taget: teckning, räknesätt (plus, minus, båda, gånger eller delat), talområde från 0–10 upp till 0–100 och hur många tal teckningen ska ha. Fel svar syns direkt. När teckningen är klar vaknar den till liv i en liten tecknad film: figuren kliver ut ur pappret som en utklippt pappersfigur – riddaren svingar sitt svärd och bugar, båten hoppar över vågorna och raketen skjuts upp i rymden.",
+        "Ett arbetssätt i klassrummet: skriv ut bladet och låt eleverna färglägga det för hand först, och sedan göra samma teckning på datorn."
       ],
       "hojdpunkter": [
-        "15 teckningar: ritade bilder och rutbilder",
+        "16 teckningar: ritade bilder och rutbilder",
         "Plus, minus, båda, gånger och delat",
-        "Talområde 0–10, 0–20, 0–50, 0–100 och 0–1 000",
+        "Talområde 0–10, 0–20, 0–50 och 0–100",
         "Välj antal tal: få, några, fler eller många",
-        "Teckningen får liv när den är klar",
+        "En tecknad film när teckningen är klar",
         "Skriv ut bladet med färgnyckel"
       ],
       "poster": "/assets/video/farglagg-poster.jpg",
