@@ -1,14 +1,12 @@
 {
-  "_om": "Det här visas på paltpixel.se/elev. Lägg till, ta bort eller flytta saker i listan och kör node verktyg/bygg-sidor.mjs. Texten i lasupp läses upp (spelas in med python3 verktyg/elev-rost.py).",
+  "_om": "Det här visas på paltpixel.se/elev. Lägg till, ta bort eller flytta saker i listan och kör node verktyg/bygg-sidor.mjs.",
   "rubrik": "Hej! Vad vill du göra?",
-  "lasupp": "Hej! Vad vill du göra i dag? Tryck på en bild.",
   "saker": [
     {
       "namn": "Kodstigen",
       "lank": "/robot/",
       "bild": "/assets/img/kodstigen-elev.jpg",
       "text": "Styr roboten Pixel till palten.",
-      "lasupp": "Kodstigen. Styr roboten Pixel med pilarna, ända fram till palten.",
       "farg": "#FFE9A8"
     },
     {
@@ -16,7 +14,6 @@
       "lank": "/farglagg/",
       "bild": "/assets/video/farglagg-poster.jpg",
       "text": "Räkna rätt och färglägg en teckning.",
-      "lasupp": "Räkna och färglägg. Räkna rätt, så får du färglägga en teckning.",
       "farg": "#D8ECF8"
     }
   ]

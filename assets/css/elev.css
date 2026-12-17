@@ -1,4 +1,4 @@
-/* paltpixel.se/elev – sidan för de egna eleverna: stora bilder, lite text, uppläsning */
+/* paltpixel.se/elev – sidan för de egna eleverna: stora bilder och lite text */
 :root { --text: #1D2320; --bg: #FFF8EC; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; }
@@ -13,12 +13,6 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); 
 .elev-lank:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(29,35,32,.18); }
 .elev-lank:focus-visible { outline: 5px solid #1F6FB2; outline-offset: 4px; }
 .elev-lank img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: #fff; margin-bottom: 8px; }
-.elev-namn { font: 700 32px/1.1 "Fredoka", system-ui, sans-serif; padding: 0 70px 0 6px; }
-.elev-text { font-size: 19px; line-height: 1.35; padding: 0 70px 0 6px; color: #3D3A34; }
-.lyssna { width: 60px; height: 60px; border-radius: 50%; border: 0; background: #fff; color: var(--text); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 0 rgba(29,35,32,.18); flex-shrink: 0; }
-.lyssna svg { width: 28px; height: 28px; }
-.lyssna:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(29,35,32,.18); }
-.lyssna:focus-visible { outline: 5px solid #1F6FB2; outline-offset: 3px; }
-.lyssna.spelar { background: #FFD95A; }
-.elev-kort .lyssna { position: absolute; right: 18px; bottom: 22px; }
-@media (prefers-reduced-motion: reduce) { .elev-lank { transition: none; } }
+.elev-namn { font: 700 32px/1.1 "Fredoka", system-ui, sans-serif; padding: 0 6px; }
+.elev-text { font-size: 19px; line-height: 1.35; padding: 0 6px; color: #3D3A34; }
+.elev-kort @media (prefers-reduced-motion: reduce) { .elev-lank { transition: none; } }
