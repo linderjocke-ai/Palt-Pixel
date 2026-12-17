@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köp i affären – Palt & pixel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/typsnitt.css">
+<link rel="stylesheet" href="/elev/delat/ovning.css?v=1">
+<style>
+  .k-yta { display: grid; grid-template-columns: 1.18fr 1fr; gap: 28px; }
+  .k-kort { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .k-bild { position: relative; border-radius: 16px; overflow: hidden; }
+  .k-bild img { display: block; width: 100%; height: auto; }
+  .k-bubbla { position: absolute; left: 66.5%; top: 6%; width: 32%; min-height: 26%; background: #fff; border-radius: 16px; padding: 12px 14px; font: 500 clamp(13px, 1.25vw, 17px)/1.35 "Inter", sans-serif; color: #2A2A2A; box-shadow: 0 2px 6px rgba(0,0,0,.12); display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .k-bubbla::after { content: ""; position: absolute; left: 24px; bottom: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .k-bubbla .lyssna { position: absolute; right: 8px; bottom: 8px; }
+  .k-bubbla.glad { background: #E9F7E4; }
+  .k-bubbla.glad::after { border-top-color: #E9F7E4; }
+  .k-ring { position: absolute; width: 15%; aspect-ratio: 1; border-radius: 50%; border: 5px solid #FFD24A; box-shadow: 0 0 0 4px rgba(255,210,74,.35); transform: translate(-50%, -50%); animation: k-puls 1.3s ease-in-out infinite; pointer-events: none; }
+  @keyframes k-puls { 50% { transform: translate(-50%, -50%) scale(1.08); } }
+  .k-bricka { position: relative; background: #E9A06A; border-radius: 22px; padding: 46px 18px 22px; box-shadow: inset 0 0 0 10px #D98A50, inset 0 0 0 12px #C77A42, 0 4px 0 #B66E3B; min-height: 170px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; }
+  .k-bricka.drop { box-shadow: inset 0 0 0 10px #F3C766, inset 0 0 0 12px #C77A42, 0 4px 0 #B66E3B; }
+  .k-pris { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: #FFF1C9; border: 2px solid #E8C77A; border-radius: 10px; padding: 4px 16px; font: 500 18px "Inter", sans-serif; white-space: nowrap; }
+  .k-pris b { font-weight: 800; }
+  .k-tom { color: #7A4A26; font-weight: 600; font-size: 15px; opacity: .8; }
+  .k-mynt { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; touch-action: none; user-select: none; }
+  .k-mynt img { display: block; pointer-events: none; }
+  .k-mynt .lapp { background: #FFF1C9; border-radius: 6px; padding: 1px 8px; font: 700 13px "Inter", sans-serif; }
+  .k-la { background: linear-gradient(#A9AFB8, #8D949E); border-radius: 18px; padding: 14px; box-shadow: 0 4px 0 #6F7680; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .k-fack { background: #5E6670; border-radius: 12px; box-shadow: inset 0 4px 8px rgba(0,0,0,.35); min-height: 120px; display: flex; align-items: center; justify-content: center; gap: 0; position: relative; }
+  .k-fack .k-mynt { margin: 0 -10px; }
+  .k-fack .k-mynt:nth-child(2) { margin-top: 16px; }
+  .k-knappar { display: flex; gap: 12px; }
+  .k-betala { flex: 1; justify-content: center; }
+  .k-rensa { min-height: 54px; }
+  .k-spoke { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, -50%) scale(1.15); filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+  .k-varukorg { display: inline-flex; align-items: center; gap: 6px; }
+  .k-varukorg svg { width: 20px; height: 20px; }
+  .k-stegrad { display: flex; align-items: center; gap: 0; }
+  .k-stegrad .s { font-size: 20px; color: #DDD5C6; }
+  .k-stegrad .s.fa { color: #F3B315; }
+  .k-stegrad .bar { width: 42px; height: 8px; background: #E9E2D3; border-radius: 4px; margin: 0 -2px; }
+  .k-stegrad .bar.fa { background: var(--gron); }
+  @media (max-width: 1000px) { .k-yta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header class="o-topp">
+    <div class="o-marke"><img src="/assets/logo.svg" alt="">Palt &amp; pixel</div>
+    <div class="o-hoger">
+      <a class="o-knapp" href="/elev/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Tillbaka till startsidan</a>
+      <div class="o-ruta" aria-label="Hur många köp du har klarat"><span class="k-stegrad" id="steg"></span></div>
+      <div class="o-ruta k-varukorg" aria-label="Köp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg><span id="antalKop">0</span></div>
+    </div>
+  </header>
+  <div class="o-rubrik"><h1>Köp i affären! <svg width="44" height="40" viewBox="0 0 24 24" fill="none" stroke="#3A3A3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><circle cx="9" cy="20" r="1.5" fill="#3A3A3A"/><circle cx="18" cy="20" r="1.5" fill="#3A3A3A"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6" fill="#BFE0F4"/></svg></h1><span id="rubrikLas"></span></div>
+  <main class="o-sida k-yta">
+    <section class="o-kort k-kort">
+      <div><h2 class="o-kort-rubrik">Kiosken</h2><p class="o-kort-under">Handla i affären</p></div>
+      <div class="k-bild" id="bild">
+        <img src="kiosk.webp" alt="En kiosk med glass för 7 kronor, äpple för 3 kronor, juice för 5 kronor och bulle för 4 kronor. En flicka står i kassan." width="1164" height="838">
+        <div class="k-bubbla" id="bubbla" aria-live="polite"><span id="bubbelText"></span><span id="bubbelLas"></span></div>
+      </div>
+    </section>
+    <section class="o-kort k-kort">
+      <div><h2 class="o-kort-rubrik">Din plånbok / Kassa</h2><p class="o-kort-under">Dra mynten till brickan – eller tryck på dem</p></div>
+      <div class="k-bricka" id="bricka"><div class="k-pris" id="pris"></div></div>
+      <div class="k-la" aria-label="Mynt">
+
+      </div>
+      <div class="k-knappar">
+        <button type="button" class="o-stor k-betala" id="betala">Betala</button>
+        <button type="button" class="o-knapp k-rensa" id="rensa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
+      </div>
+    </section>
+  </main>
+
+<script src="/elev/delat/ovning.js?v=1"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const VAROR = {
+    glass: { namn: "en glass", pris: 7, x: 12.4, y: 31 },
+    apple: { namn: "ett äpple", pris: 3, x: 24.6, y: 33 },
+    juice: { namn: "en juice", pris: 5, x: 37, y: 32 },
+    bulle: { namn: "en bulle", pris: 4, x: 49.6, y: 35 },
+  };
+  // Omgång 1: en sak i taget. Omgång 2: två saker – räkna ihop själv.
+  const OMGANGAR = [
+    [["glass"], ["apple"], ["juice"], ["bulle"]],
+    [["apple", "bulle"], ["glass", "apple"], ["juice", "bulle"], ["apple", "juice"]],
+  ];
+  const INSTR = "Köp i affären! Lyssna på vad flickan vill köpa. Dra mynten till brickan och tryck på Betala.";
+  const FRAS = {
+    lite: "Det är för lite pengar. Lägg till fler mynt.",
+    mycket: "Det blev för mycket. Tryck på ett mynt för att ta bort det.",
+    ratt: "Tack! Det blev precis rätt.",
+    tomt: "Dra några mynt till brickan först.",
+  };
+  const MYNT = { 1: 54, 2: 60, 5: 66 };
+  let omg = 0, steg = 0, kop = 0, i_bricka = [], uppgift;
+
+  const text = (u) => u.length === 1
+    ? `Jag vill köpa ${VAROR[u[0]].namn} för ${VAROR[u[0]].pris} kr. Lägg fram rätt pengar!`
+    : `Jag vill köpa ${VAROR[u[0]].namn} och ${VAROR[u[1]].namn}. Hur mycket blir det? Lägg fram rätt pengar!`;
+  const summa = (u) => u.reduce((s, v) => s + VAROR[v].pris, 0);
+
+  function myntKnapp(v, id = "") {
+    return `<button type="button" class="k-mynt" data-v="${v}" ${id !== "" ? `data-i="${id}"` : ""} aria-label="${v} krona${v > 1 ? "r" : ""}"><img src="mynt-${v}.svg" alt="" width="${MYNT[v]}" height="${MYNT[v]}"></button>`;
+  }
+  // Lådan med mynt (som aldrig tar slut)
+  document.querySelector(".k-la").innerHTML = [1, 2, 5].map((v) => `<div class="k-fack">${myntKnapp(v)}${myntKnapp(v)}</div>`).join("");
+  $("rubrikLas").innerHTML = Ovning.lyssnaKnapp(INSTR);
+
+  function sag(t, glad = false) {
+    $("bubbelText").textContent = t;
+    $("bubbelLas").innerHTML = Ovning.lyssnaKnapp(t, true);
+    $("bubbla").classList.toggle("glad", glad);
+  }
+
+  function ny() {
+    uppgift = OMGANGAR[omg][steg];
+    i_bricka = [];
+    sag(text(uppgift));
+    document.querySelectorAll(".k-ring").forEach((r) => r.remove());
+    uppgift.forEach((v) => {
+      const r = document.createElement("div");
+      r.className = "k-ring"; r.style.left = VAROR[v].x + "%"; r.style.top = VAROR[v].y + "%";
+      $("bild").appendChild(r);
+    });
+    ritaBricka(); ritaSteg();
+  }
+
+  function ritaBricka() {
+    const pris = uppgift.length === 1 ? `${summa(uppgift)} kr` : "? kr";
+    $("bricka").innerHTML = `<div class="k-pris" id="pris">Betala här: <b>${pris}</b></div>` +
+      (i_bricka.length ? i_bricka.map((v, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${myntKnapp(v, i)}<span class="lapp" style="background:#FFF1C9;border-radius:6px;padding:1px 8px;font:700 13px Inter,sans-serif">${v} kr</span></div>`).join("") : `<span class="k-tom">Lägg mynten här</span>`);
+  }
+
+  function ritaSteg() {
+    $("steg").innerHTML = [0, 1, 2, 3].map((k) => `${k ? `<span class="bar${k <= steg ? " fa" : ""}"></span>` : ""}<span class="s${k < steg ? " fa" : ""}">★</span>`).join("");
+    $("antalKop").textContent = kop;
+  }
+
+  function laggTill(v) { if (i_bricka.length < 12) { i_bricka.push(v); ritaBricka(); } }
+  function taBort(i) { i_bricka.splice(i, 1); ritaBricka(); }
+
+  $("betala").addEventListener("click", () => {
+    const s = i_bricka.reduce((a, b) => a + b, 0), m = summa(uppgift);
+    if (!i_bricka.length) { sag(FRAS.tomt); Ovning.lasUpp(FRAS.tomt); return; }
+    if (s < m) { sag(FRAS.lite); Ovning.lasUpp(FRAS.lite); $("bricka").classList.add("skaka"); setTimeout(() => $("bricka").classList.remove("skaka"), 450); return; }
+    if (s > m) { sag(FRAS.mycket); Ovning.lasUpp(FRAS.mycket); $("bricka").classList.add("skaka"); setTimeout(() => $("bricka").classList.remove("skaka"), 450); return; }
+    sag(FRAS.ratt, true); Ovning.lasUpp(FRAS.ratt);
+    kop++; steg++; ritaSteg(); Ovning.jubel();
+    setTimeout(() => {
+      if (steg < 4) return ny();
+      const sista = omg === OMGANGAR.length - 1;
+      Ovning.klart({
+        rubrik: "Bra handlat!", text: sista ? "Du har klarat alla köp. Vill du handla igen?" : "Nu blir det svårare: flickan vill köpa två saker.",
+        lasText: sista ? "Bra handlat! Du har klarat alla köp." : "Bra handlat! Nu blir det svårare. Flickan vill köpa två saker.",
+        knappText: sista ? "Handla igen" : "Fortsätt →",
+        knappGor: () => { omg = sista ? 0 : omg + 1; steg = 0; ny(); },
+      });
+    }, 1600);
+  });
+  $("rensa").addEventListener("click", () => { i_bricka = []; ritaBricka(); });
+
+  // Mynt: tryck för att lägga i (eller ta bort från brickan), eller dra
+  let drag = null;
+  document.addEventListener("pointerdown", (e) => {
+    const m = e.target.closest(".k-mynt"); if (!m) return;
+    drag = { el: m, v: +m.dataset.v, fran: m.dataset.i, x: e.clientX, y: e.clientY, aktiv: false };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (!drag.aktiv && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
+      drag.aktiv = true;
+      drag.spoke = drag.el.querySelector("img").cloneNode();
+      drag.spoke.className = "k-spoke";
+      document.body.appendChild(drag.spoke);
+    }
+    if (drag.aktiv) {
+      drag.spoke.style.left = e.clientX + "px"; drag.spoke.style.top = e.clientY + "px";
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("#bricka");
+      $("bricka").classList.toggle("drop", !!over && drag.fran === undefined);
+    }
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    $("bricka").classList.remove("drop");
+    if (!d.aktiv) { d.fran !== undefined ? taBort(+d.fran) : laggTill(d.v); return; }
+    d.spoke.remove();
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("#bricka");
+    if (d.fran === undefined && over) laggTill(d.v);
+    if (d.fran !== undefined && !over) taBort(+d.fran);
+  });
+
+  ny();
+})();
+</script>
+</body>
+</html>

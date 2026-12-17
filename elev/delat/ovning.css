@@ -1,0 +1,62 @@
+/* Gemensam stil för övningarna på paltpixel.se/elev (åk 1–2). Byggd för Chromebook utan scroll. */
+:root {
+  --bg: #FBF4E6; --kort: #FFFFFF; --kant: #E9DDC8; --skugga: #E7D8BF;
+  --text: #1E1E1E; --dampad: #5E5A52; --gul: #FCE7A2; --gul-kant: #E6C25B;
+  --gron: #3FA45B; --gron-mork: #2E8146; --gron-ljus: #DDF1D7; --rod: #E5484D;
+  --rubrik: "Fredoka", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 4px solid #1F6FB2; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Sidhuvud */
+.o-topp { display: flex; align-items: center; gap: 14px; padding: 14px 40px 10px; max-width: 1280px; margin: 0 auto; }
+.o-marke { display: flex; align-items: center; gap: 10px; font: 600 19px var(--rubrik); color: #3B3934; }
+.o-marke img { width: 34px; height: 27px; }
+.o-hoger { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.o-knapp { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #fff; border: 1.5px solid #3A3A3A; box-shadow: 0 3px 0 #C9BCA6; font: 600 15px "Inter", sans-serif; text-decoration: none; color: var(--text); }
+.o-knapp svg { width: 18px; height: 18px; }
+.o-knapp:active { transform: translateY(2px); box-shadow: 0 1px 0 #C9BCA6; }
+.o-ruta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #fff; border: 1.5px solid var(--kant); box-shadow: 0 3px 0 var(--skugga); font: 600 15px "Inter", sans-serif; }
+.o-stjarnor { display: inline-flex; gap: 2px; font-size: 20px; letter-spacing: -1px; }
+.o-stjarnor span { color: #DDD5C6; }
+.o-stjarnor span.fa { color: #F3B315; text-shadow: 0 1px 0 #C98F00; }
+
+/* Rubrikrad */
+.o-rubrik { display: flex; align-items: center; gap: 18px; max-width: 1280px; margin: 0 auto; padding: 6px 40px 0; }
+.o-rubrik h1 { margin: 0; font: 700 clamp(32px, 4vw, 46px)/1.05 var(--rubrik); letter-spacing: -0.01em; }
+.o-under { max-width: 1280px; margin: 6px auto 0; padding: 0 40px; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #333; }
+.lyssna { width: 54px; height: 54px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 var(--skugga), 0 0 0 1px #EFE6D6; flex-shrink: 0; }
+.lyssna svg { width: 26px; height: 26px; }
+.lyssna.liten { width: 38px; height: 38px; box-shadow: 0 3px 0 var(--skugga), 0 0 0 1px #EFE6D6; }
+.lyssna.liten svg { width: 18px; height: 18px; }
+.lyssna:active { transform: translateY(2px); }
+.lyssna.spelar { background: #FFE9A0; }
+
+/* Kort */
+.o-kort { background: var(--kort); border: 1.5px solid var(--kant); border-radius: 20px; box-shadow: 0 4px 0 var(--skugga); }
+.o-kort-rubrik { font: 600 22px var(--rubrik); margin: 0; }
+.o-kort-under { color: var(--dampad); font-size: 15px; margin: 2px 0 0; }
+
+.o-sida { max-width: 1280px; margin: 0 auto; padding: 18px 40px 16px; }
+
+/* Klart-rutan */
+.o-klart { position: fixed; inset: 0; background: rgba(30,30,30,.35); display: grid; place-items: center; z-index: 50; animation: o-tona .25s; }
+.o-klart-ruta { background: #fff; border-radius: 26px; padding: 30px 40px; text-align: center; width: min(460px, 92vw); box-shadow: 0 6px 0 var(--skugga), 0 30px 60px rgba(0,0,0,.2); animation: o-poppa .4s cubic-bezier(.3,1.6,.5,1); }
+.o-klart-ruta .stora { font-size: 56px; letter-spacing: 4px; color: #F3B315; }
+.o-klart-ruta h2 { font: 700 32px var(--rubrik); margin: 4px 0 8px; }
+.o-klart-ruta p { margin: 0 0 18px; color: var(--dampad); font-size: 17px; }
+.o-klart-knappar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.o-stor { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 14px; border: 0; background: var(--gron); color: #fff; font: 700 19px "Inter", sans-serif; box-shadow: 0 4px 0 var(--gron-mork); text-decoration: none; }
+.o-stor:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--gron-mork); }
+@keyframes o-tona { from { opacity: 0; } }
+@keyframes o-poppa { from { transform: scale(.75); opacity: 0; } }
+@keyframes o-skaka { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.skaka { animation: o-skaka .4s; }
+.konfetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 60; pointer-events: none; animation: o-fall 1.8s linear forwards; }
+@keyframes o-fall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) { .o-topp, .o-rubrik, .o-under, .o-sida { padding-left: 18px; padding-right: 18px; } }

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordflätan – Palt & pixel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/typsnitt.css">
+<link rel="stylesheet" href="/elev/delat/ovning.css?v=1">
+<style>
+  .of-yta { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; align-items: start; }
+  .of-vanster { display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0; }
+  .of-flata { position: relative; }
+  .of-ruta { position: absolute; border-radius: 10px; background: #fff; border: 2px solid #D9CFBE; box-shadow: 0 3px 0 #E4D8C3; display: grid; place-items: center; font: 600 var(--fs, 28px) var(--rubrik); color: var(--text); cursor: pointer; transition: background .15s, border-color .15s; }
+  .of-ruta.aktiv { background: var(--gul); border-color: var(--gul-kant); }
+  .of-ruta.nasta { box-shadow: 0 3px 0 #E4D8C3, 0 0 0 4px #FFD24A; }
+  .of-ruta.klar { background: var(--gron-ljus); border-color: #9FD199; }
+  .of-ruta.drop { background: #FFF3C4; }
+  .of-ikon { position: absolute; display: grid; place-items: center; cursor: pointer; border: 0; background: none; padding: 0; }
+  .of-ikon img { width: 100%; height: 100%; object-fit: contain; }
+  .of-nr, .of-num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 13px "Inter", sans-serif; border: 1.5px solid rgba(0,0,0,.25); }
+  .of-ikon .of-nr { position: absolute; left: -4px; top: -4px; }
+  .of-bank-rad { display: flex; align-items: center; gap: 18px; }
+  .of-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 560px; }
+  .of-bricka { width: 58px; height: 58px; border-radius: 12px; border: 0; display: grid; place-items: center; font: 600 28px var(--rubrik); color: var(--text); box-shadow: 0 4px 0 rgba(0,0,0,.18); touch-action: none; user-select: none; }
+  .of-bricka:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .of-bricka.dras { opacity: .3; }
+  .of-spoke { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 10px 20px rgba(0,0,0,.25); }
+  .of-pil { width: 62px; height: 62px; border: 0; background: none; display: grid; place-items: center; color: #D9C9AE; }
+  .of-pil.fram { color: #F2A65A; }
+  .of-pil svg { width: 54px; height: 54px; }
+  .of-pil:disabled { opacity: .35; cursor: default; }
+  .of-lista { overflow: hidden; }
+  .of-lista h2 { margin: 0; padding: 16px 20px; font: 600 22px var(--rubrik); border-bottom: 1.5px solid var(--kant); }
+  .of-rad { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1.5px solid #F1E8D8; cursor: pointer; background: #fff; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; }
+  .of-rad:last-child { border-bottom: 0; }
+  .of-rad img { width: 64px; height: 64px; object-fit: contain; }
+  .of-rad .ord { flex: 1; font: 600 24px var(--rubrik); }
+  .of-rad.aktiv { background: #FFF8E1; }
+  .of-rad.klar .ord { color: var(--gron-mork); }
+  .of-rad.klar .ord::after { content: " ✓"; }
+  .of-raknare { color: var(--dampad); font-size: 14px; }
+  @media (max-width: 1000px) { .of-yta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header class="o-topp">
+    <div class="o-marke"><img src="/assets/logo.svg" alt="">Palt &amp; pixel</div>
+    <div class="o-hoger">
+      <a class="o-knapp" href="/elev/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Tillbaka till startsidan</a>
+      <div class="o-ruta" aria-live="polite"><span class="o-stjarnor" id="stjarnor"></span><span id="poang"></span></div>
+    </div>
+  </header>
+  <div class="o-rubrik"><h1 id="rubrik">Ordflätan</h1><span id="rubrikLas"></span></div>
+  <main class="o-sida of-yta">
+    <div class="of-vanster" id="vanster">
+      <div class="of-flata" id="flata"></div>
+      <div class="of-bank-rad">
+        <button type="button" class="of-pil" id="bakat" aria-label="Förra ordflätan"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24H8M20 12 8 24l12 12"/></svg></button>
+        <div class="of-bank" id="bank"></div>
+        <button type="button" class="of-pil fram" id="framat" aria-label="Nästa ordfläta"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 12l12 12-12 12"/></svg></button>
+      </div>
+      <div class="of-raknare" id="raknare"></div>
+    </div>
+    <section class="o-kort of-lista" aria-labelledby="listrubrik">
+      <h2 id="listrubrik">Bilder &amp; Ledtrådar</h2>
+      <div id="lista"></div>
+    </section>
+  </main>
+
+<script src="/elev/delat/ovning.js?v=1"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const FLATOR = await fetch("flator.json").then((r) => r.json());
+  const NRFARG = ["#FCE7A2", "#F9CFA3", "#F7C1B8", "#BFDDF1", "#CDE9B8"];
+  const BRICKFARG = ["#CDE9B8", "#FCE7A2", "#F9CFA3", "#F7C1B8", "#BFDDF1", "#D9C8F0", "#F6C6DC"];
+  const INSTR = "Titta på bilderna. Lägg rätt bokstäver i rutorna.";
+  const KLAR = "Snyggt! Du klarade hela ordflätan!";
+  let nr = 0;
+  try { nr = Math.min(FLATOR.length - 1, +localStorage.getItem("pp-ordflata-nr") || 0); } catch (e) {}
+  let F, rutor, fyllt, aktivt, bank, klara;
+
+  function starta(i) {
+    nr = (i + FLATOR.length) % FLATOR.length;
+    try { localStorage.setItem("pp-ordflata-nr", nr); } catch (e) {}
+    F = FLATOR[nr];
+    rutor = new Map(); fyllt = new Map(); klara = new Set(); aktivt = 0;
+    F.ord.forEach((o, k) => {
+      const w = [...o.ord.toUpperCase()];
+      o.celler = w.map((ch, j) => {
+        const r = o.r + (o.d === "d" ? j : 0), c = o.c + (o.d === "a" ? j : 0);
+        const key = r + "," + c;
+        rutor.set(key, { r, c, ch });
+        return key;
+      });
+    });
+    // Bokstäverna som behövs, plus två extra
+    const behov = [...rutor.values()].map((x) => x.ch);
+    const extra = "ABDEFGIKLMNOPRSTU".split("").filter((x) => !behov.includes(x));
+    behov.push(extra[Math.floor(Math.random() * extra.length)], extra[Math.floor(Math.random() * extra.length)]);
+    bank = behov.map((ch, i) => ({ id: i, ch })).sort(() => Math.random() - 0.5);
+    $("rubrik").textContent = "Ordflätan – " + F.temanamn;
+    $("rubrikLas").innerHTML = Ovning.lyssnaKnapp(INSTR);
+    $("raknare").textContent = `Ordfläta ${nr + 1} av ${FLATOR.length}`;
+    ritaLista(); ritaFlata(); ritaBank(); ritaPoang();
+  }
+
+  function ritaLista() {
+    $("lista").innerHTML = F.ord.map((o, k) => `<div class="of-rad${k === aktivt ? " aktiv" : ""}${klara.has(k) ? " klar" : ""}" data-k="${k}" role="button" tabindex="0">
+        <span class="of-num" style="background:${NRFARG[k % 5]}">${k + 1}</span>
+        <img src="/elev/bilder/${o.id}.webp" alt="">
+        <span class="ord">${o.ord[0].toUpperCase() + o.ord.slice(1)}</span>
+        ${Ovning.lyssnaKnapp(o.ord[0].toUpperCase() + o.ord.slice(1), true, "Lyssna på ordet")}
+      </div>`).join("");
+  }
+
+  function storlek() {
+    const vY = $("vanster").getBoundingClientRect();
+    const hojd = Math.max(220, window.innerHeight - vY.top - 190);
+    const bredd = vY.width;
+    const cell = Math.max(38, Math.min(60, Math.floor(hojd / (F.rader + 1)) - 6, Math.floor(bredd / (F.kolumner + 1)) - 6));
+    return cell;
+  }
+
+  function ritaFlata() {
+    const cell = storlek(), steg = cell + 6;
+    const el = $("flata");
+    el.style.width = (F.kolumner + 1) * steg + "px";
+    el.style.height = (F.rader + 1) * steg + "px";
+    el.style.setProperty("--fs", Math.round(cell * 0.5) + "px");
+    const aktivaCeller = new Set(F.ord[aktivt]?.celler || []);
+    const nasta = nastaTom();
+    let html = "";
+    for (const [key, x] of rutor) {
+      const klar = F.ord.some((o, k) => klara.has(k) && o.celler.includes(key));
+      const cls = ["of-ruta", aktivaCeller.has(key) && !klar ? "aktiv" : "", klar ? "klar" : "", key === nasta ? "nasta" : ""].join(" ");
+      html += `<div class="${cls}" data-key="${key}" style="left:${(x.c + 1) * steg}px;top:${(x.r + 1) * steg}px;width:${cell}px;height:${cell}px">${fyllt.get(key) || ""}</div>`;
+    }
+    F.ord.forEach((o, k) => {
+      const r = o.d === "a" ? o.r : o.r - 1, c = o.d === "a" ? o.c - 1 : o.c;
+      html += `<button type="button" class="of-ikon" data-k="${k}" aria-label="Ord ${k + 1}" style="left:${(c + 1) * steg}px;top:${(r + 1) * steg}px;width:${cell}px;height:${cell}px"><img src="/elev/bilder/${o.id}.webp" alt=""><span class="of-nr" style="background:${NRFARG[k % 5]}">${k + 1}</span></button>`;
+    });
+    el.innerHTML = html;
+  }
+
+  function ritaBank() {
+    $("bank").innerHTML = bank.map((b) => `<button type="button" class="of-bricka" data-id="${b.id}" style="background:${BRICKFARG[b.ch.charCodeAt(0) % BRICKFARG.length]}">${b.ch}</button>`).join("");
+  }
+
+  function ritaPoang() {
+    $("stjarnor").innerHTML = Ovning.stjarnor(klara.size, F.ord.length);
+    $("poang").textContent = `${klara.size}/${F.ord.length}`;
+  }
+
+  function nastaTom() {
+    const o = F.ord[aktivt];
+    return o ? o.celler.find((k) => !fyllt.has(k)) : null;
+  }
+
+  function valjOrd(k) {
+    aktivt = k;
+    ritaLista(); ritaFlata();
+  }
+
+  function lagg(brickaId, key) {
+    const b = bank.find((x) => x.id === brickaId);
+    if (!b || !key || fyllt.has(key)) return false;
+    const ruta = rutor.get(key);
+    const knapp = document.querySelector(`.of-bricka[data-id="${brickaId}"]`);
+    const rutaEl = document.querySelector(`.of-ruta[data-key="${key}"]`);
+    if (ruta.ch !== b.ch) {
+      [knapp, rutaEl].forEach((x) => { if (x) { x.classList.remove("skaka"); void x.offsetWidth; x.classList.add("skaka"); } });
+      return false;
+    }
+    fyllt.set(key, b.ch);
+    bank = bank.filter((x) => x !== b);
+    F.ord.forEach((o, k) => { if (!klara.has(k) && o.celler.every((c) => fyllt.has(c))) klara.add(k); });
+    if (klara.has(aktivt)) {
+      const fler = F.ord.findIndex((o, k) => !klara.has(k));
+      if (fler >= 0) aktivt = fler;
+    }
+    ritaLista(); ritaFlata(); ritaBank(); ritaPoang();
+    if (klara.size === F.ord.length) {
+      setTimeout(() => Ovning.klart({ rubrik: "Snyggt!", text: "Du klarade hela ordflätan!", lasText: KLAR, knappText: "Nästa ordfläta →", knappGor: () => starta(nr + 1) }), 400);
+    }
+    return true;
+  }
+
+  // Klick: välj ord eller lägg bokstav
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-las]")) return;
+    const rad = e.target.closest(".of-rad, .of-ikon");
+    if (rad) return valjOrd(+rad.dataset.k);
+    const ruta = e.target.closest(".of-ruta");
+    if (ruta) {
+      const k = F.ord.findIndex((o, i) => o.celler.includes(ruta.dataset.key) && !klara.has(i));
+      if (k >= 0) valjOrd(k);
+      return;
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    const rad = e.target.closest?.(".of-rad");
+    if (rad && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); valjOrd(+rad.dataset.k); }
+  });
+
+  // Bokstavsbrickor: klicka för att lägga i nästa ruta, eller dra till en ruta
+  let drag = null;
+  $("bank").addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".of-bricka"); if (!b) return;
+    drag = { el: b, id: +b.dataset.id, x: e.clientX, y: e.clientY, aktiv: false };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (!drag.aktiv && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
+      drag.aktiv = true;
+      drag.spoke = drag.el.cloneNode(true);
+      drag.spoke.classList.add("of-spoke");
+      document.body.appendChild(drag.spoke);
+      drag.el.classList.add("dras");
+    }
+    if (drag.aktiv) {
+      drag.spoke.style.left = e.clientX + "px"; drag.spoke.style.top = e.clientY + "px";
+      document.querySelectorAll(".of-ruta.drop").forEach((x) => x.classList.remove("drop"));
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(".of-ruta");
+      if (under && !fyllt.has(under.dataset.key)) under.classList.add("drop");
+    }
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.aktiv) { lagg(d.id, nastaTom()); return; }
+    d.spoke.remove(); d.el.classList.remove("dras");
+    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(".of-ruta");
+    document.querySelectorAll(".of-ruta.drop").forEach((x) => x.classList.remove("drop"));
+    if (under) lagg(d.id, under.dataset.key);
+  });
+
+  $("bakat").addEventListener("click", () => starta(nr - 1));
+  $("framat").addEventListener("click", () => starta(nr + 1));
+  addEventListener("resize", () => ritaFlata());
+  starta(nr);
+})();
+</script>
+</body>
+</html>

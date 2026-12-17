@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rita efter mönster – Palt & pixel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/typsnitt.css">
+<link rel="stylesheet" href="/elev/delat/ovning.css?v=1">
+<style>
+  .p-yta { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; align-items: start; }
+  .p-kort { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .p-mall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 330px, calc(100vh - 330px)); align-self: center; padding: 8px; background: #F3EBDD; border-radius: 12px; }
+  .p-mall span { aspect-ratio: 1; border-radius: 4px; background: #fff; }
+  .p-steg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .p-steg li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #FBF6EC; border: 1.5px solid var(--kant); font: 600 19px/1.3 "Inter", sans-serif; }
+  .p-steg li .bock { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #CFC3AE; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .p-steg li.klar { background: var(--gron-ljus); border-color: #9FD199; }
+  .p-steg li.klar .bock { background: var(--gron); border-color: var(--gron); }
+  .p-steg li .txt { flex: 1; }
+  .p-ritrad { display: flex; gap: 18px; align-items: flex-start; }
+  .p-rit { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 400px, calc(100vh - 330px)); padding: 8px; background: #E9DFCC; border-radius: 12px; touch-action: none; user-select: none; }
+  .p-rit button { aspect-ratio: 1; border-radius: 5px; border: 0; background: #fff; padding: 0; }
+  .p-rit button:hover { box-shadow: inset 0 0 0 3px rgba(0,0,0,.15); }
+  .p-palett { display: grid; grid-template-columns: repeat(2, 46px); gap: 10px; align-content: start; }
+  .p-farg { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #CFC3AE, 0 3px 0 var(--skugga); }
+  .p-farg[aria-pressed="true"] { box-shadow: 0 0 0 4px #1E1E1E, 0 3px 0 var(--skugga); transform: scale(1.08); }
+  .p-sudd { display: grid; place-items: center; background: #fff; }
+  .p-sudd svg { width: 24px; height: 24px; }
+  .p-knappar { display: flex; gap: 12px; align-items: center; }
+  .p-pil { width: 54px; height: 54px; border: 0; background: none; color: #F2A65A; display: grid; place-items: center; }
+  .p-pil svg { width: 46px; height: 46px; }
+  .p-pil.bak { color: #D9C9AE; }
+  .p-namn { font: 600 18px var(--rubrik); color: var(--dampad); }
+  @media (max-width: 1000px) { .p-yta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header class="o-topp">
+    <div class="o-marke"><img src="/assets/logo.svg" alt="">Palt &amp; pixel</div>
+    <div class="o-hoger">
+      <a class="o-knapp" href="/elev/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Tillbaka till startsidan</a>
+      <div class="o-ruta" aria-live="polite"><span class="o-stjarnor" id="stjarnor"></span><span id="poang"></span></div>
+    </div>
+  </header>
+  <div class="o-rubrik"><h1 id="rubrik">Rita efter mönster</h1><span id="rubrikLas"></span></div>
+  <main class="o-sida p-yta">
+    <section class="o-kort p-kort">
+      <div><h2 class="o-kort-rubrik" id="vRubrik">Mönstret</h2><p class="o-kort-under" id="vUnder">Rita likadant i din ruta</p></div>
+      <div id="vanster"></div>
+    </section>
+    <section class="o-kort p-kort">
+      <div><h2 class="o-kort-rubrik">Din ruta</h2><p class="o-kort-under">Välj en färg och tryck på rutorna. Tryck igen för att sudda.</p></div>
+      <div class="p-ritrad">
+        <div class="p-rit" id="rit" aria-label="Rutnät att rita i"></div>
+        <div class="p-palett" id="palett" role="group" aria-label="Färger"></div>
+      </div>
+      <div class="p-knappar">
+        <button type="button" class="p-pil bak" id="bakat" aria-label="Förra"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24H8M20 12 8 24l12 12"/></svg></button>
+        <span class="p-namn" id="namn"></span>
+        <button type="button" class="p-pil" id="framat" aria-label="Nästa"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32M28 12l12 12-12 12"/></svg></button>
+        <button type="button" class="o-knapp" id="rensa" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
+      </div>
+    </section>
+  </main>
+
+<script src="/elev/delat/ovning.js?v=1"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const F = { r: ["#E5484D", "röd"], o: ["#F28C28", "orange"], y: ["#FFD43B", "gul"], g: ["#3BA55C", "grön"], b: ["#3B82F6", "blå"], p: ["#F59AC0", "rosa"], n: ["#8B5A2B", "brun"], c: ["#CBB89A", "beige"], a: ["#A3A9B2", "grå"], k: ["#2D2D2D", "svart"] };
+  const N = 8;
+  // Mönster att rita av (8 × 8). Punkt = tom ruta.
+  const UPPGIFTER = [
+    { namn: "Hjärtat", typ: "monster", rutor: ["........", ".rr..rr.", "rrrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr..", "...rr...", "........"] },
+    { namn: "Solen", typ: "monster", rutor: ["...yy...", ".y....y.", "..yyyy..", "y.yyyy.y", "y.yyyy.y", "..yyyy..", ".y....y.", "...yy..."] },
+    { namn: "Uppdrag 1", typ: "uppdrag", steg: [
+      { text: "Gör 3 röda rutor längst ner till vänster.", farg: "r", celler: [[7, 0], [7, 1], [7, 2]] },
+      { text: "Gör 3 blå rutor längst ner till höger.", farg: "b", celler: [[7, 5], [7, 6], [7, 7]] },
+      { text: "Gör en gul ruta högst upp i hörnet till höger.", farg: "y", celler: [[0, 7]] },
+    ] },
+    { namn: "Granen", typ: "monster", rutor: ["...yy...", "...gg...", "..gggg..", ".gggggg.", "..gggg..", ".gggggg.", "gggggggg", "...nn..."] },
+    { namn: "Huset", typ: "monster", rutor: ["...rr...", "..rrrr..", ".rrrrrr.", "rrrrrrrr", ".yyyyyy.", ".ybyyny.", ".yyyyny.", "gggggggg"] },
+    { namn: "Uppdrag 2", typ: "uppdrag", steg: [
+      { text: "Måla hela raden längst ner grön.", farg: "g", celler: [[7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 7]] },
+      { text: "Måla 4 röda rutor i mitten.", farg: "r", celler: [[3, 3], [3, 4], [4, 3], [4, 4]] },
+      { text: "Gör en gul ruta i varje hörn högst upp.", farg: "y", celler: [[0, 0], [0, 7]] },
+    ] },
+    { namn: "Roboten Pixel", typ: "monster", rutor: ["...rr...", "...aa...", ".aaaaaa.", ".abaaba.", ".aaaaaa.", ".akkkka.", ".aaaaaa.", "..a..a.."] },
+    { namn: "Palten", typ: "monster", rutor: ["........", "..cccc..", ".cccccc.", "cccyyccc", "cccyyccc", "cccccccr", ".cccccrr", "..cccc.."] },
+    { namn: "Svampen", typ: "monster", rutor: ["..rrrr..", ".ryrryr.", "rrrrrrrr", "rryrryrr", "...cc...", "...cc...", "...cc...", "..gggg.."] },
+    { namn: "Uppdrag 3", typ: "uppdrag", steg: [
+      { text: "Måla den översta raden blå.", farg: "b", celler: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7]] },
+      { text: "Gör 2 bruna rutor längst ner i mitten.", farg: "n", celler: [[7, 3], [7, 4]] },
+      { text: "Gör 2 gröna rutor ovanför de bruna.", farg: "g", celler: [[6, 3], [6, 4]] },
+    ] },
+  ];
+  const INSTR_M = "Rita likadant som mönstret. Välj en färg och tryck på rutorna.";
+  const INSTR_U = "Läs uppdraget och rita. Tryck på högtalaren om du vill höra.";
+  let nr = 0, rit, farg = "r", klarade = new Set();
+  try { klarade = new Set(JSON.parse(localStorage.getItem("pp-pixelrita") || "[]")); } catch (e) {}
+
+  $("palett").innerHTML = Object.entries(F).map(([k, [hex, namn]]) => `<button type="button" class="p-farg" data-f="${k}" aria-label="${namn}" aria-pressed="${k === farg}" style="background:${hex}"></button>`).join("") +
+    `<button type="button" class="p-farg p-sudd" data-f="." aria-label="Sudd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4-4 11-11 7 7-7 7"/><path d="M7 21h13"/></svg></button>`;
+
+  function starta(i) {
+    nr = (i + UPPGIFTER.length) % UPPGIFTER.length;
+    const u = UPPGIFTER[nr];
+    rit = Array.from({ length: N }, () => Array(N).fill("."));
+    $("namn").textContent = `${u.namn} · ${nr + 1} av ${UPPGIFTER.length}`;
+    $("rubrik").textContent = u.typ === "monster" ? "Rita efter mönster" : "Rita efter uppdrag";
+    $("rubrikLas").innerHTML = Ovning.lyssnaKnapp(u.typ === "monster" ? INSTR_M : INSTR_U);
+    $("vRubrik").textContent = u.typ === "monster" ? "Mönstret" : "Uppdraget";
+    $("vUnder").textContent = u.typ === "monster" ? "Rita likadant i din ruta" : "Gör det som står – en sak i taget";
+    if (u.typ === "monster") {
+      $("vanster").innerHTML = `<div class="p-mall">${u.rutor.join("").split("").map((c) => `<span style="${c !== "." ? `background:${F[c][0]}` : ""}"></span>`).join("")}</div>`;
+    } else {
+      $("vanster").innerHTML = `<ol class="p-steg">${u.steg.map((s, k) => `<li data-k="${k}"><span class="bock">✓</span><span class="txt">${s.text}</span>${Ovning.lyssnaKnapp(s.text, true)}</li>`).join("")}</ol>`;
+    }
+    ritaRit(); kolla(true);
+  }
+
+  function ritaRit() {
+    $("rit").innerHTML = rit.map((rad, r) => rad.map((c, k) => `<button type="button" data-r="${r}" data-c="${k}" aria-label="Rad ${r + 1}, ruta ${k + 1}" style="${c !== "." ? `background:${F[c][0]}` : ""}"></button>`).join("")).join("");
+  }
+  function satt(r, c, f) {
+    rit[r][c] = f;
+    const b = $("rit").querySelector(`[data-r="${r}"][data-c="${c}"]`);
+    b.style.background = f === "." ? "" : F[f][0];
+  }
+  function ritaPoang() {
+    $("stjarnor").innerHTML = Ovning.stjarnor(Math.min(5, klarade.size), 5);
+    $("poang").textContent = `${klarade.size}/${UPPGIFTER.length}`;
+  }
+
+  function kolla(tyst) {
+    const u = UPPGIFTER[nr];
+    let klar;
+    if (u.typ === "monster") {
+      klar = u.rutor.every((rad, r) => rad.split("").every((c, k) => rit[r][k] === c));
+    } else {
+      const ok = u.steg.map((s) => s.celler.every(([r, c]) => rit[r][c] === s.farg));
+      document.querySelectorAll(".p-steg li").forEach((li, k) => li.classList.toggle("klar", ok[k]));
+      klar = ok.every(Boolean);
+    }
+    ritaPoang();
+    if (klar && !tyst) {
+      klarade.add(nr);
+      try { localStorage.setItem("pp-pixelrita", JSON.stringify([...klarade])); } catch (e) {}
+      ritaPoang();
+      setTimeout(() => Ovning.klart({ rubrik: "Snyggt ritat!", text: u.typ === "monster" ? "Det blev precis som mönstret." : "Du klarade hela uppdraget.", lasText: "Snyggt ritat!", knappText: "Nästa →", knappGor: () => starta(nr + 1) }), 300);
+    }
+  }
+
+  // Rita: tryck på en ruta, eller håll in och dra för att måla flera
+  let malar = null;
+  $("rit").addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("button[data-r]"); if (!b) return;
+    e.preventDefault();
+    const r = +b.dataset.r, c = +b.dataset.c;
+    malar = rit[r][c] === farg && farg !== "." ? "." : farg;
+    satt(r, c, malar);
+  });
+  $("rit").addEventListener("pointermove", (e) => {
+    if (malar === null) return;
+    const b = document.elementFromPoint(e.clientX, e.clientY)?.closest("#rit button[data-r]");
+    if (b && rit[+b.dataset.r][+b.dataset.c] !== malar) satt(+b.dataset.r, +b.dataset.c, malar);
+  });
+  addEventListener("pointerup", () => { if (malar !== null) { malar = null; kolla(false); } });
+  $("palett").addEventListener("click", (e) => {
+    const b = e.target.closest(".p-farg"); if (!b) return;
+    farg = b.dataset.f;
+    document.querySelectorAll(".p-farg").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  });
+  $("rensa").addEventListener("click", () => { rit = rit.map((rad) => rad.map(() => ".")); ritaRit(); kolla(true); });
+  $("bakat").addEventListener("click", () => starta(nr - 1));
+  $("framat").addEventListener("click", () => starta(nr + 1));
+  starta(0);
+})();
+</script>
+</body>
+</html>
