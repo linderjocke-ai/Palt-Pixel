@@ -92,19 +92,19 @@
     [["glass"], ["apple"], ["juice"], ["bulle"]],
     [["apple", "bulle"], ["glass", "apple"], ["juice", "bulle"], ["apple", "juice"]],
   ];
-  const INSTR = "Köp i affären! Lyssna på vad flickan vill köpa. Dra mynten till brickan och tryck på Betala.";
+  const INSTR = "Köp i affären! Lyssna på vad du ska köpa. Dra mynten till brickan och tryck på Betala.";
   const FRAS = {
     lite: "Det är för lite pengar. Lägg till fler mynt.",
-    mycket: "Det blev för mycket. Tryck på ett mynt för att ta bort det.",
-    ratt: "Tack! Det blev precis rätt.",
+    mycket: "Oj, det blev för mycket. Tryck på ett mynt för att ta bort det.",
+    ratt: "Tack! Det blev precis rätt. Varsågod!",
     tomt: "Dra några mynt till brickan först.",
   };
   const MYNT = { 1: 54, 2: 60, 5: 66 };
   let omg = 0, steg = 0, kop = 0, i_bricka = [], uppgift;
 
   const text = (u) => u.length === 1
-    ? `Jag vill köpa ${VAROR[u[0]].namn} för ${VAROR[u[0]].pris} kr. Lägg fram rätt pengar!`
-    : `Jag vill köpa ${VAROR[u[0]].namn} och ${VAROR[u[1]].namn}. Hur mycket blir det? Lägg fram rätt pengar!`;
+    ? `Hej! Du ska köpa ${VAROR[u[0]].namn}. Det kostar ${VAROR[u[0]].pris} kr. Lägg pengarna på brickan.`
+    : `Hej! Du ska köpa ${VAROR[u[0]].namn} och ${VAROR[u[1]].namn}. Hur mycket blir det? Lägg pengarna på brickan.`;
   const summa = (u) => u.reduce((s, v) => s + VAROR[v].pris, 0);
 
   function myntKnapp(v, id = "") {
@@ -158,8 +158,8 @@
       if (steg < 4) return ny();
       const sista = omg === OMGANGAR.length - 1;
       Ovning.klart({
-        rubrik: "Bra handlat!", text: sista ? "Du har klarat alla köp. Vill du handla igen?" : "Nu blir det svårare: flickan vill köpa två saker.",
-        lasText: sista ? "Bra handlat! Du har klarat alla köp." : "Bra handlat! Nu blir det svårare. Flickan vill köpa två saker.",
+        rubrik: "Bra handlat!", text: sista ? "Du har klarat alla köp. Vill du handla igen?" : "Nu blir det svårare: du ska köpa två saker.",
+        lasText: sista ? "Bra handlat! Du har klarat alla köp." : "Bra handlat! Nu blir det svårare. Du ska köpa två saker.",
         knappText: sista ? "Handla igen" : "Fortsätt →",
         knappGor: () => { omg = sista ? 0 : omg + 1; steg = 0; ny(); },
       });
