@@ -1,0 +1,14 @@
+{
+  "name": "Sprid ljuset",
+  "short_name": "Sprid ljuset",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0e24",
+  "theme_color": "#0b0e24",
+  "icons": [
+    { "src": "/assets/ikoner/sprid-ljuset.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "index.apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

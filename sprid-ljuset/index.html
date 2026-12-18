@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Sprid ljuset</title>
+		<link rel="manifest" href="manifest.webmanifest">
+		<meta name="theme-color" content="#0b0e24">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="apple-mobile-web-app-title" content="Sprid ljuset">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -92,6 +98,15 @@ body {
 		
 #vrid{display:none;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0b0e24;color:#ffe3a0;font:600 22px/1.3 system-ui,sans-serif}
 @media (orientation:portrait) and (max-width:700px){#vrid{display:flex}}
+		
+#helskarm{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border:2px solid #f0a640;border-radius:22px;background:rgba(11,14,36,.78);color:#ffe3a0;font:600 16px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#helskarm svg{width:22px;height:22px}
+#helskarm.liten{padding:0 10px}
+#helskarm.liten span{display:none}
+#helskarm-hjalp{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;padding:24px;background:rgba(5,7,20,.82)}
+#helskarm-hjalp div{max-width:420px;padding:22px;border:2px solid #f0a640;border-radius:16px;background:#141a3a;color:#fff4e0;font:17px/1.45 system-ui,sans-serif}
+#helskarm-hjalp button{margin-top:14px;height:44px;padding:0 22px;border:0;border-radius:22px;background:#f0a640;color:#2a1700;font:700 16px system-ui,sans-serif}
+@media (display-mode:fullscreen),(display-mode:standalone){#helskarm{display:none}}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -99,6 +114,8 @@ body {
 	</head>
 	<body>
 		<div id="vrid">Vrid telefonen till liggande läge</div>
+		<button id="helskarm" type="button" aria-label="Spela i helskärm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Helskärm</span></button>
+		<div id="helskarm-hjalp" role="dialog" aria-modal="true"><div><p style="margin:0">Den här webbläsaren kan inte visa spelet i helskärm direkt.</p><p>Tryck på <b>Dela</b> och välj <b>Lägg till på hemskärmen</b>. Öppna sedan Sprid ljuset från hemskärmen, så fyller spelet hela skärmen.</p><button type="button" id="helskarm-ok">Okej</button></div></div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -219,6 +236,39 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
+	<script>
+{
+  const knapp = document.getElementById('helskarm');
+  const hjalp = document.getElementById('helskarm-hjalp');
+  const ikonIn = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  const ikonUt = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+  const el = document.documentElement;
+  const kan = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  const iHelskarm = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const uppdatera = () => {
+    const i = iHelskarm();
+    knapp.querySelector('svg').innerHTML = i ? ikonUt : ikonIn;
+    knapp.querySelector('span').textContent = i ? 'Avsluta' : 'Helskärm';
+    knapp.setAttribute('aria-label', i ? 'Avsluta helskärm' : 'Spela i helskärm');
+    knapp.classList.toggle('liten', i);
+  };
+  knapp.addEventListener('click', async () => {
+    if (!kan) { hjalp.style.display = 'flex'; return; }
+    try {
+      if (iHelskarm()) {
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, {navigationUI: 'hide'});
+        try { await screen.orientation.lock('landscape'); } catch (e) {}
+      }
+    } catch (e) { hjalp.style.display = 'flex'; }
+    document.getElementById('canvas').focus();
+  });
+  document.getElementById('helskarm-ok').addEventListener('click', () => { hjalp.style.display = 'none'; });
+  document.addEventListener('fullscreenchange', uppdatera);
+  document.addEventListener('webkitfullscreenchange', uppdatera);
+}
+</script>
 	</body>
 </html>
 
