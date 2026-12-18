@@ -257,6 +257,46 @@
       "nytt": true
     },
     {
+      "id": "sprid-ljuset",
+      "namn": "Sprid ljuset",
+      "text": "En ung magiker sprider ljus över svävande öar i rymden. Under utveckling – prova den första banan.",
+      "typ": "spel",
+      "kategori": "Äventyr",
+      "ikon": "spel",
+      "storlek": "bred",
+      "farg": "alvbla",
+      "bild": "assets/img/sprid-ljuset.webp",
+      "alt": "Sprid ljuset: magikern Lys på en svävande ö vid en stenbro under stjärnhimlen",
+      "lank": "/sprid-ljuset/",
+      "ar": 2026,
+      "genre": "Action-RPG",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "En ung magiker sprider ljus över svävande öar i rymden. Under utveckling – prova den första banan.",
+      "beskrivning": [
+        "Mörkret har lagt sig över de svävande öarna. Du är Lys, en ung magiker med en knotig stav, och ditt uppdrag är att hitta ljusfrön och plantera dem där mörkret är som tätast.",
+        "Spelet är under utveckling. Just nu finns den första banan."
+      ],
+      "hojdpunkter": [
+        "Den första banan, med uppdrag och strid",
+        "Fungerar på mobilen i liggande läge",
+        "Stjärnor på manteln visar hur långt du kommit",
+        "Fler banor, förmågor och berättelse kommer"
+      ],
+      "poster": "/assets/video/sprid-ljuset-poster.jpg",
+      "sida": "/projekt/sprid-ljuset/",
+      "format": "bred",
+      "skarmbild": "/assets/video/sprid-ljuset-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/sprid-ljuset.png",
+      "spelgenre": "Äventyr",
+      "utveckling": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",
