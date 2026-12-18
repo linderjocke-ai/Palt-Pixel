@@ -27,6 +27,9 @@
   @keyframes h-puls { 50% { transform: translate(-50%, -50%) scale(1.15); } }
   .h-miss { position: absolute; width: 34px; height: 34px; transform: translate(-50%, -50%); pointer-events: none; color: #7A7A7A; font: 700 28px "Inter", sans-serif; display: grid; place-items: center; animation: h-bort .7s forwards; }
   @keyframes h-bort { to { opacity: 0; transform: translate(-50%, -80%); } }
+  .h-nav { display: flex; align-items: center; gap: 8px; }
+  .h-nav button { width: 48px; height: 48px; padding: 0; justify-content: center; font: 700 26px/1 var(--rubrik); }
+  .h-nav span { font: 600 18px var(--rubrik); min-width: 104px; text-align: center; }
   @media (max-width: 900px) { .h-yta { grid-template-columns: 1fr; } .h-rad { flex-wrap: wrap; padding: 6px 18px 0; } }
 </style>
 </head>
@@ -39,6 +42,7 @@
   </header>
   <div class="h-rad">
     <h1>Hitta 5 fel!</h1><span id="rubrikLas"></span>
+    <div class="h-nav" aria-label="Välj bild"><button type="button" class="o-knapp" id="forra" aria-label="Förra bilden">‹</button><span id="bildnr">Bild 1 av 1</span><button type="button" class="o-knapp" id="nasta" aria-label="Nästa bild">›</button></div>
     <div class="o-hoger">
       <div class="o-ruta" aria-live="polite">Hittade fel: <b id="antal">0 av 5</b><span class="o-stjarnor" id="stjarnor"></span></div>
       <button type="button" class="o-knapp h-tips" id="tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tips</button>
@@ -46,22 +50,28 @@
   </div>
   <div class="o-under">Kan du hitta alla fem skillnader mellan bilderna? <span id="underLas"></span></div>
   <main class="o-sida h-yta">
-    <section class="o-kort h-kort"><h2>Bild 1</h2><div class="h-bild" id="bildA"><img src="fel-a.webp" alt="Robot och palt har picknick i parken" width="1036" height="778"></div></section>
-    <section class="o-kort h-kort"><h2>Med 5 fel</h2><div class="h-bild" id="bildB"><img src="fel-b.webp" alt="Samma bild med fem skillnader" width="1036" height="778"></div></section>
+    <section class="o-kort h-kort"><h2>Första bilden</h2><div class="h-bild" id="bildA"><img id="imgA" src="fel-a.webp" alt="" width="1200" height="900"></div></section>
+    <section class="o-kort h-kort"><h2>Med 5 fel</h2><div class="h-bild" id="bildB"><img id="imgB" src="fel-b.webp" alt="Samma bild med fem skillnader" width="1200" height="900"></div></section>
   </main>
 
 <script src="/elev/delat/ovning.js?v=1"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  // Skillnaderna i procent av bilden: x, y och radie (av bredden)
-  const FEL = [
-    { namn: "ballongen", x: 53.3, y: 24.4, r: 8.5 },
-    { namn: "fågeln", x: 69.9, y: 14.7, r: 7.5 },
-    { namn: "gungan", x: 84.2, y: 45.8, r: 6 },
-    { namn: "halsbandet", x: 84.4, y: 66.3, r: 5.5 },
-    { namn: "blomman", x: 71.8, y: 90, r: 5.5 },
-  ];
+  // Bildbanken: skillnaderna i procent av bilden, x, y och radie (av bredden)
+  let BANK = [], nr = 0, FEL = [];
+  function visa(i) {
+    nr = (i + BANK.length) % BANK.length;
+    const s = BANK[nr];
+    FEL = s.fel;
+    hittade.clear();
+    document.querySelectorAll(".h-ring, .h-tipsring").forEach((r) => r.remove());
+    $("imgA").src = s.a; $("imgA").alt = s.alt;
+    $("imgB").src = s.b;
+    $("bildnr").textContent = `Bild ${nr + 1} av ${BANK.length}`;
+    try { localStorage.setItem("pp-hittafel-nr", String(nr)); } catch (e) {}
+    rita();
+  }
   const INSTR = "Hitta fem fel! Kan du hitta alla fem skillnader mellan bilderna? Tryck där det är olika.";
   const UNDER = "Kan du hitta alla fem skillnader mellan bilderna?";
   const hittade = new Set();
@@ -96,7 +106,7 @@
     ring($("bildB"), f, "h-ring" + (hittade.size % 2 ? "" : " gul"));
     ring($("bildA"), f, "h-ring svag");
     rita();
-    if (hittade.size === FEL.length) setTimeout(() => Ovning.klart({ rubrik: "Du hittade alla fel!", text: "Bra spanat – alla fem skillnader.", lasText: "Bra spanat! Du hittade alla fem fel.", knappText: "Spela igen", knappGor: () => { hittade.clear(); document.querySelectorAll(".h-ring").forEach((r) => r.remove()); rita(); } }), 500);
+    if (hittade.size === FEL.length) setTimeout(() => Ovning.klart({ rubrik: "Du hittade alla fel!", text: "Bra spanat – alla fem skillnader.", lasText: "Bra spanat! Du hittade alla fem fel.", knappText: "Nästa bild", knappGor: () => visa(nr + 1) }), 500);
   }
   $("bildA").addEventListener("click", klick);
   $("bildB").addEventListener("click", klick);
@@ -106,7 +116,14 @@
     const t = ring($("bildB"), { ...FEL[i], r: FEL[i].r * 1.8 }, "h-tipsring");
     setTimeout(() => t.remove(), 3200);
   });
-  rita();
+  $("forra").addEventListener("click", () => visa(nr - 1));
+  $("nasta").addEventListener("click", () => visa(nr + 1));
+  fetch("bilder.json?v=1").then((r) => r.json()).then((b) => {
+    BANK = b;
+    let start = 0;
+    try { start = parseInt(localStorage.getItem("pp-hittafel-nr") || "0", 10) || 0; } catch (e) {}
+    visa(start);
+  });
 })();
 </script>
 </body>
