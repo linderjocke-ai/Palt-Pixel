@@ -26,7 +26,7 @@ const IKON = {
 const ikon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[n]}</svg>`;
 const verbFor = (p) => (p.lank ? (p.typ === "spel" ? "Spela" : "Öppna") : "Snart");
 const amnen = (p) => p.amne || [];
-const kategori = (p) => [TYP[p.typ], p.typ === "spel" ? p.spelgenre : amnen(p)[0]].filter(Boolean).join(" · ");
+const kategori = (p) => [TYP[p.typ], p.typ === "spel" ? p.spelgenre : amnen(p)[0], p.utveckling && "Under utveckling"].filter(Boolean).join(" · ");
 const appikon = (p, storlek = 64) => `<img class="appikon" src="${esc(p.ikonbild)}" alt="" width="${storlek}" height="${storlek}" loading="lazy" decoding="async" style="--s:${storlek}px">`;
 const inteMobil = (p) => (p.mobil === false ? `<span class="inte-mobil">${ikon("nomob")}Inte för mobil</span>` : "");
 const knapp = (p, klass = "pill") => (p.lank ? `<a class="${klass}" href="${esc(p.lank)}">${verbFor(p)}<span class="sr"> ${esc(p.namn)}</span></a>` : `<span class="${klass} av">Snart</span>`);
@@ -187,7 +187,7 @@ function lista(id, rubrik, ingress, urval, medGenre) {
 }
 
 function projektsida(p) {
-  const lika = projekt.filter((q) => q.id !== p.id).sort((a, b) => (b.typ === p.typ) - (a.typ === p.typ)).slice(0, 4);
+  const lika = projekt.filter((q) => q.id !== p.id && !q.utveckling).sort((a, b) => (b.typ === p.typ) - (a.typ === p.typ)).slice(0, 4);
   const info = [
     ["Typ", TYP[p.typ]],
     ["Ämne", p.typ === "spel" && p.spelgenre ? `${amnen(p).join(", ")} · ${p.spelgenre}` : amnen(p).join(", ")],
@@ -252,7 +252,7 @@ function startsida() {
   const nytt = projekt.find((p) => p.nytt && p !== utvald) || projekt.find((p) => p !== utvald);
   const spel = projekt.filter((p) => p.typ === "spel");
   const klassen = projekt.filter((p) => /klassen|eleven/i.test(p.malgrupp || ""));
-  const ovriga = projekt.filter((p) => !klassen.includes(p));
+  const ovriga = projekt.filter((p) => !klassen.includes(p) && !p.utveckling);
   const html = huvud("Palt & pixel – spel och appar för skolan", "Spel och appar för skolan – och för dig. Gratis, utan reklam och direkt i webbläsaren.", utvald.poster,
     `\n  <link rel="preload" as="image" href="/assets/img/palton.svg">`)
     + sidhuvud("start") + `

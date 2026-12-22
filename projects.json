@@ -297,6 +297,58 @@
       "utveckling": true
     },
     {
+      "id": "sudoku",
+      "namn": "Sudoku",
+      "text": "Avskalat sudoku i fem nivåer, från barn till medel.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "smor",
+      "bild": "",
+      "alt": "Sudoku: ett rutnät med svarta och blå siffror i lugna sandtoner",
+      "lank": "/sudoku/",
+      "ar": 2026,
+      "genre": "Sudoku",
+      "knapp": "Spela",
+      "spelare": "Alla från F-klass och uppåt",
+      "ingress": "Avskalat sudoku i fem nivåer, från barn till medel. Med ledtrådar som förklarar.",
+      "beskrivning": [
+        "Välj nivå och börja spela. Varje pussel är nytt, har exakt en lösning och går att lösa utan att gissa. Nivåerna för barn har små rutnät med 4 × 4 eller 6 × 6 rutor.",
+        "Kör du fast visar ledtråden var du ska titta och förklarar varför. Du bestämmer själv om spelet ska rätta direkt eller först när du är klar, om tiden ska gå och hur mycket som markeras på brädet."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Barn 4 × 4, Barn 6 × 6, Extra lätt, Lätt och Medel",
+        "Nytt pussel varje gång",
+        "Ledtrådar som förklarar nästa steg",
+        "Sepia, ljust eller mörkt läge",
+        "Statistik med tider, poäng och sviter",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/sudoku-poster.jpg",
+      "sida": "/projekt/sudoku/",
+      "tema": {
+        "topp": "#D9CBB9",
+        "botten": "#F9F8F3",
+        "ord": "#F9F8F3",
+        "ljus": "#FFFFFF",
+        "ink": "#1B1A18",
+        "knapp": "#1B1A18",
+        "knappText": "#F9F8F3"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/sudoku-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Matematik",
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/sudoku.svg",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",
