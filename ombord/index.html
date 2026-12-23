@@ -17,7 +17,7 @@
 <!--/konto-->
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{color-scheme:light;--bla:#0b56a8;--bla2:#08427f;--vit:#fff;--ink:#16202a}
+:root{color-scheme:light;--yta:#0b56a8;--bla:#0b56a8;--bla2:#08427f;--vit:#fff;--ink:#16202a}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#e8edf1;color:var(--ink);font:500 1rem/1.4 Archivo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -54,6 +54,7 @@ button.skylt:active:not(:disabled){transform:translateY(1px);background:var(--bl
 @media (hover:hover){.val button:hover{background:#ffffff33}}.val button:active{background:#ffffff44}
 .val .fort{background:#fff;color:var(--bla)}.val .fort span:first-child{background:var(--bla);color:#fff}@media (hover:hover){.val .fort:hover{background:#e6eefa}}
 .fot{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:.75rem;font-size:.9375rem;min-height:2.75rem}
+.fot button{min-height:2.75rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em}#offline{margin:.25rem 0 0;font-size:.875rem}
 .fot a{color:#fff;display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;font-weight:600;text-underline-offset:.2em}
 .knappar{display:grid;gap:.5rem}.knappar button{min-height:3.125rem;border-radius:.625rem;font-weight:700;font-size:1.0625rem;background:#ffffff26}.knappar button.forst{background:#fff;color:var(--bla)}
 @media (min-width:900px),(orientation:landscape){#start{left:auto;right:max(1.25rem,env(safe-area-inset-right));transform:none;bottom:auto;top:50%;translate:0 -50%}}
@@ -81,7 +82,8 @@ button.skylt:active:not(:disabled){transform:translateY(1px);background:var(--bl
   <h1>Alla ombord</h1>
   <p>Kör ut fordonen i rätt ordning så att alla resenärer får plats.</p>
   <ul class="val" id="val"></ul>
-  <div class="fot"><a href="/" id="tillbaka"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Palt &amp; pixel</a><span id="offline" hidden>Fungerar utan internet</span></div>
+  <div class="fot"><a href="/" id="tillbaka"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Palt &amp; pixel</a><button id="installn">Inställningar</button></div>
+  <p id="offline" hidden>Fungerar utan internet</p>
 </main>
 <section class="ruta skylt" id="slut" role="dialog" aria-labelledby="sluttitel" hidden><h2 id="sluttitel"></h2><p id="sluttext"></p><div class="knappar" id="slutknappar"></div></section>
 <script type="module" src="app.js"></script>

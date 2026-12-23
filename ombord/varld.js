@@ -83,7 +83,7 @@ export class Varld {
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(MARK);
     const s = this.s = new T.Scene(); this.kam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120);
     this.lut = 62 * PI / 180;
-    s.add(new T.HemisphereLight('#f4f8ff', VINTER ? '#aab4c0' : '#8d9a80', 1.3));
+    s.add(this.hemi = new T.HemisphereLight('#f4f8ff', VINTER ? '#aab4c0' : '#8d9a80', 1.3));
     const sol = this.sol = new T.DirectionalLight('#fff1da', 2.35); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.02; sol.shadow.radius = 4; s.add(sol, sol.target);
     // Himmel som speglas i lacken
     const m = new T.Scene(); m.background = new T.Color('#8d9aa8');
@@ -110,6 +110,9 @@ export class Varld {
     this.rok = []; this.rokg = new T.SphereGeometry(0.16, 8, 6);
   }
 
+  morkt(m) { // kväll: svalare och svagare ljus, men färgerna ska fortfarande gå att skilja åt
+    this.hemi.color.set(m ? '#b9cdf2' : '#f4f8ff'); this.hemi.intensity = m ? 0.8 : 1.3; this.sol.color.set(m ? '#cfe0ff' : '#fff1da'); this.sol.intensity = m ? 1.45 : 2.35; this.s.environmentIntensity = m ? 0.4 : 0.5; this.r.setClearColor(m ? '#5c6a7c' : MARK);
+  }
   // Var allt ligger beror på skärmens form: under varandra på mobil, bredvid varandra på bred skärm.
   mata(b, bredd, hojd, topp, botten) {
     const nyckel = [b.w, b.h, b.platser, bredd, hojd, topp, botten].join(); if (nyckel === this.nyckel) return false; this.nyckel = nyckel;

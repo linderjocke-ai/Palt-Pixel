@@ -1,17 +1,20 @@
 import { NIVAER, SLINGA, BREDD, LANGD, Spel, nyBana, tips, fri, krock, ruta } from './motor.js';
 import { Varld, bana as slinga } from './varld.js';
+import { installningar } from '../pussel/inst.js';
 const $ = i => document.getElementById(i), PI = Math.PI;
 const las = (n, d) => { try { return JSON.parse(localStorage.getItem('ombord.' + n)) ?? d; } catch { return d; } };
 const skriv = (n, v) => { try { v === null ? localStorage.removeItem('ombord.' + n) : localStorage.setItem('ombord.' + n, JSON.stringify(v)); } catch { } };
 
 let V; try { V = new Varld($('duk')); } catch (e) { console.error(e); $('start').innerHTML = '<h1>Alla ombord</h1><p>Spelet behöver 3D-grafik (WebGL), och den är avstängd i den här webbläsaren. Prova en annan webbläsare.</p>'; throw e; }
 let S, angra = [], lage = 'demo', hjalp = 0, bilar = new Map(), rader = new Map(), ombord = [], rorelser = [], lamnar = [], takt = 2, ack = 0, fast = 0, visad = null, demoT = 0;
-const stat = las('stat', {}); let ljudPa = las('ljud', true);
+const stat = las('stat', {});
+const I = installningar({ id: 'ombord', nivaer: NIVAER, poang: 'drag', drag: 'Visa ett meddelande när ett fordon gör många andra fria', klass: 'skylt', knapp: $('ljud'), spelar: () => lage === 'spel', medd: (t, ms) => medd(t, ms), andrad(k) { if (k === 'look') { V.morkt(I.opt.look === 'mork'); V.rita(0); } if (k === 'ljud') ljud('full'); mata(); hud(); } });
+V.morkt(I.opt.look === 'mork'); $('installn').onclick = I.oppna;
 
 // ---- Ljud, helt syntetiskt
 let ac, brus;
 function ljud(typ) {
-  if (!ljudPa || lage === 'demo') return;
+  if (!I.opt.ljud || lage === 'demo') return;
   try {
     ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime;
     const ton = (f, f2, d, v, form = 'sine', vid = 0) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = form; o.frequency.setValueAtTime(f, t + vid); o.frequency.exponentialRampToValueAtTime(f2, t + vid + d); g.gain.setValueAtTime(0.0001, t + vid); g.gain.exponentialRampToValueAtTime(v, t + vid + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + vid + d); o.connect(g).connect(ac.destination); o.start(t + vid); o.stop(t + vid + d + 0.02); };
@@ -28,7 +31,7 @@ function ljud(typ) {
 // ---- Lägga upp en bana på scenen
 function mata() {
   if (!S) return; const h = lage !== 'demo', w = innerWidth, H = innerHeight, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  let topp = 3.75 * rem, bot = 4.25 * rem;
+  let topp = (I.matt ? 5.5 : 3.75) * rem, bot = 4.25 * rem;
   if (!h) { topp = 0; bot = 0; if (w <= H) bot = Math.max(0, $('start').offsetHeight * 0.62); }
   V.mata(S.b, w, H, topp, bot) && stallAlla();
 }
@@ -47,15 +50,15 @@ function visaBana(b, l) {
 function borja(id, b) {
   lage = 'laddar'; angra = []; hjalp = 0; $('start').hidden = $('slut').hidden = true; $('topp').hidden = $('botten').hidden = false;
   $('titel').children[0].textContent = NIVAER.find(n => n.id === id).namn; $('titel').children[1].textContent = 'Parkerar fordonen …';
-  setTimeout(() => { lage = 'spel'; visaBana(b || nyBana(id, 1100)); spara(); }, 40);
+  setTimeout(() => { lage = 'spel'; I.ny(); visaBana(b || nyBana(id, 1100)); spara(); }, 40);
   if (!stat.sett) medd('Tryck på ett fordon. Det kör åt pilens håll om vägen är fri.', 6000);
 }
-function fortsatt() { const s = las('spel'); lage = 'spel'; angra = s.angra; hjalp = s.hjalp; $('start').hidden = true; $('topp').hidden = $('botten').hidden = false; visaBana(s.bana, s.lage); }
-function spara() { if (lage === 'spel') skriv('spel', { v: 1, bana: S.b, lage: S.lage(), angra, hjalp }); }
+function fortsatt() { const s = las('spel'); lage = 'spel'; angra = s.angra; hjalp = s.hjalp; $('start').hidden = true; $('topp').hidden = $('botten').hidden = false; I.ny(s.s || 0, s.p || 0); visaBana(s.bana, s.lage); }
+function spara() { if (lage === 'spel') skriv('spel', { v: 1, bana: S.b, lage: S.lage(), angra, hjalp, s: I.s, p: I.p }); }
 
 function hud() {
   if (lage === 'demo') return; const n = NIVAER.find(n => n.id === S.b.niva), k = S.borta.filter(x => !x).length;
-  $('titel').children[0].textContent = n.namn; $('titel').children[1].textContent = k ? `${k} fordon kvar` : 'Sista påstigning'; $('angra').disabled = !angra.length; $('tips').disabled = !k;
+  $('titel').children[0].textContent = n.namn; $('titel').children[1].textContent = k ? `${k} fordon kvar` : 'Sista påstigning'; $('angra').disabled = !angra.length; $('tips').disabled = !k; I.hud();
 }
 let mt; function medd(t, ms = 2600) { $('medd').textContent = t; $('medd').classList.add('pa'); clearTimeout(mt); mt = setTimeout(() => $('medd').classList.remove('pa'), ms); }
 
@@ -67,8 +70,9 @@ function kor(v) {
   V.ring.visible = false; visad = null;
   if (!fri(v, S.borta)) return krocka(v, g);
   if (S.ledig() < 0) { medd('Alla platser är upptagna. Vänta tills ett fordon är fullt.'); studsa(g); ljud('duns'); return; }
-  if (lage === 'spel') { angra.push(S.lage()); if (!stat.sett) { stat.sett = 1; skriv('stat', stat); $('medd').classList.remove('pa'); } }
-  const p = S.kor(v), vag = V.vagTill(v, p.plats); ljud('kor'); hud(); spara();
+  if (lage === 'spel') { angra.push({ ...S.lage(), _p: I.p }); if (!stat.sett) { stat.sett = 1; skriv('stat', { ...las('stat', {}), sett: 1 }); $('medd').classList.remove('pa'); } }
+  const oppna = () => S.b.fordon.filter(f => !S.borta[f.id] && fri(f, S.borta)).length, innan = oppna();
+  const p = S.kor(v), vag = V.vagTill(v, p.plats); ljud('kor'); if (lage === 'spel' && oppna() - innan + 1 >= 3) I.bast(`Bästa draget! ${oppna() - innan + 1} fordon blev fria.`); hud(); spara();
   let d = 0, fart = 3, puff = 0;
   ror(g, 1e9, (t, dt) => {
     const kvar = vag.langd - d; if (kvar < 6 && kvar > 4 && lamnar.some(l => l.plats === p.plats)) fart = 0.01;
@@ -79,6 +83,7 @@ function kor(v) {
 }
 function studsa(g) { const a = g.rotation.y; ror(g, 0.3, t => { g.rotation.y = a + Math.sin(t * PI * 4) * 0.07 * (1 - t); }, () => { g.rotation.y = a; }, 'studs'); }
 function krocka(v, g) {
+  I.miss();
   const hin = v.hinder.filter(i => !S.borta[i]).map(i => S.b.fordon[i]); let s = 0, traff = null;
   for (; s < 30 && !traff; s += 0.05) { const r = { ...ruta(v), x: v.x + Math.cos(v.a) * s, z: v.z + Math.sin(v.a) * s }; traff = hin.find(h => krock(r, ruta(h))); }
   s = Math.max(0.06, s - 0.1); const x = V.L.cx + v.x, z = V.L.cz + v.z; let slag = 0;
@@ -90,7 +95,7 @@ function krocka(v, g) {
 function aka(p) { // fullt: backa ut och åk iväg
   const g = bilar.get(p.id); bilar.delete(p.id); g.plats = p.plats; lamnar.push(g); const { ba, fram } = V.vagUt(p.plats);
   ror(g, 0.5, () => { }, () => {
-    ljud('full'); ror(g, 0.55, t => { const [x, z, a] = ba.vid(ba.langd * mjukt(t)); V.stall(g, x, z, a + PI); }, () => {
+    ljud('full'); if (lage === 'spel') I.traff(20, V.skarm(g.position.x, 1, g.position.z)); ror(g, 0.55, t => { const [x, z, a] = ba.vid(ba.langd * mjukt(t)); V.stall(g, x, z, a + PI); }, () => {
       g.plats = -1; let d = 0, f = 2; ror(g, 1e9, (t, dt) => { f = Math.min(f + dt * 30, 22); d += f * dt; const [x, z, a] = fram.vid(d); V.stall(g, x, z, a); return d >= fram.langd - 0.01; }, () => { V.bilar.remove(g); lamnar = lamnar.filter(l => l !== g); });
     });
   });
@@ -98,7 +103,7 @@ function aka(p) { // fullt: backa ut och åk iväg
 
 // ---- Tryck
 $('duk').addEventListener('pointerdown', e => {
-  if (lage !== 'spel') return; let bast = null, bd = 1e9;
+  if (lage !== 'spel' || I.stilla) return; let bast = null, bd = 1e9;
   for (const [id, g] of bilar) {
     if (S.borta[id]) continue; const [mx, mz] = V.mark(e.clientX, e.clientY, g.hojd * 0.6), v = g.v, dx = mx - V.L.cx - v.x, dz = mz - V.L.cz - v.z, c = Math.cos(v.a), s = Math.sin(v.a);
     const u = Math.max(0, Math.abs(dx * c + dz * s) - LANGD[v.k] / 2), w = Math.max(0, Math.abs(-dx * s + dz * c) - BREDD / 2), d = Math.hypot(u, w) + Math.hypot(dx, dz) * 0.01;
@@ -106,25 +111,23 @@ $('duk').addEventListener('pointerdown', e => {
   }
   if (bast && bd < 0.35) kor(bast);
 });
-function gorAngra() { if (!angra.length) return; const l = angra.pop(); hjalp++; $('slut').hidden = true; $('botten').hidden = false; lage = 'spel'; visaBana(S.b, l); spara(); }
-function gorOm() { const b = S.b; hjalp = 0; angra = []; $('slut').hidden = true; $('botten').hidden = false; lage = 'spel'; visaBana(b); spara(); }
+function gorAngra() { if (!angra.length) return; const l = angra.pop(); hjalp++; $('slut').hidden = true; $('botten').hidden = false; lage = 'spel'; I.p = l._p || 0; I.miss(); visaBana(S.b, l); spara(); }
+function gorOm() { const b = S.b; hjalp = 0; angra = []; $('slut').hidden = true; $('botten').hidden = false; lage = 'spel'; I.ny(); visaBana(b); spara(); }
 $('angra').onclick = gorAngra; $('om').onclick = gorOm;
-$('tips').onclick = () => { const v = tips(S.b, S.rakna()); hjalp++; if (!v) return medd('Hittar ingen väg vidare härifrån. Ångra ett steg och prova igen.', 4000); visad = v; medd(S.ledig() < 0 ? 'Vänta tills en plats blir ledig och kör sedan det markerade fordonet.' : 'Prova det markerade fordonet.'); };
+$('tips').onclick = () => { const v = tips(S.b, S.rakna()); hjalp++; I.miss(); if (v && !I.opt.smart && S.ledig() >= 0) return kor(v); if (!v) return medd('Hittar ingen väg vidare härifrån. Ångra ett steg och prova igen.', 4000); visad = v; medd(S.ledig() < 0 ? 'Vänta tills en plats blir ledig och kör sedan det markerade fordonet.' : 'Prova det markerade fordonet.'); };
 $('hem').onclick = () => { spara(); tillStart(); };
-const ljudikon = () => { $('ljud').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${ljudPa ? '<path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>' : '<path d="m17 9.500 5 5M22 9.500l-5 5"/>'}</svg>`; $('ljud').setAttribute('aria-pressed', ljudPa); $('ljud').setAttribute('aria-label', ljudPa ? 'Stäng av ljudet' : 'Slå på ljudet'); };
-$('ljud').onclick = () => { ljudPa = !ljudPa; skriv('ljud', ljudPa); ljudikon(); ljud('full'); }; ljudikon();
 
 function slut(titel, text, knappar) { $('sluttitel').textContent = titel; $('sluttext').textContent = text; $('slutknappar').replaceChildren(...knappar.map(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; if (!i) b.className = 'forst'; return b; })); $('slut').hidden = false; $('botten').hidden = true; $('medd').classList.remove('pa'); $('slutknappar').firstChild.focus({ preventScroll: true }); }
 function vinst() {
-  lage = 'klar'; const n = S.b.niva, s = stat[n] ||= { klara: 0, rena: 0 }; s.klara++; if (!hjalp) s.rena++; skriv('stat', stat); skriv('spel', null); ljud('vinst');
+  lage = 'klar'; const n = S.b.niva, s = I.klart(n, !hjalp); skriv('spel', null); ljud('vinst');
   const namn = NIVAER.find(x => x.id === n).namn;
-  slut('Alla är ombord!', `${hjalp ? '' : 'Utan tips och utan att ångra. '}Du har klarat ${s.klara} ${s.klara === 1 ? 'bana' : 'banor'} på ${namn}.`, [['Ny bana', () => borja(n)], ['Byt nivå', tillStart]]);
+  slut('Alla är ombord!', `${hjalp ? '' : 'Utan tips och utan att ångra. '}Du har klarat ${s.klara} ${s.klara === 1 ? 'bana' : 'banor'} på ${namn}.${s.text}`, [['Ny bana', () => borja(n)], ['Byt nivå', tillStart]]);
 }
 function forlust() { lage = 'fast'; ljud('stopp'); slut('Fullt på hållplatsen', 'Ingen i slingan ska med något av fordonen som står inne.', [['Ångra senaste', gorAngra], ['Börja om banan', gorOm], ['Ny bana', () => borja(S.b.niva)]]); }
 
 function tillStart() {
   lage = 'demo'; $('topp').hidden = $('botten').hidden = $('slut').hidden = true; $('medd').classList.remove('pa'); $('start').hidden = false;
-  const s = las('spel'), rad = (nr, t, info, f, k = '') => { const li = document.createElement('li'), b = document.createElement('button'); b.className = k; for (const x of [nr, t, info]) { const e = document.createElement('span'); e.textContent = x; b.append(e); } b.onclick = f; li.append(b); return li; };
+  I.hud(); const s = las('spel'), stat = las('stat', {}), rad = (nr, t, info, f, k = '') => { const li = document.createElement('li'), b = document.createElement('button'); b.className = k; for (const x of [nr, t, info]) { const e = document.createElement('span'); e.textContent = x; b.append(e); } b.onclick = f; li.append(b); return li; };
   $('val').replaceChildren(...(s?.v === 1 ? [rad('▶', 'Fortsätt', NIVAER.find(n => n.id === s.bana.niva).namn, fortsatt, 'fort')] : []), ...NIVAER.map((n, i) => rad(i + 1, n.namn, stat[n.id]?.klara ? `${stat[n.id].klara} klarade` : '', () => borja(n.id))));
   visaBana(nyBana('latt', 60)); demoT = 1;
 }
@@ -143,6 +146,7 @@ function folk(dt, nu) {
 }
 let forr = 0, senastLjud = 0;
 function steg(dt, nu) {
+  if (I.stilla) return; I.tick(dt);
   if (lage !== 'klar') {
     takt += ((S.arbetar() ? 7.5 : 1.8) - takt) * Math.min(1, dt * 5); ack += dt * (lage === 'fast' ? 1.2 : takt);
     while (ack >= 1) {
@@ -172,7 +176,7 @@ function steg(dt, nu) {
 function bild(ms) { const nu = ms / 1000, dt = Math.min(0.05, nu - forr || 0.016); forr = nu; steg(dt, nu); if (!window.__stopp) requestAnimationFrame(bild); }
 addEventListener('resize', mata); addEventListener('pagehide', spara); document.addEventListener('visibilitychange', () => document.hidden && spara());
 tillStart(); document.fonts?.ready.then(mata);
-window.__spel = { steg, get S() { return S; }, kor, borja, tips: () => tips(S.b, S.rakna()), V, vinst, get lage() { return lage; } };
+window.__spel = { steg, get S() { return S; }, kor, borja, tips: () => tips(S.b, S.rakna()), V, I, vinst, get lage() { return lage; } };
 requestAnimationFrame(bild);
 
 // Spelbart utan internet efter första besöket
