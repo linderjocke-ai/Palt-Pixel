@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sudokatt | Palt &amp; pixel</title>
+<meta name="description" content="Placera en katt i varje rad, varje kolumn och varje färg. Katterna får inte sitta intill varandra. Nya slumpade banor i fem nivåer.">
+<meta property="og:title" content="Sudokatt | Palt &amp; pixel">
+<meta property="og:image" content="/assets/video/sudokatt-poster.jpg">
+<meta name="theme-color" content="#24604f">
+<link rel="icon" href="ikoner/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikoner/ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--konto-->
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js?v=8" data-spel="sudokatt" data-nycklar="^sudokatt\."></script>
+<!--/konto-->
+<link rel="stylesheet" href="/pussel/skal.css">
+<style>:root{--bak:#24604f;--yta:#10362b}</style>
+</head>
+<body>
+<noscript>Spelet behöver JavaScript.</noscript>
+<script type="module">
+import { starta } from '/pussel/skal.js';
+import spel from '/pussel/katter.js';
+starta(spel);
+</script>
+</body>
+</html>

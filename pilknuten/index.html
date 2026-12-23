@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pilknuten | Palt &amp; pixel</title>
+<meta name="description" content="Tryck ut alla pilar i rätt ordning. En pil kan bara åka om vägen framför den är fri. Nya slumpade banor i fem nivåer.">
+<meta property="og:title" content="Pilknuten | Palt &amp; pixel">
+<meta property="og:image" content="/assets/video/pilknuten-poster.jpg">
+<meta name="theme-color" content="#f6c637">
+<link rel="icon" href="ikoner/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikoner/ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--konto-->
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js?v=8" data-spel="pilknuten" data-nycklar="^pilknuten\."></script>
+<!--/konto-->
+<link rel="stylesheet" href="/pussel/skal.css">
+<style>:root{--bak:#f6c637;--yta:#22303e}</style>
+</head>
+<body>
+<noscript>Spelet behöver JavaScript.</noscript>
+<script type="module">
+import { starta } from '/pussel/skal.js';
+import spel from '/pussel/pilar.js';
+starta(spel);
+</script>
+</body>
+</html>

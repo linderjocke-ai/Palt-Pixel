@@ -1,0 +1,31 @@
+{
+  "name": "Sudokatt",
+  "short_name": "Sudokatt",
+  "description": "Placera en katt i varje rad, varje kolumn och varje färg. Katterna får inte sitta intill varandra.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#24604f",
+  "theme_color": "#24604f",
+  "icons": [
+    {
+      "src": "ikoner/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

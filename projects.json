@@ -399,6 +399,156 @@
       "nytt": true
     },
     {
+      "id": "pilknuten",
+      "namn": "Pilknuten",
+      "text": "Tryck ut pilarna i rätt ordning tills knuten är löst.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "smor",
+      "bild": "",
+      "alt": "Pilknuten: färgglada pilar som slingrar sig om varandra på ett vitt bräde",
+      "lank": "/pilknuten/",
+      "ar": 2026,
+      "genre": "Pussel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Tryck ut alla pilar i rätt ordning. En pil kan bara åka om vägen framför den är fri. Nya banor varje gång.",
+      "beskrivning": [
+        "Brädet är fullt av pilar som ligger i vägen för varandra. Tryck på en pil så åker den ut åt det håll spetsen pekar, men bara om vägen är fri.",
+        "Du har tre hjärtan, och varje krock kostar ett. Vill du spela utan att förlora stänger du av hjärtana i inställningarna."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Extra lätt, Lätt, Medel, Svår och Expert",
+        "Ny slumpad bana varje gång",
+        "Smarta tips, valfria hjärtan, klocka och poäng",
+        "Fungerar utan internet efter första besöket",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/pilknuten-poster.jpg",
+      "sida": "/projekt/pilknuten/",
+      "tema": {
+        "topp": "#F6C637",
+        "botten": "#FFFDF6",
+        "ord": "#22303E",
+        "ljus": "#FFFFFF",
+        "ink": "#22303E",
+        "knapp": "#22303E",
+        "knappText": "#FFFFFF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/pilknuten-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/pilknuten.png",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
+      "id": "sudokatt",
+      "namn": "Sudokatt",
+      "text": "Sudoku med katter: en i varje rad, kolumn och färg.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "tall",
+      "bild": "",
+      "alt": "Sudokatt: katter på ett bräde med färgade fält",
+      "lank": "/sudokatt/",
+      "ar": 2026,
+      "genre": "Pussel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Placera en katt i varje rad, varje kolumn och varje färg. Katterna får inte sitta intill varandra. Nya banor varje gång.",
+      "beskrivning": [
+        "Som sudoku, fast med katter. Varje rad, kolumn och färgfält ska ha exakt en katt, och två katter får aldrig sitta intill varandra, inte ens på snedden.",
+        "Varje bana har en enda lösning. Kör du fast får du ett tips om vad du kan titta efter."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Extra lätt, Lätt, Medel, Svår och Expert",
+        "Ny slumpad bana varje gång",
+        "Tips som förklarar, autokryss, felkontroll och felgräns",
+        "Fungerar utan internet efter första besöket",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/sudokatt-poster.jpg",
+      "sida": "/projekt/sudokatt/",
+      "tema": {
+        "topp": "#24604F",
+        "botten": "#E4F0EA",
+        "ord": "#FFFFFF",
+        "ljus": "#FFFFFF",
+        "ink": "#10362B",
+        "knapp": "#10362B",
+        "knappText": "#FFFFFF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/sudokatt-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/sudokatt.png",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
+      "id": "trippelbricka",
+      "namn": "Trippel-bricka",
+      "text": "Plocka tre likadana innan raden blir full.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "alvbla",
+      "bild": "",
+      "alt": "Trippel-bricka: en hög med bildbrickor och en rad med sju platser",
+      "lank": "/trippelbricka/",
+      "ar": 2026,
+      "genre": "Pussel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Plocka brickor från högen. Tre likadana försvinner, men raden har bara sju platser. Nya banor varje gång.",
+      "beskrivning": [
+        "Brickorna ligger i en hög, och bara de som ligger fritt går att ta. Samla tre likadana i raden så försvinner de. Blir raden full är det slut.",
+        "Bland bilderna finns palt, stuga, svamp och kaffekopp. Banorna slumpas fram, går alltid att lösa och provspelas för att passa nivån du valt."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Extra lätt, Lätt, Medel, Svår och Expert",
+        "Ny slumpad bana varje gång",
+        "Ångra, smarta tips, klocka och poäng",
+        "Fungerar utan internet efter första besöket",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/trippelbricka-poster.jpg",
+      "sida": "/projekt/trippelbricka/",
+      "tema": {
+        "topp": "#5A7FB0",
+        "botten": "#E3ECF6",
+        "ord": "#FFFFFF",
+        "ljus": "#FFFFFF",
+        "ink": "#22395A",
+        "knapp": "#22395A",
+        "knappText": "#FFFFFF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/trippelbricka-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/trippelbricka.png",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",

@@ -1,0 +1,31 @@
+{
+  "name": "Pilknuten",
+  "short_name": "Pilknuten",
+  "description": "Tryck ut alla pilar i rätt ordning. En pil kan bara åka om vägen framför den är fri.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#f6c637",
+  "theme_color": "#f6c637",
+  "icons": [
+    {
+      "src": "ikoner/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

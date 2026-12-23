@@ -1,0 +1,31 @@
+{
+  "name": "Trippel-bricka",
+  "short_name": "Trippel-bricka",
+  "description": "Plocka brickor från högen. Tre likadana försvinner, men raden har bara sju platser.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#5a7fb0",
+  "theme_color": "#5a7fb0",
+  "icons": [
+    {
+      "src": "ikoner/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikoner/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
