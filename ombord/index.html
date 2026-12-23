@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alla ombord | Palt &amp; pixel</title>
+<meta name="description" content="Pusselspel på en bussparkering. Kör ut fordonen i rätt ordning så att alla resenärer får plats. Nya slumpade banor i fem nivåer.">
+<meta property="og:title" content="Alla ombord | Palt &amp; pixel">
+<meta property="og:image" content="/assets/video/ombord-poster.jpg">
+<meta name="theme-color" content="#0b56a8">
+<link rel="icon" href="ikoner/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikoner/ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--konto-->
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js?v=8" data-spel="ombord" data-nycklar="^ombord\."></script>
+<!--/konto-->
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--bla:#0b56a8;--bla2:#08427f;--vit:#fff;--ink:#16202a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#e8edf1;color:var(--ink);font:500 1rem/1.4 Archivo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #f7b915;outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:1.375rem;height:1.375rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#duk{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#skyltar{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#skyltar b{position:absolute;left:0;top:0;min-width:2em;padding:.06em .3em;border-radius:.4em;background:#fff;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;box-shadow:0 1px 3px #0005}
+/* Vägskyltsblått med vit inre kant: allt man trycker på ser ut som en skylt */
+.skylt{background:var(--bla);color:var(--vit);border-radius:.75rem;box-shadow:inset 0 0 0 .125rem var(--bla),inset 0 0 0 .25rem #fff,0 .25rem .75rem #0b1c3040}
+.rad{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.5rem;pointer-events:none;padding:0 max(.75rem,env(safe-area-inset-right)) 0 max(.75rem,env(safe-area-inset-left))}
+.rad>*{pointer-events:auto}
+#topp{top:max(.5rem,env(safe-area-inset-top));justify-content:space-between}
+#topp button{width:3rem;height:3rem;display:grid;place-items:center}
+#titel{height:3rem;padding:0 1.125rem;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.1;pointer-events:none}
+#titel strong{font-weight:750;font-size:1.0625rem}#titel span{font-size:.8125rem}
+#botten{bottom:max(.625rem,env(safe-area-inset-bottom))}
+#botten button{height:3.25rem;padding:0 .75rem;display:flex;align-items:center;justify-content:center;gap:.375rem;font-weight:700;flex:1;max-width:11rem;white-space:nowrap}
+#botten button:disabled{color:#a9c6ea;box-shadow:inset 0 0 0 .125rem var(--bla),inset 0 0 0 .25rem #7ba6da;cursor:default}
+button.skylt:active:not(:disabled){transform:translateY(1px);background:var(--bla2)}
+@media (hover:hover){button.skylt:hover:not(:disabled){background:#0d64c2}}
+#medd{position:fixed;left:50%;top:calc(max(.5rem,env(safe-area-inset-top)) + 3.5rem);transform:translateX(-50%);width:max-content;max-width:min(24rem,calc(100% - 1.5rem));background:#fff;border-radius:.625rem;padding:.625rem 1rem;text-align:center;font-weight:600;box-shadow:0 .25rem 1rem #0b1c3040;opacity:0;transition:opacity .2s;pointer-events:none}
+#medd.pa{opacity:1}
+.ruta{position:fixed;left:50%;bottom:max(.75rem,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(27rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;padding:1.5rem 1.375rem 1.25rem;border-radius:1.25rem;box-shadow:inset 0 0 0 .1875rem var(--bla),inset 0 0 0 .4375rem #fff,0 .75rem 2.5rem #0b1c3066}
+.ruta h1{font-size:2.625rem;font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1}
+.ruta h2{font-size:1.75rem;font-weight:800;font-stretch:108%;line-height:1.1}
+.ruta p{margin:.5rem 0 1rem}
+.val{list-style:none;padding:0;display:grid;gap:.375rem}
+.val button{width:100%;min-height:3.125rem;display:grid;grid-template-columns:2.25rem 1fr auto;align-items:center;gap:.75rem;text-align:left;padding:0 .875rem 0 .5rem;border-radius:.625rem;background:#ffffff1c;font-size:1.125rem;font-weight:700}
+.val button span:first-child{height:2.125rem;border-radius:.375rem;background:#fff;color:var(--bla);display:grid;place-items:center;font-weight:800}
+.val button span:last-child{font-size:.9375rem;font-weight:500}
+@media (hover:hover){.val button:hover{background:#ffffff33}}.val button:active{background:#ffffff44}
+.val .fort{background:#fff;color:var(--bla)}.val .fort span:first-child{background:var(--bla);color:#fff}@media (hover:hover){.val .fort:hover{background:#e6eefa}}
+.fot{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:.75rem;font-size:.9375rem;min-height:2.75rem}
+.fot a{color:#fff;display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;font-weight:600;text-underline-offset:.2em}
+.knappar{display:grid;gap:.5rem}.knappar button{min-height:3.125rem;border-radius:.625rem;font-weight:700;font-size:1.0625rem;background:#ffffff26}.knappar button.forst{background:#fff;color:var(--bla)}
+@media (min-width:900px),(orientation:landscape){#start{left:auto;right:max(1.25rem,env(safe-area-inset-right));transform:none;bottom:auto;top:50%;translate:0 -50%}}
+@media (max-height:560px){.ruta{padding:1.125rem 1.25rem .75rem}.ruta h1{font-size:1.875rem}.val{grid-template-columns:1fr 1fr}.ruta p{margin:.375rem 0 .625rem}.fot{margin-top:.25rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="duk" aria-label="Spelplan: tryck på ett fordon för att köra ut det"></canvas>
+<div id="skyltar" aria-hidden="true"></div>
+
+<div class="rad" id="topp" hidden>
+  <button class="skylt" id="hem" aria-label="Till nivåerna"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="skylt" id="titel"><strong></strong><span></span></div>
+  <button class="skylt" id="ljud" aria-label="Ljud"></button>
+</div>
+<div class="rad" id="botten" hidden>
+  <button class="skylt" id="angra"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Ångra</button>
+  <button class="skylt" id="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.200.3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Tips</button>
+  <button class="skylt" id="om"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></svg>Om igen</button>
+</div>
+<div id="medd" role="status"></div>
+
+<main class="ruta skylt" id="start">
+  <h1>Alla ombord</h1>
+  <p>Kör ut fordonen i rätt ordning så att alla resenärer får plats.</p>
+  <ul class="val" id="val"></ul>
+  <div class="fot"><a href="/" id="tillbaka"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Palt &amp; pixel</a><span id="offline" hidden>Fungerar utan internet</span></div>
+</main>
+<section class="ruta skylt" id="slut" role="dialog" aria-labelledby="sluttitel" hidden><h2 id="sluttitel"></h2><p id="sluttext"></p><div class="knappar" id="slutknappar"></div></section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

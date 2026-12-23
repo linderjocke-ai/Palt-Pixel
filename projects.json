@@ -349,6 +349,56 @@
       "nytt": true
     },
     {
+      "id": "ombord",
+      "namn": "Alla ombord",
+      "text": "Kör ut bussarna i rätt ordning så att alla får plats.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "alvbla",
+      "bild": "",
+      "alt": "Alla ombord: färgglada bussar på en parkering och resenärer som väntar vid en hållplats",
+      "lank": "/ombord/",
+      "ar": 2026,
+      "genre": "Pussel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Kör ut fordonen i rätt ordning så att alla resenärer får plats. Nya banor varje gång.",
+      "beskrivning": [
+        "Parkeringen är full och resenärerna väntar. Tryck på ett fordon så kör det ut åt pilens håll, om vägen är fri, och hämtar resenärer i sin egen färg.",
+        "Det finns bara fyra eller fem platser vid hållplatsen, så ordningen avgör. Banorna slumpas fram, går alltid att lösa och provspelas för att passa nivån du valt."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Extra lätt, Lätt, Medel, Svår och Expert",
+        "Ny slumpad bana varje gång",
+        "Ångra, tips och möjlighet att fortsätta senare",
+        "Fungerar utan internet efter första besöket",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/ombord-poster.jpg",
+      "sida": "/projekt/ombord/",
+      "tema": {
+        "topp": "#0B56A8",
+        "botten": "#DBE3EA",
+        "ord": "#FFFFFF",
+        "ljus": "#FFFFFF",
+        "ink": "#16202A",
+        "knapp": "#0B56A8",
+        "knappText": "#FFFFFF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/ombord-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/ombord.png",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",

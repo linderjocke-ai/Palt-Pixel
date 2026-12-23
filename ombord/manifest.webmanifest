@@ -1,0 +1,16 @@
+{
+  "name": "Alla ombord",
+  "short_name": "Alla ombord",
+  "description": "Kör ut fordonen i rätt ordning så att alla resenärer får plats.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0b56a8",
+  "theme_color": "#0b56a8",
+  "icons": [
+    { "src": "ikoner/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
