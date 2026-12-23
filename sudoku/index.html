@@ -81,7 +81,7 @@ header h1,header h2{font-size:1.25rem;font-weight:600;flex:1;text-align:center}
 .sw:disabled{cursor:default}.sw:disabled i{opacity:.5}
 #msg{height:1.5rem;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:500;font-size:0.9375rem;line-height:1.2;white-space:nowrap}
 /* Vågen: brickor ovanpå brädet som hoppar en i taget */
-.bricka{position:absolute;z-index:2;display:grid;place-items:center;pointer-events:none;border-radius:18%;background:var(--vag);color:#fff;font-weight:600;line-height:1;opacity:0;will-change:transform,opacity}
+.bricka{position:absolute;z-index:2;display:grid;place-items:center;pointer-events:none;border-radius:18%;background:var(--vag);color:#fff;font-weight:600;line-height:1;opacity:0;will-change:transform,opacity;box-shadow:0 0.15rem 0.35rem rgb(0 0 0/.22)}
 .bricka.siffra{background:var(--own)}[data-look=mork] .bricka.siffra{color:#191A1C}
 .tools{display:grid;grid-template-columns:repeat(4,1fr)}
 .tools button{display:grid;justify-items:center;gap:3px;font-size:0.875rem;color:var(--mut);padding:3px 0;border-radius:0.625rem}.tools svg{width:1.6875rem}
@@ -190,6 +190,6 @@ dialog .big+.big{margin-top:0.5rem}
 <dialog id="slut" aria-labelledby="slutRubrik"><h2 id="slutRubrik"></h2><dl id="slutSiffror"></dl><p id="slutText"></p><button class="big go" id="slutEtt"></button><button class="big" id="slutTva"></button></dialog>
 
 <script src="/sudoku/motor.js?v=1"></script>
-<script src="/sudoku/app.js?v=2"></script>
+<script src="/sudoku/app.js?v=3"></script>
 </body>
 </html>

@@ -153,22 +153,26 @@ const lugn = matchMedia('(prefers-reduced-motion:reduce)');
 // Brickorna ligger i ett eget lager, så att brädet kan ritas om under tiden. Returnerar hur länge vågen håller på (ms).
 function vag(rutor, fran, siffra) {
   const bw = $('bw').getBoundingClientRect(), av = i => Math.hypot(Math.floor(i / n) - Math.floor(fran / n), i % n - fran % n);
-  const rad = [...rutor].sort((a, b) => av(a) - av(b) || a - b), steg = rad.length > 30 ? 0 : 22;
-  const start = rad.map((i, k) => av(i) * 75 + k * steg), slut = Math.max(...start) + 620;
-  rad.forEach((i, k) => {
-    const c = cells[i].getBoundingClientRect(), e = el('span', 'bricka' + (siffra ? ' siffra' : ''), val[i]);
+  const rad = [...rutor].sort((a, b) => av(a) - av(b) || a - b), steg = rad.length > 30 ? 0 : 9;
+  const start = rad.map((i, k) => av(i) * 34 + k * steg), slut = Math.max(...start) + 340;
+  // Mät alla rutor först och lägg sedan in alla brickor på en gång. Bara transform och opacity animeras, det sköter grafikkortet.
+  const matt = rad.map(i => cells[i].getBoundingClientRect()), lager = document.createDocumentFragment();
+  const brickor = rad.map((i, k) => {
+    const c = matt[k], e = el('span', 'bricka' + (siffra ? ' siffra' : ''), val[i]);
     Object.assign(e.style, { left: c.left - bw.left + 1 + 'px', top: c.top - bw.top + 1 + 'px', width: c.width - 2 + 'px', height: c.height - 2 + 'px', fontSize: c.height * .54 + 'px' });
-    $('bw').append(e);
-    const skugga = h => `0 ${c.height * h}px ${c.height * h * 1.3}px rgb(0 0 0 / .32)`, hopp = lugn.matches ? [{ opacity: 0 }, { opacity: 1 }] : [
-      { opacity: 0, transform: 'translateY(0) scale(.9)', boxShadow: skugga(0), easing: 'cubic-bezier(.2,.8,.4,1)' },
-      { opacity: 1, offset: .12, transform: 'translateY(-14%) scale(1.02)', boxShadow: skugga(.08), easing: 'cubic-bezier(.2,.8,.4,1)' },
-      { opacity: 1, offset: .4, transform: 'translateY(-46%) scale(1.2)', boxShadow: skugga(.34), easing: 'cubic-bezier(.6,0,.8,.4)' },
-      { opacity: 1, offset: .68, transform: 'translateY(0) scale(1.06,.92)', boxShadow: skugga(0), easing: 'ease-out' },
-      { opacity: 1, offset: .84, transform: 'translateY(-9%) scale(1.02)', boxShadow: skugga(.06), easing: 'ease-in' },
-      { opacity: 1, transform: 'translateY(0) scale(1)', boxShadow: skugga(0) }];
-    e.animate(hopp, { duration: 600, delay: start[k], fill: 'forwards' });
+    lager.append(e); return e;
+  });
+  $('bw').append(lager);
+  const hopp = lugn.matches ? [{ opacity: 0 }, { opacity: 1 }] : [
+    { opacity: 0, transform: 'translateY(0) scale(.92)', easing: 'cubic-bezier(.2,.8,.4,1)' },
+    { opacity: 1, offset: .15, transform: 'translateY(-18%) scale(1.04)', easing: 'cubic-bezier(.2,.8,.4,1)' },
+    { opacity: 1, offset: .42, transform: 'translateY(-44%) scale(1.18)', easing: 'cubic-bezier(.6,0,.8,.4)' },
+    { opacity: 1, offset: .78, transform: 'translateY(0) scale(1.05,.93)', easing: 'ease-out' },
+    { opacity: 1, transform: 'translateY(0) scale(1)' }];
+  brickor.forEach((e, k) => {
+    e.animate(hopp, { duration: 320, delay: start[k], fill: 'forwards' });
     // Brickorna ligger kvar tills hela vågen gått fram och tonar sedan bort i samma ordning
-    e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: slut + start[k] * .35, fill: 'forwards' }).onfinish = () => e.remove();
+    e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, delay: slut + start[k] * .25, fill: 'forwards' }).onfinish = () => e.remove();
   });
   return slut;
 }
@@ -254,7 +258,7 @@ function klart() {
     text = opt.tid && forr.length && tid < bast ? `Nytt rekord på ${NIVA[l]}! Förra bästa tiden var ${fmt(bast)}.` : vunna === 1 ? `Ditt första lösta pussel på ${NIVA[l]}.` : `Du har löst ${vunna} av ${alla.length} pussel på ${NIVA[l]}.`;
   }
   S = null; spara(); cells = cells.map(c => { const k = c; k.onclick = null; return k; });
-  setTimeout(() => ruta('Rätt löst!', sif, text, 'Nytt spel', valjNiva, 'Till startskärmen', () => ga('start')), vanta + 250);
+  setTimeout(() => ruta('Rätt löst!', sif, text, 'Nytt spel', valjNiva, 'Till startskärmen', () => ga('start')), vanta + 150);
 }
 function forlust() {
   if (!S) return;
