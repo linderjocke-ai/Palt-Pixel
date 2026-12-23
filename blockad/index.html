@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockad | Palt &amp; pixel</title>
+<meta name="description" content="Skjut varje block ut genom porten med samma färg. Blocken står i vägen för varandra, så ordningen avgör. Nya slumpade banor i fem nivåer.">
+<meta property="og:title" content="Blockad | Palt &amp; pixel">
+<meta property="og:image" content="/assets/video/blockad-poster.jpg">
+<meta name="theme-color" content="#9ec9c4">
+<link rel="icon" href="ikoner/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikoner/ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--konto-->
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js?v=8" data-spel="blockad" data-nycklar="^blockad\."></script>
+<!--/konto-->
+<link rel="stylesheet" href="/pussel/skal.css">
+<style>:root{--bak:#9ec9c4;--yta:#16353a}</style>
+</head>
+<body>
+<noscript>Spelet behöver JavaScript.</noscript>
+<script type="module">
+import { starta } from '/pussel/skal.js';
+import spel from '/pussel/block.js';
+starta(spel);
+</script>
+</body>
+</html>

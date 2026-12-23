@@ -549,6 +549,56 @@
       "nytt": true
     },
     {
+      "id": "blockad",
+      "namn": "Blockad",
+      "text": "Skjut blocken till porten med rätt färg.",
+      "typ": "spel",
+      "kategori": "Pussel",
+      "ikon": "spel",
+      "storlek": "liten",
+      "farg": "tall",
+      "bild": "",
+      "alt": "Blockad: färgade block på ett bräde med portar i samma färger",
+      "lank": "/blockad/",
+      "ar": 2026,
+      "genre": "Pussel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Skjut varje block ut genom porten med samma färg. Blocken står i vägen för varandra, så ordningen avgör. Nya banor varje gång.",
+      "beskrivning": [
+        "Dra blocken med fingret eller musen. Varje block ska ut genom porten med samma färg och märke, men de andra blocken är i vägen. På de svårare nivåerna finns block som bara kan flyttas åt ett håll.",
+        "Banorna slumpas fram och går alltid att lösa. Du spelar i din egen takt, eller slår på tidsgränsen om du vill ha mer spänning."
+      ],
+      "hojdpunkter": [
+        "Fem nivåer: Extra lätt, Lätt, Medel, Svår och Expert",
+        "Ny slumpad bana varje gång",
+        "Varje färg har ett eget märke, så att det går att spela utan att skilja på färgerna",
+        "Fungerar utan internet efter första besöket",
+        "Loggar du in följer spelet med mellan dina enheter"
+      ],
+      "poster": "/assets/video/blockad-poster.jpg",
+      "sida": "/projekt/blockad/",
+      "tema": {
+        "topp": "#9EC9C4",
+        "botten": "#E9F4F2",
+        "ord": "#16353A",
+        "ljus": "#FFFFFF",
+        "ink": "#16353A",
+        "knapp": "#16353A",
+        "knappText": "#FFFFFF"
+      },
+      "format": "stod",
+      "skarmbild": "/assets/video/blockad-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/blockad.png",
+      "spelgenre": "Pussel",
+      "nytt": true
+    },
+    {
       "id": "kluro",
       "namn": "Kluro",
       "text": "En kort utmaning per speldag, en topplista och evig ära.",
