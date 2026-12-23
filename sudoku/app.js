@@ -56,11 +56,12 @@ function visa() {
   let v = location.hash.slice(1) || 'start';
   if (!VYER.includes(v) || (v === 'spel' && !S)) v = 'start';
   if (v !== vy && (vy === 'start' || vy === 'spel')) forra = vy;
+  stoppaVag();
   if (vy === 'spel') { hintNow = null; spara(); }
   vy = v;
   for (const id of VYER) $(id).hidden = id !== v;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  if (v === 'spel') { if (!cells.length) build(); senast = Date.now(); draw(); }
+  if (v === 'spel') { if (!cells.length) build(); senast = Date.now(); draw(); ratta(); }
   if (v === 'start') ritaStart();
   if (v === 'statistik') ritaStat();
   if (v === 'installningar') { $('restart').hidden = !S; $('restart').textContent = 'Börja om pusslet'; switches(); }
@@ -118,7 +119,6 @@ function draw() {
     c.setAttribute('aria-label', `Rad ${r + 1}, kolumn ${q + 1}: ${val[i] || 'tom'}${err.has(i) ? ', fel' : ''}`);
   });
   [...$('pad').children].forEach((b, k) => { const slut = fardig(k + 1); b.className = (slut ? opt.dolj ? 'gone ' : 'full ' : '') + (las === k + 1 ? 'lock' : ''); });
-  $('check').className = 'big' + (val.every(Boolean) ? ' go' : '');
   $('note').setAttribute('aria-pressed', noteMode);
   $('info').textContent = NIVA[S.l];
   $('fel').hidden = !opt.grans; $('fel').textContent = `Fel ${S.f}/${MAXFEL}`; $('fel').className = S.f ? 'varn' : '';
@@ -131,7 +131,7 @@ const tal = x => Math.round(x).toLocaleString('sv-SE');
 const fardig = d => val.filter(v => v === d).length === n && G.units.every(u => u.filter(j => val[j] === d).length === 1);
 let sayT;
 function say(text, stay) {
-  clearTimeout(sayT); $('msg').textContent = text || ''; $('msg').hidden = !text; $('live').hidden = !!text;
+  clearTimeout(sayT); $('msg').textContent = text || '';
   if (text && !stay) sayT = setTimeout(() => say(), 3500);
 }
 
@@ -149,11 +149,30 @@ function ton(...toner) {
   } catch {}
 }
 const lugn = matchMedia('(prefers-reduced-motion:reduce)');
-function vag(rutor, fran, hopp) {
-  if (lugn.matches) return;
-  const av = i => Math.abs(Math.floor(i / n) - Math.floor(fran / n)) + Math.abs(i % n - fran % n);
-  for (const i of rutor) cells[i].animate(hopp ? [{ scale: 1 }, { scale: 1.22, zIndex: 2, borderRadius: '20%' }, { scale: 1 }] : [{}, { backgroundColor: 'var(--goldsel)' }, {}], { duration: hopp ? 420 : 520, delay: av(i) * 45, easing: 'ease-out' });
+// Tryckvåg: varje ruta blir en egen bricka som hoppar upp i tur och ordning från rutan där siffran lades.
+// Brickorna ligger i ett eget lager, så att brädet kan ritas om under tiden. Returnerar hur länge vågen håller på (ms).
+function vag(rutor, fran, siffra) {
+  const bw = $('bw').getBoundingClientRect(), av = i => Math.hypot(Math.floor(i / n) - Math.floor(fran / n), i % n - fran % n);
+  const rad = [...rutor].sort((a, b) => av(a) - av(b) || a - b), steg = rad.length > 30 ? 0 : 22;
+  const start = rad.map((i, k) => av(i) * 75 + k * steg), slut = Math.max(...start) + 620;
+  rad.forEach((i, k) => {
+    const c = cells[i].getBoundingClientRect(), e = el('span', 'bricka' + (siffra ? ' siffra' : ''), val[i]);
+    Object.assign(e.style, { left: c.left - bw.left + 1 + 'px', top: c.top - bw.top + 1 + 'px', width: c.width - 2 + 'px', height: c.height - 2 + 'px', fontSize: c.height * .54 + 'px' });
+    $('bw').append(e);
+    const skugga = h => `0 ${c.height * h}px ${c.height * h * 1.3}px rgb(0 0 0 / .32)`, hopp = lugn.matches ? [{ opacity: 0 }, { opacity: 1 }] : [
+      { opacity: 0, transform: 'translateY(0) scale(.9)', boxShadow: skugga(0), easing: 'cubic-bezier(.2,.8,.4,1)' },
+      { opacity: 1, offset: .12, transform: 'translateY(-14%) scale(1.02)', boxShadow: skugga(.08), easing: 'cubic-bezier(.2,.8,.4,1)' },
+      { opacity: 1, offset: .4, transform: 'translateY(-46%) scale(1.2)', boxShadow: skugga(.34), easing: 'cubic-bezier(.6,0,.8,.4)' },
+      { opacity: 1, offset: .68, transform: 'translateY(0) scale(1.06,.92)', boxShadow: skugga(0), easing: 'ease-out' },
+      { opacity: 1, offset: .84, transform: 'translateY(-9%) scale(1.02)', boxShadow: skugga(.06), easing: 'ease-in' },
+      { opacity: 1, transform: 'translateY(0) scale(1)', boxShadow: skugga(0) }];
+    e.animate(hopp, { duration: 600, delay: start[k], fill: 'forwards' });
+    // Brickorna ligger kvar tills hela vågen gått fram och tonar sedan bort i samma ordning
+    e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: slut + start[k] * .35, fill: 'forwards' }).onfinish = () => e.remove();
+  });
+  return slut;
 }
+const stoppaVag = () => document.querySelectorAll('.bricka').forEach(e => e.remove());
 function plus(i, p) {
   const c = cells[i].getBoundingClientRect(), b = $('bw').getBoundingClientRect(), e = el('span', 'plus', '+' + tal(p));
   e.style.left = Math.min(Math.max(c.left - b.left + c.width / 2, 24), b.width - 24) + 'px'; e.style.top = c.top - b.top + c.height * .2 + 'px'; $('bw').append(e);
@@ -180,7 +199,7 @@ function put(d, ledtrad) {
   else { val[i] = 0; if (!d) notes[i] = 0; ton([300, .06]); }
   if (satt) efter(i, d, ledtrad, kandidater, logik);
   spara(); draw();
-  if (S && satt && val.every(Boolean)) { if (autoPa() || opt.live) { if (val.every((v, j) => v === sol[j])) return klart(); } say('Alla rutor är ifyllda. Tryck på Rätta pussel.', true); }
+  if (S && satt) ratta();
 }
 function efter(i, d, ledtrad, kandidater, logik) {
   const nu = Date.now();
@@ -197,8 +216,11 @@ function efter(i, d, ledtrad, kandidater, logik) {
     if (opt.poang && opt.poangAnim && S.p[i]) plus(i, S.p[i]);
   }
   takt = ledtrad ? [] : [...takt.filter(t => nu - t < 20000), nu]; senast = nu;
-  if (klara.length && opt.kombo) vag(new Set(klara.flat()), i, false);
-  if (siffraKlar) { if (opt.klarAnim) vag(plats, i, true); if (las === d) las = 0; }
+  const fullt = val.every(Boolean), visas = klara.filter(u => !(autoPa() || opt.live) || u.every(j => val[j] === sol[j]));
+  // Är hela brädet fullt tar segervågen i klart() över
+  if (!fullt && visas.length && opt.kombo) vag(new Set(visas.flat()), i);
+  else if (!fullt && siffraKlar && opt.klarAnim) vag(plats, i, true);
+  if (siffraKlar && las === d) las = 0;
   ton(...(klara.length || siffraKlar ? [[523], [659], [784, .22]] : [[587, .09]]));
   if (opt.drag && !ledtrad) {
     if (klara.length > 1) say(klara.length > 2 ? 'Mästerligt! Tre områden på en gång.' : 'Snyggt! Två områden på en gång.');
@@ -206,9 +228,9 @@ function efter(i, d, ledtrad, kandidater, logik) {
     else if (takt.length >= 5) { say('Vilket flyt! Fem siffror på 20 sekunder.'); takt = []; }
   }
 }
-function check() {
-  const kvar = val.filter(v => !v).length;
-  if (kvar) return say(kvar === 1 ? 'En ruta är fortfarande tom.' : `${kvar} rutor är fortfarande tomma.`);
+// Rättar av sig självt så fort alla rutor är ifyllda
+function ratta() {
+  if (!S || !val.every(Boolean) || (opt.grans && S.f >= MAXFEL)) return;
   const fel = val.flatMap((v, i) => v !== sol[i] ? [i] : []);
   if (!fel.length) return klart();
   if (!autoPa()) for (const i of fel) if (!wrong.has(i)) { S.f++; S.p[i] = 0; }
@@ -225,14 +247,14 @@ function ruta(rubrik, siffror, text, ett, gorEtt, tva, gorTva) {
 function siffror() { const a = []; if (opt.tid) a.push(['Tid', fmt(S.s)]); if (opt.poang) a.push(['Poäng', tal(summa())]); if (S.h) a.push(['Ledtrådar', S.h]); return a; }
 function klart() {
   const l = S.l, tid = S.s, forr = historik.filter(x => x.l === l && x.r === 'v'), bast = Math.min(...forr.filter(x => x.s).map(x => x.s)), sif = siffror();
-  logga('v'); vag(cells.keys(), sel < 0 ? 0 : sel, false); ton([523], [659], [784], [1047, .5]);
+  logga('v'); stoppaVag(); const vanta = vag(cells.keys(), sel < 0 ? (cells.length - 1) / 2 : sel); ton([523], [659], [784], [1047, .5]);
   let text = '';
   if (opt.statMed) {
     const alla = historik.filter(x => x.l === l), vunna = forr.length + 1;
     text = opt.tid && forr.length && tid < bast ? `Nytt rekord på ${NIVA[l]}! Förra bästa tiden var ${fmt(bast)}.` : vunna === 1 ? `Ditt första lösta pussel på ${NIVA[l]}.` : `Du har löst ${vunna} av ${alla.length} pussel på ${NIVA[l]}.`;
   }
   S = null; spara(); cells = cells.map(c => { const k = c; k.onclick = null; return k; });
-  setTimeout(() => ruta('Rätt löst!', sif, text, 'Nytt spel', valjNiva, 'Till startskärmen', () => ga('start')), 700);
+  setTimeout(() => ruta('Rätt löst!', sif, text, 'Nytt spel', valjNiva, 'Till startskärmen', () => ga('start')), vanta + 250);
 }
 function forlust() {
   if (!S) return;
@@ -259,13 +281,13 @@ function hint() {
   if (!opt.smart) {
     let i = sel >= 0 && val[sel] !== sol[sel] ? sel : val.findIndex((v, j) => v && v !== sol[j]);
     if (i < 0) i = nextStep(val, n)?.i ?? -1;
-    return i < 0 ? say('Alla rutor är ifyllda. Tryck på Rätta pussel.', true) : fyll(i, sol[i]);
+    return i < 0 ? ratta() : fyll(i, sol[i]);
   }
   const bad = val.flatMap((v, i) => v && v !== sol[i] ? [i] : []);
   hintNow = { i: -1, zone: new Set(), by: new Set() };
   if (bad.length) return panel('Något är fel på brädet', 'Det behöver rättas innan en ledtråd hjälper dig vidare. Vill du se var?', 'Jag letar själv', 'Visa felet', () => { wrong = new Set(bad); hintNow = null; draw(); });
   const s = nextStep(val, n);
-  if (!s) { hintNow = null; draw(); return say('Alla rutor är ifyllda. Tryck på Rätta pussel.', true); }
+  if (!s) { hintNow = null; draw(); return ratta(); }
   const { i, d } = s, by = new Set();
   let h, x; const the = { zon: 'zonen', rad: 'raden', kolumn: 'kolumnen' }[s.kind];
   hintNow.i = i; sel = i;
@@ -367,7 +389,6 @@ $('undo').onclick = () => { if (!S || paused) return; const u = undo.pop(); if (
 $('erase').onclick = () => put(0);
 $('hint').onclick = hint; $('hn').onclick = endHint;
 $('note').onclick = () => { noteMode = !noteMode; draw(); };
-$('check').onclick = () => { if (S && !paused) check(); };
 $('clock').onclick = () => pause(!paused); $('pause').onclick = () => pause(false);
 addEventListener('hashchange', visa);
 addEventListener('keydown', e => {
