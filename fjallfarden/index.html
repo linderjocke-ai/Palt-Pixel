@@ -65,5 +65,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <div id="wx"></div>
  <button class="sw" id="aT"><span>Låt tiden gå</span><i></i></button><button class="sw" id="aW"><span>Låt vädret slå om av sig självt</span><i></i></button><p style="font-size:11px;color:var(--dim);margin-top:14px">Väg: © OpenStreetMap-bidragsgivare. Höjder: Mapzen Terrain Tiles via Open Topo Data. Små detaljer i landskapet är påhittade.</p></section>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/loaders/":"./three/","three/addons/":"./three/"}}</script>
+<script>/*noGL*/{const b=document.getElementById('go'),f=()=>{if(!window.__ready){b.textContent='Kunde inte starta 3D här. Prova Chrome eller Safari.'}};addEventListener('error',f);addEventListener('unhandledrejection',f)}</script>
 <script type="module" src="game.js"></script>
 </body></html>
