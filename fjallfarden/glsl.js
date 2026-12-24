@@ -3,7 +3,7 @@ export const COMMON = /* glsl */`
 uniform highp sampler2D uHN, uHF; uniform sampler2D uNN, uNF, uNoise, uFogT; uniform highp sampler2D uShT;
 uniform vec4 uNB, uFB; uniform vec2 uNS, uFS;
 uniform vec3 uKeyDir, uFocus, uBike; uniform vec2 uCloudOff; uniform vec3 uCamp;
-uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim, uAlt, uRk;
+uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim, uAlt, uRk, uGreen, uRed;
 float hBil(highp sampler2D t, vec2 p, vec4 b, vec2 s){ vec2 q=clamp((p-b.xy)/b.z,vec2(0.),s-1.001); ivec2 i=ivec2(q); vec2 f=q-vec2(i);
   float a=texelFetch(t,i,0).r,c=texelFetch(t,i+ivec2(1,0),0).r,d=texelFetch(t,i+ivec2(0,1),0).r,e=texelFetch(t,i+ivec2(1,1),0).r;
   return mix(mix(a,c,f.x),mix(d,e,f.x),f.y); }
@@ -17,7 +17,7 @@ float cloudSh(vec2 p,float y){ vec2 q=p+uKeyDir.xz/max(uKeyDir.y,.12)*(1700.); f
   return 1.-.86*smoothstep(1.04-uCov*.86,1.16-uCov*.80,c+.02); }
 float campK(vec2 p){ return smoothstep(uCamp.z*.86,uCamp.z*1.15+.001,distance(p,uCamp.xy)); }
 vec3 macroTint(vec2 p,float y){ float a=textureLod(uNoise,p/730.,0.).r,b=textureLod(uNoise,p/118.+.3,0.).r,c=textureLod(uNoise,p/33.,0.).g;
-  vec3 t=mix(vec3(.80,.86,.62),vec3(1.22,.98,.60),smoothstep(.36,.62,a)); t=mix(t,vec3(1.28,.62,.38),smoothstep(.52,.72,b)*.75); 
+  vec3 t=mix(vec3(.80,.86,.62),vec3(1.22,.98,.60),smoothstep(.36,.62,a)); t=mix(t,vec3(1.28,.62,.38),smoothstep(.52,.72,b)*.75*uRed); t=mix(t,t*vec3(.52,.98,.55)+vec3(.02,.07,.0),uGreen*.78); 
   t=mix(t,vec3(.62,.72,.50),smoothstep(.55,.32,c)*.6); return t*mix(1.,.86,smoothstep(850.,1050.,y)); }
 `;
 export const FRAG = /* glsl */`
