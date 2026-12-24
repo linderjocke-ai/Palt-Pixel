@@ -50,7 +50,7 @@ const float CB=1500.,CT=3300.;
 float gL; float dens(vec3 p,bool hi){ float h=(p.y-CB)/(CT-CB); if(h<0.||h>1.)return 0.; float w=weather(p.xz); vec3 q=p+vec3(uCloudOff.x,0.,uCloudOff.y);
   float th=1.10-uCov*.86-max(0.,uCov-.74)*2.2; float shape=smoothstep(0.,.10,h)*smoothstep(1.,.25+.5*uCov,h);
   float b=texture(uVol,q/vec3(5200.,4200.,5200.)).r; float d=(w+ (b-.5)*.62 -th)*mix(1.7,3.4,gL)*shape; if(d<=0.)return 0.;
-  float e=texture(uVol,q/1150.+vec3(0.,uTime*.0006,0.)).g; d-=mix(.30,e,gL)*.62*(1.-min(d,1.)*.75); if(hi&&d>0.){ d-=mix(.4,texture(uVol,q/390.).g,gL*gL)*.24*(1.-min(d,1.)); }
+  float e=texture(uVol,q/1150.+vec3(0.,uTime*.0006,0.)).g; d-=mix(.30,e,gL)*.62*(1.-min(d,1.)*.75); if(hi&&d>0.){ d-=mix(.4,texture(uVol,q/390.).g,gL*gL)*.13*(1.-min(d,1.)); }
   return clamp(d,0.,1.); }
 vec3 aurora(vec3 d){ vec3 c=vec3(0.); for(int i=0;i<18;i++){ float t=(float(i)+hash(d.xz*913.))/18.; float a=1.+t*t*2.2; vec2 p=d.xz/(d.y+.12)*a*.9; 
    float n=textureLod(uNoise,p*.055+vec2(uTime*.0011,uTime*.0004),0.).r; float m=textureLod(uNoise,p*vec2(.35,.09)+uTime*.004,0.).g; float r=pow(clamp(1.-abs(n-.5)*15.,0.,1.),1.6)*(.35+m);
@@ -61,7 +61,7 @@ void main(){ float az=(vUv.x-.5)*6.2831853, el=vUv.y*vUv.y*1.5707963; vec3 d=vec
   vec3 cicol=uKeyC*(.10+.30*pow(mm,6.))+uAmb*.8; sky=mix(sky,cicol,ci*.55); if(uAur>.01)sky+=aurora(d)*uAur;
   float R=RE; vec3 o=vec3(0.,850.,0.); float dy=max(d.y,.004); float t0=(-R*dy+sqrt(R*R*dy*dy+2.*R*(CB-o.y))),t1=(-R*dy+sqrt(R*R*dy*dy+2.*R*(CT-o.y)));
   float T=1.; vec3 L=vec3(0.); float dist=0.,ws=0.; 
-  if(t0<70000.){ t1=min(t1,t0+12000.); const int N=46; float st=(t1-t0)/float(N),t=t0+st*(.25+.5*hash(gl_FragCoord.xy+fract(uTime)*17.)); gL=exp(-max(t0-6000.,0.)/9000.);
+  if(t0<70000.){ t1=min(t1,t0+12000.); const int N=72; float st=(t1-t0)/float(N),t=t0+st*(.35+.3*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))); gL=exp(-max(t0-6000.,0.)/9000.);
     float g1=.72,g2=-.18; float ph=mix(.0796*(1.-g1*g1)/pow(1.+g1*g1-2.*g1*dot(d,uKeyDir),1.5),.0796*(1.-g2*g2)/pow(1.+g2*g2-2.*g2*dot(d,uKeyDir),1.5),.42);
     for(int i=0;i<N;i++){ vec3 p=o+d*t; p.y+=t*t/(2.*R); float de=dens(p,true); if(de>.004){ float ls=70.,od=0.; vec3 q=p; for(int j=0;j<5;j++){ q+=uKeyDir*ls; od+=dens(q,false)*ls; ls*=1.75; }
         float sg=.030; float h=(p.y-CB)/(CT-CB); float sun=exp(-od*sg)+.42*exp(-od*sg*.22)+.16*exp(-od*sg*.06); float pw=1.-.55*exp(-de*9.);

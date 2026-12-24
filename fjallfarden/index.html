@@ -32,6 +32,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .mrow{display:flex;gap:8px;margin-top:8px;max-width:420px}.mrow button{flex:1;padding:13px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:15px}
 #how{max-width:420px;margin-top:12px;padding:12px 14px 12px 30px;background:var(--glass);border-radius:14px;font-size:14.5px}#how li{margin:3px 0}
 #veil{position:fixed;inset:0;background:#05080b;opacity:1;pointer-events:none;transition:opacity .4s}#cine{position:fixed;inset:0}#cine i{position:absolute;left:0;right:0;height:7.5vh;background:#000}#cine i:first-child{top:0}#cine i:nth-child(2){bottom:0}
+body[data-in=kb] .ped,body[data-in=kb] #steer,body[data-in=pad] .ped,body[data-in=pad] #steer{display:none}body[data-in=kb] #acts,body[data-in=pad] #acts{bottom:calc(env(safe-area-inset-bottom) + 34px);padding:0 14px}body[data-in=kb] #hint,body[data-in=pad] #hint{bottom:calc(env(safe-area-inset-bottom) + 104px)!important}
+kbd{font:700 13px/22px system-ui;display:inline-block;min-width:22px;height:22px;border-radius:6px;background:#14181c;color:#fff;margin-right:9px;text-align:center}kbd.A{background:#3f9a3a;border-radius:50%}kbd.X{background:#2f6fd0;border-radius:50%}
+:focus-visible{outline:3px solid var(--sun)!important;outline-offset:3px}
 #skip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 9.5vh);padding:10px 16px;border-radius:12px;background:var(--glass);color:var(--dim);font-size:14px}
 #say{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:clamp(34px,9vw,60px);font-weight:700;letter-spacing:-.03em;text-shadow:0 2px 30px #0006;opacity:0;transition:opacity 1.6s;pointer-events:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:rgba(14,18,22,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px 26px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 20px)}
@@ -58,13 +61,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <button id="go" disabled>Laddar fjället …</button>
  <div class="mrow"><button id="mLake">Börja vid sjön</button><button id="mRe" hidden>Från början</button><button id="mHow">Så kör du</button></div>
  <div class="mrow"><button id="mSnd">Ljud: på</button><button id="mFs">Helskärm</button></div>
- <ul id="how" hidden><li>Hojen rullar själv i sin fil tills du gasar eller bromsar.</li><li>Styr ut från vägen för att köra i terrängen. Håll broms för att backa.</li><li>Dra på skärmen för att se dig omkring.</li><li>Stanna en bit från vägen och slå läger.</li></ul></div>
+ <ul id="how" hidden><li>Hojen rullar själv i sin fil tills du gasar eller bromsar.</li><li>Styr ut från vägen för att köra i terrängen. Håll broms för att backa.</li><li>Stanna en bit från vägen och slå läger.</li>
+ <li class="kt"><b>Mobil:</b> dra på skärmen för att se dig omkring.</li><li class="kd"><b>Dator:</b> W A S D eller pilar, mellanslag bromsar. C kamera, V väder, Esc meny. Dra med musen för att titta.</li><li><b>Xbox-kontroll:</b> RT gas, LT broms, vänster spak styr, höger spak tittar. A och X väljer, Y kamera, View väder, Menu paus.</li></ul></div>
 <div id="cine" hidden><i></i><i></i><button id="skip">Hoppa över</button></div><div id="say"></div><div id="veil"></div>
 <section id="sheet" hidden><div class="top"><div><span id="clock"></span><span id="phase"></span></div><button id="x">Klar</button></div>
  <input id="tod" type="range" min="0" max="24" step="0.02" aria-label="Tid på dygnet">
  <div id="wx"></div>
- <button class="sw" id="aT"><span>Låt tiden gå</span><i></i></button><button class="sw" id="aW"><span>Låt vädret slå om av sig självt</span><i></i></button><p style="font-size:11px;color:var(--dim);margin-top:14px">Väg: © OpenStreetMap-bidragsgivare. Höjder: Mapzen Terrain Tiles via Open Topo Data. Små detaljer i landskapet är påhittade.</p></section>
+ <button class="sw" id="aT"><span>Låt tiden gå</span><i></i></button><button class="sw" id="aW"><span>Låt vädret slå om av sig självt</span><i></i></button><p style="font-size:11px;color:var(--dim);margin-top:14px">Väg: © OpenStreetMap-bidragsgivare. Rörelser: Quaternius Universal Animation Library (CC0). Höjder: Mapzen Terrain Tiles via Open Topo Data. Små detaljer i landskapet är påhittade.</p></section>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/loaders/":"./three/","three/addons/":"./three/"}}</script>
 <script>/*noGL*/{const b=document.getElementById('go'),f=()=>{if(!window.__ready){b.textContent='Kunde inte starta 3D här. Prova Chrome eller Safari.'}};addEventListener('error',f);addEventListener('unhandledrejection',f)}</script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=3"></script>
 </body></html>
