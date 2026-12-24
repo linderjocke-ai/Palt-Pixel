@@ -3,7 +3,7 @@ export const COMMON = /* glsl */`
 uniform highp sampler2D uHN, uHF; uniform sampler2D uNN, uNF, uNoise, uFogT; uniform highp sampler2D uShT;
 uniform vec4 uNB, uFB; uniform vec2 uNS, uFS;
 uniform vec3 uKeyDir, uFocus, uBike; uniform vec2 uCloudOff; uniform vec3 uCamp;
-uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim;
+uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim, uAlt, uRk;
 float hBil(highp sampler2D t, vec2 p, vec4 b, vec2 s){ vec2 q=clamp((p-b.xy)/b.z,vec2(0.),s-1.001); ivec2 i=ivec2(q); vec2 f=q-vec2(i);
   float a=texelFetch(t,i,0).r,c=texelFetch(t,i+ivec2(1,0),0).r,d=texelFetch(t,i+ivec2(0,1),0).r,e=texelFetch(t,i+ivec2(1,1),0).r;
   return mix(mix(a,c,f.x),mix(d,e,f.x),f.y); }
@@ -49,7 +49,7 @@ float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 const float CB=1500.,CT=3300.;
 float gL; float dens(vec3 p,bool hi){ float h=(p.y-CB)/(CT-CB); if(h<0.||h>1.)return 0.; float w=weather(p.xz); vec3 q=p+vec3(uCloudOff.x,0.,uCloudOff.y);
   float th=1.10-uCov*.86-max(0.,uCov-.74)*2.2; float shape=smoothstep(0.,.10,h)*smoothstep(1.,.25+.5*uCov,h);
-  float b=texture(uVol,q/vec3(5200.,4200.,5200.)).r; float d=(w+ (b-.5)*.62 -th)*mix(1.7,3.4,gL)*shape; if(d<=0.)return 0.;
+  float b=mix(texture(uVol,q/vec3(5200.,4200.,5200.)).r,texture(uVol,q/vec3(2100.,1900.,2100.)+.4).r,.28); float d=(w+ (b-.5)*.62 -th -h*.30*(1.-smoothstep(.55,.9,uCov)))*mix(1.7,3.0,gL)*shape; if(d<=0.)return 0.;
   float e=texture(uVol,q/1150.+vec3(0.,uTime*.0006,0.)).g; d-=mix(.30,e,gL)*.62*(1.-min(d,1.)*.75); if(hi&&d>0.){ d-=mix(.4,texture(uVol,q/390.).g,gL*gL)*.13*(1.-min(d,1.)); }
   return clamp(d,0.,1.); }
 vec3 aurora(vec3 d){ vec3 c=vec3(0.); for(int i=0;i<18;i++){ float t=(float(i)+hash(d.xz*913.))/18.; float a=1.+t*t*2.2; vec2 p=d.xz/(d.y+.12)*a*.9; 

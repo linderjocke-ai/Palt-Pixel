@@ -2,7 +2,7 @@
 <html lang="sv"><head><meta charset="utf-8">
 <title>Fjällfärden – Palt &amp; pixel</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Tidig testversion av ett motorcykelspel över Stekenjokk.">
+<meta name="description" content="Kör motorcykel på riktiga fjällvägar i Sverige och Norge: Stekenjokk, Flatruet, Sognefjellet och Valdresflye. Tidig testversion.">
 <meta name="theme-color" content="#0d1217">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -30,6 +30,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #acts{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 172px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;padding:0 14px}#acts button{pointer-events:auto;background:var(--ink);color:#14181c;font-weight:650;padding:12px 18px;border-radius:14px}
 #hint{bottom:calc(env(safe-area-inset-bottom) + 232px)!important}
 .mrow{display:flex;gap:8px;margin-top:8px;max-width:420px}.mrow button{flex:1;padding:13px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:15px}
+#ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 0 14px}#ways button{text-align:left;padding:10px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#ways b{display:block;font-size:16px;font-weight:650}#ways small{font-size:13px;color:var(--dim)}#ways button[aria-pressed=true]{background:#ffb76530;border-color:var(--sun)}
+@media (orientation:landscape) and (max-height:520px){#ways{grid-template-columns:repeat(4,1fr);max-width:720px}}
 #how{max-width:420px;margin-top:12px;padding:12px 14px 12px 30px;background:var(--glass);border-radius:14px;font-size:14.5px}#how li{margin:3px 0}
 #veil{position:fixed;inset:0;background:#05080b;opacity:1;pointer-events:none;transition:opacity .4s}#cine{position:fixed;inset:0}#cine i{position:absolute;left:0;right:0;height:7.5vh;background:#000}#cine i:first-child{top:0}#cine i:nth-child(2){bottom:0}
 body[data-in=kb] .ped,body[data-in=kb] #steer,body[data-in=pad] .ped,body[data-in=pad] #steer{display:none}body[data-in=kb] #acts,body[data-in=pad] #acts{bottom:calc(env(safe-area-inset-bottom) + 34px);padding:0 14px}body[data-in=kb] #hint,body[data-in=pad] #hint{bottom:calc(env(safe-area-inset-bottom) + 104px)!important}
@@ -46,7 +48,7 @@ kbd{font:700 13px/22px system-ui;display:inline-block;min-width:22px;height:22px
 #tod::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0008}
 #wx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#wx button{padding:9px 2px;border-radius:14px;background:#ffffff14;font-size:22px;line-height:1.25}#wx small{display:block;font-size:12.5px}#wx button[aria-pressed=true]{background:var(--ink);color:#14181c}
 .sw{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 2px 0;text-align:left}.sw i{width:50px;height:30px;border-radius:15px;background:#fff3;position:relative;transition:.2s;flex:none}.sw i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.2s}.sw[aria-pressed=true] i{background:var(--sun)}.sw[aria-pressed=true] i::after{left:23px}
-@media (orientation:landscape) and (max-height:520px){.side{flex-direction:row}#acts{bottom:calc(env(safe-area-inset-bottom) + 34px);padding:0 230px 0 180px}#hint{bottom:calc(env(safe-area-inset-bottom) + 136px)!important}#start{overflow-y:auto}#gas{height:96px}#start h1{font-size:44px}#start p{margin:8px 0 14px}}
+@media (orientation:landscape) and (max-height:520px){.side{flex-direction:row}#acts{bottom:calc(env(safe-area-inset-bottom) + 34px);padding:0 230px 0 180px}#hint{bottom:calc(env(safe-area-inset-bottom) + 136px)!important}#start{overflow-y:auto}#gas{height:96px}#start h1{font-size:44px}#start p{display:none}#start h1{margin-bottom:12px;font-size:36px!important}}
 </style></head><body>
 <canvas id="c" aria-label="Motorcykel på fjällväg"></canvas>
 <div id="hud" hidden>
@@ -57,7 +59,8 @@ kbd{font:700 13px/22px system-ui;display:inline-block;min-width:22px;height:22px
  <div id="steer" role="slider" aria-label="Styr" aria-valuenow="0" aria-valuemin="-1" aria-valuemax="1" tabindex="0"><div id="knob">◂ ▸</div></div>
  <button id="brk" class="ped">Broms</button><button id="gas" class="ped">Gas</button>
 </div>
-<div id="start"><h1>Över Stekenjokk</h1><p>Höst på kalfjället, Vildmarksvägen. Tidig testversion.</p>
+<div id="start"><h1 id="wayT">Fjällfärden</h1><p>Riktiga vägar, fjäll och sjöar. Tidig testversion.</p>
+ <div id="ways" role="group" aria-label="Välj väg"></div>
  <button id="go" disabled>Laddar fjället …</button>
  <div class="mrow"><button id="mLake">Börja vid sjön</button><button id="mRe" hidden>Från början</button><button id="mHow">Så kör du</button></div>
  <div class="mrow"><button id="mSnd">Ljud: på</button><button id="mFs">Helskärm</button></div>
@@ -67,8 +70,8 @@ kbd{font:700 13px/22px system-ui;display:inline-block;min-width:22px;height:22px
 <section id="sheet" hidden><div class="top"><div><span id="clock"></span><span id="phase"></span></div><button id="x">Klar</button></div>
  <input id="tod" type="range" min="0" max="24" step="0.02" aria-label="Tid på dygnet">
  <div id="wx"></div>
- <button class="sw" id="aT"><span>Låt tiden gå</span><i></i></button><button class="sw" id="aW"><span>Låt vädret slå om av sig självt</span><i></i></button><p style="font-size:11px;color:var(--dim);margin-top:14px">Väg: © OpenStreetMap-bidragsgivare. Rörelser: Quaternius Universal Animation Library (CC0). Höjder: Mapzen Terrain Tiles via Open Topo Data. Små detaljer i landskapet är påhittade.</p></section>
+ <button class="sw" id="aT"><span>Låt tiden gå</span><i></i></button><button class="sw" id="aW"><span>Låt vädret slå om av sig självt</span><i></i></button><p style="font-size:11px;color:var(--dim);margin-top:14px">Vägar, sjöar och glaciärer: © OpenStreetMap-bidragsgivare. Höjder: Mapzen Terrain Tiles (AWS Open Data), bland annat © Kartverket och EU-DEM, framtaget med Copernicusdata från EU. Rörelser: Quaternius Universal Animation Library. Stenar, växter, renar, väder och små ojämnheter i marken är påhittade.</p></section>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/loaders/":"./three/","three/addons/":"./three/"}}</script>
 <script>/*noGL*/{const b=document.getElementById('go'),f=()=>{if(!window.__ready){b.textContent='Kunde inte starta 3D här. Prova Chrome eller Safari.'}};addEventListener('error',f);addEventListener('unhandledrejection',f)}</script>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=4"></script>
 </body></html>
