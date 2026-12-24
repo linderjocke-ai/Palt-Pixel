@@ -42,5 +42,5 @@ const straight=l=>{for(const n of l)B[n].quaternion.copy(L0[n]);g.updateMatrixWo
 function speed(n){let s=0,c=0,last=null;const N=48,d=dur(n);for(let i=0;i<=N;i++){pose([[n,i/N*d*.999,1]]);const p=g.worldToLocal(wp('footL'));if(last&&p.y<.125&&p.z<last.z){s+=last.z-p.z;c+=d/N}last=p}return c?s/c:1}
 const vis=o=>{for(const k in mesh)for(const m of mesh[k])m.visible=k==='body'?o.body!==false:!!o[k]};
 const gloves=on=>{mats.hands.color.set(on?'#070708':'#b48a74');mats.hands.roughness=on?.55:.6};
-const sWalk=speed('Walk_Loop'),sCrouch=speed('Crouch_Fwd_Loop');
-return{errs,g,B,W0,P0,pose,dur,wq,wp,setQ,turn,dir,at,moveHips,bend,limb,grip,curl,foot,plant,reach,look,mouth,straight,vis,gloves,sWalk,sCrouch,mats,mesh}}
+const sWalk=speed('Walk_Loop'),sCrouch=speed('Crouch_Fwd_Loop'),sJog=speed('Jog_Fwd_Loop'),sSprint=speed('Sprint_Loop');
+return{errs,g,B,W0,P0,pose,dur,wq,wp,setQ,turn,dir,at,moveHips,bend,limb,grip,curl,foot,plant,reach,look,mouth,straight,vis,gloves,sWalk,sCrouch,sJog,sSprint,mats,mesh}}
