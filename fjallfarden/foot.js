@@ -6,7 +6,7 @@ const g=H.g,mt=(c,r=.5,m=0,e)=>patch(new THREE.MeshStandardMaterial({color:c,rou
 const steel=mt('#9aa0a4',.35,.9),dark=mt('#121314',.7),red=mt('#8e1408',.5),brown=mt('#2a160b',.9),cloth=mt('#1d2320',.95),brass=mt('#b08a3a',.4,.8),stone=mt('#56534e',.9);
 const cyl=(r,l,m,r2=r,s=12)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r2,l,s),m),box=(x,y,z,m)=>new THREE.Mesh(new THREE.BoxGeometry(x,y,z),m),grp=(...a)=>{const q=new THREE.Group();for(const m of a)q.add(m);q.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;m.frustumCulled=false}});q.visible=false;return q},mv=(m,x,y,z,rx=0,ry=0,rz=0)=>{m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return m};
 /* ---- hjälmen vilar på sadeln, pannlampa ---- */
-const lid=new THREE.Group();for(const m of H.mesh.helmet)if(m.material.name!=='buff'){const o=new THREE.Mesh(m.geometry,m.material);o.castShadow=true;lid.add(mv(o,0,-1.70,0))}lid.position.set(0,1.075,.42);lid.rotation.set(-.12,2.6,0);lid.visible=false;lean.add(lid);
+const lid=new THREE.Group();for(const m of H.mesh.helmet)if(m.material.name!=='buff'){const o=new THREE.Mesh(m.geometry,m.material);o.castShadow=true;lid.add(mv(o,0,-1.70,0))}lid.position.set(.015,1.315,-.245);lid.rotation.set(-.16,3.14,.04);lid.visible=false;lean.add(lid);
 const pl=grp(box(.034,.026,.022,dark),mv(cyl(.010,.004,mt('#fff',.3,0,{emissive:new THREE.Color('#fff2d8'),emissiveIntensity:1})),0,0,.013,Math.PI/2));scene.add(pl);const plE=pl.children[1].material;
 function headlamp(w,ex){pl.visible=w>.01;if(!pl.visible)return;const q=H.wq('head').multiply(H.W0.head.clone().invert());pl.quaternion.copy(q);pl.position.copy(H.wp('head')).add(v3(0,.150,.112).applyQuaternion(q));plE.emissiveIntensity=2.2/ex}
 /* ---- läge på hojen ---- */

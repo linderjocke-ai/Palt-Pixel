@@ -105,4 +105,4 @@ function act(a){if(a==='book'){X.book();return}if(a==='sneak'){F.sneak=!F.sneak;
 function eatBreakfast(){const o=[];if(inv.hj){inv.hj--;o.push('hjortron')}else if(inv.bla){inv.bla--;o.push('blåbär')}if(o.length)save();return o[0]||''}
 const dinner=()=>{const f=inv.fisk.shift();if(f)save();return f};
 function reset(){life=0;fire.visible=false;fp=null}
-save();return{findPatch,findTwig,got,step,context,menu,act,inv,ph,eatBreakfast,dinner,reset,fireD,rosen,RO,DS,fish,get life(){return life},set life(v){life=v},berries,get PT(){return PT},get firePos(){return fp||{x:0,z:0}},canTwig,need}}
+save();return{stoneMat:X.stoneMat,findPatch,findTwig,got,step,context,menu,act,inv,ph,eatBreakfast,dinner,reset,fireD,rosen,RO,DS,fish,get life(){return life},set life(v){life=v},berries,get PT(){return PT},get firePos(){return fp||{x:0,z:0}},canTwig,need}}
