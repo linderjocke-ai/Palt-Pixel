@@ -13,7 +13,12 @@ vec4 surf(vec2 p){ float w=nearW(p); vec4 f=textureLod(uNF,((p-uFB.xy)/uFB.z+.5)
 float micro(vec2 p){ return (textureLod(uNoise,p/41.,0.).r-.5)*1.5+(textureLod(uNoise,p/9.3,0.).g-.5)*.60; }
 float terrH(vec2 p){ float w=nearW(p); float h=0.; if(w<1.)h+=(1.-w)*hBil(uHF,p,uFB,uFS); if(w>0.)h+=w*hBil(uHN,p,uNB,uNS); return h; }
 float weather(vec2 p){ vec2 q=(p+uCloudOff)/14000.; return textureLod(uNoise,q,0.).r*.7+textureLod(uNoise,q*3.1+.37,0.).r*.3; }
-float cloudSh(vec2 p,float y){ vec2 q=p+uKeyDir.xz/max(uKeyDir.y,.12)*(1700.); float c=weather(q)+(textureLod(uNoise,(q+uCloudOff)/2300.,0.).g-.5)*.22;
+float cloudSh(vec2 p,float y){ vec2 q=p+uKeyDir.xz/max(uKeyDir.y,.12)*(1700.);
+#if defined(TIER) && TIER<1
+  float c=textureLod(uNoise,(q+uCloudOff)/14000.,0.).r*.7+.15;
+#else
+  float c=weather(q)+(textureLod(uNoise,(q+uCloudOff)/2300.,0.).g-.5)*.22;
+#endif
   return 1.-.86*smoothstep(1.04-uCov*.86,1.16-uCov*.80,c+.02); }
 float campK(vec2 p){ return smoothstep(uCamp.z*.86,uCamp.z*1.15+.001,distance(p,uCamp.xy)); }
 vec3 macroTint(vec2 p,float y){ float a=textureLod(uNoise,p/730.,0.).r,b=textureLod(uNoise,p/118.+.3,0.).r,c=textureLod(uNoise,p/33.,0.).g;
@@ -22,13 +27,14 @@ vec3 macroTint(vec2 p,float y){ float a=textureLod(uNoise,p/730.,0.).r,b=texture
 `;
 export const HEATH = /* glsl */`
 // fotad hed färgad efter årstid och växtlighet
-vec3 heath(vec3 c,vec2 p,float far_){ float a=textureLod(uNoise,p/730.,0.).r,b=textureLod(uNoise,p/118.+.3,0.).r,d=textureLod(uNoise,p/33.,0.).g,e=textureLod(uNoise,p/7.3+.2,far_*4.).g; float l=dot(c,vec3(.33,.5,.17));
+vec3 heath2(vec3 c,float far_,float a,float b,float d,float e,float lj0){ float l=dot(c,vec3(.33,.5,.17));
   float gm=smoothstep(.03,.30,(c.g-c.r*.9)/max(c.g,.01)); c=c*vec3(.98,.95,.90);
   float dry=smoothstep(.38,.60,b*.55+d*.45+(a-.5)*.5); vec3 grass=mix(c,l*vec3(1.20,1.0,.46),dry*mix(.22,.60,far_)); 
   float ris=smoothstep(.56,.68,d*.5+e*.35+(1.-b)*.2); grass=mix(grass,l*vec3(.60,.62,.26),ris*mix(.30,.75,far_));
-  { float lj=textureLod(uNoise,p/19.+.61,far_*2.).g*.55+e*.45; grass=mix(grass,l*mix(vec3(1.02,.50,.30),vec3(.62,.42,.30),b),smoothstep(.54,.68,lj)*.62*mix(.30,.70,far_)); }
+  { float lj=lj0*.55+e*.45; grass=mix(grass,l*mix(vec3(1.02,.50,.30),vec3(.62,.42,.30),b),smoothstep(.54,.68,lj)*.62*mix(.30,.70,far_)); }
   vec3 aut=mix(l*vec3(1.50,1.05,.50),l*vec3(1.35,.60,.30),smoothstep(.45,.66,b*.5+e*.5)); aut=mix(aut,l*vec3(.70,.62,.36),ris*.6); vec3 bro=l*mix(vec3(1.15,.98,.68),vec3(.80,.72,.52),ris);
   vec3 o=mix(bro,aut*mix(.8,1.1,gm),uRed); o=mix(o,grass,uGreen); o=mix(vec3(dot(o,vec3(.33,.5,.17))),o,mix(1.,.80,uGreen)); return o*(.31+.36*a)*mix(1.10,.72,ris*far_)*mix(vec3(1.),vec3(.90,.945,.80),uGreen); }
+vec3 heath(vec3 c,vec2 p,float far_){ return heath2(c,far_,textureLod(uNoise,p/730.,0.).r,textureLod(uNoise,p/118.+.3,0.).r,textureLod(uNoise,p/33.,0.).g,textureLod(uNoise,p/7.3+.2,far_*4.).g,textureLod(uNoise,p/19.+.61,far_*2.).g); }
 `;
 export const FRAG = /* glsl */`
 varying vec3 vW; float gSh=1.;
@@ -37,7 +43,11 @@ float sceneSh(vec3 w){ vec2 uv=((w.xz-uFB.xy)/uFB.z+.5)/uFS; float s=texture2D(u
 vec3 fogColor(vec3 d){ return textureLod(uFogT,vec2(atan(d.x,d.z)/6.2831853+.5,sqrt(clamp(d.y,0.,1.))*.9+.05),0.).rgb; }
 vec3 applyFog(vec3 c,vec3 w){ vec3 v=w-cameraPosition; float d=length(v); vec3 r=v/max(d,1e-3);
   vec3 b=vec3(5.8,13.5,33.1)*1.05e-6+uHaze*1.15e-5; float k=v.y/uFogS; float in_=abs(k)<1e-3?1.:(1.-exp(-k))/k;
+#if TIER<1
+  float n=1.;
+#else
   float n=.45+1.1*textureLod(uNoise,(cameraPosition.xz+r.xz*min(d,260.)+uCloudOff*.55)/620.,0.).r;
+#endif
   float od=min(uFogD*exp(clamp(-(cameraPosition.y-uFogY)/uFogS,-20.,3.))*d*in_*n,30.);
   vec3 T=exp(-(b*d+od)); return c*T+fogColor(r)*(1.-T); }
 `;
