@@ -3,7 +3,7 @@ export function makeHero(THREE,gltf,patch){
 const V3=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,v3=(x,y,z)=>new V3(x,y,z),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const g=new THREE.Group();g.add(gltf.scene);const B={},mesh={},mats={};
 gltf.scene.traverse(o=>{if(o.isBone)B[o.name.replace('DEF-','')]=o;if(o.isMesh){let n=o;while(n&&!/^(body|head|beanie|helmet|pack)/.test(n.name))n=n.parent;const k=/^(body|head|beanie|helmet|pack)/.exec(n.name)[0];(mesh[k]??=[]).push(o);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;
-  if(!mats[o.material.name]){const m=mats[o.material.name]=o.material;if(m.name==='helmet'){m.roughness=.22}const cl=/jacket|pants|reflect/.test(m.name);patch(m,{key:'hero'+(cl?m.name:''),vp:cl?'varying vec3 vL;':'',v:cl?'vL=position;':'',fp:cl?`varying vec3 vL; float hq;
+  if(!mats[o.material.name]){const m=mats[o.material.name]=o.material;if(m.name==='helmet'){m.roughness=.22}const cl=/jacket|pants|reflect/.test(m.name);patch(m,{amb:1.3,key:'hero'+(cl?m.name:''),vp:cl?'varying vec3 vL;':'',v:cl?'vL=position;':'',fp:cl?`varying vec3 vL; float hq;
   float ln(float d,float w){ return smoothstep(w,w*.35,abs(d)); }
   float box2(vec2 p,vec2 b){ vec2 d=abs(p)-b; return max(d.x,d.y); }`:'',f:cl?`{ vec3 q=vL; float ax=abs(q.x),arm=smoothstep(.205,.235,ax)*step(1.05,q.y); vec2 uv=arm>.5?vec2(q.x*1.,atan(q.y-1.42,q.z)*.06):vec2(atan(q.x,q.z)*.16,q.y);
    float n0=texture2D(uNoise,uv*vec2(1.3,2.1)+.2).r,n1=texture2D(uNoise,arm>.5?uv*vec2(5.2,2.2):uv*vec2(1.7,5.6),2.).g,n2=texture2D(uNoise,uv*38.).g,n3=texture2D(uNoise,uv*9.,1.).g; hq=n1*.0060+(n3*.0012+n2*.00012)*(1.-smoothstep(.0008,.0032,fwidth(q.y)+fwidth(q.x)*.5)); float se=0.,st=0.;

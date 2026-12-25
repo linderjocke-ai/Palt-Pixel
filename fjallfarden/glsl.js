@@ -3,7 +3,7 @@ export const COMMON = /* glsl */`
 uniform highp sampler2D uHN, uHF; uniform sampler2D uNN, uNF, uNoise, uFogT; uniform highp sampler2D uShT;
 uniform vec4 uNB, uFB; uniform vec2 uNS, uFS;
 uniform vec3 uKeyDir, uFocus, uBike; uniform vec2 uCloudOff; uniform vec3 uCamp;
-uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim, uAlt, uRk, uGreen, uRed;
+uniform float uTime, uWet, uSnowC, uRain, uWind, uCov, uFogD, uFogY, uFogS, uHaze, uKeyDim, uAlt, uRk, uGreen, uRed, uQ;
 float hBil(highp sampler2D t, vec2 p, vec4 b, vec2 s){ vec2 q=clamp((p-b.xy)/b.z,vec2(0.),s-1.001); ivec2 i=ivec2(q); vec2 f=q-vec2(i);
   float a=texelFetch(t,i,0).r,c=texelFetch(t,i+ivec2(1,0),0).r,d=texelFetch(t,i+ivec2(0,1),0).r,e=texelFetch(t,i+ivec2(1,1),0).r;
   return mix(mix(a,c,f.x),mix(d,e,f.x),f.y); }
@@ -23,15 +23,15 @@ vec3 macroTint(vec2 p,float y){ float a=textureLod(uNoise,p/730.,0.).r,b=texture
 export const HEATH = /* glsl */`
 // fotad hed färgad efter årstid och växtlighet
 vec3 heath(vec3 c,vec2 p,float far_){ float a=textureLod(uNoise,p/730.,0.).r,b=textureLod(uNoise,p/118.+.3,0.).r,d=textureLod(uNoise,p/33.,0.).g,e=textureLod(uNoise,p/7.3+.2,far_*4.).g; float l=dot(c,vec3(.33,.5,.17));
-  float gm=smoothstep(.03,.30,(c.g-c.r*.9)/max(c.g,.01)); c=mix(vec3(l),c,.80)*vec3(1.0,.83,.80);
-  float dry=smoothstep(.38,.60,b*.55+d*.45+(a-.5)*.5); vec3 grass=mix(c,l*vec3(1.20,1.0,.46),dry*.75); 
-  float ris=smoothstep(.56,.68,d*.5+e*.35+(1.-b)*.2); grass=mix(grass,l*vec3(.60,.62,.26),ris*.8);
-  { float lj=textureLod(uNoise,p/19.+.61,far_*2.).g*.55+e*.45; grass=mix(grass,l*mix(vec3(1.02,.50,.30),vec3(.62,.42,.30),b),smoothstep(.54,.68,lj)*.62*(1.-far_*.35)); }
+  float gm=smoothstep(.03,.30,(c.g-c.r*.9)/max(c.g,.01)); c=c*vec3(.98,.95,.90);
+  float dry=smoothstep(.38,.60,b*.55+d*.45+(a-.5)*.5); vec3 grass=mix(c,l*vec3(1.20,1.0,.46),dry*mix(.22,.60,far_)); 
+  float ris=smoothstep(.56,.68,d*.5+e*.35+(1.-b)*.2); grass=mix(grass,l*vec3(.60,.62,.26),ris*mix(.30,.75,far_));
+  { float lj=textureLod(uNoise,p/19.+.61,far_*2.).g*.55+e*.45; grass=mix(grass,l*mix(vec3(1.02,.50,.30),vec3(.62,.42,.30),b),smoothstep(.54,.68,lj)*.62*mix(.30,.70,far_)); }
   vec3 aut=mix(l*vec3(1.50,1.05,.50),l*vec3(1.35,.60,.30),smoothstep(.45,.66,b*.5+e*.5)); aut=mix(aut,l*vec3(.70,.62,.36),ris*.6); vec3 bro=l*mix(vec3(1.15,.98,.68),vec3(.80,.72,.52),ris);
-  vec3 o=mix(bro,aut*mix(.8,1.1,gm),uRed); o=mix(o,grass,uGreen); return o*(.31+.36*a)*mix(1.10,.72,ris*far_)*mix(vec3(1.),vec3(.90,.945,.80),uGreen); }
+  vec3 o=mix(bro,aut*mix(.8,1.1,gm),uRed); o=mix(o,grass,uGreen); o=mix(vec3(dot(o,vec3(.33,.5,.17))),o,mix(1.,.80,uGreen)); return o*(.31+.36*a)*mix(1.10,.72,ris*far_)*mix(vec3(1.),vec3(.90,.945,.80),uGreen); }
 `;
 export const FRAG = /* glsl */`
-varying vec3 vW;
+varying vec3 vW; float gSh=1.;
 vec3 bumpH(vec3 N,vec3 vp,float h){ vec3 sx=dFdx(vp),sy=dFdy(vp),R1=cross(sy,N),R2=cross(N,sx); float det=dot(sx,R1)*(gl_FrontFacing?1.:-1.); vec3 g=sign(det)*(dFdx(h)*R1+dFdy(h)*R2); return normalize(abs(det)*N-g); }
 float sceneSh(vec3 w){ vec2 uv=((w.xz-uFB.xy)/uFB.z+.5)/uFS; float s=texture2D(uShT,uv).r; return smoothstep(-14.,5.,w.y-s)*cloudSh(w.xz,w.y)*uKeyDim; }
 vec3 fogColor(vec3 d){ return textureLod(uFogT,vec2(atan(d.x,d.z)/6.2831853+.5,sqrt(clamp(d.y,0.,1.))*.9+.05),0.).rgb; }
