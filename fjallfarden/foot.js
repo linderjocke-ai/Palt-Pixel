@@ -23,7 +23,7 @@ function off(){if(F.mode!=='walk'&&F.mode!=='sit')return;F.mode='go';F.t=0;F.fro
 function leave(){S.foot=false;lid.visible=false;pl.visible=false;delete document.body.dataset.foot;hideTools();F.mode='walk';X.back()}
 const bez=(a,b,c,t)=>a.clone().multiplyScalar((1-t)*(1-t)).addScaledVector(b,2*t*(1-t)).addScaledVector(c,t*t);
 // k=0 sitter på hojen, k=1 står bredvid
-function swing(k,t){const s=side();if(g.parent!==scene)scene.add(g);H.gloves(true);const e=ss(.12,.95,k);g.position.set(s.x,mix(bike.position.y,s.y,e),s.z);g.position.lerp(bike.position.clone().setY(g.position.y),1-e);g.rotation.set(0,bh(),0);g.updateMatrixWorld(true);H.vis(k<.9?{helmet:1}:{head:1,beanie:1});lid.visible=k>=.9;
+function swing(k,t){const s=side();if(g.parent!==scene)scene.add(g);H.gloves(true);const e=ss(.12,.95,k);g.position.set(s.x,mix(bike.position.y,s.y,e),s.z);g.position.lerp(bike.position.clone().setY(g.position.y),1-e);g.rotation.set(0,bh(),0);g.updateMatrixWorld(true);H.vis(k<.9?{helmet:1}:{head:1,beanie:1,pack:1});lid.visible=k>=.9;
   H.pose([['Sitting_Idle_Loop',t,1-e],['Idle_Loop',t,e]]);const hp=H.wp('hips'),a=Lw(0,.985,.285),b=v3(s.x,s.y+.93,s.z);H.moveHips(bez(a,a.clone().lerp(b,.5).add(v3(0,.34,0)),b,e).sub(hp));H.bend(.30*Math.sin(Math.PI*clamp(k)));
   const L0=Lw(-.38,0,.16);L0.y=groundH(L0.x,L0.z)+.104;const L1=Lw(-.70,0,.12);L1.y=groundH(L1.x,L1.z)+.104;const lu=ss(.70,.98,k),pl_=L0.lerp(L1,lu);pl_.y+=Math.sin(lu*Math.PI)*.05;H.foot('L',pl_,{out:.12,pole:Dw(-.3,.1,-1)});
   const r=ss(.08,.80,k),R1=Lw(-.93,0,.24);R1.y=groundH(R1.x,R1.z)+.104;const p1=Lw(.212,.512,.272),q1=Lw(.34,1.30,1.10),q2=Lw(-.55,1.32,1.12);const pr=r<.5?bez(p1,q1,Lw(-.02,1.27,1.06),r*2):bez(Lw(-.02,1.27,1.06),q2,R1,r*2-1);H.foot('R',pr,{out:.1,pitch:.5*Math.sin(r*Math.PI),pole:Dw(.4*(1-r),.3,-1)});
@@ -66,7 +66,7 @@ const STEPS={flat:[[tub,'bag',1.2],['Snurra hjulet och leta upp hålet','spin',2
  fuse:[['Ta fram en ny säkring ur väskan','bag',1.2],['Öppna säkringsboxen','open',1.0],['Dra ut den trasiga säkringen','fout',1.6],['Sätt i den nya','fin',1.6],['Stäng locket','close',.9],['Slå på tändningen','ign',1.0]]};
 const R={i:0,p:0,n:0,hold:false,wh0:0,sp:0,k:0,yaw:0,pit:0};
 const steps=()=>STEPS[fj.id.startsWith('flat')?'flat':fj.id];
-function startFix(n){if(!n&&!S.fix)return;if(!S.foot){on();F.then=true;return}F.then=false;cur=n?{bike:n.g,lean:n.lean,P:n.P,npc:n}:OWN;fj=n?n.fix:S.fix;H.vis({head:1,beanie:1});lid.visible=true;H.gloves(false);F.mode='fix';F.t=0;R.i=0;R.p=0;R.n=0;R.hold=false;R.yaw=R.pit=0;R.wh0=wh();const f=FAULT[fj.id];if(f.w)R.wt=wh()+12.56637+wrapP(wheelA(f)-wh());H.gloves(false);X.ui('fix',steps(),f);tools.roll.visible=false}
+function startFix(n){if(!n&&!S.fix)return;if(!S.foot){on();F.then=true;return}F.then=false;cur=n?{bike:n.g,lean:n.lean,P:n.P,npc:n}:OWN;fj=n?n.fix:S.fix;H.vis({head:1,beanie:1,pack:1});lid.visible=true;H.gloves(false);F.mode='fix';F.t=0;R.i=0;R.p=0;R.n=0;R.hold=false;R.yaw=R.pit=0;R.wh0=wh();const f=FAULT[fj.id];if(f.w)R.wt=wh()+12.56637+wrapP(wheelA(f)-wh());H.gloves(false);X.ui('fix',steps(),f);tools.roll.visible=false}
 const wrapP=a=>((a%6.28318)+6.28318)%6.28318;
 // hjulets rotation.x = -st.wheel; spiken ligger i hjulets +z. Punkt efter vridning: (0, -sin(rx), cos(rx))·r
 function stopFix(){F.mode='walk';F.t=0;hideTools();if(cur.npc)tools.nail.visible=false;cur=OWN;X.ui('');if(S.fix)X.ui('fault',FAULT[S.fix.id].n)}
