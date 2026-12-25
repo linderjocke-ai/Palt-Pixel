@@ -1,0 +1,29 @@
+// Hojen och figuren i den målade stilen, och lagret som gör rörelserna mjuka
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/BufferGeometryUtils.js';
+import {V3,clamp,mix,ss,damp,U,paint} from './paint.js?v=1';
+import {makeHero} from './hero.js?v=1';
+const Q=THREE.Quaternion,UP=new V3(0,1,0);
+const CB={frame:'#2b2a2c',chrome:['#cfc8c4',4],plastic:'#262527',alu:['#a8a4a2',4],paint:'#8f7e58',paint2:'#c9b88f',screen:'#23303a',seat:'#40291e',tail:'#c22a20',plate:'#e6e2da',blue:'#2b4c8a',ink:'#2a2a2a',ind:'#d98a35',canvas:'#704328',leather:'#472c20',brass:['#c9a25a',4],rubber:'#2c2a2a',bag:'#77714a',lamp:'#f4ead0'};
+const CM={jacket:'#824a2c',jacket2:'#6f3f27',reflect:'#4c2f22',zip:'#a88550',pants:'#35414f',boots:'#5f3b2a',sole:'#2c211b',hands:'#53321f',skin:'#c99a7c',eye:'#4a3a30',beard:'#5a3a26',helmet:'#77767a',visor:'#1d2024',plastic:'#2a2a2c',chrome:['#bdb7b4',4],buff:'#3a4756',packm:'#8c4f2e',packs:'#4f2f22',beanie:'#5c3220'};
+const base=n=>n.replace(/\.\d+$/,'');
+function colored(g,name,T,kind,f){const e=T[base(name)]??'#888888',c=new THREE.Color(Array.isArray(e)?e[0]:e),m=kind??(Array.isArray(e)?e[1]:0),n=g.attributes.position.count,ao=g.attributes.color,A=new Float32Array(n*3),M=new Float32Array(n).fill(m),q=new THREE.Color,o=new THREE.BufferGeometry;for(let i=0;i<n;i++){const k=ao?mix(.62,1.06,Math.pow(clamp(ao.getX(i)),.8)):1;q.copy(c);f&&f(g.attributes.position,i,q);A[i*3]=q.r*k;A[i*3+1]=q.g*k;A[i*3+2]=q.b*k}
+ for(const[a,b]of[['position',3],['normal',3],['skinIndex',4],['skinWeight',4]]){const s=g.attributes[a];if(!s)continue;const d=a==='skinIndex'?new Uint16Array(n*b):new Float32Array(n*b);for(let i=0;i<n;i++)for(let k=0;k<b;k++)d[i*b+k]=s.getComponent(i,k);o.setAttribute(a,new THREE.BufferAttribute(d,b))}o.setAttribute('color',new THREE.BufferAttribute(A,3));o.setAttribute('aM',new THREE.BufferAttribute(M,1));o.setIndex(g.index?[...g.index.array]:[...Array(n).keys()]);return o}
+export function makeBike(gl,scene){const bike=new THREE.Group,lean=new THREE.Group,P={},mt=paint();bike.add(lean);scene.add(bike);for(const n of['body','roll','steer','frontwheel','rearwheel']){const s=gl.scene.getObjectByName(n),o=new THREE.Group;o.position.copy(s.position);o.quaternion.copy(s.quaternion);const L=[];s.traverse(m=>{if(m.isMesh)L.push(colored(m.geometry,m.material.name,CB))});const me=new THREE.Mesh(mergeGeometries(L),mt);me.castShadow=me.receiveShadow=true;o.add(me);lean.add(o);P[n]=o}
+ lean.updateMatrixWorld(true);P.steer.attach(P.frontwheel);return{bike,lean,P}}
+export function makeMan(gl,scene){const H=makeHero(THREE,gl,m=>m),mt=paint({side:THREE.DoubleSide,fp:'',f:''}),out={};
+ for(const k of['body','helmet','pack','head']){const L=[];let ref=null;for(const m of H.mesh[k]){const n=base(m.material.name);if(n==='beard'||k==='hair')continue;ref=m;L.push(colored(m.geometry,n,CM,k==='pack'?5:null,n==='helmet'?(p,i,c)=>{const x=Math.abs(p.getX(i));if(x<.034)c.set('#e9e4da')}:null))}const s=new THREE.SkinnedMesh(mergeGeometries(L),mt);s.bind(ref.skeleton,ref.bindMatrix);s.position.copy(ref.position);s.quaternion.copy(ref.quaternion);s.scale.copy(ref.scale);s.frustumCulled=false;s.castShadow=s.receiveShadow=true;ref.parent.add(s);out[k]=s}
+ for(const k in H.mesh)for(const m of H.mesh[k]){m.visible=false;m.parent.remove(m)}
+ H.gloves=()=>{};H.vis=o=>{out.helmet.visible=!!o.helmet;out.head.visible=!o.helmet;out.pack.visible=o.pack!==false};H.skin=out;scene.add(H.g);
+ /* ---- mjukheten ---- */
+ const names=Object.keys(H.B).filter(n=>!/^(f_|thumb|root)/.test(n)),pv={},of={};for(const n of names){pv[n]=new Q;of[n]=new Q}const r0={p:new V3,q:new Q},ro={p:new V3,q:new Q},hp0=new V3,ho=new V3;let t=1,T=.4,has=false;const I=new Q,a=new Q,b=new Q,v=new V3;
+ // vid ett byte av rörelse: minns skillnaden mellan nyss och nu, och låt den rinna av
+ const soft={go(d=.45){soft.want=d},want:0,end(dt){const g=H.g;if(soft.want&&has){T=soft.want;t=0;for(const n of names)of[n].copy(pv[n]).multiply(a.copy(H.B[n].quaternion).invert());ho.copy(hp0).sub(H.B.hips.position);ro.p.copy(r0.p).sub(g.position);ro.q.copy(r0.q).multiply(a.copy(g.quaternion).invert());if(ro.p.length()>2.5){t=1e9}}soft.want=0;
+   if(t<T){t+=dt;const u=clamp(t/T),w=1-u*u*u*(u*(u*6-15)+10);for(const n of names)H.B[n].quaternion.premultiply(b.copy(I).slerp(of[n],w));H.B.hips.position.addScaledVector(ho,w);g.position.addScaledVector(ro.p,w);g.quaternion.premultiply(b.copy(I).slerp(ro.q,w))}
+   for(const n of names)pv[n].copy(H.B[n].quaternion);hp0.copy(H.B.hips.position);r0.p.copy(g.position);r0.q.copy(g.quaternion);has=true;g.updateMatrixWorld(true)},cut(){has=false;t=1e9}};
+ H.soft=soft;
+ // ryggsäcken gungar efter kroppen
+ const pk={p:new V3,v:new V3,x:new V3,xv:new V3,on:false};H.spring=dt=>{H.B.spine003.getWorldPosition(v);if(!pk.on||v.distanceTo(pk.p)>2){pk.on=true;pk.p.copy(v);pk.v.set(0,0,0);pk.x.set(0,0,0);pk.xv.set(0,0,0);return}const d=Math.max(dt,.004),nv=v.clone().sub(pk.p).divideScalar(d),ac=nv.clone().sub(pk.v).divideScalar(d).clampLength(0,40);pk.v.lerp(nv,.5);pk.p.copy(v);for(let i=0;i<2;i++){const h=dt/2;pk.xv.addScaledVector(ac,-h*.55).addScaledVector(pk.x,-h*210).multiplyScalar(Math.exp(-h*11));pk.x.addScaledVector(pk.xv,h)}pk.x.clampLength(0,.035);U.uPack.value.copy(pk.x)};
+ // fötterna står stilla mot marken så länge de bär
+ const lk={L:{on:false,w:0,p:new V3},R:{on:false,w:0,p:new V3}};H.lock=(dt,on,th=.128)=>{const y0=H.g.position.y;for(const e of['L','R']){const f=H.wp('foot'+e),q=H.wq('foot'+e),k=lk[e],c=on&&f.y-y0<th;if(c&&!k.on){k.on=true;k.p.copy(f);k.w=0}if(!c)k.on=false;k.w=damp(k.w,k.on?1:0,k.on?22:14,dt);if(k.on&&k.p.distanceTo(f)>.24)k.on=false;if(k.w>.01){const t_=f.clone().lerp(k.p,k.w);t_.y=f.y;H.limb('thigh'+e,'shin'+e,'foot'+e,t_,H.dir(e==='L'?.15:-.15,.1,1),q)}}};H.unlock=()=>{lk.L.on=lk.R.on=false;lk.L.w=lk.R.w=0};
+ return H}
