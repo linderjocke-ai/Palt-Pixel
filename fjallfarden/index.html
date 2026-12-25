@@ -120,5 +120,5 @@ body[data-photo] #tip,body:has(#fix:not([hidden])) #tip,body:has(#fixB:not([hidd
 addEventListener('error',e=>setTimeout(()=>s(e.message||('Kunde inte hämta '+(e.target&&(e.target.src||'')).split('/').pop())),300),true);addEventListener('unhandledrejection',e=>setTimeout(()=>s(String(e.reason&&e.reason.message||e.reason||'')),300));window.__fel=s})()</script>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/loaders/":"./three/","three/addons/":"./three/"}}</script>
 <script>/*noGL*/{const b=document.getElementById('go'),f=()=>{if(!window.__ready){b.textContent='Kunde inte starta 3D här. Prova Chrome eller Safari.'}};addEventListener('error',f);addEventListener('unhandledrejection',f)}</script>
-<script type="module" src="game.js?v=11"></script>
+<script type="module" src="game.js?v=12"></script>
 </body></html>
