@@ -1,5 +1,5 @@
 // Nattlägret: hittar en plan plats, ställer ut utrustningen och spelar upp filmen
-import {makeTent} from './talt.js?v=17';
+import {makeTent} from './talt.js?v=18';
 export function makeCamp(X){
 const {THREE,scene,U,S,st,groundH,wat,lakeNear,patch,bike,roadDist}=X,V3=THREE.Vector3,Q=THREE.Quaternion;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},v3=(x,y,z)=>new V3(x,y,z);

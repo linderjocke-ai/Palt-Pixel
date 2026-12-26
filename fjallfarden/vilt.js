@@ -1,5 +1,5 @@
 // Vilda djur längs vägen: renhjordar som betar och vandrar, en björn och en räv som dyker upp ibland
-import {makeDjur} from './djur.js?v=17';
+import {makeDjur} from './djur.js?v=18';
 export function makeVilt(X){
 const {THREE,scene,U,S,st,foot,bike,patch,road,roadAt,roadLen,rdA,roadDist,gT,wat,land,cam,hint}=X,V3=THREE.Vector3,F=foot.F,R=Math.random;
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rb=(a,b)=>a+R()*(b-a);

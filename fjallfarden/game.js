@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {COMMON} from './glsl.js?v=17';import {rng,pnoise,Geo,makeTex,birch} from './form.js?v=17';
+import {COMMON} from './glsl.js?v=18';import {rng,pnoise,Geo,makeTex,birch} from './form.js?v=18';
 THREE.ColorManagement.enabled=false;
-import {makeCamp} from './camp.js?v=17';
-import {makeHero} from './hero.js?v=17';
-import {makeFoot} from './foot.js?v=17';
-import {makeNpc} from './npc.js?v=17';
-import {makeLife} from './life.js?v=17';
-import {loadMotor,makeMotor} from './motor.js?v=17';import {makeFx} from './fx.js?v=17';import {makeLand} from './land.js?v=17';import {makeStory} from './story.js?v=17';import * as book from './book.js?v=17';import {makeTrip} from './trip.js?v=17';import {makeTips} from './tips.js?v=17';import {makeVilt} from './vilt.js?v=17';
+import {makeCamp} from './camp.js?v=18';
+import {makeHero} from './hero.js?v=18';
+import {makeFoot} from './foot.js?v=18';
+import {makeNpc} from './npc.js?v=18';
+import {makeLife} from './life.js?v=18';
+import {loadMotor,makeMotor} from './motor.js?v=18';import {makeFx} from './fx.js?v=18';import {makeLand} from './land.js?v=18';import {makeStory} from './story.js?v=18';import * as book from './book.js?v=18';import {makeTrip} from './trip.js?v=18';import {makeTips} from './tips.js?v=18';import {makeVilt} from './vilt.js?v=18';
 const $=s=>document.querySelector(s), TEST=!!window.__TEST, V3=THREE.Vector3;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
@@ -19,7 +19,7 @@ const VER='?v=4',WAYS=[['stek','Stekenjokk','Sverige · 876 m'],['flat','Flatrue
 let WAY=new URLSearchParams(location.search).get('vag');try{WAY??=localStorage.getItem('fjall-vag')}catch{}if(!WAYS.some(w=>w[0]===WAY))WAY='stek';
 $('#ways').innerHTML=WAYS.map(w=>`<button data-v="${w[0]}" aria-pressed="${w[0]===WAY}"><b>${w[1]}</b><small>${w[2]}</small></button>`).join('');$('#wayT').textContent=WAYS.find(w=>w[0]===WAY)[1];
 $('#ways').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===WAY)return;for(const x of $('#ways').children)x.setAttribute('aria-pressed',x===b);$('#wayT').textContent=b.querySelector('b').textContent;sub(null);$('#go').disabled=true;$('#goT').textContent='Laddar vägen …';$('#veil').style.opacity=1;let ok=0;try{localStorage.setItem('fjall-vag',b.dataset.v);ok=1}catch{}setTimeout(()=>{if(ok&&!location.search.includes('vag='))location.reload();else location.search='?vag='+b.dataset.v},350)};
-const [road,hImg,nImg,bikeG,propG,manG,campG,hutG,djurB]=await Promise.all([fetch(WAY+'/r.json'+VER).then(r=>r.json()),loadImg(WAY+'/h.png'+VER),loadImg(WAY+'/n.png'+VER),loader.loadAsync('bike.glb?v=17'),loader.loadAsync('props.glb?v=3'),loader.loadAsync('man.glb?v=17'),loader.loadAsync('camp.glb?v=3'),loader.loadAsync('stuga.glb?v=17'),fetch('djur.bin?v=17').then(r=>{if(!r.ok)throw new Error('djur.bin?v=17');return r.arrayBuffer()})]);
+const [road,hImg,nImg,bikeG,propG,manG,campG,hutG,djurB]=await Promise.all([fetch(WAY+'/r.json'+VER).then(r=>r.json()),loadImg(WAY+'/h.png'+VER),loadImg(WAY+'/n.png'+VER),loader.loadAsync('bike.glb?v=18'),loader.loadAsync('props.glb?v=3'),loader.loadAsync('man.glb?v=18'),loader.loadAsync('camp.glb?v=3'),loader.loadAsync('stuga.glb?v=18'),fetch('djur.bin?v=18').then(r=>{if(!r.ok)throw new Error('djur.bin?v=18');return r.arrayBuffer()})]);
 const {W:BW,H:BH,C:BC,x0:BX,z0:BZ}=road;
 const base=new Float32Array(BW*BH),ICE=new Float32Array(BW*BH);
 {const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(hImg,0,0);const d=x.getImageData(0,0,BW,BH).data;for(let i=0;i<base.length;i++){base[i]=(d[i*4]*256+d[i*4+1])/20;ICE[i]=d[i*4+2]/255}}

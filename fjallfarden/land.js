@@ -1,4 +1,4 @@
-import {birch,spruce} from './form.js?v=17';
+import {birch,spruce} from './form.js?v=18';
 // Grusspår, stränder, fjällbjörkar och platser. Allt räknas ut ur samma riktiga höjder och sjöar.
 export function makeLand(X){
 const {THREE,scene,U,S,patch,road,roadAt,roadLen,RD,hN,wat,bodies,lakeNear,railAt,nearRoad,rdA,nz,NC,NW,NH,bx0,bz0,TEST,ren}=X;
