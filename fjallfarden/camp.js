@@ -1,11 +1,12 @@
 // Nattlägret: hittar en plan plats, ställer ut utrustningen och spelar upp filmen
+import {makeTent} from './talt.js?v=16';
 export function makeCamp(X){
 const {THREE,scene,U,S,st,groundH,wat,lakeNear,patch,bike,roadDist}=X,V3=THREE.Vector3,Q=THREE.Quaternion;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},v3=(x,y,z)=>new V3(x,y,z);
 const root=new THREE.Group();root.visible=false;scene.add(root);
 /* ---- figur ---- */
 const H=X.hero,UP=v3(0,1,0),man=H.g;
-const gnd=(x,z)=>groundH(x,z);let extra=0;const ground=(x,z)=>gnd(x,z)+extra;
+const gnd=(x,z)=>groundH(x,z),DT=makeTent(THREE,root,groundH,patch,X.pnoise);let extra=0;const ground=(x,z)=>gnd(x,z)+extra;
 const place=(p,f)=>{man.position.copy(p);man.rotation.set(0,Math.atan2(f.x,f.z),0);man.updateMatrixWorld(true)};
 const setOn=(o,p,q)=>{o.position.copy(p);o.quaternion.copy(q);o.updateMatrixWorld(true)};
 /* ---- utrustning ---- */
@@ -29,11 +30,45 @@ function site(){const b=bike.position;lake=lakeNear(b.x,b.z,240);if(lake){const 
  let best=1e9,c=null;for(let q=5.5;q<20;q+=1.8)for(let i=0;i<22;i++){const a=i/22*6.283,x=b.x+Math.cos(a)*q,z=b.z+Math.sin(a)*q;if(roadDist(x,z)<11)continue;let lo=1e9,hi=-1e9,wet=false;for(let k=0;k<10;k++){const rr=k<4?1.6:3.6,e=k*1.0472*(k<4?1.5:1),X_=x+Math.cos(e)*rr,Z_=z+Math.sin(e)*rr,h=groundH(X_,Z_);lo=Math.min(lo,h);hi=Math.max(hi,h);if(water(X_,Z_,.18))wet=true}if(wet)continue;const s=(hi-lo)*6+q*.16-(F.x*(x-b.x)+F.z*(z-b.z))*.05;if(s<best){best=s;c=v3(x,0,z)}}return c&&best<14?c:null}
 const canCamp=()=>!!site();
 const orient=(o,p,f,l=1.4,wd=.7)=>{const rt=v3(-f.z,0,f.x),h=(a,b)=>groundH(p.x+f.x*a+rt.x*b,p.z+f.z*a+rt.z*b);const A=h(l,0),Bk=h(-l,0),Ri=h(0,wd),Le=h(0,-wd);const ff=v3(f.x*2*l,A-Bk,f.z*2*l).normalize(),rr=v3(rt.x*2*wd,Ri-Le,rt.z*2*wd).normalize(),u=rr.clone().cross(ff).normalize();const m=new THREE.Matrix4().makeBasis(ff.clone().cross(u).normalize(),u,ff.clone().negate());o.quaternion.setFromRotationMatrix(m);o.position.set(p.x,Math.max((A+Bk+Ri+Le)/4,(A+Bk)/2)+(l>1?.02:-.015),p.z)};
+/* ---- tältet reses, steg för steg ---- */
+const RS={i:0,in:false,t:0,last:0,u:0,glow:0,x:null,z:0,h:0,v:0,ph:0,goal:null,face:null};
+const tx=(x,z,y=0)=>{const p=TP.clone().addScaledVector(R,x).addScaledVector(F,-z);p.y=gnd(p.x,p.z)*.0+TP.y+y;return p};
+const TL=(x,z)=>{const p=DT.g.localToWorld(v3(x,0,z));p.y=gnd(p.x,p.z);return p},wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),dampA=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+const faceT=(x,z)=>{const p=TL(x,z);return Math.atan2(p.x-RS.x,p.z-RS.z)};
+const plc=()=>{man.position.set(RS.x,gnd(RS.x,RS.z),RS.z);man.rotation.set(0,RS.h,0);man.updateMatrixWorld(true)};
+const knee=(k,t,o={})=>{plc();const e=ss(0,1,k);H.pose([['Idle_Loop',t,1-e],['Fixing_Kneeling',(o.hold?.8+.10*Math.sin(t*1.1):t*.62),e]]);H.plant(gnd);H.bend(.21*Math.sin(Math.PI*e)-.46*e+(o.bend||0))};
+const hand=(e,p,w,o={})=>{if(w<.02)return;const x=e==='L'?1:-1;H.grip(e,H.wp('hand'+e).lerp(p,ss(0,1,w)),o.th||H.dir(x*-.9,0,.2),o.palm||H.dir(0,-1,.2),.014,{curl:(o.curl??.95)*w,reach:.085*w,pole:H.dir(x*.85,-.55,-.25)})};
+const A_=DT.A,B_=DT.B,STEG=[
+ {go:()=>[1.84,.05]},
+ {d:.9,f:(k,t)=>{RS.face=faceT(0,0);knee(k,t,{bend:.10*k});H.look(TL(.6,0).add(v3(0,.1,0)),k,1)}},
+ {d:2.6,on:()=>DT.show(),f:(k,t)=>{DT.shape(ss(0,1,k),t);const w=Math.sin(k*Math.PI*2);knee(1,t,{hold:1,bend:.02+.08*Math.sin(k*Math.PI)});const l=ss(0,.18,k)*ss(1,.88,k);for(const[e,z]of[['L',-1],['R',1]]){const p=DT.shape.at(.98,z*mix(.10,.62,ss(.05,.95,k)),.97);p.y+=.03+.10*Math.max(0,Math.sin(k*Math.PI*3+z));hand(e,p,l,{curl:.7})}H.look(DT.shape.at(0,.4*w,.4),1,1)}},
+ {d:4.2,f:(k,t)=>{const e=ss(.04,.86,k);DT.shape(1+e,t);const up=ss(.10,.52,k);knee(1-up,t,{hold:1,bend:.05*(1-up)+.05*Math.sin(Math.PI*e)});H.bend(.16*e);const s=mix(.95,.60,ss(.05,.60,k)),l=ss(0,.10,k)*ss(1,.90,k);for(const[E,z]of[['L',-1],['R',1]]){const p=DT.shape.at(1,z*mix(.62,.52,e),s);hand(E,p,l,{palm:H.dir(0,.2,1),th:H.dir(0,1,0),curl:.85})}H.look(DT.shape.at(.4,0,.12),1,1)}},
+ {on:()=>DT.shape(2,0,true),go:()=>[2.72,1.30,1.1]},
+ {d:.85,f:(k,t)=>{RS.face=faceT(A_+.62,B_+.50);knee(k,t);H.look(TL(A_+.62,B_+.5),k,1)}},
+ {d:2.5,on:()=>{DT.lines.visible=true},f:(k,t)=>{knee(1,t,{hold:1,bend:.34});const n=k*3,s=Math.min(2,Math.floor(n)),q=n-s,d=(s+ss(.45,.68,q))/3,pg=DT.pegs[0],hi=k>=1?0:.26*Math.sin(Math.PI*clamp(q/.55))*(q<.55?1:0);pg.position.y=pg.userData.y+.13*(1-d);const c=DT.g.localToWorld(pg.position.clone()).add(v3(0,.10,0));hand('L',c.clone().add(v3(0,-.05,0)),ss(0,.08,k)*ss(1,.92,k),{curl:1.1});hand('R',c.clone().add(v3(0,.06+hi,0)),ss(0,.06,k)*ss(1,.94,k),{curl:.35});H.bend(-hi*.5);H.look(c,1,1)}},
+ {d:.8,f:(k,t)=>{knee(1-k,t);H.look(TL(1,0).add(v3(0,.5,0)),1,1)}},
+ {go:()=>[2.0,-.12,1.0]},
+ {d:.8,f:(k,t)=>{RS.face=faceT(0,-.05);knee(k,t);H.look(TL(.6,0).add(v3(0,.4,0)),k,1)}},
+ {d:2.2,f:(k,t)=>{const r=Math.sin(Math.PI*clamp(k/.92));knee(1,t,{hold:1,bend:.10+.24*r});const c=TL(1.0,-.02);c.y+=.42;hand('R',c,ss(0,.4,k)*ss(1,.72,k),{curl:.5});const q=k-.42;RS.glow=q<0?0:Math.min(1,ss(0,.35,q)*(q<.10?.55+.45*Math.sin(q*150):1));H.look(TL(.3,0).add(v3(0,.35,0)),1,1)}},
+ {d:1.0,f:(k,t)=>{RS.glow=1;knee(1-k,t);H.look(TL(.6,0).add(v3(0,.7,0)),1,1)}},
+ {go:()=>[2.55,-.55,1.15]},
+ {d:99,f:(k,t)=>{RS.face=Math.atan2(F.x,F.z)+.15;plc();H.pose([['Idle_Loop',t,1]]);H.plant(gnd);H.relax(1,t,gnd);H.look(H.wp('head').addScaledVector(F,40).add(v3(0,mix(6,17,ss(0,3,RS.t)),0)),1,1)}}];
+function resa(t){const dt=clamp(t-RS.last,0,.1);if(t<RS.last)RS.i=0;RS.last=t;if(RS.x===null){const p=TL(3.6,.9);RS.x=p.x;RS.z=p.z;RS.h=faceT(0,0);RS.v=0;RS.glow=0;H.soft.cut()}
+ const q=STEG[RS.i];if(!RS.in){RS.in=true;RS.t=0;q.on?.();if(q.go){const[x,z,v]=q.go(),p=TL(x,z);RS.goal=[p.x,p.z,v||1.35];RS.face=null}}
+ if(q.go){const[gx,gz,gv]=RS.goal,dx=gx-RS.x,dz=gz-RS.z,d=Math.hypot(dx,dz);if(d<.10){RS.i++;RS.in=false}else{const h=Math.atan2(dx,dz);RS.h+=wrapA(h-RS.h)*(1-Math.exp(-dt*6));const sp=Math.min(gv,.35+d*1.5)*clamp(Math.cos(wrapA(h-RS.h)),.15,1);RS.v=dampA(RS.v,sp,5,dt);const m=Math.min(d,RS.v*dt);RS.x+=dx/d*m;RS.z+=dz/d*m}
+  const v=RS.v,w=ss(.05,.9,v);RS.ph=(RS.ph+dt*clamp(v/H.sWalk,.55,1.5)/H.dur('Walk_Loop'))%1;plc();H.pose([['Idle_Loop',t,1-w],['Walk_Loop',RS.ph*H.dur('Walk_Loop'),w]]);H.plant(gnd);H.relax(1-w,t,gnd);H.lock(dt,v>.15);H.look(TL(.6,0).add(v3(0,.6,0)),.7,1);return}
+ H.unlock();RS.v=0;RS.t+=dt;const k=clamp(RS.t/q.d);if(RS.face!=null)RS.h+=wrapA(RS.face-RS.h)*(1-Math.exp(-dt*4));q.f(k,t);if(k>=1){RS.i++;RS.in=false}}
+/* ---- mossiga block och björkar runt lägret, som på testsidan ---- */
+const DK=[];{const rg=[3,14,25,36].map(s=>X.rockG(s));for(const[a,b,s]of[[2.5,2.7,.62],[3.4,2.2,.92],[4.3,2.9,.55],[1.8,3.3,.30],[5.6,1.0,1.15],[1.0,4.6,.62],[-.9,3.9,.26],[-5.4,-1.9,.95],[-6.3,.2,1.0],[-4.9,-5.6,.85],[-3.8,-6.6,.62],[-2.7,-7.1,.45],[3.3,-7.0,.75],[4.6,-6.4,.95],[7.0,-5.0,1.0],[-5.2,1.6,.45]]){const v=Math.abs(a*7|0)%4,m=new THREE.InstancedMesh(rg[v],X.rockM,1);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.layers.enable(1);root.add(m);DK.push({m,a:a-.35,b:b+1.3,s,r:1.1*s,sy:.95,h:a*3.1})}
+ const bg=[1,2,3].map(s=>X.birchG(s*11));for(const[a,b,s,v]of[[-7.0,-1.0,1.38,0],[-8.3,-3.4,1.30,1],[-5.7,-5.2,.84,2],[-10.6,-1.2,1.4,1],[-10.2,-5.6,1.2,0],[-14.6,-3.2,1.2,2],[-7.6,9.5,.9,1],[14.5,8,1.05,0],[19.5,2,1.15,2]]){const m=new THREE.InstancedMesh(bg[v],X.birchM(),1);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.layers.enable(1);root.add(m);DK.push({m,a:a-.35,b:b+1.3,s,r:1.0,sy:1,h:a*2.3,tree:1})}}
+function decor(){const o=new THREE.Object3D();for(const d of DK){const p=TP.clone().addScaledVector(R,d.a).addScaledVector(F,-d.b);p.y=gnd(p.x,p.z);const w=wat(p.x,p.z);d.p=p;d.ok=!(w&&d.tree)&&roadDist(p.x,p.z)>4.5+d.r&&Math.hypot(p.x-bike.position.x,p.z-bike.position.z)>1.7+d.r&&[CH,SV,MG,LN].every(q=>Math.hypot(q.x-p.x,q.z-p.z)>.9+d.r);o.position.set(p.x,p.y-.12*d.s*(d.tree?0:1),p.z);o.rotation.set(0,d.h,0);o.scale.set(d.s,d.s*d.sy,d.s);o.updateMatrix();d.m.setMatrixAt(0,o.matrix);d.m.instanceMatrix.needsUpdate=true}}
+// block som skulle stå i vägen för kameran göms i just den bilden
+function decorShot(s){const L=[];const t0=tt;for(let i=0;i<=8;i++){tt=i/8*s.d;const c=s.c(i/8);L.push(c[0].clone(),...(c[1]&&c[0].distanceTo(c[1])<14?[c[0].clone().lerp(c[1],.35),c[0].clone().lerp(c[1],.7)]:[]))}tt=t0;for(const d of DK)d.m.visible=d.ok&&L.every((c,i)=>Math.hypot(c.x-d.p.x,c.z-d.p.z)>(d.tree?2.2:.5)+d.r||c.y>d.p.y+(d.tree?9:d.s*2.2))}
 /* ---- filmen ---- */
 let shots,si,tt,T0,done,cur,fz;const camO={p:v3(),t:v3(),fov:40,foc:0};
 let TP,TF,CH,SV,MG,LN;
 const tentW=(x,z,y=0)=>v3(x,y,z).applyMatrix4(O.tent.matrixWorld);
-const show=o=>{for(const k of['tent','guys','chair','stove','pot','kettle','mug','spoon','lantern','tbag'])O[k].visible=!!o[k];fl.visible=!!o.stove&&o.fire!==0;man.visible=o.man!==0;extra=0;if(!o.pour)stream.visible=false;smoke[0].u.k.value=o.st||0;smoke[1].u.k.value=o.sm||0;{const h=o.rise;h?tu.uH.value.set(h[0],h[1],h[2]):tu.uH.value.set(1,1,1)}tu.uRoll.value=o.roll??1;tu.uTGl.value=o.glow||0;stream.visible=!!o.pour;lamp.intensity=o.lamp||0;if(O.lm)O.lm.emissiveIntensity=o.lamp?3:.0};
+const show=o=>{O.tent.visible=O.guys.visible=false;DT.g.visible=!!(o.tent||o.res);if(o.tent&&!o.res)DT.done();DT.uG.value=Math.min(1,(o.glow||0)*13);for(const k of['chair','stove','pot','kettle','mug','spoon','lantern','tbag'])O[k].visible=!!o[k];fl.visible=!!o.stove&&o.fire!==0;man.visible=o.man!==0;extra=0;if(!o.pour)stream.visible=false;smoke[0].u.k.value=o.st||0;smoke[1].u.k.value=o.sm||0;{const h=o.rise;h?tu.uH.value.set(h[0],h[1],h[2]):tu.uH.value.set(1,1,1)}tu.uRoll.value=o.roll??1;tu.uTGl.value=o.glow||0;stream.visible=!!o.pour;lamp.intensity=o.lamp||0;if(O.lm)O.lm.emissiveIntensity=o.lamp?3:.0};
 // punkt på en tältbåge: båge i, sida s, höjd längs bågen th (0..pi)
 const HW=[[-.95,1.06,.80],[.35,1.12,.80],[1.45,.80,.68]];
 const hoopL=(i,th)=>{const[z0,h,wd]=HW[i],r=tu.uH.value.getComponent(i),a=r*1.5708,hy=h*1.012*Math.pow(Math.abs(Math.sin(th)),.86),co=Math.cos(th),x=wd*1.012*Math.sign(co)*Math.pow(Math.abs(co),.82),fl_=1-r;return[x*(1+.12*fl_),(-.02*fl_)+hy*Math.sin(a)+fl_*.05,z0+hy*Math.cos(a)*.75]};
@@ -49,8 +84,8 @@ function sit(t,sip=0,enter=1){place(CH,F);const br=Math.sin(t*1.35);H.pose(enter
   const ch=H.wp('spine003'),rest=ch.clone().add(H.dir(-.10,-.13,.29));drink('R',rest,sip)}
 const sun=()=>U.uKeyDir.value;
 let fishM=null,dn=null;function build(){dn=X.dinner?.()||null;fishM=X.fishMesh?.()||null;if(fishM)fishM.visible=false;T0=S.t;C=site();if(!C)return false;C.y=groundH(C.x,C.z);bike.visible=true;
- TF=F.clone().addScaledVector(R,.30).normalize();TP=w(-2.2,-1.3);CH=w(1.15,-.15);SV=w(.55,.95);MG=w(.98,.80);LN=w(-.75,.75);
- orient(O.tent,TP,TF);O.tent.updateMatrixWorld();O.guys.position.copy(O.tent.position);O.guys.quaternion.copy(O.tent.quaternion);orient(O.chair,CH,F,.3,.25);O.chair.position.y=Math.max(CH.y,O.chair.position.y);
+ TF=R.clone().multiplyScalar(.814).addScaledVector(F,-.581).normalize();TP=w(-2.2,-1.3);CH=w(1.15,-.15);SV=w(.55,.95);MG=w(.98,.80);LN=w(-.75,.75);
+ orient(O.tent,TP,TF);O.tent.updateMatrixWorld();DT.place(TP.x,TP.z,Math.atan2(-TF.z,TF.x));DT.reset();decor();RS.i=0;RS.in=false;RS.last=0;RS.x=null;O.guys.position.copy(O.tent.position);O.guys.quaternion.copy(O.tent.quaternion);orient(O.chair,CH,F,.3,.25);O.chair.position.y=Math.max(CH.y,O.chair.position.y);
  O.stove.position.copy(SV);O.stove.rotation.set(0,0,0);O.pot.position.copy(SV).y+=.104;O.kettle.position.copy(w(.22,.92,.0));O.lantern.position.copy(LN);O.mug.position.copy(MG);fl.position.copy(SV);tu.uLant.value.copy(tentW(0,-.5,.45));
  U.uCamp.value.set(C.x,C.z,4.6,0);const bd=bike.position.clone().sub(C).setY(0),bL=bd.length();bd.normalize();const from=bike.position.clone().addScaledVector(bd,-1.1);
  const lv=lake?lake.b.y:null,far=lake?Math.min(150,Math.max(60,lake.d+70)):70;
@@ -60,13 +95,9 @@ let fishM=null,dn=null;function build(){dn=X.dinner?.()||null;fishM=X.fishMesh?.
  const ease=(a,b,k)=>ss(a,b,k);
  shots=[
  // 1 bär tältet från hojen
- {d:9,t:[18.62,18.72],a:(t,k)=>{show({tbag:1});const to=w(-1.1,.7),d=to.clone().sub(from).setY(0),D=d.length();d.normalize();const s=Math.min(D,(t+.3)*H.sWalk*.92),p=from.clone().addScaledVector(d,s);p.y=gnd(p.x,p.z);place(p,d);const stop=ss(D-.35,D,s);H.pose([['Walk_Loop',s/H.sWalk,1-stop],['Idle_Loop',t,stop]]);H.plant(ground);const b=H.wp('spine002').add(H.dir(0,-.06,.25));setOn(O.tbag,b,man.quaternion);for(const e of['L','R'])H.grip(e,b.clone().add(H.dir(e==='L'?.12:-.12,0,-.02)),H.dir(0,0,1),v3(0,1,0).add(H.dir(0,0,-.45)),.097,{curl:.45})},c:k=>[w(mix(8,4,k),mix(-27,-20,k),mix(8.5,4.6,k)),w(-.5,mix(9,4,k),1),44]},
- // 2 rullar ut tältduken
- {d:7,t:[18.76,18.80],a:(t,k)=>{const r=ss(.03,.90,k);show({tent:1,tbag:1,rise:[0,0,0],roll:Math.max(.02,r)});const z=mix(-1.75,1.95,r),R_=mix(.095,.040,r);const c0=tentW(0,z);c0.y=Math.max(c0.y,gnd(c0.x,c0.z)+.05)+R_;O.tbag.scale.set(mix(1.9,2.3,r),R_/.095,R_/.095);setOn(O.tbag,c0,O.tent.quaternion);O.tbag.rotateX(z/R_*.6);const p=tentW(0,z-.42);p.y=gnd(p.x,p.z);const f=TF.clone().negate();place(p,f);const v=mix(1,.0,ss(.80,.92,k));H.pose([['Crouch_Fwd_Loop',(z+1.75)/H.sCrouch,v],['Crouch_Idle_Loop',t,1-v]]);H.bend(.35);extra=.035;H.plant(ground);H.reach(['L','R'].map(e=>[e,c0.clone().add(H.dir(e==='L'?.17:-.17,0,-.01)),H.dir(e==='L'?-1:1,0,.1),v3(0,-1,0).add(H.dir(0,0,.35)),R_,{curl:.38}]),{max:.55});H.look(c0,.5)},c:k=>[tentW(mix(2.7,2.3,k),mix(-2.4,-1.3,k),.62),tentW(0,mix(-1.4,.75,k),.42),47]},
- // 3 reser de tre bågarna, en i taget, med händerna på bågen
- {d:12,t:[18.84,18.98],a:(t,k)=>{const h=[ss(.03,.24,k),ss(.36,.57,k),ss(.69,.88,k)];show({tent:1,rise:h,guys:k>.95});const i=k<.30?0:k<.63?1:2,ks=[[.24,.36],[.57,.69]];const zs=HW.map(q=>q[0]+.42),x0=1.27;let z,mv=0,s=0;if(k<.24)z=zs[0];else if(k<.36){mv=1;s=(k-.24)/.12;z=mix(zs[0],zs[1],ss(0,1,s))}else if(k<.57)z=zs[1];else if(k<.69){mv=1;s=(k-.57)/.12;z=mix(zs[1],zs[2],ss(0,1,s))}else z=zs[2];
-   const hv=h[i],pz=z-(mv?0:.42*hv),p=tentW(x0,pz);p.y=gnd(p.x,p.z);const inw=v3(-1,0,0).applyQuaternion(O.tent.quaternion).setY(0).normalize(),alg=v3(0,0,1).applyQuaternion(O.tent.quaternion).setY(0).normalize();const wk=mv?Math.sin(Math.min(1,Math.max(0,s))*Math.PI):0;place(p,inw.clone().lerp(alg,wk*.85).normalize());
-   const low=mv?0:Math.max(1-ss(.0,.75,hv),i===2?.62:0);H.pose([['Crouch_Idle_Loop',t,Math.max(0,low)*(1-wk)],['Idle_Loop',t,(1-low)*(1-wk)],['Walk_Loop',s*1.3/H.sWalk*1.0,wk]]);H.bend(mix(.34,.42,low)*(1-wk));H.plant(ground);if(!mv||wk<.25){const g_=1-ss(0,.25,wk);const lo=hoop(i,.50),hi=hoop(i,.95),t1=hoop(i,.58).sub(hoop(i,.42)),t2=hoop(i,1.03).sub(hoop(i,.87));if(g_>.5){const right=H.dir(-1,0,0).dot(alg)>0;H.reach([['L',right?lo:hi,right?t1:t2,inw,.014],['R',right?hi:lo,right?t2:t1,inw,.014]],{max:.62});H.look(hi,.6)}}},c:k=>{const e=ss(0,1,k);return[tentW(mix(3.2,5.4,e),mix(-4.6,-2.3,e),mix(1.0,1.55,e)),tentW(.72,mix(-.55,1.0,e),.72),42]}},
+ {d:9,t:[18.62,18.72],a:(t,k)=>{show({tbag:1});const to=w(-1.1,.7),d=to.clone().sub(from).setY(0),D=d.length();d.normalize();const s=Math.min(D,(t+.3)*H.sWalk*.92),p=from.clone().addScaledVector(d,s);p.y=gnd(p.x,p.z);place(p,d);const stop=ss(D-.35,D,s);H.pose([['Walk_Loop',s/H.sWalk,1-stop],['Idle_Loop',t,stop]]);H.plant(ground);const b=H.wp('spine002').add(H.dir(0,-.06,.25));setOn(O.tbag,b,man.quaternion);for(const e of['L','R'])H.grip(e,b.clone().add(H.dir(e==='L'?.12:-.12,0,-.02)),H.dir(0,0,1),v3(0,1,0).add(H.dir(0,0,-.45)),.097,{curl:.45})},c:k=>[w(mix(8,4,k),mix(-27,-20,k),mix(8.5,4.6,k)),w(-.5,mix(9,4,k),1).lerp(man.position.clone().add(v3(0,1,0)),.7),44]},
+ // 2 reser tältet: samma scen som på testsidan, sedd från land med sjön och fjällen bakom
+ {d:27,res:1,t:[18.76,18.98],a:(t,k)=>{show({res:1,glow:RS.glow*.077,lamp:.10*RS.glow});H.vis({helmet:1,pack:1});H.gloves(true);setLamp(DT.g.localToWorld(v3(.55,.55,0)),0);resa(t)},c:k=>{const t=tt,u=Math.sin(t*.07)*.5,port=X.port();return[tx(( port?.75:-.35)+u*.8,port?10.6:7.5,port?2.4:1.75),tx((port?.85:.10)+u*.3,-3,port?1.9:1.62),port?64:50]}},
  // 4 långt bort över vattnet
  {d:7.5,t:[19.02,19.08],a:(t,k)=>{show({tent:1,guys:1});const p=tentW(1.95,-1.95);p.y=gnd(p.x,p.z);const f=TP.clone().sub(p).setY(0).normalize();kneelAt(p,f,t,{at:t*.9})},c:k=>{const p=w(mix(far*.14,far*.08,k),far,0);p.y=Math.max(p.y,(lv??-1e9)+.2)+mix(1.4,2.4,k);return[p,w(0,-2,mix(far*.030,far*.045,k)),19]}},
  // 5 lagar mat: sleven sitter i handen och går runt i grytan
@@ -81,6 +112,8 @@ let fishM=null,dn=null;function build(){dn=X.dinner?.()||null;fishM=X.fishMesh?.
  {d:7.5,t:[19.98,20.04],a:(t,k)=>{show({tent:1,guys:1,chair:1,stove:1,fire:0,mug:1,kettle:1,pot:1,lantern:1,sm:.45,lamp:1.3});putCook();sit(t+4,ss(.42,.60,k)*(1-ss(.82,.97,k)));setLamp(LN)},c:k=>[w(mix(3.5,3.0,k),mix(3.9,3.7,k),.66),w(mix(.45,.3,k),-.35,.78),36,CH]},
  // 9 liten i landskapet
  {d:9.5,t:[20.12,20.55],a:(t,k)=>{show({tent:1,guys:1,chair:1,stove:1,fire:0,mug:1,kettle:1,pot:1,lantern:1,lamp:4.5});putCook();sit(t+9);setLamp(LN)},c:k=>[w(mix(6,9,k),mix(-26,-52,k),mix(7,17,k)),w(0,mix(30,60,k),mix(7,19,k)),54]},
+ // 9b norrskenet
+ {d:15,t:[23.0,23.2],night:1,cut:1,a:(t,k)=>{show({tent:1,glow:.077,lamp:.10});setLamp(DT.g.localToWorld(v3(.55,.55,0)),0);RS.t=t;const p=tx(2.75,-1.1);p.y=gnd(p.x,p.z);RS.x=p.x;RS.z=p.z;RS.h=Math.atan2(F.x,F.z)+.10;plc();H.pose([['Idle_Loop',t,1]]);H.plant(gnd);H.relax(1,t,gnd);H.look(H.wp('head').addScaledVector(F,40).addScaledVector(R,-9+6*Math.sin(t*.2)).add(v3(0,18,0)),1,1)},c:k=>{const port=X.port(),e=ss(0,1,k);return[tx((port?.9:.1)+k*.5,mix(port?10.6:7.8,port?9.4:6.9,e),port?2.3:1.7),tx((port?1.0:.5)+k*.3,-3,mix(port?1.9:1.7,port?2.9:2.3,e)),port?64:50]}},
  // 10 kryper in i tältet
  {d:8.5,t:[21.55,21.62],a:(t,k)=>{show({tent:1,guys:1,chair:1,stove:1,fire:0,kettle:1,pot:1,mug:1,glow:.075,lamp:.10});putCook();setOn(O.mug,w(1.75,.35),new Q());setLamp(tentW(.1,-1.6,.5),0);const u=ss(.02,.90,k),pth=u<.55?[mix(.50,.33,u/.55),mix(-2.75,-1.25,u/.55)]:[mix(.33,.05,(u-.55)/.45),mix(-1.25,.35,(u-.55)/.45)];const p=tentW(pth[0],pth[1]);p.y=gnd(p.x,p.z);const f=TF.clone().negate().applyAxisAngle(UP,.10*(1-u));place(p,f);H.pose([['Crouch_Idle_Loop',0,1]]);H.straight(['spine001','spine002','spine003','neck','head','shoulderL','shoulderR','upper_armL','upper_armR','forearmL','forearmR']);H.setQ('hips',H.wq('hips').copy(man.quaternion).multiply(new Q().setFromAxisAngle(v3(1,0,0),1.50)).multiply(H.W0.hips));const s=u*3.1/.42,st_=i=>{const ph=(s*.5+i)%1;return ph<.5?[mix(.13,-.13,ph*2),0]:[mix(-.13,.13,(ph-.5)*2),Math.sin((ph-.5)*2*Math.PI)*.055]};H.moveHips(H.at(Math.sin(s*Math.PI)*.02,.45,-.05).sub(H.wp('hips')));H.bend(-.10);
    for(const[e,i,x]of[['L',0,.12],['R',.5,-.12]]){const[z,y]=st_(i),kz=-.10+z,ank=H.at(x,0,kz-.40);ank.y=gnd(ank.x,ank.z)+.085+y*.5;H.foot(e,ank,{pitch:1.35,out:0,pole:H.dir(0,-1,.55)})}
@@ -92,16 +125,16 @@ let fishM=null,dn=null;function build(){dn=X.dinner?.()||null;fishM=X.fishMesh?.
  {d:11,t:[6.52,6.72],mist:1,a:(t,k)=>{show({tent:1,guys:1,chair:1,stove:1,fire:0,kettle:1,pot:1,mug:1,sm:.5});putCook();const p=w(.2,2.2);place(p,F);H.pose([['Idle_Loop',t,1]]);H.plant(ground);const sp=ss(.38,.50,k)*(1-ss(.62,.72,k));H.look(p.clone().addScaledVector(F,40).add(v3(0,4,0)),.6*(1-sp));drink('R',H.wp('spine003').add(H.dir(-.13,-.07,.27)),sp,.6)},c:k=>[w(mix(3.4,2.6,k),mix(-7.6,-8.6,k),mix(1.35,1.75,k)),w(mix(-.7,-.8,k),5,mix(1.25,1.6,k)),46],say:'God morgon'}];
  // filmen börjar i det ljus som är just nu
  {const h=T0,put=(i,a,b,x)=>{shots[i].t=[a,b];Object.assign(shots[i],x||{})},A=shots.map(s=>s.t.slice()),z=18.62;
-  if(h>=4.5&&h<17.4)for(let i=0;i<4;i++)put(i,h+(A[i][0]-z),h+(A[i][1]-z));
-  else if(h>=17.4&&h<20.4){const m=Math.min(1,(21.2-h)/(20.55-z));for(let i=0;i<9;i++)put(i,h+(A[i][0]-z)*m,h+(A[i][1]-z)*m)}
-  else{const H0=h<4.5?h+24:h,m=.42;for(let i=0;i<9;i++)put(i,H0+(A[i][0]-z)*m,H0+(A[i][1]-z)*m,{dark:1});put(9,H0+.95,H0+1.02,{dark:1});const n=Math.max(22.7,H0+1.15);put(10,n,Math.min(n+2.6,28.3))}}
+  if(h>=4.5&&h<17.4)for(let i=0;i<3;i++)put(i,h+(A[i][0]-z),h+(A[i][1]-z));
+  else if(h>=17.4&&h<20.4){const m=Math.min(1,(21.2-h)/(20.55-z));for(let i=0;i<8;i++)put(i,h+(A[i][0]-z)*m,h+(A[i][1]-z)*m)}
+  else{const H0=h<4.5?h+24:h,m=.42;for(let i=0;i<8;i++)put(i,H0+(A[i][0]-z)*m,H0+(A[i][1]-z)*m,{dark:1});const n=Math.max(23,H0+1);put(8,n,Math.min(n+.2,28));put(9,n+.3,n+.37,{dark:1});put(10,n+.45,Math.min(n+2.6,28.5))}}
  return true}
 const clear=(p,t)=>{p.y=Math.max(p.y,groundH(p.x,p.z)+.28);{const b=wat(p.x,p.z);if(b)p.y=Math.max(p.y,b.y+.3)};const D=p.distanceTo(t);if(D>12)for(let n=0;n<30;n++){let ok=true;for(let i=1;i<24;i++){const q=p.clone().lerp(t,i/25*(1-3/D));if(groundH(q.x,q.z)>q.y-.12){ok=false;break}}if(ok)break;p.y+=.5}};
-function start(){if(!build())return false;root.add(man);man.scale.setScalar(1);H.vis({head:1,beanie:1});H.gloves(false);O.tbag.scale.set(1,1,1);root.visible=true;lamp.distance=16;si=0;tt=0;done=false;X.cut(shots[0],true);return true}
-function step(dt){tt+=dt;let s=shots[si];if(tt>=s.d){si++;tt=0;if(si>=shots.length)return finish();s=shots[si];X.cut(s,Math.abs(s.t[0]-shots[si-1].t[1])>.06)}
- const k=tt/s.d;S.t=mix(s.t[0],s.t[1],k)%24;s.a(tt,k);if(si!==1)O.tbag.scale.set(1,1,1);if(si!==4&&fishM)fishM.visible=false;const a=s.night?.0:1;const kc=X.key.color,ki=X.key.intensity;tu.uKeyL.value.set(kc.r*ki,kc.g*ki,kc.b*ki);const am=X.amb();for(const m of smoke)m.u.uC.value.setRGB(am.x*.9+ki*.05*kc.r+.01*lamp.intensity,am.y*.9+ki*.05*kc.g+.006*lamp.intensity,am.z*.9+ki*.05*kc.b+.004*lamp.intensity);if(s.dark){lamp.intensity*=.085;if(O.lm)O.lm.emissiveIntensity*=.05;tu.uTGl.value*=.8}flM.uniforms.k.value=s.dark?.045:1;lamp.intensity*=.94+.06*Math.sin(U.uTime.value*11)*Math.sin(U.uTime.value*7.3);
+function start(){if(!build())return false;root.add(man);man.scale.setScalar(1);H.vis({head:1,beanie:1});H.gloves(false);O.tbag.scale.set(1,1,1);root.visible=true;lamp.distance=16;si=0;tt=0;done=false;X.cut(shots[0],true);decorShot(shots[0]);return true}
+function step(dt){tt+=dt;let s=shots[si];if(tt>=s.d){si++;tt=0;if(si>=shots.length)return finish();s=shots[si];if(s.res!==1){H.vis({head:1,beanie:1});H.gloves(false)}X.cut(s,Math.abs(s.t[0]-shots[si-1].t[1])>.06);decorShot(s)}
+ const k=tt/s.d;S.t=mix(s.t[0],s.t[1],k)%24;s.a(tt,k);if(si!==1)O.tbag.scale.set(1,1,1);if(si!==3&&fishM)fishM.visible=false;const a=s.night?.0:1;const kc=X.key.color,ki=X.key.intensity;tu.uKeyL.value.set(kc.r*ki,kc.g*ki,kc.b*ki);const am=X.amb();for(const m of smoke)m.u.uC.value.setRGB(am.x*.9+ki*.05*kc.r+.01*lamp.intensity,am.y*.9+ki*.05*kc.g+.006*lamp.intensity,am.z*.9+ki*.05*kc.b+.004*lamp.intensity);if(s.dark){lamp.intensity*=.085;if(O.lm)O.lm.emissiveIntensity*=.05;tu.uTGl.value*=.8}flM.uniforms.k.value=s.dark?.045:1;lamp.intensity*=.94+.06*Math.sin(U.uTime.value*11)*Math.sin(U.uTime.value*7.3);
  const[p,t,fov,foc,el,yaw]=s.c(k);if(t){if(!s.cy){s.y0=p.y}clear(p,t);camO.t.copy(t)}else{const d=F.clone().applyAxisAngle(UP,yaw);p.y=Math.max(p.y,groundH(p.x,p.z)+1);camO.t.copy(p).addScaledVector(d,Math.cos(el*1.45)*30).add(v3(0,Math.sin(el*1.45)*30-(1-el)*1.5,0))}
  camO.p.copy(p);camO.fov=fov;camO.foc=foc?p.distanceTo(foc):0;camO.k=k;camO.si=si;camO.say=s.say&&k>.18&&k<.85?s.say:'';camO.end=si===shots.length-1?ss(.90,1,k):0;return true}
 function finish(){done=true;stop();return false}
 function stop(){root.visible=false;lamp.intensity=0;fishM&&(fishM.visible=false);U.uCamp.value.z=0}
-return{get glow(){return Math.min(1.2,tu.uTGl.value*7)},glowP:tu.uLant.value,lamp,start,step,stop,canCamp,camO,O,H,tentW,w,get C(){return C},get shots(){return shots},seek(i,t){si=i;tt=t},man}}
+return{get fwd(){return F},get glow(){return DT.uG.value},glowP:lamp.position,lamp,start,step,stop,canCamp,camO,O,H,tentW,w,get C(){return C},get shots(){return shots},seek(i,t){if(i!==si){si=i;tt=0;if(shots[i].res!==1){H.vis({head:1,beanie:1});H.gloves(false)}decorShot(shots[i])}tt=t},man}}
