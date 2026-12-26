@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {COMMON} from './glsl.js?v=14';import {rng,pnoise,Geo,makeTex,reindeer} from './form.js?v=14';
+import {COMMON} from './glsl.js?v=15';import {rng,pnoise,Geo,makeTex,reindeer} from './form.js?v=15';
 THREE.ColorManagement.enabled=false;
-import {makeCamp} from './camp.js?v=14';
-import {makeHero} from './hero.js?v=14';
-import {makeFoot} from './foot.js?v=14';
-import {makeNpc} from './npc.js?v=14';
-import {makeLife} from './life.js?v=14';
-import {loadMotor,makeMotor} from './motor.js?v=14';import {makeFx} from './fx.js?v=14';import {makeLand} from './land.js?v=14';import {makeStory} from './story.js?v=14';import * as book from './book.js?v=14';import {makeTrip} from './trip.js?v=14';import {makeTips} from './tips.js?v=14';
+import {makeCamp} from './camp.js?v=15';
+import {makeHero} from './hero.js?v=15';
+import {makeFoot} from './foot.js?v=15';
+import {makeNpc} from './npc.js?v=15';
+import {makeLife} from './life.js?v=15';
+import {loadMotor,makeMotor} from './motor.js?v=15';import {makeFx} from './fx.js?v=15';import {makeLand} from './land.js?v=15';import {makeStory} from './story.js?v=15';import * as book from './book.js?v=15';import {makeTrip} from './trip.js?v=15';import {makeTips} from './tips.js?v=15';
 const $=s=>document.querySelector(s), TEST=!!window.__TEST, V3=THREE.Vector3;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
@@ -19,7 +19,7 @@ const VER='?v=4',WAYS=[['stek','Stekenjokk','Sverige · 876 m'],['flat','Flatrue
 let WAY=new URLSearchParams(location.search).get('vag');try{WAY??=localStorage.getItem('fjall-vag')}catch{}if(!WAYS.some(w=>w[0]===WAY))WAY='stek';
 $('#ways').innerHTML=WAYS.map(w=>`<button data-v="${w[0]}" aria-pressed="${w[0]===WAY}"><b>${w[1]}</b><small>${w[2]}</small></button>`).join('');$('#wayT').textContent=WAYS.find(w=>w[0]===WAY)[1];
 $('#ways').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===WAY)return;for(const x of $('#ways').children)x.setAttribute('aria-pressed',x===b);$('#wayT').textContent=b.querySelector('b').textContent;sub(null);$('#go').disabled=true;$('#goT').textContent='Laddar vägen …';$('#veil').style.opacity=1;let ok=0;try{localStorage.setItem('fjall-vag',b.dataset.v);ok=1}catch{}setTimeout(()=>{if(ok&&!location.search.includes('vag='))location.reload();else location.search='?vag='+b.dataset.v},350)};
-const [road,hImg,nImg,bikeG,propG,manG,campG,hutG]=await Promise.all([fetch(WAY+'/r.json'+VER).then(r=>r.json()),loadImg(WAY+'/h.png'+VER),loadImg(WAY+'/n.png'+VER),loader.loadAsync('bike.glb?v=14'),loader.loadAsync('props.glb?v=3'),loader.loadAsync('man.glb?v=14'),loader.loadAsync('camp.glb?v=3'),loader.loadAsync('stuga.glb?v=14')]);
+const [road,hImg,nImg,bikeG,propG,manG,campG,hutG]=await Promise.all([fetch(WAY+'/r.json'+VER).then(r=>r.json()),loadImg(WAY+'/h.png'+VER),loadImg(WAY+'/n.png'+VER),loader.loadAsync('bike.glb?v=15'),loader.loadAsync('props.glb?v=3'),loader.loadAsync('man.glb?v=15'),loader.loadAsync('camp.glb?v=3'),loader.loadAsync('stuga.glb?v=15')]);
 const {W:BW,H:BH,C:BC,x0:BX,z0:BZ}=road;
 const base=new Float32Array(BW*BH),ICE=new Float32Array(BW*BH);
 {const c=document.createElement('canvas');c.width=BW;c.height=BH;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(hImg,0,0);const d=x.getImageData(0,0,BW,BH).data;for(let i=0;i<base.length;i++){base[i]=(d[i*4]*256+d[i*4+1])/20;ICE[i]=d[i*4+2]/255}}
@@ -66,8 +66,8 @@ const GPU=(()=>{try{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_rende
 // kraschade grafiken förra gången? börja då lätt
 const crashed=LSg('fjall-start')==='1';if(!TEST){LSg('fjall-start','1');addEventListener('pagehide',()=>LSg('fjall-start',null))}
 const q0=new URLSearchParams(location.search).get('grafik'),weak=SOFT||/intel|uhd|iris|hd graphics|mali-g[35]|adreno \(tm\) [3-5]/i.test(GPU);
-let TIER=TEST?(window.__TIER??2):q0?({lag:0,mellan:1,hog:2}[q0]??1):crashed?0:LSg('fjall-niva')!=null?clamp(+LSg('fjall-niva')||0,0,2):weak?0:2;
-$('#c').addEventListener('webglcontextlost',e=>{e.preventDefault();LSg('fjall-niva','0');stopMsg('Grafiken orkade inte med','Datorns grafik startade om. Tryck på knappen, så börjar spelet om med lättare grafik.','Starta om med lätt grafik')});
+let TIER=TEST?(window.__TIER??2):q0?({lag:0,mellan:1,hog:2}[q0]??1):crashed?0:LSg('fjall-niva3')!=null?clamp(+LSg('fjall-niva3')||0,0,2):weak?0:/NVIDIA|GeForce|RTX|Radeon (RX|Pro)|Apple M|Arc/i.test(GPU)?2:1;
+$('#c').addEventListener('webglcontextlost',e=>{e.preventDefault();LSg('fjall-niva3','0');stopMsg('Grafiken orkade inte med','Datorns grafik startade om. Tryck på knappen, så börjar spelet om med lättare grafik.','Starta om med lätt grafik')});
 if(SOFT&&!TEST)setTimeout(()=>hint('Webbläsaren använder inte grafikkortet, så spelet går långsamt. Sök på "acceleration" i webbläsarens inställningar.',14),6000);
 ren.toneMapping=THREE.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.info.autoReset=true;
 const maxA=ren.capabilities.getMaxAnisotropy();
@@ -489,7 +489,7 @@ const CK={y:null,g:0,h:0,l:0};function pose(dt){pdt=dt;const{hd,g}=poseBike();if
 const fx=makeFx({THREE,scene,U,st,S,bike,groundH:(x,z)=>groundH(x,z),patch,light:pM.uniforms.uLight});dust=(n,k)=>fx.burst(Math.round(n),k);
 /* ===== nattläger ===== */
 let sizeW=null,keep=null,filmOK=true,gameP=0;const veil=$('#veil');
-const ketO=campG.scene.getObjectByName('kettle').clone(true);const camp=makeCamp({THREE,scene,U,S,st,groundH:(x,z)=>groundH(x,z),wat,lakeNear,patch,bike,roadDist,hero,campG,dinner:()=>life?.dinner(),fishMesh:()=>life?.fish,key,amb:()=>ambV,cut(s,jump){hero.soft.cut();hero.unlock();WX.lager.cov=s.night||s.dark?.06:s.mist?.22:.24;WX.lager.fog=s.mist?.012:.00001;WX.lager.haze=s.mist?1.8:.9;S.t=s.t[0];if(jump){S.w={...WX.lager};S.wet=Math.min(S.wet,.15);skipDip=1;light();skyAll()}else if(!TEST&&ema>36&&pr>.9){pr*=.86;size()}camCut=true}});
+const ketO=campG.scene.getObjectByName('kettle').clone(true);const camp=makeCamp({THREE,scene,U,S,st,groundH:(x,z)=>groundH(x,z),wat,lakeNear,patch,bike,roadDist,hero,campG,dinner:()=>life?.dinner(),fishMesh:()=>life?.fish,key,amb:()=>ambV,cut(s,jump){hero.soft.cut();hero.unlock();WX.lager.cov=s.night||s.dark?.06:s.mist?.22:.24;WX.lager.fog=s.mist?.012:.00001;WX.lager.haze=s.mist?1.8:.9;S.t=s.t[0];if(jump){S.w={...WX.lager};S.wet=Math.min(S.wet,.15);skipDip=1;light();skyAll()}else if(!TEST&&ema>30&&pr>1.1){pr*=.86;size()}camCut=true}});
 const lift=(x,z)=>{if(rdA(x,z)>6)return 0;const n=nearRoad(x,z),a=Math.abs(Math.abs(n.d)-RL-.04);return a<.62&&railAt(n.d,n.s)?.70*ss(.62,.16,a):0};let footCut=false;const foot=makeFoot({THREE,scene,U,S,st,P,lean,bike,groundH:(x,z)=>groundH(x,z)+lift(x,z),wat,lakeNear,patch,hero,cam,look,I,snd:{foot:(...a)=>snd.foot(...a),plop:v=>snd.plop(v),tick:v=>snd.tick(v),eng(){}},hint:(t,s)=>hint(t,s),nag:t=>nag(t),roadDist,onRoad:(x,z)=>rdA(x,z)<4.4,
  rocks(x,z){if(Math.hypot(x-rkX,z-rkZ)>12)findRocks(x,z);return rocks},edge:(x,z)=>Math.min(x-bx0,z-bz0,bx0+NW*NC-x,bz0+NH*NC-z)<120,lum:()=>mix(.10,.62,ss(-7,6,elD))/expo,cutCam(){const f=footCut;footCut=false;return f},acts:()=>{actK='-';acts()},
  back(){camP.copy(cam.position);lastB.copy(bike.position);cruise=false;st.v=0;if(!st.free)goFree();document.body.dataset.foot='';delete document.body.dataset.foot;actK='-';acts()},fixed(){cruise=false;$('#fault').hidden=true},wave:()=>npc?.wave||0,npcSpin(n){n.P.rearwheel.rotation.x=-n.wheel;if(n.P.frontwheel)n.P.frontwheel.rotation.x=-n.wheel},thanks:()=>npc.thanks(),bikes(h0){const o=[[bike.position,h0]],n=npc?.help;if(n&&n.on&&n.g.visible)o.push([n.g.position,n.h]);return o},canHelp:()=>npc?.canHelp(),hiNear:()=>npc?.near().some(n=>n.dist<110||n.g.position.distanceTo(hero.g.position)<110),hello:()=>hello(),ext:()=>life,menu:o=>openDo(o),ui:(...a)=>fixUI(...a)});
@@ -627,24 +627,20 @@ let last=performance.now(),ema=16,qT=0,wT=40,uiT=0;
 function tick(dt){{const e=S.run&&!S.foot&&!S.camp&&S.fix?.id!=='fuse';if(e!==eng){eng=e;if(e&&(!TEST||window.__BOOT)){boot=st.v>2?0:1.75;if(boot)snd.start()}}}U.uTime.value+=dt;fast=Math.max(0,fast-dt);if(sunY&&!MS.on){sunY=damp(sunY,0,1.1,dt);if(sunY<.003)sunY=0}if(S.autoT&&S.run)S.t=(S.t+dt*(elD<-11?.055:elD>4&&elD<33&&S.t>12?.0065:.022)*(S.foot&&foot.F.seat>.6?7:1))%24;if(S.autoW){wT-=dt;if(wT<0){wT=45+rnd()*35;const k=Object.keys(WX).filter(q=>!WX[q].hid);S.wx=k[Math.floor(rnd()*k.length)];ui()}}
   if(S.run&&!S.camp&&S.npc!==false&&!TEST)npc.step(dt,U.uTime.value);
   input(dt);wx(dt);light();dash.up();let n=Math.max(1,Math.ceil(dt/.012));if(MS.on&&!S.run&&!begun){menuStep(dt);return}if(S.camp)cineStep(dt);else if(S.foot)footStep(S.run?dt:0);else{for(let i=0;i<n;i++)phys(dt/n);pose(dt);foot.headlamp(0,1);fx.step(dt,Math.abs(st.near.d)<3.05?1:Math.abs(st.near.d)<4.2||trackAt(st.x,st.z)>.4?0:2)}if(!S.camp){life.step(S.run?dt:0,U.uTime.value);if(S.run)story.step(dt,U.uTime.value)}if(!TEST||window.__TIPS)tips.step(dt)}
-/* grafiken mäts på riktigt: en bild ritas och väntas in. Ett lågt bildtak (t.ex. strömsparläge) sänker alltså inte skärpan. */
-const gpx=new Uint8Array(4),gwait=()=>{const c=ren.getContext();c.bindFramebuffer(c.FRAMEBUFFER,null);c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,gpx)};
-function cost(p,n=2){pr=p;size();render();gwait();const t0=performance.now();for(let i=0;i<n;i++){render();gwait()}return(performance.now()-t0)/n}
-const DPR=()=>Math.min(devicePixelRatio||1,2.7),desk=()=>innerWidth>innerHeight&&(devicePixelRatio||1)<2;
-function lim(){const ft=S.foot,p=GQ.pick,d=DPR();return{mx:Math.min(d,p==='snabb'?1.3:ft?2.2:1.9),mn:Math.min(d,TIER<1?(desk()?.62:.75):p==='snabb'?.8:desk()?.8:ft?1.2:1.05),tg:p==='snabb'?12:p==='vacker'?(ft?36:30):ft?28:desk()?17:24}}
-function choose(){const{mx,mn,tg}=lim(),p=clamp(Math.sqrt(Math.max(0,tg-GQ.a)/Math.max(GQ.b,.01)),mn,mx);GQ.foot=S.foot;GQ.t=GQ.a+GQ.b*p*p;return p}
-function probe(){const c1=cost(.6);if(c1>70&&TIER>0){GQ.b=c1/.36;GQ.a=0}else{const c2=cost(1.1);GQ.b=Math.max(.3,(c2-c1)/.85);GQ.a=Math.max(0,c1-GQ.b*.36)}}
-// börja där vi är, gå ner tills det går mjukt, eller prova ett steg upp om det finns gott om kraft
-function measure(){let up=false;for(let n=0;n<4;n++){probe();const{mn,tg}=lim(),t=GQ.a+GQ.b*mn*mn;if(t>tg*1.35&&TIER>0&&GQ.pick!=='vacker'){setTier(TIER-1);if(up)break;continue}if(!up&&TIER<2&&GQ.pick!=='snabb'&&!crashed&&GQ.a+GQ.b*mn*mn*2.2<tg*.45){setTier(TIER+1);up=true;continue}break}if(up)probe();GQ.ok=true;if(!q0)LSg('fjall-niva',String(TIER));pr=choose();size();window.__GQ=[TIER,GQ.a,GQ.b,pr,GQ.t].map(v=>+v.toFixed(2))}
-function quality(dt){if(S.camp)return;GQ.wait-=dt;if(GQ.wait>0)return;if(!GQ.ok){measure();GQ.wait=3;ema=16;return}if(GQ.foot!==S.foot){pr=choose();size();GQ.wait=1;return}
- GQ.wait=1;if(ema>GQ.t+14){if(++GQ.bad>4){GQ.bad=0;const t0=performance.now();render();gwait();const t=performance.now()-t0,{tg,mn}=lim();if(t>GQ.t*1.25){const f=clamp(t/GQ.t,1,3);GQ.b*=f;GQ.a*=f;if(GQ.a+GQ.b*mn*mn>tg*1.35&&TIER>0&&GQ.pick!=='vacker'){setTier(TIER-1);LSg('fjall-niva',String(TIER));probe()}pr=choose();size()}GQ.wait=12}}else GQ.bad=0}
+/* skärpan: börja högt och sänk bara om bilderna kommer för långsamt */
+const QS={sc:clamp(+(LSg('fjall-skarpa')||1)||1,.6,1),n:0,cool:60,ups:0,ft:16,low:0},DPR=()=>Math.min(devicePixelRatio||1,GQ.pick==='snabb'?1.4:[1.4,1.8,2.2][TIER]);
+function choose(){return DPR()*QS.sc}
+function measure(){QS.sc=1;QS.ft=16;QS.n=0;QS.cool=60;QS.ups=0;QS.low=0;pr=choose();size()}
+function quality(dt,raw){if(S.camp)return;if(!GQ.ok){GQ.ok=true;pr=choose();size();return}if(raw>250)return;QS.ft+=(raw-QS.ft)*.05;GQ.t=QS.ft;window.__GQ=[TIER,QS.sc,pr,QS.ft].map(v=>+v.toFixed(2));if(++QS.n<90||QS.cool-->0)return;const tg=GQ.pick==='vacker'?34:23;
+ if(QS.ft>tg){if(QS.sc>.62){QS.sc=Math.max(.6,QS.sc*.87);QS.cool=70;pr=choose();size();LSg('fjall-skarpa',QS.sc.toFixed(2))}else if(QS.ft>tg*1.3&&TIER>0&&GQ.pick!=='vacker'){QS.sc=.9;QS.cool=150;pr=choose();setTier(TIER-1);LSg('fjall-niva3',String(TIER));pr=choose();size()}}
+ else if(QS.ft<17.6&&QS.sc<1&&QS.ups<3){QS.ups++;QS.sc=Math.min(1,QS.sc*1.12);QS.cool=500;pr=choose();size();LSg('fjall-skarpa',QS.sc.toFixed(2))}}
 let okT=0;
 const KC=$('#komp'),kx=KC.getContext('2d');let kT=0,kS='';function kompass(){const w=KC.clientWidth,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(KC.width!==Math.round(w*q)){KC.width=Math.round(w*q);KC.height=Math.round(30*q)}const d=cam.getWorldDirection(aV),b=Math.atan2(d.x,-d.z),x=kx,sp=w/(w<240?1.7:2.5);x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,30);x.textAlign='center';const pr_=a=>w/2+wrapA(a-b)*sp;x.strokeStyle=x.fillStyle='rgba(244,241,234,.9)';for(let i=0;i<48;i++){const a=i*Math.PI/24,e=wrapA(a-b),X_=w/2+e*sp;if(Math.abs(e)>1.6||X_<4||X_>w-4)continue;const k=1-Math.pow(Math.abs(X_/w*2-1),3);x.globalAlpha=k;if(i%12===0){x.font='600 16px Meny,sans-serif';x.fillText('NÖSV'[i/12],X_,15);x.fillRect(X_-.75,19,1.5,8)}else x.fillRect(X_-.5,i%3?13:10,1,i%3?4:8)}x.globalAlpha=1;x.fillRect(4,26.5,w-8,1);x.beginPath();x.moveTo(w/2-5,0);x.lineTo(w/2+5,0);x.lineTo(w/2,6);x.fill();
  const g=story.tgt();let t='';if(g){const p=S.foot?foot.F:bike.position,a=Math.atan2(g.p.x-p.x,-(g.p.z-p.z)),X_=clamp(pr_(a),10,w-10),done=!!story.D[g.p.k];x.fillStyle=done?'rgba(244,241,234,.7)':'#ffd9a0';x.beginPath();x.arc(X_,8.5,5,Math.PI*.86,Math.PI*2.14);x.lineTo(X_,20);x.closePath();x.fill();x.fillStyle='rgba(20,20,20,.9)';x.beginPath();x.arc(X_,8.5,1.8,0,6.3);x.fill();t=`${g.p.n} • ${g.d>950?(g.d/1000).toFixed(1).replace('.',',')+' km':Math.round(g.d/5)*5+' m'}`}if(t!==kS){kS=t;$('#kompT').textContent=t}
  const A=story.A,cn=S.fix?.06:clamp(1-(S.odo-(S.od0||0))/Math.max(1,S.nf-(S.od0||0)));const bar=(id,v)=>{const e=$(id).children;for(let i=0;i<3;i++){const f=clamp(v*3-i);e[i].firstChild.style.width=(f*100).toFixed(0)+'%';e[i].firstChild.style.background=v<.34?'#e8a13c':''}};bar('#mF',A.fuel);bar('#mC',cn)}
 let svT=0;function saveP(){if(!S.run||!begun||S.camp||TEST)return;const f=S.foot;(story.A.last??={})[WAY]={x:+bike.position.x.toFixed(1),z:+bike.position.z.toFixed(1),h:+(bike.rotation.y+Math.PI).toFixed(3),t:+S.t.toFixed(2),wx:S.wx};story.save()}
 function loop(now){const raw=now-last;last=now;const all_=Math.min(.16,raw/1000),n_=Math.max(1,Math.ceil(all_/.05)),dt=all_;ema=mix(ema,Math.min(raw,160),.04);for(let i=0;i<n_;i++)tick(all_/n_);if(okT<6&&(okT+=dt)>=6)LSg('fjall-start',null);SL=S.camp?48:TIER<1?(fast>0?48:144):fast>0?24:96;if(slice>=SL)slice=0;skyStep();render();snd.up();{const x=snd.x;if(x&&!snd.sk){const s=x.createBufferSource();s.buffer=snd.nb;s.loop=true;const f=x.createBiquadFilter();f.type='bandpass';f.Q.value=.7;const g=x.createGain();g.gain.value=0;s.connect(f).connect(g).connect(snd.m);s.start(0,1);snd.sk={f,g}}if(x){const a=S.foot||S.camp?0:clamp(st.slip*(st.kick>.2?1:clamp(Math.hypot(st.v,st.vl)/6))+Math.abs(st.beta)*.4*clamp(st.v/8)),h=Math.abs(st.near.d)<3.05&&st.free;snd.sk.g.gain.setTargetAtTime(st.free?a*(h?.16:.34):0,x.currentTime,.05);snd.sk.f.frequency.setTargetAtTime(h?1250+300*a:520+500*a,x.currentTime,.05)}};
-  quality(dt);
+  quality(dt,raw);
   if(!hud.hidden){placeActs();kT-=dt;if(kT<0){kT=.05;kompass()}svT-=dt;if(svT<0){svT=5;saveP()}}uiT-=dt;if(uiT<0){uiT=.2;acts();$('#kmh').textContent=Math.round(Math.abs(st.v)*3.6);const fd=S.foot?Math.hypot(foot.F.x-bike.position.x,foot.F.z-bike.position.z):0;$('#pos').textContent=S.foot?(fd>4?`Till fots · ${Math.round(fd)} m till hojen`:'Till fots'):st.free&&st.near.dist>6?`${Math.round(st.near.dist)} m från vägen`:`${(st.s/1000).toFixed(1).replace('.',',')} km · ${Math.round(bike.position.y)} m ö.h.`;if(!sheet.hidden){clock();if(S.autoT&&document.activeElement!==$('#tod'))$('#tod').value=S.t}}if(hintT>0&&(hintT-=dt)<=0)$('#hint').style.opacity=0}
 season();fast=0;light();skyAll();planUI();if(trip.shared)openBook('resa');requestAnimationFrame(()=>veil.style.opacity=0);
 st.demo=true;st.v=17;S.cam=TEST?0:3;ui();goLabel();selB($('#go'));document.fonts?.load('600 16px Meny');
