@@ -15,7 +15,7 @@ const tm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffs
 const tr=new THREE.Mesh(tg,tm);tr.frustumCulled=false;tr.renderOrder=1;scene.add(tr);let ti=0,lx=1e9,lz=1e9,on=false;
 function put(x,z,nx,nz,w,al){const y=groundH(x,z)+.022;for(const e of[-1,1]){const o=(ti*2+(e>0?1:0));pv[o*3]=x+nx*w*e;pv[o*3+1]=y;pv[o*3+2]=z+nz*w*e;pa[o]=al}ti=(ti+1)%M;for(const e of[0,1])pa[ti*2+e]=0;ap.needsUpdate=aa.needsUpdate=true}
 const F=()=>[Math.sin(st.h),Math.cos(st.h)];
-return{burst(n,k){const f=F();for(let i=0;i<n;i++)spawn(bike.position.x+R(-.3,.3),bike.position.y+.1,bike.position.z+R(-.3,.3),R(-1.5,1.5),R(.4,1.6),R(-1.5,1.5),k===1?0:k,R(.2,.4),R(.6,1.2),.35)},
+return{puff(x,y,z,vx,vy,vz,s){for(let i=0;i<2;i++)spawn(x,y,z,vx*R(.7,1.2)+R(-.05,.05),vy*R(.4,1.1)+.04,vz*R(.7,1.2)+R(-.05,.05),1,.035*s,R(1.0,1.5),.17)},burst(n,k){const f=F();for(let i=0;i<n;i++)spawn(bike.position.x+R(-.3,.3),bike.position.y+.1,bike.position.z+R(-.3,.3),R(-1.5,1.5),R(.4,1.6),R(-1.5,1.5),k===1?0:k,R(.2,.4),R(.6,1.2),.35)},
 step(dt,surf){ // surf: 0 grus, 1 asfalt, 2 hed
  const f=F(),v=Math.hypot(st.v,st.vl),wet=S.wet>.4,active=st.free&&!S.foot&&!S.camp&&S.run,sl=active&&st.air<.05&&st.wh<.05?st.slip:0,rx=st.x-f[0]*.74,rz=st.z-f[1]*.74,gy=active?groundH(rx,rz):0;
  let rate=sl>.12?sl*(st.thr>.3?80:40)*(surf===1?.55:1):0;if(active&&surf!==1&&v>5&&!wet)rate+=clamp((v-5)/14)*22;if(active&&wet&&v>6)rate+=clamp((v-6)/16)*18;

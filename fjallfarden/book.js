@@ -7,7 +7,7 @@ export const all=async()=>[...(await run('readonly',s=>s.getAll())||[]),...mem].
 export const put=async e=>e.id<0?true:run('readwrite',s=>s.put(e));
 export const del=async id=>{if(id<0){mem=mem.filter(e=>e.id!==id);return}await run('readwrite',s=>s.delete(id))};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const IC={kaffe:'☕',eld2:'🌊',foto:'📷',resa:'🏔️',rose:'🪨',eld:'🔥',fisk:'🐟',hjalp:'🤝',lager:'🏕️',ren:'🦌',haveri:'🔧'};
+const IC={kaffe:'☕',eld2:'🌊',foto:'📷',resa:'🏔️',rose:'🪨',eld:'🔥',fisk:'🐟',hjalp:'🤝',lager:'🏕️',ren:'🦌',bjorn:'🐻',rav:'🦊',haveri:'🔧'};
 export async function render(el,stats,hint){const L=(await all()).filter(e=>e.kind!=='arv');const urls=[];
   el.innerHTML=`<div class="top"><h2>Resedagbok</h2><button data-b="karta">Kartan</button><button data-b="resa">Planera resan</button><button data-b="x">Stäng</button></div><div class="st">${stats.map(s=>`<span><b>${esc(s[1])}</b>${esc(s[0])}</span>`).join('')}</div>${L.length?'':'<p class="em">Här samlas dina bilder och det du är med om på resan. Kliv av hojen, välj Gör något och ta en bild.</p>'}<div class="li"></div>`;
   const li=el.querySelector('.li');let day='';L.sort((a,b)=>(b.kind==='resa')-(a.kind==='resa')||(a.kind==='resa'?a.dag-b.dag:b.at-a.at));for(const e of L){const d=e.kind==='resa'?'Från resan på riktigt':new Date(e.at).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});if(d!==day){day=d;const h=document.createElement('h3');h.textContent=d[0].toUpperCase()+d.slice(1);li.append(h)}
