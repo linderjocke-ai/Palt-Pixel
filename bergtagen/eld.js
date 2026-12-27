@@ -1,5 +1,5 @@
 // Lägerelden: sten, ris, lågor, gnistor och rök. k=0 släckt, 1 full eld
-import {rng} from './form.js?v=3';
+import {rng} from './form.js?v=4';
 export function makeEld({THREE,scene,U,patch,groundH,rock}){const V3=THREE.Vector3,v3=(x,y,z)=>new V3(x,y,z),UP=v3(0,1,0),r=rng(77);
 const mt=c=>patch(new THREE.MeshStandardMaterial({color:c}),{key:'prop'}),wood=mt('#4a3524'),char=mt('#17120e'),st=patch(new THREE.MeshStandardMaterial({color:'#77726c'}),{key:'eldsten'});
 const fire=new THREE.Group();fire.visible=false;scene.add(fire);

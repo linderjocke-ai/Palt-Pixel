@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {COMMON} from './glsl.js?v=3';import {rng,pnoise,Geo,makeTex,birch} from './form.js?v=3';
+import {COMMON} from './glsl.js?v=4';import {rng,pnoise,Geo,makeTex,birch} from './form.js?v=4';
 THREE.ColorManagement.enabled=false;
-import {makeHero} from './hero.js?v=3';
-import {makeFoot} from './foot.js?v=3';
-import {makeEld,makeRok} from './eld.js?v=3';
-import {loadMotor,makeMotor} from './motor.js?v=3';import {makeFx} from './fx.js?v=3';import {makeLand} from './land.js?v=3';import {makeTent} from './talt.js?v=3';import {makeBygge} from './bygge.js?v=3';import {makeVasen} from './vasen.js?v=3';
+import {makeHero} from './hero.js?v=4';
+import {makeFoot} from './foot.js?v=4';
+import {makeEld,makeRok} from './eld.js?v=4';
+import {loadMotor,makeMotor} from './motor.js?v=4';import {makeFx} from './fx.js?v=4';import {makeLand} from './land.js?v=4';import {makeTent} from './talt.js?v=4';import {makeBygge} from './bygge.js?v=4';import {makeVasen} from './vasen.js?v=4';
 const $=s=>document.querySelector(s), TEST=!!window.__TEST, V3=THREE.Vector3;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
@@ -509,7 +509,7 @@ const snd={buf:{},init(){if(this.x)return;const C=window.AudioContext||window.we
   const nb=this.nb=x.createBuffer(1,sr*3,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=R01()*2-1;
   const ns=(t,f,q,to)=>{const s=x.createBufferSource();s.buffer=nb;s.loop=true;const fl=x.createBiquadFilter();fl.type=t;fl.frequency.value=f;fl.Q.value=q;const a=g(0);s.connect(fl).connect(a).connect(to);s.start(0,R01()*2);return{g:a,fl}};
   this.wind=ns('bandpass',420,.5,this.amb);this.whi=ns('bandpass',980,7,this.amb);this.eld=ns('lowpass',420,.5,this.amb);this.and=ns('bandpass',1500,1.1,this.fx);this.hot=g(0);this.hot.connect(this.m);for(const[f,t]of[[36.5,'sine'],[38.7,'sine'],[73.6,'triangle']]){const o=x.createOscillator(),a=g(t==='sine'?.5:.10);o.type=t;o.frequency.value=f;o.connect(a).connect(this.hot);o.start()}
-  for(const k of['radio1','falsk','ropa','eko','viska'])fetch(`ljud/${k}.mp3?v=3`).then(r=>r.arrayBuffer()).then(b=>x.decodeAudioData(b)).then(b=>this.buf[k]=b).catch(()=>{})},
+  for(const k of['radio1','falsk','ropa','eko','viska'])fetch(`ljud/${k}.mp3?v=4`).then(r=>r.arrayBuffer()).then(b=>x.decodeAudioData(b)).then(b=>this.buf[k]=b).catch(()=>{})},
  burst(ty,f,q,g,d,at=0,f2,o={}){const x=this.x;if(!x||!S.snd)return;const s=x.createBufferSource();s.buffer=this.nb;const fl=x.createBiquadFilter();fl.type=ty;fl.Q.value=q;const t=x.currentTime+at;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);const a=x.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+(o.a||.006));a.gain.exponentialRampToValueAtTime(.0005,t+d);let e=s.connect(fl).connect(a);if(o.p){const p=x.createStereoPanner();p.pan.value=clamp(o.p,-1,1);e=e.connect(p)}e.connect(o.amb?this.amb:this.fx);if(o.rv)e.connect(this.rv);s.start(t,R01()*2);s.stop(t+d+.05)},
  /* var ett ljud finns i rummet: styrka och sida sedda från kameran */
  rum(p,ref=5){const d=cam.position.distanceTo(p),r=v3(1,0,0).applyQuaternion(cam.quaternion),k=p.clone().sub(cam.position);return{p:clamp(k.dot(r)/Math.max(d,1.2)),g:ref/(ref+d*d*.12),d}},
@@ -605,7 +605,7 @@ function akter(){const o=[],f=REGI.f,a=(id,n,p,fn,vik)=>o.push({id,n,p,f:fn,vik}
  if(fas==='gry'){if(nar(SKL,2.2)&&!f.skal){const p=skal.position.clone().add(v3(0,.35,0));a('at','Ät ur skålen',p,()=>job(2.6,SKL,{av:.95,y:skal.position.y,mitt(){SP.n++;f.skal='at';sag('Blåbär och hjortron. Sött. Alldeles för sött.');snd.tick('ta')},klar:()=>setTimeout(slutAkt,5200)}));a('lat','Låt den stå',p,()=>{SP.m++;f.skal='lat';sag('Någon har burit hit den i natt. Jag rör den inte.');setTimeout(slutAkt,5600)})}}
  return o}
 function ropa(){REGI.f.rop=1;const q=snd.rost('ropa',{rv:1});sag('Hallå! … Hallå, är det nån här?','',4);REGI.rop=q;actK='-'}
-REGI.radio=()=>{snd.rost('radio1');rader([[.2,'Hallå, hör du mig?','radio',1.7],[1.9,'Jag såg att det rök där uppe vid planet.','radio',2.4],[4.4,'Du får gå ner till skogen innan det blir mörkt,','radio',2.8],[7.3,'och ha inget tänt i natt.','radio',1.6],[9,'Klart slut.','radio',2],[13,'Vem var det där?','',3]])};
+REGI.radio=()=>{snd.rost('radio1');rader([[.2,'Hallå, hör du mig?','radio',2.7],[3,'Jag såg att det rök där uppe vid planet.','radio',2.6],[5.7,'Du får gå ner till skogen innan det blir mörkt,','radio',2.9],[8.7,'och ha inget tänt i natt.','radio',2.3],[11.2,'Klart slut.','radio',2],[15.5,'Vem var det där?','',3]])};
 function skylt(){REGI.f.skylt=1;sag('”Inte björn. Vänd om.” Vad är det då?','',5);SP.pt='skog';spara();REGI.f.sk0=U.uTime.value+3.2;actK='-'}
 
 /* ===== lägret ===== */
@@ -648,7 +648,7 @@ function taltSteg(dt){const R=REGI,T=R.T+=dt,t=U.uTime.value,L=talt.lampa;talt.u
  else if(pa(46,999)&&!R.f.hand){const k=ss(46,48.5,T);R.st??=T;vasRunt(-.20+.04*Math.sin(t*.5),mix(2.7,1.95,k),0,dt,{tilt:.12*Math.sin(t*.7),huk:.62*ss(.2,1,k)});R.hot=.6+.4*k;const hy=.86,hx=-.80,hz=.60+.03*Math.sin(t*.6),q=iP(hx-.42,hy,hz);{const H=vas.H,e='R',sh=H.wp('upper_arm'+e),d=q.clone().sub(sh);if(k>.4)H.limb('upper_arm'+e,'forearm'+e,'hand'+e,sh.clone().addScaledVector(H.wp('hand'+e).sub(sh).lerp(d,ss(.4,1,k)),1/vas.SC),H.dir(-1,-.2,-.2),null)}talt.uHd.value.set(hx,hy,hz,.13*ss(.5,1,k));
   if(T>48.3){if(!R.hallB){R.hallB=1;R.kram=0;R.kvar=1;hallUI('Håll andan');sag('Håll andan.','',2.4);R.mv0=T}val=[];const H_=inp.hall;R.hall=H_?1:0;if(H_)R.kram+=dt;else{if(R.kram>.4&&R.kram<5.2){R.slapp=(R.slapp||0)+1;R.kram=0;snd.burst('bandpass',1500,1,.3,.5,0,900,{a:.05});sag(R.slapp>1?'Det hörde mig.':'Nej. Tyst.')}R.vant=(R.vant||0)+dt}$('#fixGo i').style.width=clamp(R.kram/5.2)*100+'%';if(R.slapp>1||R.vant>9)return tagen('Den hörde dig andas.');if(R.kram>=5.2){R.f.hand=1;R.hall=0;R.T=60;hallUI();R.hallB=null;snd.burst('bandpass',1100,.9,.32,1.3,.2,500,{a:.3})}}}
  // 4: radion som inte säger klart slut
- else if(pa(60,100)&&!R.f.radio){vas.mal=0;vasSteg(dt);talt.uHd.value.w=damp(talt.uHd.value.w,0,3,dt);R.hot=damp(R.hot,.35,1,dt);en('e',63,()=>{R.rr=snd.rost('falsk',{g:.95});rader([[.2,'Hallå, hör du mig?','radio',2],[2.3,'Du kan komma ut nu, det är ingen fara.','radio',2.9],[5.3,'Du kan komma ut.','radio',2.4]])});en('e2',73.5,()=>sag('Han sa aldrig ”klart slut”.','',4));if(T>64)val=[{id:'av',n:'Stäng av radion',vik:1,f(){R.f.radio=1;R.rr?.stop();RAD.length=0;sag('');snd.tick('klick');R.T=T0=100;actK='-';setTimeout(()=>R.fas==='talt'&&sag('Han avslutar alltid med ”klart slut”.'),900)}},{id:'ut',n:'Gå ut',f(){tagen('Det var inte han.')}}];if(T>84)return tagen('Radion lät genom hela skogen.');R.hot=Math.max(R.hot,ss(64,84,T))}
+ else if(pa(60,100)&&!R.f.radio){vas.mal=0;vasSteg(dt);talt.uHd.value.w=damp(talt.uHd.value.w,0,3,dt);R.hot=damp(R.hot,.35,1,dt);en('e',63,()=>{R.rr=snd.rost('falsk',{g:.95});rader([[.2,'Hallå, hör du mig?','radio',2.8],[3.4,'Du kan komma ut nu, det är ingen fara.','radio',2.7],[6.2,'Du kan komma ut.','radio',2.4]])});en('e2',73.5,()=>sag('Han sa aldrig ”klart slut”.','',4));if(T>64)val=[{id:'av',n:'Stäng av radion',vik:1,f(){R.f.radio=1;R.rr?.stop();RAD.length=0;sag('');snd.tick('klick');R.T=T0=100;actK='-';setTimeout(()=>R.fas==='talt'&&sag('Han avslutar alltid med ”klart slut”.'),900)}},{id:'ut',n:'Gå ut',f(){tagen('Det var inte han.')}}];if(T>84)return tagen('Radion lät genom hela skogen.');R.hot=Math.max(R.hot,ss(64,84,T))}
  // 5: den räknar, och går
  else if(T>=100){const q=T-100;if(q<16){vasRunt(mix(.9,-1.5,q/16),2.9,-.10,dt)}else{vas.mal=0;vasSteg(dt)}en('f',102.5,()=>{snd.rost('viska',{p:.35,g:.9});rader([[0,'Ett, två, tre, fyra, fem, sex, sju.','vas',3],[3.4,'Nej.','vas',1.3],[4.9,'Ett, två, tre, fyra …','vas',2.6],[9.5,'Den räknar något.','',3.4]])});R.hot=damp(R.hot,q<14?.6:0,.6,dt);if(q>17){R.tyst=damp(R.tyst,0,.7,dt);S.wx='natt'}en('g',121,()=>sag('Vinden. Vinden är tillbaka.'));if(q>25&&!R.f.gry){R.f.gry=1;gryning()}if(q>17)val=[]}
  else{vas.mal=0;vasSteg(dt)}
