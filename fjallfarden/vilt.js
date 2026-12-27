@@ -1,5 +1,5 @@
 // Vilda djur längs vägen: renhjordar som betar och vandrar, en björn och en räv som dyker upp ibland
-import {makeDjur} from './djur.js?v=18';
+import {makeDjur} from './djur.js?v=19';
 export function makeVilt(X){
 const {THREE,scene,U,S,st,foot,bike,patch,road,roadAt,roadLen,rdA,roadDist,gT,wat,land,cam,hint}=X,V3=THREE.Vector3,F=foot.F,R=Math.random;
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rb=(a,b)=>a+R()*(b-a);
@@ -35,7 +35,7 @@ function step(dt,t){let mn=99;const onF=S.foot,px=onF?F.x:bike.position.x,pz=onF
  if(onF){footT+=dt;if(footT>(X.fjarr||55)){footT=0;const d=R()<.68?rav:bjorn;if(d.st==='borta')spawn(d)}}else footT=Math.min(footT,20);
  for(const d of all){if(d.st==='borta')continue;const T=d.T,p=T.pos,dx=p.x-px,dz=p.z-pz,q=Math.hypot(dx,dz);d.q=q;const cq=Math.hypot(p.x-cam.position.x,p.z-cam.position.z);d.g.visible=cq<620;if(!d.g.visible&&d.st!=='flee')continue;d.g.castShadow=cq<60;d.acc+=dt;const every=cq<55?0:cq<120?.032:cq<240?.065:.5;if(d.acc<every)continue;d.dtA=Math.min(d.acc,.1);d.acc=0;if(every===.5&&d.st!=='flee')continue;
   const ren=d.kind==='ren';if(ren)mn=Math.min(mn,q);
-  const see=ren?(onF?(cr?10:v>2.4?34:20):st.free?36:26):d.kind==='rav'?(onF?(cr?16:34):60):(onF?(cr?24:48):75),fl=ren?(onF?(cr?2.6:v>2.4?17:8.5):st.free&&v>2?15:v>8?6:0):d.kind==='rav'?(onF?(cr?5:v>2.4?20:12):st.free&&v>2?22:v>6?11:5):(onF?(cr?9:v>2.4?24:14):st.free&&v>2?26:v>6?13:7);
+  const see=ren?(onF?(S.stilla?6:cr?10:v>2.4?34:20):st.free?36:26):d.kind==='rav'?(onF?(S.stilla?6.5:cr?16:34):60):(onF?(cr?24:48):75),fl=ren?(onF?(cr?2.6:v>2.4?17:8.5):st.free&&v>2?15:v>8?6:0):d.kind==='rav'?(onF?(S.stilla?2:cr?5:v>2.4?20:12):st.free&&v>2?22:v>6?11:5):(onF?(cr?9:v>2.4?24:14):st.free&&v>2?26:v>6?13:7);
   if(d.st==='flee'){d.run-=d.dtA;const V=ren?8.2:d.kind==='rav'?6.6:6.8;T.vt=d.run>0?V*d.fast:d.run>-2.2?(ren?3.2:d.kind==='rav'?2.2:2.2):0;T.ht=d.ha;d.ha+=wrap(Math.atan2(dx,dz)-d.ha)*.25*d.dtA;if(q<fl*.8)d.run=Math.max(d.run,1.4);if(d.run<-2.2&&T.v<.5){d.st='look';d.t=rb(3,6);d.home=[p.x,p.z];d.goal=null;d.dir=d.ha;T.lowT=1}}
   else if(q<fl){flee(d,px,pz);if(d.herd)for(const e of d.herd)if(e!==d&&e.st!=='flee'&&Math.hypot(e.T.pos.x-p.x,e.T.pos.z-p.z)<26&&!(cr&&q>1.6&&R()<.5))setTimeout(()=>{if(e.st!=='flee')flee(e,px,pz,rb(.75,1))},rb(80,700))}
   else if(q<see){/* stannar upp och tittar på dig */const T0=d.watch||(d.watch=t);T.look=eye;T.alertT=1;T.grazeT=0;T.idleLook=null;if(ren){d.st='look';d.t=rb(2,4);T.vt=0;const e=wrap(Math.atan2(-dx,-dz)-T.h);if(Math.abs(e)>1.25&&q<20)T.ht=T.h+clamp(e,-.8,.8);else if(Math.abs(e)<.9)T.ht=T.h}
