@@ -51,7 +51,8 @@ function foot(s,p,o={}){const q=o.q||g.getWorldQuaternion(new Q()).multiply(new 
 const foots=()=>{for(const e of['L','R'])limb('thigh'+e,'shin'+e,'foot'+e,F0[e].p,dir(e==='L'?.15:-.15,.1,1),F0[e].q)};
 /* längre eller kortare steg: fötternas läge fram och bak skalas, svaret är hur långt isär de är */
 function stride(k){const z=[];for(const e of['L','R']){const f=F0[e],l=g.worldToLocal(f.p.clone());z.push(l.z*k);l.z*=k;f.p.copy(g.localToWorld(l))}return z[0]-z[1]}
-function plant(ground){const y0=g.getWorldPosition(new V3()).y;let lo=0;for(const e of['L','R']){const f=F0[e],dy=ground(f.p.x,f.p.z)-y0;f.p.y+=dy;lo=Math.min(lo,dy)}if(lo<0)moveHips(v3(0,lo,0));foots()}
+/* dt skickas med när figuren rör sig: då följer höften marken mjukt, och bara foten som bär får sänka den */
+let sänk=0;function plant(ground,dt){const y0=g.getWorldPosition(new V3()).y;let lo=0;for(const e of['L','R']){const f=F0[e],up=dt?clamp((f.p.y-y0-P0['foot'+e].y)/.16):0,dy=ground(f.p.x,f.p.z)-y0;f.p.y+=dy;lo=Math.min(lo,dy*(1-up))}if(dt){sänk+=(Math.max(lo,-.22)-sänk)*(1-Math.exp(-7*dt));lo=sänk}else sänk=lo;if(lo<0)moveHips(v3(0,lo,0));foots()}
 /* sträcker sig: flyttar höften och böjer ryggen tills båda händerna når, med fötterna kvar på marken */
 function reach(list,o={}){let tot=0;const mx=o.max??.42;for(let n=0;n<7;n++){let D=v3(0,0,0),c=0,m=0;for(const a of list){const e=grip(...a);if(e>.004){D.add(res);c++;m=Math.max(m,e)}}if(!c||tot>mx)break;D.multiplyScalar(1/c);const q=Math.min(D.length()*.62,mx-tot+.001);tot+=q;moveHips(D.clone().normalize().multiplyScalar(q));bend(Math.min(.16,m*.7));foots()}}
 function look(p,w=1,mx=1.1){const n=wp('head'),q=wq('head'),fwd=v3(0,0,1).applyQuaternion(q.clone().multiply(W0.head.clone().invert())),t=p.clone().sub(n).normalize();const a=Math.min(fwd.angleTo(t),mx)*w;if(a<.001)return;const ax=fwd.clone().cross(t).normalize();turn('neck',ax,a*.4);turn('head',ax,a*.6)}
