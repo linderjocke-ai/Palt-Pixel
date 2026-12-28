@@ -1,5 +1,5 @@
 // Allt byggt i Bergtagen: planet, vrakdelarna, skyltarna, ladan, stugan, stängslet, masten och småsakerna
-import * as THREE from 'three';import {Geo,rng,pnoise} from './form.js?v=5';
+import * as THREE from 'three';import {Geo,rng,pnoise} from './form.js?v=6';
 const V3=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,TAU=Math.PI*2,mix=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),C=c=>new THREE.Color(c);
 const E3=(x,y,z)=>new Q().setFromEuler(new THREE.Euler(x,y,z,'YXZ'));
 /* byggaren: lådor, stockar, plankor och svep med egna färger. m=1 lyser, m=2 blank metall, m=3 glas */

@@ -1,5 +1,5 @@
 // Platserna i akt 2: grävplatsen, fäboden, båten, presenningen, sakerna man letar efter och saltlinjen
-import * as THREE from 'three';import {pnoise,rng} from './form.js?v=5';
+import * as THREE from 'three';import {pnoise,rng} from './form.js?v=6';
 const TAU=Math.PI*2,mix=(a,b,t)=>a+(b-a)*t,C=c=>new THREE.Color(c);
 export function makeBygge2(by,{groundH,scene}){const {By,mesh,grp,ort}=by;
 /* presenning över motorcykeln; framåt är +z */
