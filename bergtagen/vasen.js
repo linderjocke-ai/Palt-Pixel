@@ -1,5 +1,5 @@
 // Väsendet: rör sig med samma skelett som människan, men är byggt av svarta skärvor, grenar och horn
-import * as THREE from 'three';import {By} from './bygge.js?v=7';import {makeHero} from './hero.js?v=7';
+import * as THREE from 'three';import {By} from './bygge.js?v=8';import {makeHero} from './hero.js?v=8';
 const V3=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,mix=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export function makeVasen(X){const {scene,patch,U,groundH,gltf}=X,u={uVf:{value:0}};
  const H=makeHero(THREE,gltf,patch);H.vis({body:false});for(const k in H.mesh)for(const m of H.mesh[k])m.visible=false;const g=H.g;
