@@ -347,15 +347,15 @@ const BILD=(()=>{const e=$('#bild'),d=e.firstElementChild,im=d.querySelector('im
  im.addEventListener('error',()=>{B.trasig=true;B.visa(false)});return B})();
 /* ===== filmen som öppnar spelet: titeln över svart, flygningen och kraschen, som glider över i startmenyn ===== */
 /* Samma fil används en gång till när man trycker på start: motorn brinner, planet slår i, och bilden blir svart. */
-const FILM=(()=>{const e=$('#film'),v=e.querySelector('video'),B=document.body,K=[0,.46,5,.46,6,.53,6.7,.42,8.9,.37,8.92,.15,9.33,.25,9.83,.36,10.33,.46,10.83,.5,12.74,.48,12.76,.5,13.25,.46,13.92,.4,14.42,.42,15.02,.5,15.42,.44,15.92,.47,16.92,.5,17.52,.42,24,.42],ti=e.querySelector('svg');
- const F={läge:'',på:false,t:0,n:0,r:0,trasig:false,v,e,FRÅN:14.9583,SMÄLL:16.6,UT:20.6,
+const FILM=(()=>{const e=$('#film'),v=e.querySelector('video'),B=document.body,K=[0,.47,12,.47,12.5,.5,13,.46,13.67,.4,14.17,.42,14.77,.5,15.17,.44,15.67,.47,16.67,.5,17.27,.42,22.7,.42,22.71,.5,23.13,.44,23.6,.47,24.7,.5,25.3,.42,40,.42],pr=e.querySelector('p'),TX=[[2.8,4.3,'Mayday, mayday.'],[4.45,7.88,'This is flight SL1316.'],[8.05,11.1,'ENGINE ONE OF TWO OUT, LOSING ALTITUDE.'],[12.15,14.27,'God damn it, motherfucker!'],[14.35,15.65,'I’m about to crash!'],[15.75,16.36,'HEY!']],ti=e.querySelector('svg');
+ const F={läge:'',på:false,t:0,n:0,r:0,trasig:false,v,e,FRÅN:22.7083,SMÄLL:24.35,UT:20.37,
  ljud(){const x=snd.x;if(!x||F.g||TEST)return;F.g=x.createGain();x.createMediaElementSource(v).connect(F.g).connect(x.destination)},
  vol(m,s=.02){if(F.g)F.g.gain.setTargetAtTime(m,snd.x.currentTime,s)},
  vänta(){F.läge='vänta';F.på=true;B.dataset.intro='1'},
  spela(){if(F.läge!=='vänta')return;F.läge='redo';F.t=0},
  kör(){F.läge='spelar';F.t=0;F.ct=-1;F.still=0;F.ljud();F.vol(.85);v.muted=!S.snd;const p=v.play();p&&p.catch(()=>{if(F.läge!=='spelar')return;v.muted=true;v.play().catch(()=>F.ut(1))})},
  hoppa(){if(F.läge==='spelar'&&F.t>.7||F.läge==='redo'&&F.t>1.2)F.ut(1)},
- ut(fort){if(F.läge==='ut'||!F.på)return;F.läge='ut';F.på=false;F.t=0;F.fort=!!fort;BILD.t0=100+Math.max(v.currentTime,19.9)-12.25-BILD.t;if(musik.a)try{musik.a.currentTime=0}catch{}e.classList.remove('kan');e.classList.toggle('fort',!!fort);e.classList.add('ut');F.vol(0,fort?.15:.7);delete B.dataset.intro;if(modeN!=='touch')valj($('#mFort').disabled?$('#mSpela'):$('#mFort'))},
+ ut(fort){if(F.läge==='ut'||!F.på)return;F.läge='ut';F.på=false;F.t=0;F.fort=!!fort;BILD.t0=100+Math.max(v.currentTime,19.6)-12-BILD.t;if(musik.a)try{musik.a.currentTime=0}catch{}e.classList.remove('kan');e.classList.toggle('fort',!!fort);e.classList.add('ut');F.vol(0,fort?.15:.7);delete B.dataset.intro;if(modeN!=='touch')valj($('#mFort').disabled?$('#mSpela'):$('#mFort'))},
  göm(){e.hidden=true;e.classList.remove('ut','fort','kan','stor');try{v.pause();v.currentTime=F.FRÅN}catch{}F.läge=''},
  /* svarar ja om det blir en krasch på film */
  smäll(){if(TEST&&!window.__FILM||F.trasig||v.readyState<1)return false;if(F.läge==='ut')F.göm();F.läge='smäll';F.t=0;F.visad=false;e.hidden=true;F.ljud();v.muted=!S.snd;F.vol(1);if(Math.abs(v.currentTime-F.FRÅN)>.05)v.currentTime=F.FRÅN;v.play().catch(()=>{F.läge==='smäll'&&F.svart()});return true},
@@ -363,11 +363,11 @@ const FILM=(()=>{const e=$('#film'),v=e.querySelector('video'),B=document.body,K
  rita(){return F.läge!=='smäll'&&!(BILD.på&&++F.r>8)&&!(F.på&&F.n>5&&!(F.läge==='spelar'&&v.currentTime>F.UT-1.3))},
  step(dt){if(!F.läge)return;F.n++;F.t+=dt;
   if(F.läge==='redo'){if(v.error)F.trasig=true;if(F.trasig)F.ut(1);else if(F.n>3&&(v.readyState>=3||F.t>5))v.readyState>=2?F.kör():F.ut(1)}
-  else if(F.läge==='spelar'){if(v.currentTime===F.ct){if((F.still+=dt)>5)return F.ut(1)}else{F.ct=v.currentTime;F.still=0}e.classList.toggle('kan',v.currentTime>5.5);e.classList.toggle('stor',v.currentTime>F.UT-1.9);if(v.currentTime>=F.UT||v.ended)F.ut()}
+  else if(F.läge==='spelar'){if(v.currentTime===F.ct){if((F.still+=dt)>5)return F.ut(1)}else{F.ct=v.currentTime;F.still=0}e.classList.toggle('kan',v.currentTime>2.4);e.classList.toggle('stor',v.currentTime>F.UT-1.9);if(v.currentTime>=F.UT||v.ended)F.ut()}
   else if(F.läge==='ut'){if(F.t>(F.fort?.7:1.9))F.göm()}
   else if(F.läge==='smäll'){if(!F.visad&&!v.seeking&&!v.paused&&v.currentTime>=F.FRÅN-.02&&v.currentTime<F.SMÄLL){F.visad=true;e.hidden=false}if(v.currentTime>=F.SMÄLL||F.t>(F.visad?4:1.5))F.svart()}
   else if(F.läge==='svans'&&F.t>3.2){v.pause();F.läge=''}
-  /* titeln över svart, medan motorn kommer närmare */ti.style.opacity=F.läge==='spelar'?(ss(.5,2,v.currentTime)*(1-ss(4,5,v.currentTime))).toFixed(3):0;
+  /* titeln över svart, medan motorn kommer närmare */ti.style.opacity=F.läge==='spelar'?(ss(.5,2,v.currentTime)*(1-ss(10.9,11.8,v.currentTime))).toFixed(3):0;{/* textremsan följer rösten */const c=v.currentTime,q=F.läge==='spelar'?TX.find(q=>c>=q[0]&&c<q[1])?.[2]||'':'';if(pr.textContent!==q)pr.textContent=q}
   /* i stående läge syns bara en del av bilden: den följer planet */
   {const W=e.clientWidth,H=v.clientHeight,w=H*16/9;if(w>W+2){const t=v.currentTime;let i=0;while(i<K.length-4&&K[i+2]<=t)i+=2;const c=mix(K[i+1],K[i+3],clamp((t-K[i])/(K[i+2]-K[i])));v.style.objectPosition=`${(clamp((c*w-W/2)/(w-W))*100).toFixed(2)}% 45%`}}}};
  v.addEventListener('error',()=>{F.trasig=true;if(F.på)F.ut(1);else if(F.läge==='smäll')F.svart()});
