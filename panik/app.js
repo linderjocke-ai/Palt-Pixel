@@ -117,8 +117,6 @@
 
   let forraSkrov = 5, forraPoang = 0, fest = 0;
   function rita() {
-    const iSpel = S.fas === "spel" && jag() && !jag().vantar;
-    Musik.spela(iSpel ? S.spel : S.fas === "slut" ? "fest" : "meny", iSpel && S.panik ? Math.min(40, (S.panik.niva - 1) * 6) : 0);
     if (S.panik && S.fas === "spel") {
       if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); pip(90, .4, "sawtooth"); vibrera(250); }
       else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
