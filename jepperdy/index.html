@@ -620,6 +620,55 @@
       pointer-events: none;
       z-index: 200;
     }
+
+    /* Allt i bild: spelplan + poängtavla utan att rulla (dator/TV) */
+    .team-card { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 2px; }
+    .team-top { grid-column: 1 / -1; }
+    .team-name { font-size: 1.15rem; }
+    .team-score { font-size: 2.4rem; line-height: 1.1; color: var(--accent-gold); }
+    @media (min-width: 821px) and (min-height: 560px) {
+      .app-shell { height: 100vh; height: 100dvh; padding: 10px 16px 12px; gap: 10px; }
+      .topbar { padding: 8px 14px; }
+      .board { min-height: 0; grid-auto-rows: minmax(0, 1fr); grid-template-rows: auto; gap: 8px; }
+      .cat-header { min-height: 0; padding: 8px; }
+      .tile { min-height: 0; font-size: clamp(1.2rem, 4.2vh, 2.4rem); }
+      .scoreboard-wrap { padding: 8px 14px 10px; max-height: 34vh; overflow-y: auto; flex-shrink: 0; }
+      .scoreboard-head { margin-bottom: 6px; }
+      .scoreboard-head .btn { padding: 4px 10px; }
+      .team-card { padding: 8px 12px; }
+    }
+    .award-team strong { font-size: 1.05rem; display: flex; justify-content: space-between; gap: 8px; }
+    .award-team strong b { color: var(--accent-gold); font-size: 1.3rem; }
+
+    /* Vinnarskärm */
+    .winner-screen {
+      position: fixed; inset: 0; z-index: 150; display: none; overflow-y: auto;
+      flex-direction: column; align-items: center; padding: 16px; text-align: center;
+      background: radial-gradient(circle at 50% 32%, #3b2a7a 0%, #14102e 45%, #06070d 100%);
+    }
+    .winner-screen.open { display: flex; }
+    .winner-inner { margin: auto 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.4vh; }
+    .rays {
+      position: fixed; left: 50%; top: 32%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax;
+      background: repeating-conic-gradient(rgba(245,196,81,0.11) 0deg 9deg, transparent 9deg 20deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0, transparent 40%); mask-image: radial-gradient(circle, #000 0, transparent 40%);
+      animation: spin 40s linear infinite; pointer-events: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .winner-inner > * { position: relative; }
+    .trophy { width: min(34vh, 70vw); height: min(34vh, 70vw); filter: drop-shadow(0 0 34px rgba(245,196,81,0.65)); animation: pop 0.9s cubic-bezier(.2,1.6,.4,1) both, bob 2.2s ease-in-out 0.9s infinite; }
+    @keyframes pop { from { transform: scale(0) rotate(-25deg); } to { transform: scale(1) rotate(0); } }
+    @keyframes bob { 50% { transform: translateY(-12px) rotate(3deg); } }
+    .winner-label { font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #fde68a; font-size: clamp(1rem, 2.6vh, 1.6rem); }
+    .winner-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(2.4rem, 10vh, 7rem); line-height: 1.05; overflow-wrap: anywhere; animation: pulse 1.2s ease-in-out infinite; text-shadow: 0 0 30px rgba(245,196,81,0.6); }
+    @keyframes pulse { 50% { transform: scale(1.06); } }
+    .winner-score { font-size: clamp(1.4rem, 4vh, 2.6rem); font-weight: 800; color: var(--accent-gold); }
+    .ranking { list-style: none; width: min(620px, 100%); display: flex; flex-direction: column; gap: 6px; }
+    .ranking li { display: flex; align-items: center; gap: 14px; padding: 0.9vh 18px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--border-strong); font-size: clamp(1rem, 2.8vh, 1.5rem); font-weight: 700; }
+    .ranking li.first { background: rgba(245,196,81,0.22); border-color: var(--accent-gold); }
+    .ranking .place { min-width: 2.4em; text-align: left; }
+    .ranking .who { flex: 1; text-align: left; overflow-wrap: anywhere; }
+    .ranking .pts { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -767,14 +816,24 @@
     </div>
   </div>
 
-  <!-- Winner Modal -->
-  <div class="modal-backdrop" id="winnerModal">
-    <div class="modal" style="max-width:560px; text-align:center; align-items:center;">
-      <div style="font-size:3.5rem;">🏆</div>
-      <div class="pill gold">Kvällens vinnare</div>
-      <div id="winnerName" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:2.4rem; font-weight:800;"></div>
-      <div id="winnerScore" style="font-size:1.4rem; color:var(--accent-gold); font-weight:700;"></div>
-      <button class="btn btn-primary" id="closeWinnerBtn" style="margin-top:8px;">Stäng</button>
+  <!-- Winner Screen -->
+  <div class="winner-screen" id="winnerModal">
+    <div class="rays"></div>
+    <div class="winner-inner">
+      <svg class="trophy" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#f5c451"/><stop offset="1" stop-color="#b7791f"/></linearGradient></defs>
+        <path d="M52 34H24c0 34 14 52 40 56M148 34h28c0 34-14 52-40 56" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+        <path d="M48 20h104v36c0 38-23 66-52 66S48 94 48 56z" fill="url(#gold)"/>
+        <path d="M90 118h20l6 36H84z" fill="url(#gold)"/>
+        <rect x="66" y="150" width="68" height="14" rx="5" fill="url(#gold)"/>
+        <rect x="52" y="164" width="96" height="22" rx="6" fill="#5b3a1a"/>
+        <path d="M100 42l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#fff8dc"/>
+      </svg>
+      <div class="winner-label" id="winnerLabel">Kvällens vinnare</div>
+      <div class="winner-name" id="winnerName"></div>
+      <div class="winner-score" id="winnerScore"></div>
+      <ol class="ranking" id="ranking"></ol>
+      <button class="btn btn-primary" id="closeWinnerBtn" style="margin-top:8px; padding:10px 26px;">Tillbaka till spelet</button>
     </div>
   </div>
 
@@ -1112,7 +1171,7 @@
         const box = document.createElement("div");
         box.className = "award-team";
         box.innerHTML = `
-          <strong>${team.name}</strong>
+          <strong><span>${team.name}</span><b>${team.score}</b></strong>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-success" style="flex:1; justify-content:center;">+${clue.value}</button>
             <button class="btn btn-danger" style="flex:1; justify-content:center;">-${clue.value}</button>
@@ -1121,6 +1180,7 @@
         const [plusBtn, minusBtn] = box.querySelectorAll("button");
         plusBtn.onclick = () => {
           team.score += clue.value;
+          box.querySelector("strong b").textContent = team.score;
           clue.used = true;
           sfx.correct();
           fireConfetti();
@@ -1130,6 +1190,7 @@
         };
         minusBtn.onclick = () => {
           team.score -= clue.value;
+          box.querySelector("strong b").textContent = team.score;
           sfx.wrong();
           saveState();
           renderTeams();
@@ -1232,19 +1293,98 @@
       renderTeams();
     };
 
+    let partyTimers = [];
+    let partyFrame = null;
+    function startParty() {
+      stopParty();
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      const colors = ["#7c5cff", "#00d4ff", "#f5c451", "#22c55e", "#f472b6", "#ffffff"];
+      const pick = () => colors[Math.floor(Math.random() * colors.length)];
+      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+      resize();
+      const confetti = Array.from({ length: 180 }, () => ({
+        x: Math.random() * canvas.width, y: -Math.random() * canvas.height, w: 6 + Math.random() * 8,
+        color: pick(), vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3.5, rot: Math.random() * 6, vr: -0.2 + Math.random() * 0.4
+      }));
+      let sparks = [];
+      function firework() {
+        const x = canvas.width * (0.1 + Math.random() * 0.8), y = canvas.height * (0.1 + Math.random() * 0.4), color = pick();
+        for (let i = 0; i < 60; i++) {
+          const a = (i / 60) * Math.PI * 2, v = 2 + Math.random() * 4;
+          sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+        }
+      }
+      firework();
+      partyTimers.push(setInterval(firework, 700));
+      function draw() {
+        if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) resize();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confetti.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.w / 2, p.w, p.w * 1.4); ctx.restore();
+        });
+        sparks.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.014;
+          ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        sparks = sparks.filter(p => p.life > 0);
+        partyFrame = requestAnimationFrame(draw);
+      }
+      draw();
+      // Fanfar
+      const fanfare = [[523, 0], [523, .16], [523, .32], [698, .5], [880, .82], [784, 1.1], [880, 1.3], [1047, 1.55]];
+      fanfare.forEach(([f, d], i) => playTone(f, i === fanfare.length - 1 ? 1.1 : 0.3, "triangle", 0.16, d));
+    }
+
+    function stopParty() {
+      partyTimers.forEach(clearInterval);
+      partyTimers = [];
+      if (partyFrame) cancelAnimationFrame(partyFrame);
+      partyFrame = null;
+      const canvas = document.getElementById("confetti");
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function closeWinner() {
+      document.getElementById("winnerModal").classList.remove("open");
+      stopParty();
+    }
+
     document.getElementById("winnerBtn").onclick = () => {
       const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-      const top = sorted[0];
-      document.getElementById("winnerName").textContent = top.name;
-      document.getElementById("winnerScore").textContent = `${top.score} poäng`;
-      document.getElementById("winnerModal").classList.add("open");
-      sfx.win();
-      fireConfetti();
+      const best = sorted[0].score;
+      const winners = sorted.filter(t => t.score === best);
+      document.getElementById("winnerLabel").textContent = winners.length > 1 ? "Delad seger!" : "Kvällens vinnare";
+      document.getElementById("winnerName").textContent = winners.map(t => t.name).join(" & ");
+      document.getElementById("winnerScore").textContent = `${best} poäng`;
+      const list = document.getElementById("ranking");
+      list.innerHTML = "";
+      sorted.forEach(team => {
+        // Lika poäng ger samma placering
+        const place = sorted.findIndex(t => t.score === team.score) + 1;
+        const li = document.createElement("li");
+        if (place === 1) li.className = "first";
+        const medal = ["🥇", "🥈", "🥉"][place - 1] || `${place}.`;
+        [["place", medal], ["who", team.name], ["pts", `${team.score} p`]].forEach(([cls, text]) => {
+          const span = document.createElement("span");
+          span.className = cls;
+          span.textContent = text;
+          li.appendChild(span);
+        });
+        list.appendChild(li);
+      });
+      const screen = document.getElementById("winnerModal");
+      screen.classList.add("open");
+      screen.scrollTop = 0;
+      startParty();
     };
 
-    document.getElementById("closeWinnerBtn").onclick = () => {
-      document.getElementById("winnerModal").classList.remove("open");
-    };
+    document.getElementById("closeWinnerBtn").onclick = closeWinner;
 
     document.getElementById("revealAnswerBtn").onclick = () => {
       clearInterval(timerInterval);
@@ -1319,7 +1459,7 @@
         if (document.getElementById("questionModal").classList.contains("open")) closeQuestionModal();
         document.getElementById("editModal").classList.remove("open");
         document.getElementById("ioModal").classList.remove("open");
-        document.getElementById("winnerModal").classList.remove("open");
+        closeWinner();
       }
     });
 
