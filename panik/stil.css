@@ -1,0 +1,65 @@
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(/assets/fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/assets/fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#14102b;--kort:#241d4a;--kant:#3b3170;--text:#fff6e9;--dim:#b3a9da;--gul:#ffc53d;--rod:#ff5470;--gron:#3ddc97;--bla:#4cc9f0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:var(--text);user-select:none;-webkit-user-select:none;touch-action:manipulation;
+background-image:radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 9%,#fff6,transparent),radial-gradient(2px 2px at 64% 33%,#ffc53d88,transparent),radial-gradient(1.5px 1.5px at 30% 52%,#fff5,transparent),radial-gradient(2px 2px at 88% 67%,#4cc9f077,transparent),radial-gradient(1.5px 1.5px at 18% 82%,#fff6,transparent),radial-gradient(ellipse at 50% -10%,#3a2a72,transparent 60%)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+h1{font-size:2.6rem;text-align:center;line-height:1;margin-top:18px}h1 em{font-style:normal;color:var(--gul)}
+h2{font-size:1.5rem;text-align:center}
+p{text-align:center;color:var(--dim);line-height:1.35}
+.laddar{margin-top:40vh}
+.kort{background:var(--kort);border:2px solid var(--kant);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+input{font:inherit;font-size:1.3rem;width:100%;padding:13px;border-radius:14px;border:2px solid var(--kant);background:#100c24;color:var(--text);text-align:center}
+input:focus{outline:3px solid var(--bla);outline-offset:0}
+button{font:inherit;font-size:1.15rem;color:#1a1033;background:var(--gul);border:0;border-radius:16px;padding:14px;box-shadow:0 5px 0 #0006;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #0006}
+button:disabled{opacity:.4}
+button.bla{background:var(--bla)}button.gron{background:var(--gron)}button.rod{background:var(--rod)}
+button.tyst{background:transparent;color:var(--dim);box-shadow:none;font-size:1rem;padding:8px}
+.kod{font-size:3.6rem;letter-spacing:.18em;text-align:center;color:var(--gul);font-weight:700}
+.spelare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp{background:#100c24;border:2px solid var(--c);border-radius:14px;padding:10px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sp small{display:block;color:var(--dim);font-size:.8rem}
+.sp.borta{opacity:.35}
+.val{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px}.val small{font-size:.9rem;opacity:.75}
+.topp{display:flex;justify-content:space-between;align-items:center;font-size:1rem;color:var(--dim)}
+.skrov{font-size:1.1rem;letter-spacing:3px;color:var(--rod)}
+.mal{height:10px;border-radius:9px;background:#100c24;overflow:hidden}.mal i{display:block;height:100%;background:var(--gron);transition:width .3s}
+.order{min-height:118px;justify-content:center;border-color:var(--bla)}
+.order strong{font-size:1.45rem;text-align:center;line-height:1.2}
+.tid{height:10px;border-radius:9px;background:#100c24;overflow:hidden}.tid i{display:block;height:100%;width:100%;background:var(--bla);transform-origin:left}
+.tid i.bratt{background:var(--rod)}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:start}
+.styr{background:var(--kort);border:2px solid var(--kant);border-radius:18px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:128px}
+.styr b{text-align:center;font-size:1rem;line-height:1.15}
+.styr button{width:100%;padding:12px 4px}
+.styr button.av{background:#554a8c;color:var(--text)}
+.steg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.steg button{padding:12px 0;background:#554a8c;color:var(--text)}.steg button.pa{background:var(--gul);color:#1a1033}
+.larm{background:var(--rod);color:#1a1033;border-radius:20px;padding:18px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.larm p{color:#1a1033;font-size:1.1rem}.larm button{font-size:1.8rem;padding:34px}
+.bomb{width:104px;height:104px;margin:14px auto 0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#6d6590,#16121f 62%);position:relative;animation:puls .7s ease-in-out infinite;will-change:transform}
+.bomb:before{content:"";position:absolute;width:34px;height:20px;background:#3a344f;top:-10px;left:50px;transform:rotate(30deg);border-radius:5px}
+.bomb:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--gul);top:-26px;left:76px;box-shadow:0 0 18px 8px #ff7a3d}
+@keyframes puls{50%{transform:scale(1.09)}}
+.har{background-color:#4a1330}
+.uppg{align-items:stretch}
+.rutor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rutor button{font-size:1.7rem;padding:16px 0;background:var(--text)}
+.rutor button.klar{visibility:hidden}
+.fraga{font-size:2rem;text-align:center}
+.fel{animation:skak .3s}
+@keyframes skak{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.liv{color:var(--rod);letter-spacing:2px}
+.pang{font-size:3.4rem;text-align:center;color:var(--gul);margin-top:12vh;animation:pop .5s}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.blixt{animation:blixt .6s}
+@keyframes blixt{0%{background-color:#ffb03a}100%{background-color:var(--bg)}}
+.fyrverkeri{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;color:var(--gul);animation:small 1.6s ease-out infinite;
+box-shadow:0 -46px,33px -33px,46px 0,33px 33px,0 46px,-33px 33px,-46px 0,-33px -33px}
+@keyframes small{0%{transform:scale(0);opacity:1}100%{transform:scale(1.4);opacity:0}}
+#status{position:fixed;left:10px;right:10px;bottom:10px;background:var(--rod);color:#1a1033;border-radius:12px;padding:10px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
