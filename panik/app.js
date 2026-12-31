@@ -13,16 +13,23 @@
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraSprang = 0, forraOrder = 0;
 
   /* ljud och vibration */
-  let ljud;
-  function pip(f, d = 0.09, typ = "triangle") {
-    try {
-      ljud = ljud || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ljud.createOscillator(), g = ljud.createGain();
-      o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0.12, ljud.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ljud.currentTime + d);
-      o.connect(g).connect(ljud.destination); o.start(); o.stop(ljud.currentTime + d);
-    } catch (e) {}
+  const Musik = window.Musik;
+  const pip = (f, d, typ) => Musik.pip(f, d, typ);
+  const ljudknapp = document.getElementById("ljud");
+  const visaLjud = () => { ljudknapp.classList.toggle("av", Musik.tyst); ljudknapp.setAttribute("aria-label", Musik.tyst ? "Slå på ljudet" : "Stäng av ljudet"); };
+  ljudknapp.onclick = () => { Musik.vaxla(); visaLjud(); };
+  visaLjud();
+
+  /* figurer och effekter */
+  const gubbe = (c, extra = "") => `<svg class="gubbe ${extra}" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6V2" stroke="${c}" stroke-width="3"/><circle cx="32" cy="3" r="3" fill="${c}"/><rect x="10" y="44" width="44" height="18" rx="9" fill="${c}"/><circle cx="32" cy="28" r="23" fill="#f4f1ff"/><rect x="14" y="16" width="36" height="25" rx="12" fill="#1b1440"/><g class="ogon" fill="${c}"><circle cx="24" cy="28" r="4"/><circle cx="40" cy="28" r="4"/></g><path d="M27 35q5 4 10 0" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M18 21q4-4 10-4" stroke="#fff8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+  const raket = `<svg class="raket" viewBox="0 0 80 130" aria-hidden="true"><path class="laga" d="M28 96Q40 135 52 96Z" fill="#ff9f43"/><path class="laga" d="M33 96Q40 118 47 96Z" fill="#ffe27a"/><path d="M22 66L4 102l22-9zM58 66l18 36-22-9z" fill="#ff5470"/><path d="M40 4C66 28 62 74 54 96H26C18 74 14 28 40 4z" fill="#f4f1ff"/><path d="M40 4c10 9 16 20 18 30H22C24 24 30 13 40 4z" fill="#ff5470"/><circle cx="40" cy="55" r="13" fill="#4cc9f0" stroke="#3b3170" stroke-width="5"/></svg>`;
+  const bombbild = (extra = "") => `<svg class="bomb ${extra}" viewBox="0 0 120 120" aria-hidden="true"><path d="M76 30q6-22 28-18" stroke="#d9a35b" stroke-width="5" fill="none" stroke-linecap="round"/><g class="gnista"><path d="M104 0l4 8 9-3-5 8 8 5-10 1 1 10-7-7-7 7 1-10-10-1 8-5-5-8 9 3z" fill="#ffc53d"/><circle cx="104" cy="13" r="4" fill="#fff"/></g><rect x="62" y="22" width="24" height="18" rx="4" transform="rotate(35 74 31)" fill="#514a70"/><circle cx="54" cy="70" r="42" fill="#1d1830" stroke="#6d6590" stroke-width="3"/><path d="M24 58q6-18 26-21" stroke="#fff5" stroke-width="7" fill="none" stroke-linecap="round"/><g class="ogon" fill="#fff"><ellipse cx="42" cy="68" rx="8" ry="10"/><ellipse cx="68" cy="68" rx="8" ry="10"/></g><g fill="#1d1830"><circle cx="44" cy="70" r="4"/><circle cx="66" cy="70" r="4"/></g><ellipse cx="55" cy="92" rx="10" ry="7" fill="#ff5470"/></svg>`;
+  function effekt(html, tid = 900) {
+    const d = document.createElement("div"); d.className = "effekt"; d.innerHTML = html;
+    document.body.appendChild(d); setTimeout(() => d.remove(), tid);
   }
+  const konfetti = () => effekt(Array.from({ length: 36 }, (_, i) => `<i class="konf" style="left:${Math.random() * 100}%;background:${["#ffc53d", "#4cc9f0", "#3ddc97", "#ff5470", "#c77dff"][i % 5]};animation-delay:${Math.random() * .9}s"></i>`).join(""), 4200);
+  function skakaOm() { app.classList.remove("skaka"); void app.offsetWidth; app.classList.add("skaka"); }
   const vibrera = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
   let las_;
   async function hallVaken() { try { las_ = await navigator.wakeLock.request("screen"); } catch (e) {} }
@@ -73,7 +80,7 @@
 
   function start() {
     const fran = (new URLSearchParams(location.search).get("rum") || "").toUpperCase().slice(0, 4);
-    app.innerHTML = `<h1>Panik <em>&amp;</em> Pang</h1><p>Två spel för 2–6 telefoner</p>
+    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Två spel för 2–6 telefoner</p>
       <div class="kort"><input id="namn" maxlength="12" placeholder="Ditt namn" autocomplete="off" value="${esc(namn)}">
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
@@ -100,7 +107,7 @@
     };
   }
 
-  const lista = extra => `<div class="spelare">${S.spelare.map(p => `<div class="sp${p.borta ? " borta" : ""}" style="--c:${p.farg}">${esc(p.namn)}<small>${extra ? extra(p) : p.id === id ? "du" : "&nbsp;"}</small></div>`).join("")}</div>`;
+  const lista = extra => `<div class="spelare">${S.spelare.map((p, i) => `<div class="sp${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : p.id === id ? "du" : "&nbsp;"}</small></div>`).join("")}</div>`;
   const knapp = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
   // Ritar bara om när något som syns har ändrats, snällt mot svaga telefoner.
   function satt(nyckel, html, efter) {
@@ -108,7 +115,15 @@
     ritad = nyckel; app.innerHTML = html; if (efter) efter(); return true;
   }
 
+  let forraSkrov = 5, forraPoang = 0, fest = 0;
   function rita() {
+    const iSpel = S.fas === "spel" && jag() && !jag().vantar;
+    Musik.spela(iSpel ? S.spel : S.fas === "slut" ? "fest" : "meny", iSpel && S.panik ? Math.min(40, (S.panik.niva - 1) * 6) : 0);
+    if (S.panik && S.fas === "spel") {
+      if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); pip(90, .4, "sawtooth"); vibrera(250); }
+      else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
+      forraSkrov = S.panik.skrov; forraPoang = S.panik.poang;
+    } else { forraSkrov = 5; forraPoang = 0; }
     if (!jag()) return satt("full", `<h2>Rummet är fullt</h2>`);
     document.body.classList.toggle("har", S.fas === "spel" && S.spel === "bomb" && S.bomb.hallare === id && !S.bomb.paus);
     if (S.fas === "lobby") return lobby();
@@ -136,11 +151,11 @@
   /* --- Panik --- */
   function panik() {
     const P = S.panik;
-    if (P.paus) return satt("paus" + P.niva, `<div class="pang">Nivå ${P.niva}</div><p>Läs din order högt. Någon av er har reglaget!</p>`, () => pip(520, .3));
+    if (P.paus) return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><p>Läs din order högt. Någon av er har reglaget!</p><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => pip(520, .3));
     if (P.meteor) {
       const klar = P.meteor.klara.includes(id);
       tidSlut = Date.now() + P.meteor.kvar; tidTotal = 6000;
-      return satt("meteor" + klar, `<div class="larm"><h2>METEORREGN!</h2><p>Alla måste höja skölden</p><div class="tid"><i></i></div>
+      return satt("meteor" + klar, `<div class="larm"><div class="meteorer"><i></i><i></i><i></i></div><h2>METEORREGN!</h2><p>Alla måste höja skölden</p><div class="tid"><i></i></div>
         <button class="gron" id="skold" ${klar ? "disabled" : ""}>${klar ? "Uppe!" : "SKÖLD"}</button></div>`, () => {
         if (!klar) { pip(220, .5, "sawtooth"); vibrera([150, 80, 150]); }
         knapp("#skold", () => { pip(880); skickaTillVard({ t: "skold" }); });
@@ -150,7 +165,7 @@
     satt("panik" + P.niva + mina.map(s => s.id).join(), `<div class="topp"><span id="niva"></span><span class="skrov" id="skrov"></span></div>
       <div class="mal"><i id="mal"></i></div>
       <div class="kort order"><strong id="order"></strong><div class="tid"><i></i></div></div>
-      <div class="panel">${mina.map(s => `<div class="styr"><b>${esc(s.namn)}</b>${
+      <div class="panel">${mina.map((s, i) => `<div class="styr f${i}"><b>${esc(s.namn)}</b>${
         s.typ === "knapp" ? `<button data-k="${s.id}">Tryck</button>` :
         s.typ === "vaxel" ? `<button data-v="${s.id}"></button>` :
         `<div class="steg">${[0, 1, 2, 3].map(v => `<button data-g="${s.id}" data-n="${v}">${v + 1}</button>`).join("")}</div>`}</div>`).join("")}</div>`, () => {
@@ -189,18 +204,18 @@
     }
     const ord = ["RÖD", "BLÅ", "GRÖN", "GUL", "LILA", "SVART"], farg = ["#d6203f", "#1565d8", "#14804a", "#c98a00", "#8a2bd6", "#111"];
     const t = r(6), f = (t + 1 + r(5)) % 6;
-    return { fraga: "Tryck på FÄRGEN, inte ordet", visa: `<div class="fraga" style="color:${farg[f]};background:#fff6e9;border-radius:12px">${ord[t]}</div>`, val: ord.slice(), ratt: ord[f] };
+    return { fraga: "Vilken FÄRG har bokstäverna?", visa: `<div class="fargord" style="color:${farg[f]}">${ord[t]}</div>`, val: ord.slice(), farger: farg, ratt: ord[f] };
   }
 
   function bomb() {
     const B = S.bomb, namnet = x => esc((S.spelare.find(p => p.id === x) || {}).namn || "?");
     const liv = p => `<span class="liv">${"♥".repeat(Math.max(0, B.liv[p.id] || 0)) || "ute"}</span>`;
-    if (B.paus && B.sprang) return satt("pang" + B.runda, `<div class="pang">PANG!</div><h2>${B.sprang === id ? "Du sprängdes" : namnet(B.sprang) + " sprängdes"}</h2>${lista(liv)}`, () => {
-      pip(70, .8, "sawtooth"); if (B.sprang === id) vibrera(600);
+    if (B.paus && B.sprang) return satt("pang" + B.runda, `<div class="small"><i></i><i></i><i></i></div><div class="pang stor">PANG!</div><h2>${B.sprang === id ? "Du sprängdes" : namnet(B.sprang) + " sprängdes"}</h2>${lista(liv)}`, () => {
+      pip(70, .8, "sawtooth"); pip(45, 1.1, "square"); skakaOm(); if (B.sprang === id) vibrera(600);
       document.body.classList.remove("blixt"); void document.body.offsetWidth; document.body.classList.add("blixt");
     });
-    if (B.paus) return satt("redo", `<div class="pang">Redo?</div><p>Har du bomben: lös uppgiften och kasta den vidare.</p>`);
-    if (B.hallare !== id) return satt("annan" + B.hallare + JSON.stringify(B.liv), `<h2>${namnet(B.hallare)} har bomben</h2><p>${B.liv[id] > 0 ? "Håll tummarna …" : "Du är ute. Heja på!"}</p>${lista(liv)}`);
+    if (B.paus) return satt("redo", `${bombbild()}<div class="pang">Redo?</div><p>Har du bomben: lös uppgiften och kasta den vidare.</p>`);
+    if (B.hallare !== id) return satt("annan" + B.hallare + JSON.stringify(B.liv), `<div class="hallare">${gubbe((S.spelare.find(p => p.id === B.hallare) || {}).farg, "stor")}${bombbild("liten")}</div><h2>${namnet(B.hallare)} har bomben</h2><p>${B.liv[id] > 0 ? "Håll tummarna …" : "Du är ute. Heja på!"}</p>${lista(liv)}`);
     const nyckel = "min" + B.uppg;
     if (ritad === nyckel || ritad === nyckel + "klar") return;
     uppgift = nyUppgift(); ritad = nyckel; pip(300, .2, "square"); vibrera(200);
@@ -208,9 +223,9 @@
   }
   function ritaUppgift() {
     const u = uppgift;
-    app.innerHTML = `<div class="bomb"></div><h2>Du har bomben!</h2><div class="kort uppg"><p>${u.ordning || u.visa || isNaN(u.ratt) ? u.fraga : "Vad blir"}</p>
+    app.innerHTML = `${bombbild()}<h2>Du har bomben!</h2><div class="kort uppg"><p>${u.ordning || u.visa || isNaN(u.ratt) ? u.fraga : "Vad blir"}</p>
       ${u.visa || ""}${typeof u.ratt === "number" ? `<div class="fraga">${u.fraga}</div>` : ""}
-      <div class="rutor">${u.val.map(v => `<button data-s="${v}">${v}</button>`).join("")}</div></div>`;
+      <div class="rutor">${u.val.map((v, i) => u.farger ? `<button class="prov" style="background:${u.farger[i]}" data-s="${v}" aria-label="${v}"></button>` : `<button data-s="${v}">${v}</button>`).join("")}</div></div>`;
     let nasta = 1;
     knapp("[data-s]", b => {
       const ok = u.ordning ? +b.dataset.s === nasta : String(b.dataset.s) === String(u.ratt);
@@ -228,19 +243,19 @@
   function kastaVy() {
     const B = S.bomb, mal = S.spelare.filter(p => p.id !== id && !p.borta && B.liv[p.id] > 0);
     const uppg = B.uppg; ritad = "min" + uppg + "klar";
-    app.innerHTML = `<div class="bomb"></div><h2>Snabbt! Kasta till:</h2>${mal.map(p => `<button style="background:${p.farg};font-size:1.6rem;padding:22px" data-t="${p.id}">${esc(p.namn)}</button>`).join("")}`;
-    knapp("[data-t]", b => { pip(900, .15); skickaTillVard({ t: "kasta", till: b.dataset.t, uppg }); });
+    app.innerHTML = `${bombbild()}<h2>Snabbt! Kasta till:</h2>${mal.map(p => `<button class="kast" style="background-color:${p.farg}" data-t="${p.id}">${gubbe(p.farg)}${esc(p.namn)}</button>`).join("")}`;
+    knapp("[data-t]", b => { pip(900, .15); pip(300, .3, "sine"); effekt(`<div class="flyger">${bombbild()}</div>`, 600); skickaTillVard({ t: "kasta", till: b.dataset.t, uppg }); });
   }
 
   /* --- Slut --- */
   function slut() {
     const s = S.slut, v = s.vinnare && S.spelare.find(p => p.id === s.vinnare);
     satt("slut" + S.nr + arVard(), `${s.spel === "panik"
-      ? `<div class="pang">${s.poang} poäng</div><h2>Skeppet gick sönder på nivå ${s.niva}</h2>`
-      : `<div class="pang">${v ? esc(v.namn) : "Ingen"} vann!</div>
+      ? `${raket.replace("raket", "raket trasig")}<div class="pang">${s.poang} poäng</div><h2>Skeppet gick sönder på nivå ${s.niva}</h2>`
+      : `${v ? gubbe(v.farg, "vinnare") : ""}<div class="pang">${v ? esc(v.namn) : "Ingen"} vann!</div>
         <i class="fyrverkeri" style="left:18%;top:14%"></i><i class="fyrverkeri" style="left:78%;top:24%;color:#4cc9f0;animation-delay:.5s"></i><i class="fyrverkeri" style="left:46%;top:8%;color:#ff5470;animation-delay:1s"></i>`}
       ${lista()}${arVard() ? `<button class="gron" id="igen">Spela igen</button><button class="tyst" id="byt">Byt spel</button>` : "<p>Värden väljer vad som händer nu.</p>"}`, () => {
-      pip(s.spel === "bomb" ? 880 : 160, .5);
+      if (fest !== S.nr) { fest = S.nr; if (s.spel === "bomb") konfetti(); }
       knapp("#igen", () => skickaTillVard({ t: "starta", spel: s.spel }));
       knapp("#byt", () => skickaTillVard({ t: "lobby" }));
     });

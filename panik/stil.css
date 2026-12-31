@@ -4,8 +4,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{min-height:100%;background:var(--bg)}
-body{font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:var(--text);user-select:none;-webkit-user-select:none;touch-action:manipulation;
-background-image:radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 9%,#fff6,transparent),radial-gradient(2px 2px at 64% 33%,#ffc53d88,transparent),radial-gradient(1.5px 1.5px at 30% 52%,#fff5,transparent),radial-gradient(2px 2px at 88% 67%,#4cc9f077,transparent),radial-gradient(1.5px 1.5px at 18% 82%,#fff6,transparent),radial-gradient(ellipse at 50% -10%,#3a2a72,transparent 60%)}
+body{font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:var(--text);user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow-x:hidden}
 #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 h1{font-size:2.6rem;text-align:center;line-height:1;margin-top:18px}h1 em{font-style:normal;color:var(--gul)}
 h2{font-size:1.5rem;text-align:center}
@@ -41,10 +40,6 @@ button.tyst{background:transparent;color:var(--dim);box-shadow:none;font-size:1r
 .steg button{padding:12px 0;background:#554a8c;color:var(--text)}.steg button.pa{background:var(--gul);color:#1a1033}
 .larm{background:var(--rod);color:#1a1033;border-radius:20px;padding:18px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
 .larm p{color:#1a1033;font-size:1.1rem}.larm button{font-size:1.8rem;padding:34px}
-.bomb{width:104px;height:104px;margin:14px auto 0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#6d6590,#16121f 62%);position:relative;animation:puls .7s ease-in-out infinite;will-change:transform}
-.bomb:before{content:"";position:absolute;width:34px;height:20px;background:#3a344f;top:-10px;left:50px;transform:rotate(30deg);border-radius:5px}
-.bomb:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--gul);top:-26px;left:76px;box-shadow:0 0 18px 8px #ff7a3d}
-@keyframes puls{50%{transform:scale(1.09)}}
 .har{background-color:#4a1330}
 .uppg{align-items:stretch}
 .rutor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -63,3 +58,84 @@ box-shadow:0 -46px,33px -33px,46px 0,33px 33px,0 46px,-33px 33px,-46px 0,-33px -
 @keyframes small{0%{transform:scale(0);opacity:1}100%{transform:scale(1.4);opacity:0}}
 #status{position:fixed;left:10px;right:10px;bottom:10px;background:var(--rod);color:#1a1033;border-radius:12px;padding:10px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---- utseende v2: bara transform och opacity animeras, för svaga telefoner ---- */
+html{background:linear-gradient(#2a1b63,#14102b 45%,#1d0f3d) fixed var(--bg)}body{background:transparent}
+body.har{background:#5a1236d0}
+.rymd{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.rymd i{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;color:#fff;
+box-shadow:30px 40px,190px 90px,330px 30px,80px 220px,260px 260px,40px 380px,350px 420px,150px 470px,290px 560px,60px 620px,220px 690px,370px 190px,30px 840px,190px 890px,330px 830px,80px 1020px,260px 1060px,40px 1180px,350px 1220px,150px 1270px,290px 1360px,60px 1420px,220px 1490px,370px 990px;animation:driv 40s linear infinite}
+.rymd i+i{left:47px;width:3px;height:3px;color:#8fdcff;opacity:.5;animation-duration:22s}
+@keyframes driv{from{transform:translateY(-800px)}to{transform:translateY(0)}}
+.rymd b{position:absolute;width:340px;height:340px;border-radius:50%;right:-150px;bottom:-190px;background:radial-gradient(circle at 35% 25%,#c77dff,#5b2d9e 45%,#23124d 75%);box-shadow:0 0 70px #c77dff55}
+h1{margin-top:0;font-size:2.8rem;text-shadow:0 4px 0 #0007}h1 em{color:var(--gul)}
+.raket{width:74px;height:112px;margin:0 auto;flex:none;animation:svav 3s ease-in-out infinite}
+.raket .laga{transform-origin:40px 96px;animation:laga .18s linear infinite alternate}
+.raket.trasig{animation:tumla 4s ease-in-out infinite}.raket.trasig .laga{display:none}
+@keyframes svav{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes laga{to{transform:scaleY(.65)}}
+@keyframes tumla{0%,100%{transform:rotate(100deg)}50%{transform:rotate(130deg) translateY(8px)}}
+.kort{background:linear-gradient(160deg,#342a6ae6,#1f1845e6);border-color:#6654b055;box-shadow:0 10px 24px #0005,inset 0 1px 0 #fff2}
+button{background-image:linear-gradient(#fff5,#fff0 55%,#0002);box-shadow:0 5px 0 #0006,0 6px 16px #0004;transition:transform .06s}
+button.tyst{background-image:none;box-shadow:none}
+.kod{text-shadow:0 0 24px #ffc53d88,0 5px 0 #0006;animation:pop .5s}
+.gubbe{width:52px;height:52px;display:block;margin:0 auto;flex:none}
+.ogon{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sp{animation:pop .4s backwards;animation-delay:calc(var(--i)*.07s);background:linear-gradient(#231a52,#100c24);box-shadow:0 0 14px -4px var(--c)}
+.sp b{display:block;overflow:hidden;text-overflow:ellipsis}
+.sp .gubbe{animation:svav 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+.val{position:relative;overflow:hidden}
+.topp{padding-right:50px;min-height:40px}
+.skrov{font-size:1.3rem;text-shadow:0 0 10px #ff5470}
+.mal i{background:linear-gradient(90deg,#3ddc97,#b8ff6a)}
+.order{box-shadow:0 0 22px #4cc9f055,inset 0 1px 0 #fff2}.order strong{animation:pop .3s}
+.styr{--a:#4cc9f0;background:linear-gradient(170deg,#322866,#1b1540);border-color:var(--a);box-shadow:inset 0 0 22px -12px var(--a),0 6px 14px #0005}
+.styr.f1{--a:#3ddc97}.styr.f2{--a:#ff8fab}.styr.f3{--a:#ffc53d}
+.styr b{color:var(--a)}
+.styr button[data-k]{background-color:var(--a)}
+.styr button[data-v]{background-color:var(--a);border-radius:40px}.styr button.av{background-color:#554a8c}
+.styr button[data-v]:before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:#fff;margin-right:8px;vertical-align:-2px}
+.steg button.pa{background-color:var(--a);box-shadow:0 0 14px var(--a)}
+.nedrakning{position:relative;height:90px;font-size:4.5rem;color:var(--bla)}
+.nedrakning b{position:absolute;left:0;right:0;text-align:center;opacity:0;animation:rakna 1.1s forwards}
+.nedrakning b:nth-child(2){animation-delay:1.1s}.nedrakning b:nth-child(3){animation-delay:2.2s}
+@keyframes rakna{0%{opacity:0;transform:scale(2)}20%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+.larm{position:relative;overflow:hidden;background:linear-gradient(#ff7a59,#ff3d6e);box-shadow:0 0 40px #ff5470aa}
+.larm h2{font-size:2.2rem;animation:puls .5s ease-in-out infinite}
+.larm>*:not(.meteorer){position:relative}
+.meteorer i{position:absolute;top:0;left:15%;width:16px;height:16px;border-radius:50%;background:#4a1330;box-shadow:6px -12px 0 -3px #ffe27a,12px -24px 0 -5px #ffe27a;animation:fall 1s linear infinite}
+.meteorer i+i{left:55%;animation-delay:.35s}.meteorer i+i+i{left:82%;animation-delay:.7s}
+@keyframes fall{to{transform:translate(-90px,420px)}}
+@keyframes puls{50%{transform:scale(1.08)}}
+.bomb{width:140px;height:140px;margin:4px auto 0;flex:none;overflow:visible;animation:puls .6s ease-in-out infinite}
+.bomb.liten{width:80px;height:80px;margin:0;animation:vicka .4s ease-in-out infinite alternate}
+.gnista{transform-box:fill-box;transform-origin:center;animation:gnista .25s steps(2) infinite}
+@keyframes gnista{to{transform:rotate(45deg) scale(1.35)}}
+@keyframes vicka{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.hallare{display:flex;justify-content:center;align-items:flex-end;margin-top:20px}
+.gubbe.stor{width:120px;height:120px;margin:0;animation:vicka .5s ease-in-out infinite alternate}
+.gubbe.vinnare{width:150px;height:150px;margin-top:4vh;animation:hopp .7s ease-in-out infinite alternate}
+.gubbe.vinnare+.pang{margin-top:0}
+@keyframes hopp{to{transform:translateY(-16px)}}
+.fargord{font-size:3.2rem;font-weight:700;text-align:center;background:#fff;border-radius:14px;padding:6px}
+.rutor button.prov{height:66px;border:3px solid #fff}
+.kast{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.6rem;padding:10px}.kast .gubbe{margin:0}
+.pang{text-shadow:0 5px 0 #0007,0 0 30px #ffc53d77}.pang.stor{font-size:5rem;color:#fff;position:relative}
+.small{position:relative;height:0;top:16vh}
+.small i{position:absolute;left:50%;width:120px;height:120px;margin:-30px 0 0 -60px;border-radius:50%;background:radial-gradient(#fff,#ffc53d 35%,#ff5470 60%,#ff547000 72%);animation:smack 1s ease-out forwards}
+.small i+i{animation-delay:.15s;margin-left:-110px}.small i+i+i{animation-delay:.3s;margin-left:-10px}
+@keyframes smack{from{transform:scale(.1)}to{transform:scale(3.5);opacity:0}}
+.skaka{animation:skaka .5s}
+@keyframes skaka{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+.effekt{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.slag{position:absolute;inset:0;background:#ff2d55;opacity:0;animation:slag .5s}@keyframes slag{20%{opacity:.55}}
+.plus{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:4rem;color:var(--gron);text-shadow:0 4px 0 #0008;animation:plus .9s forwards}
+@keyframes plus{from{transform:scale(.4)}40%{transform:scale(1.2)}to{transform:translateY(-90px);opacity:0}}
+.flyger{position:absolute;left:0;right:0;top:25%;animation:flyg .6s ease-in forwards}
+.flyger .bomb{display:block}@keyframes flyg{to{transform:translateY(-70vh) rotate(540deg) scale(.4)}}
+.konf{position:absolute;top:-20px;width:9px;height:15px;animation:konf 3s linear forwards}
+@keyframes konf{to{transform:translate(30px,110vh) rotate(900deg)}}
+#ljud{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;padding:9px;border-radius:50%;background:#ffffff22;color:var(--text);box-shadow:none}
+#ljud svg{display:block;width:24px;height:24px}#ljud .kryss{display:none}#ljud.av .kryss{display:inline}#ljud.av .vag{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.nedrakning,.effekt,.small{display:none}}
