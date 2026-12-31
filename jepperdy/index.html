@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeopardy – Palt & Pixel</title>
+  <style>
+    :root {
+      --bg: #0b192c;
+      --board-bg: #06101e;
+      --card-bg: #122c54;
+      --card-hover: #1d4075;
+      --gold: #f6c945;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0b192c;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .team-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .team-name {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      width: 100%;
+      margin-bottom: 4px;
+      outline: none;
+    }
+
+    .team-name:focus {
+      border-bottom: 1px solid var(--gold);
+    }
+
+    .team-score {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .score-btns {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .score-btns button {
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+
+    .board-wrapper {
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(130px, 1fr));
+      gap: 8px;
+      background: var(--board-bg);
+      padding: 8px;
+      border-radius: 10px;
+      min-width: 960px;
+    }
+
+    .category-header {
+      background: #0f2342;
+      color: var(--text);
+      font-weight: 700;
+      text-align: center;
+      padding: 14px 8px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .cell {
+      background: var(--card-bg);
+      color: var(--gold);
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 82px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .cell:hover:not(.used) {
+      background: var(--card-hover);
+      transform: scale(1.02);
+    }
+
+    .cell.used {
+      background: rgba(255, 255, 255, 0.03);
+      color: transparent;
+      cursor: default;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 16, 30, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #102545;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-meta {
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .modal-question {
+      font-size: 1.65rem;
+      line-height: 1.4;
+      margin-bottom: 24px;
+    }
+
+    .modal-answer {
+      font-size: 1.35rem;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .modal-answer.visible {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .award-section {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 16px;
+      margin-top: 12px;
+    }
+
+    .award-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .award-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jeopardy – Palt &amp; Pixel</h1>
+    <div class="controls">
+      <button class="btn-secondary" id="resetBtn">Nollställ spelplan</button>
+    </div>
+  </header>
+
+  <section class="scoreboard" id="scoreboard"></section>
+
+  <main class="board-wrapper">
+    <div class="board" id="board"></div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-question" id="modalQuestion"></div>
+      <div class="modal-answer" id="modalAnswer"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="showAnswerBtn">Visa svar</button>
+        <button class="btn-secondary" id="closeModalBtn">Stäng</button>
+      </div>
+      <div class="award-section">
+        <div class="award-label">Ge/dra av poäng för denna fråga:</div>
+        <div class="award-buttons" id="awardButtons"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      {
+        title: "Sverige",
+        questions: [
+          { value: 100, q: "Vad heter Sveriges största sjö?", a: "Vänern" },
+          { value: 200, q: "Vilken svensk stad kallas ofta 'Lilla London'?", a: "Göteborg" },
+          { value: 300, q: "Vad heter Sveriges högsta berg?", a: "Kebnekaise" },
+          { value: 400, q: "Vilket landskap är känt för sina dalahästar?", a: "Dalarna" },
+          { value: 500, q: "Vilket år blev Sverige medlem i EU?", a: "1995" }
+        ]
+      },
+      {
+        title: "Natur & Djur",
+        questions: [
+          { value: 100, q: "Vilket är världens största däggdjur?", a: "Blåvalen" },
+          { value: 200, q: "Hur många ben har en spindel?", a: "8 ben" },
+          { value: 300, q: "Vad heter processen där växter omvandlar solljus till energi?", a: "Fotosyntes" },
+          { value: 400, q: "Vilket djur är världens snabbaste landdjur?", a: "Geparden" },
+          { value: 500, q: "Vilket är det enda däggdjur som kan flyga?", a: "Fladdermusen" }
+        ]
+      },
+      {
+        title: "Film & Musik",
+        questions: [
+          { value: 100, q: "Vilken svensk popgrupp vann Eurovision 1974 med 'Waterloo'?", a: "ABBA" },
+          { value: 200, q: "Vad heter den unge trollkarlen i J.K. Rowlings bok- och filmserie?", a: "Harry Potter" },
+          { value: 300, q: "Vilken planet kommer Stålmannen (Superman) ifrån?", a: "Krypton" },
+          { value: 400, q: "Vilken regissör står bakom filmer som Jurassic Park och Hajen?", a: "Steven Spielberg" },
+          { value: 500, q: "Vilket band släppte det klassiska albumet 'Abbey Road'?", a: "The Beatles" }
+        ]
+      },
+      {
+        title: "Sport",
+        questions: [
+          { value: 100, q: "Hur många spelare från samma lag är på planen samtidigt i en fotbollsmatch?", a: "11 spelare" },
+          { value: 200, q: "I vilken sport används begreppen 'strike' och 'spare'?", a: "Bowling" },
+          { value: 300, q: "Hur långt är ett klassiskt maratonlopp (ungefär i km)?", a: "42,195 km" },
+          { value: 400, q: "Vilken svensk bordtennisspelare kallas 'J-O'?", a: "Jan-Ove Waldner" },
+          { value: 500, q: "I vilken stad hölls de olympiska sommarspelen 2024?", a: "Paris" }
+        ]
+      },
+      {
+        title: "Vetenskap",
+        questions: [
+          { value: 100, q: "Vilken planet kallas för 'den röda planeten'?", a: "Mars" },
+          { value: 200, q: "Vad har den kemiska beteckningen H2O?", a: "Vatten" },
+          { value: 300, q: "Vid vilken temperatur (Celsius) kokar vatten vid normalt lufttryck?", a: "100 °C" },
+          { value: 400, q: "Vilken svensk vetenskapsman är känd för att ha uppfunnit dynamiten?", a: "Alfred Nobel" },
+          { value: 500, q: "Vad heter grundämnet med kemisk beteckning 'Au'?", a: "Guld" }
+        ]
+      },
+      {
+        title: "Nyårsafton",
+        questions: [
+          { value: 100, q: "Vilken dikt läses traditionellt upp i SVT varje tolvslag?", a: "Nyårsklockan (av Alfred Tennyson)" },
+          { value: 200, q: "Vad heter den berömda tv-sketchen med 'Same procedure as last year'?", a: "Grevinnan och betjänten (Dinner for One)" },
+          { value: 300, q: "Vilken maträtt är en klassisk, lyxigare nyårshuvudrätt i Sverige, ofta med potatisgratäng?", a: "Oxfilé" },
+          { value: 400, q: "Vilket land/område är först i världen med att fira in det nya året?", a: "Kiribati (Kiritimati / Julön)" },
+          { value: 500, q: "I vilket land äter man traditionellt tolv vindruvor vid tolvslaget för lycka?", a: "Spanien" }
+        ]
+      },
+      {
+        title: "Blandat",
+        questions: [
+          { value: 100, q: "Vilken färg får man om man blandar blått och gult?", a: "Grönt" },
+          { value: 200, q: "Vilken svensk stad är känd för sin domkyrka och är Sveriges fjärde största stad?", a: "Uppsala" },
+          { value: 300, q: "Vem målade det berömda konstverket Mona Lisa?", a: "Leonardo da Vinci" },
+          { value: 400, q: "Hur många sidor har en vanlig sexkantig figur (hexagon)?", a: "6 sidor" },
+          { value: 500, q: "Vad heter huvudstaden i Australien?", a: "Canberra" }
+        ]
+      }
+    ];
+
+    let teams = [
+      { name: "Lag 1", score: 0 },
+      { name: "Lag 2", score: 0 },
+      { name: "Lag 3", score: 0 },
+      { name: "Lag 4", score: 0 }
+    ];
+
+    let activeCell = null;
+    let activeValue = 0;
+
+    const scoreboardEl = document.getElementById("scoreboard");
+    const boardEl = document.getElementById("board");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalQuestion = document.getElementById("modalQuestion");
+    const modalAnswer = document.getElementById("modalAnswer");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const awardButtonsEl = document.getElementById("awardButtons");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function renderScoreboard() {
+      scoreboardEl.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const card = document.createElement("div");
+        card.className = "team-card";
+        card.innerHTML = `
+          <input class="team-name" value="${team.name}" data-idx="${idx}" />
+          <div class="team-score">${team.score}</div>
+          <div class="score-btns">
+            <button class="btn-secondary" data-idx="${idx}" data-delta="-100">-100</button>
+            <button class="btn-secondary" data-idx="${idx}" data-delta="100">+100</button>
+          </div>
+        `;
+        scoreboardEl.appendChild(card);
+      });
+
+      scoreboardEl.querySelectorAll(".team-name").forEach(input => {
+        input.addEventListener("change", (e) => {
+          teams[e.target.dataset.idx].name = e.target.value;
+        });
+      });
+
+      scoreboardEl.querySelectorAll(".score-btns button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const delta = Number(e.target.dataset.delta);
+          teams[idx].score += delta;
+          renderScoreboard();
+        });
+      });
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = "";
+      categories.forEach(cat => {
+        const header = document.createElement("div");
+        header.className = "category-header";
+        header.textContent = cat.title;
+        boardEl.appendChild(header);
+      });
+
+      for (let row = 0; row < 5; row++) {
+        categories.forEach((cat) => {
+          const item = cat.questions[row];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.textContent = item.value;
+          cell.addEventListener("click", () => {
+            if (cell.classList.contains("used")) return;
+            openQuestion(cat.title, item, cell);
+          });
+          boardEl.appendChild(cell);
+        });
+      }
+    }
+
+    function openQuestion(categoryTitle, item, cellEl) {
+      activeCell = cellEl;
+      activeValue = item.value;
+      modalMeta.textContent = `${categoryTitle} • ${item.value} poäng`;
+      modalQuestion.textContent = item.q;
+      modalAnswer.textContent = `Svar: ${item.a}`;
+      modalAnswer.classList.remove("visible");
+      showAnswerBtn.style.display = "inline-block";
+
+      awardButtonsEl.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const plusBtn = document.createElement("button");
+        plusBtn.className = "btn-success";
+        plusBtn.textContent = `+${item.value} ${team.name}`;
+        plusBtn.addEventListener("click", () => {
+          teams[idx].score += item.value;
+          renderScoreboard();
+          closeQuestion(true);
+        });
+
+        const minusBtn = document.createElement("button");
+        minusBtn.className = "btn-danger";
+        minusBtn.textContent = `-${item.value} ${team.name}`;
+        minusBtn.addEventListener("click", () => {
+          teams[idx].score -= item.value;
+          renderScoreboard();
+        });
+
+        awardButtonsEl.appendChild(plusBtn);
+        awardButtonsEl.appendChild(minusBtn);
+      });
+
+      modalOverlay.classList.add("active");
+    }
+
+    function closeQuestion(markUsed) {
+      if (markUsed && activeCell) {
+        activeCell.classList.add("used");
+      }
+      modalOverlay.classList.remove("active");
+      activeCell = null;
+    }
+
+    showAnswerBtn.addEventListener("click", () => {
+      modalAnswer.classList.add("visible");
+      showAnswerBtn.style.display = "none";
+    });
+
+    closeModalBtn.addEventListener("click", () => closeQuestion(true));
+
+    resetBtn.addEventListener("click", () => {
+      teams.forEach(t => (t.score = 0));
+      renderScoreboard();
+      renderBoard();
+    });
+
+    renderScoreboard();
+    renderBoard();
+  </script>
+</body>
+</html>
