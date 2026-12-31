@@ -5,15 +5,15 @@ window.Strid2D = (function () {
   function bygg(ram, S, vy) {
     const J = S.strid, vagg = K.banor[J.karta], duk = document.createElement("canvas"), golv = document.createElement("canvas"), c = duk.getContext("2d"), g = golv.getContext("2d"), lager = document.createElement("div");
     duk.className = "scen"; lager.className = "scen figlager"; ram.insertBefore(lager, ram.firstChild); ram.insertBefore(duk, ram.firstChild);
-    let k = 1, cx = 0, cy = 0, q = 1, h = [1, 0], f = [0, -1], bonus = [], tid = 0, eff = [], smul = [];
+    let k = 1, cx = 0, cy = 0, mx = 0, my = 0, spel = [0, 0], gb = 1, gh = 1, q = 1, h = [1, 0], f = [0, -1], bonus = [], tid = 0, eff = [], smul = [];
     const fig = {}, bilder = {}, TAU = Math.PI * 2, rund = (x, a, b, w, d, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + d, r); x.arcTo(a + w, b + d, a, b + d, r); x.arcTo(a, b + d, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); x.fill(); };
-    const varld = x => x.setTransform(h[0] * k * q, -f[0] * k * q, h[1] * k * q, -f[1] * k * q, cx * q - ((K.B / 2) * h[0] + (K.H / 2) * h[1]) * k * q, cy * q + ((K.B / 2) * f[0] + (K.H / 2) * f[1]) * k * q);
+    const varld = (x, ax = cx, ay = cy) => x.setTransform(h[0] * k * q, -f[0] * k * q, h[1] * k * q, -f[1] * k * q, ax * q - ((K.B / 2) * h[0] + (K.H / 2) * h[1]) * k * q, ay * q + ((K.B / 2) * f[0] + (K.H / 2) * f[1]) * k * q);
     function murar() {
       const lyft = d => [f[0] * d, f[1] * d];
       for (const [x, y, w, d] of vagg) [["#120c30", -1.6], ["#5a4aa8", 0], ["#9484f0", 1.6]].forEach(([fa, m]) => { const o = lyft(m); g.fillStyle = fa; rund(g, x + o[0], y + o[1], w, d, 1.6); });
     }
     function ritaGolv() {
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, golv.width, golv.height); varld(g);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, golv.width, golv.height); varld(g, gb / 2, gh / 2);
       const gr = g.createLinearGradient(0, 0, K.B, 0); gr.addColorStop(0, "#5c3b2c"); gr.addColorStop(.22, "#2c2160"); gr.addColorStop(.78, "#2c2160"); gr.addColorStop(1, "#1d4a72");
       g.fillStyle = "#8472de"; rund(g, -1.2, -1.2, K.B + 2.4, K.H + 2.4, 3); g.fillStyle = gr; g.fillRect(0, 0, K.B, K.H);
       g.strokeStyle = "#ffffff0d"; g.lineWidth = .3; g.beginPath(); for (let x = 10; x < K.B; x += 10) { g.moveTo(x, 0); g.lineTo(x, K.H); } for (let y = 10; y < K.H; y += 10) { g.moveTo(0, y); g.lineTo(K.B, y); } g.stroke();
@@ -21,12 +21,12 @@ window.Strid2D = (function () {
       murar();
     }
     const gnist = (x, y, fa, n, v) => { for (let i = 0; i < n && smul.length < 60; i++) { const a = Math.random() * TAU, r = v * (.3 + Math.random()); smul.push({ x, y, vx: Math.cos(a) * r, vy: Math.sin(a) * r, l: 1, fa }); } };
-    const flack = (x, y, fa, n, r) => { varld(g); g.fillStyle = fa; g.globalAlpha = .4; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.random() * r; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, .5 + Math.random() * r * .3, 0, TAU); g.fill(); } g.globalAlpha = 1; murar(); };
+    const flack = (x, y, fa, n, r) => { varld(g, gb / 2, gh / 2); g.fillStyle = fa; g.globalAlpha = .4; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.random() * r; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, .5 + Math.random() * r * .3, 0, TAU); g.fill(); } g.globalAlpha = 1; murar(); };
     const ring = (x, y, fa, r, liv) => eff.push({ typ: "ring", x, y, fa, r, liv, t: 0 });
     const linje = (p, b, fa, a) => { c.globalAlpha = a; c.strokeStyle = fa; c.lineWidth = b; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); c.globalAlpha = 1; };
     const skarm = (x, y, hojd) => [cx + ((x - K.B / 2) * h[0] + (y - K.H / 2) * h[1]) * k, cy - ((x - K.B / 2) * f[0] + (y - K.H / 2) * f[1]) * k - (hojd ? 7.5 * k : 0)];
     function rita(dt, figurer, skott) {
-      tid += dt; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, duk.width, duk.height); c.drawImage(golv, 0, 0); varld(c); c.lineCap = "round";
+      tid += dt; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, duk.width, duk.height); c.drawImage(golv, Math.round((cx - gb / 2) * q), Math.round((cy - gh / 2) * q)); varld(c); c.lineCap = "round";
       for (const b of bonus) { const s = skarm(b[0], b[1]), i = bilder[b[2]]; c.setTransform(q, 0, 0, q, 0, 0); if (i && i.complete) { const z = 8.5 * k * (1 + Math.sin(tid * 4 + b[3]) * .06); c.drawImage(i, s[0] - z / 2, s[1] - z / 2, z, z); } } varld(c);
       for (const id in figurer) {
         const o = figurer[id]; let e = fig[id]; const ute = o.f & 1;
@@ -64,8 +64,13 @@ window.Strid2D = (function () {
       bonusar(l) { bonus = l; l.forEach(b => { if (!bilder[b[2]]) { const i = new Image(); i.src = "data:image/svg+xml," + encodeURIComponent(vy.ikon(b[2]).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')); bilder[b[2]] = i; } }); },
       storlek(L, tathet) {
         const W = Math.max(50, ram.clientWidth), H = Math.max(50, ram.clientHeight); q = Math.min(2, tathet); h = L.hoger; f = L.fram;
-        const b = W - L.marg.v - L.marg.h, d = H - L.marg.t - L.marg.b, B = L.hog ? K.H : K.B, D = L.hog ? K.B : K.H; k = Math.min(b / (B + 4), d / (D + 4)); cx = L.marg.v + b / 2; cy = L.marg.t + d / 2;
-        [duk, golv].forEach(x => { x.width = W * q; x.height = H * q; }); ritaGolv();
+        const b = W - L.marg.v - L.marg.h, d = H - L.marg.t - L.marg.b, B = L.hog ? K.H : K.B, D = L.hog ? K.B : K.H; k = L.utsnitt ? (L.hog ? b : d) / L.utsnitt : Math.min(b / (B + 4), d / (D + 4)); cx = mx = L.marg.v + b / 2; cy = my = L.marg.t + d / 2;
+        spel = [Math.max(0, (B + 6) * k - b) / 2, Math.max(0, (D + 6) * k - d) / 2]; gb = (B + 8) * k; gh = (D + 8) * k;
+        duk.width = W * q; duk.height = H * q; golv.width = gb * q; golv.height = gh * q; ritaGolv();
+      },
+      kamera(x, y) {
+        const dx = (x - K.B / 2) * k, dy = (y - K.H / 2) * k;
+        cx = mx - Math.max(-spel[0], Math.min(spel[0], dx * h[0] + dy * h[1])); cy = my + Math.max(-spel[1], Math.min(spel[1], dx * f[0] + dy * f[1]));
       },
       bort() { duk.remove(); lager.remove(); }
     };

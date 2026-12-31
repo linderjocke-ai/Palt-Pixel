@@ -39,7 +39,7 @@
 
   // Direktkoppling mellan telefonerna och spelledaren. Går den inte att öppna används servern i stället.
   const kopplingar = {};
-  let direkt = null, forsok = 0;
+  let direkt = null, forsok = 0, posTid = 0;
   const oppen = k => !!k && k.dc && k.dc.readyState === "open";
   const samlat = pc => new Promise(r => { if (pc.iceGatheringState === "complete") return r(); const t = setTimeout(r, 2500); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); r(); } }); });
   const nyPc = () => new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
@@ -66,18 +66,18 @@
       kanal.send({ type: "broadcast", event: "rtc", payload: { till: m.id, sdp: k.pc.localDescription.sdp } });
     } catch (e) { delete kopplingar[m.id]; }
   }
-  function taPos(m) { pos = m.p; if (vyer && m.h) m.h.forEach(vyer.handelse); }
+  function taPos(m) { pos = m.p; posTid = m.t || 0; if (vyer && m.h) m.h.forEach(vyer.handelse); }
   // Spelledaren skickar ut positioner: ofta till dem med direktkoppling, glesare via servern till resten.
   let handDirekt = [], handNat = [], santDirekt = 0, santNat = 0;
   function sandPos(p, h) {
     const t = Date.now(), n = S ? S.spelare.length : 1, saknar = S && S.spelare.some(x => x.id !== id && !x.borta && !oppen(kopplingar[x.id]));
     h.forEach(e => { handDirekt.push(e); if (saknar) handNat.push(e); });
-    if (t - santDirekt > 40) {
-      const s = JSON.stringify({ p, h: handDirekt }); santDirekt = t; handDirekt = [];
+    if (t - santDirekt > 30) {
+      const s = JSON.stringify({ t, p, h: handDirekt }); santDirekt = t; handDirekt = [];
       for (const k of Object.values(kopplingar)) if (oppen(k)) try { k.dc.send(s); } catch (e) {}
     }
     if (!saknar) handNat = [];
-    else if (t - santNat > (n > 4 ? 200 : 160)) { santNat = t; kanal.send({ type: "broadcast", event: "pos", payload: { p, h: handNat } }); handNat = []; }
+    else if (t - santNat > (n > 4 ? 200 : 160)) { santNat = t; kanal.send({ type: "broadcast", event: "pos", payload: { t, p, h: handNat } }); handNat = []; }
   }
   function skickaTillVard(m, snabb) {
     m.id = id;
@@ -114,8 +114,8 @@
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, pip, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 8 : 5) ? p : null; }, // annars gamla positioner från förra spelet
-      takt: () => vard || oppen(direkt) ? 45 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
+      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : 5) ? p : null; }, // annars gamla positioner från förra spelet
+      posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip, satt }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';

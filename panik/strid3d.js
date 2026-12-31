@@ -176,7 +176,7 @@ window.Strid3D = (function () {
         const f = K.lag[l].farg, x = l ? K.B - 18 : 0; g.globalAlpha = .26; g.fillStyle = f; g.fillRect(x, 0, 18, K.H);
         g.globalAlpha = .5; for (let y = -10; y < K.H; y += 9) { g.beginPath(); const a = l ? x : x + 15; g.moveTo(a, y); g.lineTo(a + 3, y + 4); g.lineTo(a + 3, y + 8); g.lineTo(a, y + 4); g.fill(); } g.globalAlpha = 1;
       });
-      g.strokeStyle = "#b8a9ff77"; g.lineWidth = .9; g.beginPath(); g.arc(K.B / 2, K.H / 2, 17, 0, 7); g.moveTo(K.B / 2, 0); g.lineTo(K.B / 2, K.H / 2 - 17); g.moveTo(K.B / 2, K.H / 2 + 17); g.lineTo(K.B / 2, K.H); g.stroke();
+      g.strokeStyle = "#b8a9ff77"; g.lineWidth = .9; g.beginPath(); g.arc(K.B / 2, K.H / 2, 24, 0, 7); g.moveTo(K.B / 2, 0); g.lineTo(K.B / 2, K.H / 2 - 24); g.moveTo(K.B / 2, K.H / 2 + 24); g.lineTo(K.B / 2, K.H); g.stroke();
       g.shadowColor = "#06041ccc"; g.shadowBlur = 3.2 * z; g.fillStyle = "#0a0726"; vagg.forEach(v => { g.shadowOffsetX = 1.4 * z; g.shadowOffsetY = -.6 * z; g.fillRect(v[0], v[1], v[2], v[3]); });
       const tx = eget(new T.CanvasTexture(c)); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = svag ? 1 : 4;
       const golv = new T.Mesh(eget(new T.PlaneGeometry(K.B, K.H).rotateX(-Math.PI / 2)), eget(new T.MeshBasicMaterial({ map: tx }))); golv.position.set(K.B / 2, 0, K.H / 2); scen.add(golv);
@@ -227,8 +227,8 @@ window.Strid3D = (function () {
       let rel = 0, bak = 1;
       if (fart > 3) { rel = Math.atan2(Math.sin(Math.atan2(g.vy, g.vx) - g.a), Math.cos(Math.atan2(g.vy, g.vx) - g.a)); if (Math.abs(rel) > 1.75) { rel -= Math.sign(rel) * Math.PI; bak = -1; } }
       o.hoft += (rel - o.hoft) * Math.min(1, dt * 10);
-      const spr = Math.max(0, Math.min(1, (o.fart - 1.05) * 2.2)), ga = Math.min(1, o.fart * 1.25);
-      o.fas = (o.fas + dt * bak * (1.55 + spr * .55) * Math.max(.55, o.fart) + 1) % 1; o.lugn = ((o.lugn || 0) + dt / 2.5) % 1;
+      const spr = Math.max(0, Math.min(1, (o.fart - .5) * 1.5)), ga = Math.min(1, o.fart * 1.25);
+      o.fas = (o.fas + dt * bak * (1.6 + spr * .75) * Math.max(.55, o.fart) + 1) % 1; o.lugn = ((o.lugn || 0) + dt / 2.5) % 1;
       let h = lagg(Q, R, "idle", o.lugn, 1), k;
       if (ga > .02) { k = lagg(Q, R, "jogg", o.fas, ga); h = h.map((x, i) => x + (k[i] - x) * ga); if (spr) { k = lagg(Q, R, "sprint", o.fas, spr); h = h.map((x, i) => x + (k[i] - x) * spr); } }
       let arm = 1;
@@ -288,7 +288,7 @@ window.Strid3D = (function () {
       for (let i = effekter.length; i--;) { const e = effekter[i]; e.t += dt; if (e.t >= e.liv) { scen.remove(e.o); if (e.o.material && e.o.material.dispose) e.o.material.dispose(); if (e.klar) e.klar(); effekter.splice(i, 1); } else { e.fn(e.t / e.liv); if (e.skugga) blob(e.o.position.x, e.o.position.z, 2.2); } }
       for (const k in kraft) { const e = kraft[k]; e.t += dt; const s = Math.min(1, e.t * 4); e.bild.position.y = 7 + Math.sin(tid * 3 + e.fas) * 1.1; e.bild.scale.setScalar(8.6 * s); e.ring.scale.setScalar(5 + Math.sin(tid * 4 + e.fas) * .5); blob(e.x, e.y, 3); }
       skugga.count = ns; skugga.instanceMatrix.needsUpdate = true;
-      skak = Math.max(0, skak - dt * 3); kam.position.copy(kampos); if (skak) kam.position.add(A3.set((Math.random() - .5) * 5 * skak, 0, (Math.random() - .5) * 5 * skak));
+      skak = Math.max(0, skak - dt * 3); kam.position.copy(kampos); kam.position.x += flytt[0]; kam.position.z += flytt[1]; if (skak) kam.position.add(A3.set((Math.random() - .5) * 5 * skak, 0, (Math.random() - .5) * 5 * skak));
       rend.render(scen, kam);
     }
 
@@ -356,12 +356,18 @@ window.Strid3D = (function () {
     }
 
     /* kameran: hela banan ska alltid synas i ytan mellan marginalerna */
-    const kampos = new T.Vector3(); let W = 1, HO = 1, L = vy.lage();
+    const kampos = new T.Vector3(); let W = 1, HO = 1, L = vy.lage(), flytt = [0, 0], spel = [0, 0];
     function storlek(l, tathet) {
       L = l; W = Math.max(50, ram.clientWidth); HO = Math.max(50, ram.clientHeight);
       rend.setPixelRatio(tathet); rend.setSize(W, HO); kam.aspect = W / HO; kam.updateProjectionMatrix();
       const f = L.fram, lut = L.hog ? .5 : .62, C = new T.Vector3(K.B / 2, 0, K.H / 2), v = new T.Vector3(), yta = [W - L.marg.v - L.marg.h, HO - L.marg.t - L.marg.b];
-      const horn = []; [-2, K.B + 2].forEach(x => [-2, K.H + 2].forEach(y => { horn.push([x, 0, y]); })); [0, K.B].forEach(x => [0, K.H].forEach(y => horn.push([x, 10, y])));
+      const horn = [], h = L.hoger, bredd = L.hog ? K.H : K.B, djup = L.hog ? K.B : K.H; spel = [0, 0]; flytt = [0, 0];
+      if (L.utsnitt) {
+        // Kameran visar en del av banan och följer spelaren. spel = hur långt den får flytta sig åt varje håll.
+        const k = L.hog ? yta[0] / L.utsnitt : yta[1] / L.utsnitt / Math.cos(lut), b = Math.min(bredd + 6, yta[0] / k), d = Math.min(djup + 6, yta[1] / k / Math.cos(lut));
+        spel = [Math.max(0, (bredd + 6 - b) / 2), Math.max(0, (djup + 6 - d) / 2)];
+        [-1, 1].forEach(i => [-1, 1].forEach(j => horn.push([C.x + h[0] * b / 2 * i + f[0] * d / 2 * j, 0, C.z + h[1] * b / 2 * i + f[1] * d / 2 * j])));
+      } else { [-2, K.B + 2].forEach(x => [-2, K.H + 2].forEach(y => { horn.push([x, 0, y]); })); [0, K.B].forEach(x => [0, K.H].forEach(y => horn.push([x, 10, y]))); }
       const satt = d => { kampos.set(C.x - f[0] * Math.sin(lut) * d, Math.cos(lut) * d, C.z - f[1] * Math.sin(lut) * d); kam.position.copy(kampos); kam.up.set(f[0], 0, f[1]); kam.lookAt(C); kam.updateMatrixWorld(true); let a = 9, b = -9, c = 9, e = -9; horn.forEach(h => { v.set(h[0], h[1], h[2]).project(kam); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); e = Math.max(e, v.y); }); return [a, b, c, e]; };
       let lo = 100, hi = 3600, r; for (let i = 0; i < 26; i++) { const d = (lo + hi) / 2; r = satt(d); if ((r[1] - r[0]) / 2 * W > yta[0] || (r[3] - r[2]) / 2 * HO > yta[1]) lo = d; else hi = d; }
       r = satt(hi);
@@ -371,6 +377,10 @@ window.Strid3D = (function () {
     const V3 = new T.Vector3();
     return {
       rita, handelse, bonusar, storlek, namn: "3d",
+      kamera(x, y) {
+        const dx = x - K.B / 2, dy = y - K.H / 2, a = Math.max(-spel[0], Math.min(spel[0], dx * L.hoger[0] + dy * L.hoger[1])), b = Math.max(-spel[1], Math.min(spel[1], dx * L.fram[0] + dy * L.fram[1]));
+        flytt = [L.hoger[0] * a + L.fram[0] * b, L.hoger[1] * a + L.fram[1] * b]; kam.position.copy(kampos); kam.position.x += flytt[0]; kam.position.z += flytt[1]; kam.updateMatrixWorld(true);
+      },
       skarm(x, y, h) { V3.set(x, h, y).project(kam); return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * HO]; },
       bort() { slask.forEach(x => x.dispose && x.dispose()); if (rend.domElement.parentNode) rend.domElement.remove(); }
     };

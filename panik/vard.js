@@ -261,6 +261,6 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     if (R.steg()) { senast = nu(); publicera(); }
     // Laserstriden syns på alla skärmar. Tre mot en skickas bara ut när ingen TV visar banan.
     if (skickaPos && (R === strid || !S.tv)) skickaPos(R.pos(), R === strid ? strid.tomHandelser() : []);
-  }, 33);
+  }, 16);
   return { ta, pos: () => S.strid ? strid.pos() : nya.jakt.pos() };
 };

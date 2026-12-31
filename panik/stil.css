@@ -388,3 +388,10 @@ body.tv .marke{font-size:2.3vh}body.tv .marke>span{left:-15vh;width:30vh;bottom:
 .tvinga{font-size:1.2rem;padding:12px;background-color:var(--gul)}.tvinga small{display:block;font-size:.85rem;opacity:.75}
 .tavla.ensam{width:min(78vw,300px);margin:0 auto}.betyg{display:flex;justify-content:center;gap:8px}.betyg button{flex:1;max-width:62px;padding:8px 0;font-size:2.1rem;line-height:1.1;color:#8d82c4;background-color:#2b2259}.betyg button.pa{color:var(--gul);opacity:1}
 .vantar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.vantar .gubbe.vinnare{margin:0}
+
+.nedrakning.snabb b{animation-duration:.95s;animation-delay:.45s}.nedrakning.snabb b:nth-child(2){animation-delay:1.4s}.nedrakning.snabb b:nth-child(3){animation-delay:2.35s}
+#karta{position:absolute;left:10px;top:calc(60px + env(safe-area-inset-top));z-index:3;border-radius:7px;background:#0d0a20a6;box-shadow:0 0 0 2px #8472de88;pointer-events:none}
+#zoom{position:absolute;z-index:4;right:10px;top:calc(62px + env(safe-area-inset-top));width:42px;height:42px;padding:9px;border-radius:50%;background:#ffffff22;color:var(--text);box-shadow:none}#zoom svg{display:block;width:24px;height:24px}
+@media(orientation:landscape){#karta{left:62px;top:10px}#zoom{top:auto;bottom:86px;right:10px;display:none}body:not(.tv) #zoom{display:block;top:10px;right:62px}}
+body:not(.tv) .stridfull:before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:150px;background:linear-gradient(#14102bf0 25%,#14102b00);pointer-events:none}.stridfull .tavlan{z-index:3}
+@media(orientation:landscape){body:not(.tv) .stridfull:before{height:64px}}
