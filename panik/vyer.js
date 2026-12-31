@@ -1,7 +1,9 @@
 /* Skärmarna för regler, Stoppa klockan, Klottret, Tre mot en, resultat och prispall. Samma kod för telefon och TV. */
 "use strict";
 window.Vyer = function (H) {
-  const { app, id, esc, satt, knapp, pip, vibrera, effekt, konfetti, send, vidStad } = H;
+  const { app, id, esc, satt, knapp, ljud, vibrera, effekt, konfetti, send, vidStad } = H;
+  const har = () => H.tv || !H.S().tv; // ljud som bara ska höras från TV:n när en sådan är med
+  const rakna = (ms, steg, forst) => { [0, 1, 2].forEach(i => senare(forst + i * steg, () => { if (har()) ljud("rakna"); })); senare(ms, () => { if (har()) ljud("ga"); }); };
   const Info = window.Info, Bild = window.Bild;
   const spelare = (S, x) => S.spelare.find(p => p.id === x) || { namn: "?", farg: "#b3a9da" };
   const namn = (S, x) => esc(spelare(S, x).namn);
@@ -13,7 +15,7 @@ window.Vyer = function (H) {
   // Markerar vilka som är klara utan att rita om skärmen.
   const markera = (klara, text) => app.querySelectorAll("[data-p]").forEach(e => {
     const k = klara.includes(e.dataset.p);
-    if (k && !e.classList.contains("klar")) { e.classList.add("klar"); e.querySelector("small").textContent = text; if (H.tv) pip(760, .08); }
+    if (k && !e.classList.contains("klar")) { e.classList.add("klar"); e.querySelector("small").textContent = text; if (H.tv) ljud("pop"); }
   });
   const medlemmar = S => S.spelare.map(p => p.id + p.borta).join();
 
@@ -29,12 +31,12 @@ window.Vyer = function (H) {
       <ol class="regler">${I.regler.map((r, i) => `<li style="--i:${i}">${r}</li>`).join("")}</ol>
       ${H.tv ? '<p id="redotext"></p>' : '<button class="gron stor-knapp" id="redo">Jag är redo</button><button class="tvinga" id="tvinga" hidden></button>'}
       ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? '<button class="liten" id="slumpa">Slumpa lagen</button>' : ""}</div><button class="tyst" id="grafik"></button>`}` : chips(S)}</section>`, () => {
-      pip(520, .15);
-      knapp("#bytlag", () => { pip(700, .08); send({ t: "lag" }); });
+      if (har()) ljud("svep");
+      knapp("#bytlag", () => { ljud("pop"); send({ t: "lag" }); });
       const gr = app.querySelector("#grafik"), grText = () => { gr.textContent = strid.arEnkel() ? "Enkel grafik är på. Byt till 3D" : "Hackar det? Byt till enkel grafik"; };
       if (gr) { grText(); gr.onclick = () => { strid.enkel(!strid.arEnkel()); grText(); }; }
-      knapp("#slumpa", () => { pip(700, .08); send({ t: "slumpa" }); });
-      knapp("#redo", b => { pip(880, .12); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
+      knapp("#slumpa", () => { ljud("pop"); send({ t: "slumpa" }); });
+      knapp("#redo", b => { ljud("redo"); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
     });
     const b = app.querySelector("#redo");
     if (b && jag) { b.disabled = true; b.textContent = "Väntar på de andra …"; }
@@ -43,7 +45,7 @@ window.Vyer = function (H) {
     if (tv) {
       tv.hidden = !(redo >= I.min && redo < inne.length && (S.ledare === id || (jag && S.intro.alla)));
       tv.innerHTML = `Starta nu med ${redo} spelare<small>De andra är med från nästa spel</small>`;
-      tv.onclick = () => { pip(990, .15); tv.disabled = true; setTimeout(() => { tv.disabled = false; }, 1500); send({ t: "tvinga" }); };
+      tv.onclick = () => { ljud("redo"); tv.disabled = true; setTimeout(() => { tv.disabled = false; }, 1500); send({ t: "tvinga" }); };
     }
     markera(S.intro.redo, "redo");
   }
@@ -53,17 +55,17 @@ window.Vyer = function (H) {
   function stopp(S) {
     const K = S.stopp, nyckel = "stopp" + S.nr + "-" + K.runda + K.fas;
     if (K.fas === "redo") return satt(nyckel, `<p class="runda">Runda ${K.runda} av ${K.antal}</p><div class="klockram">${Bild.klocka()}</div>
-      <h2>Stoppa på</h2><div class="maltid">${heltal(K.mal)}<small> sekunder</small></div><p class="twist">${TWIST[K.typ]}</p>`, () => pip(520, .3));
+      <h2>Stoppa på</h2><div class="maltid">${heltal(K.mal)}<small> sekunder</small></div><p class="twist">${TWIST[K.typ]}</p>`, () => { if (har()) ljud("svep"); });
     if (K.fas === "gar") {
       satt(nyckel, `<p class="runda">Stoppa på <strong>${heltal(K.mal)}</strong> sekunder</p><div class="siffror" id="siffror">0,00</div>
         ${H.tv ? chips(S) : '<button class="stoppknapp" id="stopp">STOPP</button><p id="stopptext">&nbsp;</p>'}`, () => {
         const fran = performance.now() - K.gatt, vis = app.querySelector("#siffror");
-        let stannad = false, lognNr = 0;
-        pip(990, .2);
+        let stannad = false, lognNr = 0, forraSek = 0;
+        if (har()) ljud("ga");
         upprepa(55, () => {
           const ms = performance.now() - fran;
           if (stannad) return;
-          if (ms < K.syns) vis.textContent = tal(ms / 1000 * K.takt);
+          if (ms < K.syns) { const sek = Math.floor(ms / 1000 * K.takt); if (sek > forraSek && har()) ljud("tick", { v: 1.4 }); forraSek = sek; vis.textContent = tal(ms / 1000 * K.takt); }
           else if (K.typ === "ljuger") {
             vis.classList.add("ljuger");
             if (++lognNr % 6 === 1) vis.textContent = tal(Math.random() * K.mal * 1.4);
@@ -74,7 +76,7 @@ window.Vyer = function (H) {
           if (stannad) return;
           stannad = true;
           send({ t: "stopp", runda: K.runda, tid: (performance.now() - fran) / 1000 * K.takt });
-          pip(300, .25, "square"); vibrera(80);
+          ljud("stopp", { stor: true }); vibrera(80);
           b.disabled = true; b.textContent = "Stoppat!"; vis.textContent = "?,??"; vis.classList.add("dold");
           app.querySelector("#stopptext").textContent = "Var det bra? Vi får se …";
         };
@@ -95,7 +97,12 @@ window.Vyer = function (H) {
         }).join("")}</div>
         <div class="avslojande"><h2>${basta ? `${esc(basta.namn)} var närmast!` : "Ingen stoppade klockan!"}</h2>
         <p>${rader.slice().sort((a, b) => (K.poang[b.id] || 0) - (K.poang[a.id] || 0)).map(p => `<span style="color:${p.farg}">${esc(p.namn)} ${K.poang[p.id] || 0}</span>`).join(" &nbsp; ")}</p></div>`;
-    }, () => { senare(3100, () => { pip(880, .3); pip(1320, .4); }); });
+    }, () => {
+      if (!har()) return;
+      const max = Math.min(K.mal * 1.6, Math.max(K.mal * 1.25, ...Object.values(K.tider).map(t => t * 1.05)));
+      S.spelare.filter(p => K.tider[p.id] != null).forEach(p => senare(3000 * Math.min(1, K.tider[p.id] / max), () => ljud("pop", { gap: 0 })));
+      senare(3100, () => { ljud(Object.keys(K.tider).length ? "seger" : "fel"); if (Object.keys(K.tider).length) ljud("applad", { v: .8 }); H.damp(.55, 1500); });
+    });
   }
 
   /* ---------- Klottret ---------- */
@@ -126,7 +133,7 @@ window.Vyer = function (H) {
   function klotter(S) {
     const K = S.klotter, nyckel = "klotter" + S.nr + "-" + K.runda + K.fas;
     if (K.fas === "ord") return satt(nyckel, `<p class="runda">Runda ${K.runda} av ${K.antal}</p><div class="introbild">${Bild.penna()}</div>
-      <h2>Rita</h2><div class="ritord">${esc(K.ord)}</div><p class="twist${K.regel === "vanlig" ? "" : " extra"}">${REGEL[K.regel]}</p>`, () => pip(620, .25));
+      <h2>Rita</h2><div class="ritord">${esc(K.ord)}</div><p class="twist${K.regel === "vanlig" ? "" : " extra"}">${REGEL[K.regel]}</p>`, () => { if (har()) ljud("svep"); });
     if (K.fas === "rita") {
       if (H.tv) {
         return satt(nyckel + medlemmar(S), `<p class="runda">Rita på telefonen</p><div class="ritord">${esc(K.ord)}</div>
@@ -138,16 +145,16 @@ window.Vyer = function (H) {
         <div class="pennor">${K.regel === "farg" ? "" : Info.pennor.map((c, i) => `<button class="pennval${i ? "" : " vald"}" style="background:${c}" data-f="${i}" aria-label="Färg ${i + 1}"></button>`).join("")}</div>
         <div class="verktyg"><button id="tjock">Tjock penna</button>${K.regel === "ettstreck" ? "" : '<button id="angra">Ångra</button>'}</div>`, () => { startaRitning(K, nyckel); nedrakna(K.kvar, false); senare(K.kvar, () => { lamnaIn(); H.ritaOm(); }); });
     }
-    if (K.fas === "samla") { lamnaIn(); return satt(nyckel, `<div class="introbild">${Bild.penna()}</div><h2>Pennan ner!</h2>`, () => { pip(330, .4, "square"); vibrera(120); }); }
+    if (K.fas === "samla") { lamnaIn(); return satt(nyckel, `<div class="introbild">${Bild.penna()}</div><h2>Pennan ner!</h2>`, () => { if (har()) ljud("klocka"); vibrera(120); }); }
     if (K.fas === "rosta") {
       const roster = K.roster[K.varv], min = roster[id], med = K.ordning.includes(id);
       if (K.ordning.length === 2 && med && !H.tv) {
         const andra = K.ordning.find(x => x !== id);
         satt(nyckel + K.varv, `<p class="runda">${esc(K.ord)}</p><h2>${K.varv ? "Hur rolig är bilden?" : "Hur snygg är bilden?"}</h2>
           <div class="tavla ensam">${teckning(K.bilder[andra])}<b>${namn(S, andra)}</b></div><div class="betyg">${[1, 2, 3, 4, 5].map(n => `<button data-b="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><p id="rostat"></p>`, () => {
-          pip(700, .15);
+          ljud("order");
           knapp("[data-b]", b => {
-            const n = +b.dataset.b; pip(600 + n * 90, .15); vibrera(25);
+            const n = +b.dataset.b; ljud("plock", { takt: .8 + n * .13 }); vibrera(25);
             app.querySelectorAll("[data-b]").forEach(x => { x.disabled = true; x.classList.toggle("pa", +x.dataset.b <= n); });
             send({ t: "rost", runda: K.runda, varv: K.varv, pa: andra, betyg: n });
           });
@@ -158,10 +165,10 @@ window.Vyer = function (H) {
       satt(nyckel + K.varv, `<p class="runda">${esc(K.ord)}</p><h2>${K.ordning.length === 2 ? (K.varv ? "Hur roliga är bilderna?" : "Hur snygga är bilderna?") : FRAGA[K.varv]}</h2>
         ${galleri(S, K, (x, i) => `<${H.tv ? "div" : `button data-r="${x}" ${x === id || !med ? "disabled" : ""}`} class="tavla${x === id && !H.tv ? " min" : ""}" style="--i:${i}">${teckning(K.bilder[x])}<b>${x === id && !H.tv ? "Din" : "ABCDEF"[i]}</b></${H.tv ? "div" : "button"}>`)}
         <p id="rostat"></p>`, () => {
-        pip(700, .15);
+        if (har()) ljud("order");
         knapp("[data-r]", b => {
           if (app.querySelector(".tavla.vald")) return;
-          b.classList.add("vald"); pip(880, .12); vibrera(25);
+          b.classList.add("vald"); ljud("ratt"); vibrera(25);
           app.querySelectorAll(".tavla").forEach(x => { x.disabled = true; });
           send({ t: "rost", runda: K.runda, varv: K.varv, pa: b.dataset.r });
         });
@@ -173,7 +180,7 @@ window.Vyer = function (H) {
     satt(nyckel, () => {
       const summa = x => K.givna[x] ? K.givna[x][0] + K.givna[x][1] : 0, flest = Math.max(1, ...K.ordning.map(summa));
       return `<h2 class="undan">${esc(K.ord)}</h2>${galleri(S, K, (x, i) => `<div class="tavla${summa(x) === flest ? " bast" : ""}" style="--i:${i};--c:${spelare(S, x).farg}">${teckning(K.bilder[x])}<b>${namn(S, x)}</b><small>${K.givna[x] ? `Snygg ${K.givna[x][0]} · Rolig ${K.givna[x][1]}` : ""}</small></div>`)}`;
-    }, () => { pip(880, .3); pip(1100, .4); });
+    }, () => { if (har()) { ljud("applad"); ljud("niva"); H.damp(.6, 1300); } });
   }
   function nedrakna(kvar, medLjud) {
     const slut = Date.now() + kvar, e = app.querySelector("#sek");
@@ -182,7 +189,7 @@ window.Vyer = function (H) {
       const s = Math.max(0, Math.ceil((slut - Date.now()) / 1000));
       if (s === forra) return;
       forra = s; e.textContent = s; e.classList.toggle("bratt", s <= 5);
-      if (medLjud && s <= 5 && s) pip(660, .08, "square");
+      if (s <= 5 && s && (medLjud || har())) ljud("sista");
     });
   }
   function startaRitning(K, nyckel) {
@@ -224,7 +231,7 @@ window.Vyer = function (H) {
       if (K.regel === "ettstreck" && s[2].length < 24) { ritning.streck.pop(); c.clearRect(0, 0, duk.width, duk.height); return; }
       if (!blind) { c.beginPath(); c.moveTo(mitt[0] * q, mitt[1] * q); c.lineTo(forra[0] * q, forra[1] * q); c.stroke(); }
     };
-    knapp("[data-f]", b => { farg = +b.dataset.f; app.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("vald", x === b)); pip(500 + farg * 60, .05); });
+    knapp("[data-f]", b => { farg = +b.dataset.f; app.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("vald", x === b)); ljud("plock", { takt: .85 + farg * .08 }); });
     knapp("#tjock", b => { tjock = tjock ? 0 : 1; b.classList.toggle("vald", !!tjock); b.textContent = tjock ? "Smal penna" : "Tjock penna"; });
     knapp("#angra", () => {
       if (p !== null) return;
@@ -312,7 +319,7 @@ window.Vyer = function (H) {
     rusa.onpointerdown = e => {
       e.preventDefault();
       if (rusa.classList.contains("vilar")) return;
-      send({ t: "rusa" }, true); pip(500, .15, "sawtooth"); vibrera(30);
+      send({ t: "rusa" }, true); ljud(H.S().jakt && H.S().jakt.monster === id ? "morr" : "rusa"); vibrera(30);
       rusa.classList.add("vilar"); setTimeout(() => rusa.classList.remove("vilar"), +rusa.dataset.vila);
     };
     vidStad(() => { spak.x = spak.y = 0; });
@@ -335,15 +342,17 @@ window.Vyer = function (H) {
       }
       if (!H.tv) byggSpak();
       nedraknaJakt(J);
-      pip(140, .6, "sawtooth"); if (mon) vibrera([100, 60, 100, 60, 300]);
-      senare(Math.max(0, J.nedrakning), () => { const e = app.querySelector("#jaktstart"); if (e) e.classList.add("bort"); pip(990, .3); });
+      if (har() || mon) { ljud("monster", { stor: true }); H.damp(.5, 900); } if (mon) vibrera([100, 60, 100, 60, 300]);
+      rakna(Math.max(0, J.nedrakning), 1070, Math.max(0, J.nedrakning - 3250));
+      senare(Math.max(0, J.nedrakning), () => { const e = app.querySelector("#jaktstart"); if (e) e.classList.add("bort"); });
     });
     if (bana) bana.kristaller(J.kristaller);
     app.querySelector("#jk").textContent = `${J.samlade}/${J.mal}`;
-    if (J.samlade > forraSamlade && (H.tv || !S.tv)) { pip(1180, .1); pip(1560, .16); }
+    if (J.samlade > forraSamlade && (H.tv || !S.tv)) ljud("kristall");
     const nya = J.frusna.filter(x => !forraFrusna.includes(x));
+    if (J.frusna.length < forraFrusna.length && (har() || forraFrusna.includes(id) && !J.frusna.includes(id))) ljud("loss");
     if (nya.length) {
-      if (H.tv || !S.tv) { pip(110, .5, "sawtooth"); H.skaka(); }
+      if (har()) { ljud("fast", { stor: true }); H.skaka(); } else if (nya.includes(id) || mon) ljud("fast");
       if (nya.includes(id)) vibrera([200, 80, 200]);
       if (mon) vibrera(120);
     }
@@ -363,7 +372,7 @@ window.Vyer = function (H) {
       const s = Math.min(70, Math.max(0, Math.ceil((slut - Date.now()) / 1000)));
       if (s === forra) return;
       forra = s; e.textContent = s; e.classList.toggle("bratt", s <= 10);
-      if (s <= 10 && s && H.tv) pip(660, .07, "square");
+      if (s <= 10 && s && har()) ljud("sista");
     });
   }
 
@@ -391,7 +400,7 @@ window.Vyer = function (H) {
           : led ? (X ? `<button class="gron" id="nasta">${X.nasta ? "Nästa: " + Info.spel[X.nasta].namn : "Till prispallen"}</button>` : `<button class="gron" id="igen">Spela ${esc(Info.spel[s.spel].namn)} igen</button><button class="tyst" id="byt">Välj annat spel</button>`)
           : `<p>${namn(S, S.ledare)} väljer vad som händer nu.</p>`}</section>`;
     }, () => {
-      if (H.firat !== S.nr) { H.firat = S.nr; if (s.spel !== "panik" || s.raddat) { konfetti(); pip(660, .2); pip(880, .35); pip(1320, .5); } else pip(120, .6, "sawtooth"); }
+      if (H.firat !== S.nr) { H.firat = S.nr; if (s.spel !== "panik" || s.raddat) { konfetti(); if (har()) { ljud("seger", { stor: true }); ljud("jubel", { stor: true }); H.damp(.35, 3000); } } else if (har()) { ljud("forlust", { stor: true }); H.damp(.3, 1800); } }
       knapp("#nasta", () => send({ t: "nasta" }));
       knapp("#igen", () => send({ t: "starta", spel: s.spel }));
       knapp("#byt", () => send({ t: "lobby" }));
@@ -411,7 +420,7 @@ window.Vyer = function (H) {
     }, () => {
       if (H.firat !== S.nr) {
         H.firat = S.nr;
-        [[400, 440], [1300, 554], [2200, 660], [2500, 880], [2800, 1108]].forEach(([t, f]) => senare(t, () => pip(f, .4)));
+        if (har()) { H.damp(.12, 9000); senare(150, () => ljud("virvel", { stor: true })); [400, 1300].forEach(t => senare(t, () => ljud("trumslag", { stor: true, v: .8 }))); senare(2200, () => { ljud("trumslag", { stor: true }); ljud("fanfar", { stor: true }); ljud("fyrverkeri", { stor: true }); }); }
         senare(2300, konfetti); senare(4200, konfetti);
       }
       knapp("#mer", () => send({ t: "mix" }));

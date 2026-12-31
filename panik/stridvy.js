@@ -1,7 +1,7 @@
 /* Laserstriden: det som syns och styrs på varje skärm. Själva ritandet sköts av strid3d.js eller strid2d.js. */
 "use strict";
 window.StridVy = function (H, V) {
-  const { app, id, esc, satt, knapp, pip, vibrera, send, vidStad } = H, { spelare, senare, upprepa } = V;
+  const { app, id, esc, satt, knapp, ljud, vibrera, send, vidStad } = H, { spelare, senare, upprepa } = V;
   const K = window.Strid, LAG = K.lag, Bild = window.Bild, TAU = Math.PI * 2;
   const BLASTER = `<svg viewBox="0 0 40 20" aria-hidden="true"><rect x="16" y="5" width="20" height="8" rx="3" fill="#f4f1ff"/><rect x="33" y="3.500" width="5" height="11" rx="2" fill="#ffc53d"/><rect x="18" y="12" width="6" height="7" rx="2" fill="#8d82c4"/></svg>`;
   const s = 'stroke="#1b1440" stroke-linecap="round" stroke-linejoin="round" fill="none"', FORM = {
@@ -53,7 +53,7 @@ window.StridVy = function (H, V) {
 
     // Spelledarens klocka jämförs med telefonens, så att de andra kan ritas jämnt mellan två kända lägen.
     let skev = null, lucka = 60, sistTid = 0;
-    const egen = { hist: [], fx: 0, fy: 0, rull: 0, rx: 0, ry: 0 }, fokus = { x: S.lag[id] ? K.B : 0, y: K.H / 2 };
+    const egen = { hist: [], fx: 0, fy: 0, rull: 0, rx: 0, ry: 0 }, fokus = { x: S.lag[id] ? K.B : 0, y: K.H / 2 }; let stralar = 0;
     function mellan(g, t) {
       const s = g.snap; while (s.length > 2 && s[1].t <= t) s.shift();
       const a = s[0], b = s[1]; if (!b) return a;
@@ -129,6 +129,9 @@ window.StridVy = function (H, V) {
         if (mur) R.handelse(["t", 1, s.x, s.y, s.lag, 0], {});
         if (mur || s.l < 0 || s.x < 0 || s.x > K.B || s.y < 0 || s.y > K.H) delete skott[n];
       }
+      let stral = 0;
+      for (const pid in figurer) { const g = figurer[pid]; if (g.v === 4 && g.ex > 0 && !(g.f & 1)) stral = Math.max(stral, g.jag ? 1 : !H.tv && H.S().tv ? 0 : H.tv ? .85 : .85 * Math.max(.16, 1 - Math.hypot(g.x - fokus.x, g.y - fokus.y) / 120)); }
+      if (stral && !stralar) ljud("laserstart", { v: stral }); stralar = stral; H.slinga("laser", "laserslinga", stral);
       R.rita(dt, figurer, skott);
       if (++bildNr % 5 === 0) ritaKarta();
       // Hackar det sänks upplösningen i steg, och till sist byts 3D mot enkel grafik.
@@ -153,10 +156,15 @@ window.StridVy = function (H, V) {
       for (const n in figurer) { const g = figurer[n]; if (g.f & 1) continue; if (g.jag) prick(g.x, g.y, 9.5, "#fff"); prick(g.x, g.y, 7, LAG[g.lag].farg); }
     }
     requestAnimationFrame(bild);
-    vidStad(() => { igang = false; match = null; window.removeEventListener("resize", omstorlek); if (R) R.bort(); });
+    vidStad(() => { igang = false; match = null; window.removeEventListener("resize", omstorlek); H.slinga("laser", "", 0); if (R) R.bort(); });
 
-    let sistaPip = 0;
-    const ljud = (nara, f, l, t) => { const n = performance.now(); if (!nara && !H.tv && H.S().tv) return; if (!nara && n - sistaPip < 60) return; sistaPip = n; pip(f, l, t); };
+    // Ljud på en plats i banan: svagare längre bort och från rätt håll. Är TV:n med hörs bara det egna i telefonen.
+    const plats = (min, namn, x, y, v = 1, o = {}) => {
+      if (!H.tv && H.S().tv) { if (!min) return; v *= .6; }
+      const dx = x - fokus.x, dy = y - fokus.y;
+      ljud(namn, Object.assign({ v: H.tv || min ? v : v * Math.max(.16, 1 - Math.hypot(dx, dy) / 120), pan: min ? 0 : H.tv ? (x / K.B - .5) * 1.3 : (dx * L.hoger[0] + dy * L.hoger[1]) / 75 }, o));
+    };
+    const SKOTT = ["blaster", "auto", "salva", "hagel", "laserstart", "blixt", "kast"];
     const siffra = (pid, klass, text) => { const k = marken[pid]; if (!k) return; const d = document.createElement("em"); d.className = klass; d.textContent = text; k.e.appendChild(d); setTimeout(() => d.remove(), 1100); };
     return {
       zoom() { nara = !nara; try { localStorage.setItem("pp-strid-hela", nara ? "0" : "1"); } catch (e) {} omstorlek(); karta.hidden = !nara; },
@@ -165,16 +173,17 @@ window.StridVy = function (H, V) {
       bonusar: l => R.bonusar(l),
       handelse(e) {
         const min = e[1] === id;
-        if (e[0] === "s") { skott[e[1]] = { x: e[2], y: e[3], vx: e[4], vy: e[5], lag: e[6], v: e[7], l: e[8] }; const jag = figurer[id] && Math.hypot(figurer[id].x - e[2], figurer[id].y - e[3]) < 9; ljud(jag, [660, 520, 900, 240][e[7]] || 700, e[7] === 3 ? .12 : .05, e[7] === 3 ? "sawtooth" : "square"); }
-        else if (e[0] === "t") { if (e[1]) delete skott[e[1]]; ljud(false, e[5] ? 1500 : 210, .06, "sawtooth"); }
-        else if (e[0] === "l") { ljud(false, 1900, .05, "sawtooth"); ljud(false, 90, .18, "sawtooth"); }
-        else if (e[0] === "g") ljud(e[7] === id, 340, .25, "sine");
-        else if (e[0] === "e") { ljud(true, 55, .55, "sawtooth"); ljud(true, 95, .35, "square"); }
-        else if (e[0] === "b") { siffra(e[1], "plusett liten", info(e[2]).namn); if (min) { vibrera(30); nyBonus(e[2]); } ljud(min, 880, .1); ljud(min, 1320, .2); }
-        else if (e[0] === "x") ljud(min, 1700, .25, "triangle");
+        if (e[0] === "s") { skott[e[1]] = { x: e[2], y: e[3], vx: e[4], vy: e[5], lag: e[6], v: e[7], l: e[8] }; const jag = figurer[id] && figurer[id].lag === e[6] && Math.hypot(figurer[id].x - e[2], figurer[id].y - e[3]) < 9; plats(jag, SKOTT[e[7]] || "blaster", e[2], e[3], jag ? 1 : .75); }
+        else if (e[0] === "t") { if (e[1]) delete skott[e[1]]; const g = figurer[id], jag = !!g && g.lag !== e[4] && Math.hypot(g.x - e[2], g.y - e[3]) < 7; plats(jag, e[5] === 2 ? "spegel" : e[5] ? "skold" : jag ? "aj" : "traff", e[2], e[3], jag ? 1 : .8); }
+        else if (e[0] === "l") { const g = figurer[id], jag = !!g && Math.hypot(g.x - e[2][0], g.y - e[2][1]) < 9; plats(jag, "blixt", e[2][0], e[2][1], 1.1); }
+        else if (e[0] === "g") plats(e[7] === id, "kast", e[2], e[3], 1.1);
+        else if (e[0] === "e") { const g = figurer[id]; plats(!!g && Math.hypot(g.x - e[1], g.y - e[2]) < e[3] + 6, "small", e[1], e[2], 1.1, { stor: true, gap: 90 }); if (H.tv || !H.S().tv) H.damp(.55, 450); }
+        else if (e[0] === "b") { siffra(e[1], "plusett liten", info(e[2]).namn); if (min) { vibrera(30); nyBonus(e[2]); } const g = figurer[e[1]]; if (g) plats(min, "bonus", g.x, g.y, min ? 1 : .5); }
+        else if (e[0] === "h") plats(min, "tillbaka", e[2], e[3], min ? 1 : .5);
+        else if (e[0] === "x") { const g = figurer[e[1]]; if (g) plats(min, "skoldbort", g.x, g.y); }
         else if (e[0] === "u") {
           const l = S.lag[e[2]] || 0; siffra(e[2], "plusett", e[5] >= 3 ? `${e[5]} i rad!` : "+1");
-          ljud(true, 80, .4, "sawtooth"); if (e[2] === id) { pip(1040, .2); vibrera(60); }
+          if (min) { ljud("jagute", { stor: true }); H.damp(.5, 700); } else plats(false, "utslagen", e[3], e[4], 1); if (e[2] === id && !min) { ljud("prick", { stor: true, takt: Math.min(1.5, .94 + e[5] * .08) }); vibrera(60); }
           const feed = app.querySelector("#feed");
           if (feed) { const d = document.createElement("div"); d.innerHTML = `<b style="color:${LAG[l].farg}">${esc(spelare(S, e[2]).namn)}</b>${ikon(K.vapen[e[6] || 0].id)}<b style="color:${LAG[1 - l].farg}">${esc(spelare(S, e[1]).namn)}</b>`; feed.appendChild(d); while (feed.children.length > (H.tv ? 3 : 1)) feed.firstChild.remove(); setTimeout(() => d.remove(), 2800); }
         }
@@ -222,7 +231,7 @@ window.StridVy = function (H, V) {
       if (genast) skicka(true); if (pa && !nere) vibrera(12); nere = pa;
     });
     const r = app.querySelector("#rulla");
-    r.onpointerdown = e => { e.preventDefault(); if (r.classList.contains("vilar")) return; if (match) match.rulla(); send({ t: "rulla" }, true); pip(420, .12, "sine"); vibrera(20); r.classList.add("vilar"); setTimeout(() => r.classList.remove("vilar"), K.rulla.vila); };
+    r.onpointerdown = e => { e.preventDefault(); if (r.classList.contains("vilar")) return; if (match) match.rulla(); send({ t: "rulla" }, true); ljud("rulla"); vibrera(20); r.classList.add("vilar"); setTimeout(() => r.classList.remove("vilar"), K.rulla.vila); };
     vidStad(() => Object.assign(spak, { x: 0, y: 0, s: 0, a: -1 }));
   }
 
@@ -257,11 +266,11 @@ window.StridVy = function (H, V) {
       <div class="jaktstart vs" id="stridstart">${lagkort(S, '<em class="mot">mot</em>')}<div class="nedrakning snabb"><b>3</b><b>2</b><b>1</b></div></div>`, () => {
       forraPoang = [0, 0]; visat = "-1";
       match = starta(app.querySelector("#ram"), S);
-      if (!H.tv) { kontroller(); knapp("#zoom", () => { pip(700, .06); match.zoom(); }); }
-      klocka(J); H.guld = false; pip(200, .4, "sawtooth"); pip(400, .5);
-      senare(Math.max(0, J.nedrakning), () => { const e = app.querySelector("#stridstart"); if (e) e.classList.add("bort"); pip(1200, .35); });
+      if (!H.tv) { kontroller(); knapp("#zoom", () => match.zoom()); }
+      klocka(J); H.guld = false; const har = H.tv || !S.tv; if (har) { ljud("svep"); [0, 950, 1900].forEach(t => senare(Math.max(0, J.nedrakning - 2950) + t, () => ljud("rakna"))); }
+      senare(Math.max(0, J.nedrakning), () => { const e = app.querySelector("#stridstart"); if (e) e.classList.add("bort"); if (har) ljud("ga"); });
     });
-    if (J.guld && !H.guld) { H.guld = true; klocka(J); app.querySelector("#malet").textContent = "nästa poäng vinner!"; H.effekt('<div class="plus guld">Sista poängen!</div>', 1400); pip(1400, .5); }
+    if (J.guld && !H.guld) { H.guld = true; klocka(J); app.querySelector("#malet").textContent = "nästa poäng vinner!"; H.effekt('<div class="plus guld">Sista poängen!</div>', 1400); if (H.tv || !S.tv) ljud("guld", { stor: true }); }
     if (match) match.bonusar(J.kraft);
     [0, 1].forEach(l => { const e = app.querySelector("#p" + l); e.textContent = J.poang[l]; if (J.poang[l] > forraPoang[l]) { e.classList.remove("hoppa-till"); void e.offsetWidth; e.classList.add("hoppa-till"); } });
     forraPoang = J.poang.slice();
@@ -280,7 +289,7 @@ window.StridVy = function (H, V) {
       const s = Math.max(0, Math.min(120, Math.ceil((slut - Date.now()) / 1000)));
       if (s === forra) return;
       forra = s; e.textContent = s; e.classList.toggle("bratt", s <= 10);
-      if (s <= 10 && s && H.tv) pip(660, .07, "square");
+      if (s <= 10 && s && (H.tv || !H.S().tv)) ljud("sista");
     };
     tick(); klockan = setInterval(tick, 200); vidStad(() => clearInterval(klockan));
   }

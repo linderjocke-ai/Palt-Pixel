@@ -395,3 +395,6 @@ body.tv .marke{font-size:2.3vh}body.tv .marke>span{left:-15vh;width:30vh;bottom:
 @media(orientation:landscape){#karta{left:62px;top:10px}#zoom{top:auto;bottom:86px;right:10px;display:none}body:not(.tv) #zoom{display:block;top:10px;right:62px}}
 body:not(.tv) .stridfull:before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:150px;background:linear-gradient(#14102bf0 25%,#14102b00);pointer-events:none}.stridfull .tavlan{z-index:3}
 @media(orientation:landscape){body:not(.tv) .stridfull:before{height:64px}}
+
+/* trailern */
+.bio{position:fixed;inset:0;z-index:60;background:#07051a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px}.bio video{width:100%;max-width:1200px;max-height:78vh;border-radius:16px;background:#000}.bio button{width:auto;padding:12px 28px}

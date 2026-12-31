@@ -14,7 +14,7 @@
 
   /* ljud och vibration */
   const Musik = window.Musik;
-  const pip = (f, d, typ) => Musik.pip(f, d, typ);
+  const ljud = Musik.spela;
   const ljudknapp = document.getElementById("ljud");
   const visaLjud = () => { ljudknapp.classList.toggle("av", Musik.tyst); ljudknapp.setAttribute("aria-label", Musik.tyst ? "Slå på ljudet" : "Stäng av ljudet"); };
   ljudknapp.onclick = () => { Musik.vaxla(); visaLjud(); };
@@ -113,11 +113,11 @@
       egen.subscribe(x => { egenKlar = x === "SUBSCRIBED"; });
     }
     vyer = window.Vyer({
-      app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, pip, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
+      app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, ljud, damp: Musik.damp, slinga: Musik.slinga, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
       S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : 5) ? p : null; }, // annars gamla positioner från förra spelet
       posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
-    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip, satt }); }
+    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
     setTimeout(() => window.Strid3D.ladda(), 2500);
@@ -138,7 +138,17 @@
   }, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && kod) { hallVaken(); hej(true); } });
 
-  function ta(st) { S = st; senastSvar = Date.now(); statusrad.hidden = true; rita(); }
+  let forraAntal = 0;
+  function ta(st) {
+    S = st; senastSvar = Date.now(); statusrad.hidden = true; rita();
+    const n = S.spelare.filter(p => !p.borta).length; if (S.fas === "lobby" && n > forraAntal && (tv || !S.tv)) ljud("in"); forraAntal = n;
+    // Bakgrundsljud som hör till läget: bomben tickar och larmet går.
+    const har = S.fas === "spel" && (tv || !S.tv), B = S.fas === "spel" && S.spel === "bomb" && S.bomb && !S.bomb.paus, M = S.fas === "spel" && S.spel === "panik" && S.panik && S.panik.meteor;
+    Musik.slinga("bomb", "bombtick", B ? (S.bomb.hallare === id ? 1.5 : har ? 1 : 0) : 0);
+    Musik.slinga("larm", "larm", M && har ? 1 : 0);
+  }
+  // 3, 2, 1 i takt med siffrorna på skärmen
+  function H3() { [0, 1.1, 2.2].forEach(om => setTimeout(() => ljud("rakna"), om * 1000 + 60)); setTimeout(() => ljud("ga"), 3360); }
 
   /* skärmar */
   const jag = () => S.spelare.find(p => p.id === id);
@@ -151,18 +161,24 @@
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
       <button class="bla" id="med">Gå med</button></div>
-      ${fran ? "" : '<button class="gron" id="somtv">Visa spelet på TV</button><p>Med TV: öppna sidan där och tryck på knappen ovanför. Utan TV: den bästa telefonen skapar rummet.</p>'}`;
+      ${fran ? "" : '<button class="gron" id="somtv">Visa spelet på TV</button><p>Med TV: öppna sidan där och tryck på knappen ovanför. Utan TV: den bästa telefonen skapar rummet.</p><button class="tyst" id="trailer">Se trailern</button>'}`;
     const n = app.querySelector("#namn"), k = app.querySelector("#kod");
     const harNamn = () => {
       namn = n.value.trim();
       if (!namn) { n.focus(); n.classList.remove("fel"); void n.offsetWidth; n.classList.add("fel"); return false; }
       try { localStorage.setItem("pp-panik-namn", namn); } catch (e) {}
-      pip(660); return true;
+      ljud("redo"); return true;
     };
     const T = "BCDFGHJKLMNPRSTVXZ";
     const nyKod = () => Array.from({ length: 4 }, () => T[Math.floor(Math.random() * T.length)]).join("");
     const skapa = app.querySelector("#skapa");
     if (skapa) skapa.onclick = () => { if (harNamn()) anslut(nyKod(), true); };
+    const tr = app.querySelector("#trailer");
+    if (tr) tr.onclick = () => {
+      const d = document.createElement("div"); d.className = "bio"; d.innerHTML = '<video src="trailer.mp4?v=1" controls autoplay playsinline></video><button class="tyst">Stäng</button>';
+      Musik.baraEffekter(true); document.body.appendChild(d); // låten pausas, den finns ju i filmen
+      const stang = () => { d.remove(); Musik.baraEffekter(false); }; d.querySelector("button").onclick = stang; d.querySelector("video").onended = stang;
+    };
     const somTv = app.querySelector("#somtv");
     if (somTv) somTv.onclick = () => anslut(nyKod(), true, true);
     app.querySelector("#med").onclick = () => {
@@ -193,8 +209,8 @@
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));
     if (S.panik && S.fas === "spel") {
-      if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); pip(90, .4, "sawtooth"); vibrera(250); }
-      else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
+      if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); if (!S.tv) { ljud("skrov", { stor: true }); Musik.damp(.5, 500); } vibrera(250); }
+      else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); if (!S.tv) ljud("plus"); }
       forraSkrov = S.panik.skrov; forraPoang = S.panik.poang;
     } else { forraSkrov = 5; forraPoang = 0; }
     if (!jag()) return S.spelare.length < 6 ? satt("ansluter", '<p class="laddar">Ansluter …</p>') : satt("full", `<h2 class="laddar">Rummet är fullt</h2><p>Högst sex kan spela samtidigt.</p>`);
@@ -228,14 +244,14 @@
   /* --- Panik --- */
   function panik() {
     const P = S.panik;
-    if (P.paus) return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><p>Läs din order högt. Någon av er har reglaget!</p><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => pip(520, .3));
+    if (P.paus) return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><p>Läs din order högt. Någon av er har reglaget!</p><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => { if (!S.tv) { ljud("niva"); H3(); } });
     if (P.meteor) {
       const klar = P.meteor.klara.includes(id);
       tidSlut = Date.now() + P.meteor.kvar; tidTotal = 6000;
       return satt("meteor" + klar, `<div class="larm"><div class="meteorer"><i></i><i></i><i></i></div><h2>METEORREGN!</h2><p>Alla måste höja skölden</p><div class="tid"><i></i></div>
         <button class="gron" id="skold" ${klar ? "disabled" : ""}>${klar ? "Uppe!" : "SKÖLD"}</button></div>`, () => {
-        if (!klar) { pip(220, .5, "sawtooth"); vibrera([150, 80, 150]); }
-        knapp("#skold", () => { pip(880); skickaTillVard({ t: "skold" }); });
+        if (!klar) vibrera([150, 80, 150]);
+        knapp("#skold", () => { ljud("skold2"); skickaTillVard({ t: "skold" }); });
       });
     }
     const mina = P.paneler[id] || [], o = P.order[id];
@@ -246,16 +262,16 @@
         s.typ === "knapp" ? `<button data-k="${s.id}">Tryck</button>` :
         s.typ === "vaxel" ? `<button data-v="${s.id}"></button>` :
         `<div class="steg">${[0, 1, 2, 3].map(v => `<button data-g="${s.id}" data-n="${v}">${v + 1}</button>`).join("")}</div>`}</div>`).join("")}</div>`, () => {
-      const skicka = (sid, varde) => { pip(440, .06); vibrera(20); skickaTillVard({ t: "styr", sid, varde }); };
-      knapp("[data-k]", b => skicka(b.dataset.k, 1));
-      knapp("[data-v]", b => skicka(b.dataset.v, b.classList.contains("av") ? 1 : 0));
-      knapp("[data-g]", b => skicka(b.dataset.g, +b.dataset.n));
+      const skicka = (sid, varde, vad) => { ljud(vad); vibrera(20); skickaTillVard({ t: "styr", sid, varde }); };
+      knapp("[data-k]", b => skicka(b.dataset.k, 1, "knapp"));
+      knapp("[data-v]", b => skicka(b.dataset.v, b.classList.contains("av") ? 1 : 0, "spak"));
+      knapp("[data-g]", b => skicka(b.dataset.g, +b.dataset.n, "steg"));
     });
     app.querySelector("#niva").textContent = `Nivå ${P.niva} · ${P.poang} poäng`;
     app.querySelector("#skrov").textContent = "◆".repeat(P.skrov) + "◇".repeat(5 - P.skrov);
     app.querySelector("#mal").style.width = (P.klara / P.mal * 100) + "%";
     app.querySelector("#order").textContent = o ? o.text : "…";
-    if (o) { tidSlut = Date.now() + o.kvar; tidTotal = o.tid; if (o.nr !== forraOrder) { forraOrder = o.nr; pip(700, .08); } }
+    if (o) { tidSlut = Date.now() + o.kvar; tidTotal = o.tid; if (o.nr !== forraOrder) { forraOrder = o.nr; ljud("order"); } }
     for (const s of mina) {
       const v = app.querySelector(`[data-v="${s.id}"]`);
       if (v) { v.textContent = s.varde ? "PÅ" : "AV"; v.classList.toggle("av", !s.varde); }
@@ -288,14 +304,14 @@
     const B = S.bomb, namnet = x => esc((S.spelare.find(p => p.id === x) || {}).namn || "?");
     const liv = p => `<span class="liv">${"♥".repeat(Math.max(0, B.liv[p.id] || 0)) || "ute"}</span>`;
     if (B.paus && B.sprang) return satt("pang" + B.runda, `<div class="small"><i></i><i></i><i></i></div><div class="pang stor">PANG!</div><h2>${B.sprang === id ? "Du sprängdes" : namnet(B.sprang) + " sprängdes"}</h2>${lista(liv)}`, () => {
-      pip(70, .8, "sawtooth"); pip(45, 1.1, "square"); skakaOm(); if (B.sprang === id) vibrera(600);
+      if (!S.tv || B.sprang === id) { ljud("storsmall", { stor: true, v: S.tv ? .6 : 1 }); Musik.damp(.25, 1300); } skakaOm(); if (B.sprang === id) vibrera(600);
       document.body.classList.remove("blixt"); void document.body.offsetWidth; document.body.classList.add("blixt");
     });
     if (B.paus) return satt("redo", `${bombbild()}<div class="pang">Redo?</div><p>Har du bomben: lös uppgiften och kasta den vidare.</p>`);
     if (B.hallare !== id) return satt("annan" + B.hallare + JSON.stringify(B.liv), `<div class="hallare">${gubbe((S.spelare.find(p => p.id === B.hallare) || {}).farg, "stor")}${bombbild("liten")}</div><h2>${namnet(B.hallare)} har bomben</h2><p>${B.liv[id] > 0 ? "Håll tummarna …" : "Du är ute. Heja på!"}</p>${lista(liv)}`);
     const nyckel = "min" + B.uppg;
     if (ritad === nyckel || ritad === nyckel + "klar") return;
-    uppgift = nyUppgift(); ritad = nyckel; pip(300, .2, "square"); vibrera(200);
+    uppgift = nyUppgift(); ritad = nyckel; ljud("fickbomb"); vibrera(200);
     ritaUppgift();
   }
   function ritaUppgift() {
@@ -307,12 +323,12 @@
     knapp("[data-s]", b => {
       const ok = u.ordning ? +b.dataset.s === nasta : String(b.dataset.s) === String(u.ratt);
       if (!ok) {
-        pip(120, .25, "sawtooth"); vibrera(150);
+        ljud("fel"); vibrera(150);
         const kort = app.querySelector(".uppg"), uid = ritad;
         kort.classList.add("fel"); kort.querySelectorAll("button").forEach(x => x.disabled = true);
         return setTimeout(() => { if (ritad === uid) { uppgift = nyUppgift(); ritaUppgift(); } }, 900);
       }
-      pip(600 + nasta * 80);
+      ljud(u.ordning && nasta < 6 ? "plock" : "ratt", { takt: u.ordning && nasta < 6 ? 1 + nasta * .1 : 1 });
       if (u.ordning && nasta < 6) { nasta++; b.classList.add("klar"); return; }
       kastaVy();
     });
@@ -321,7 +337,7 @@
     const B = S.bomb, mal = S.spelare.filter(p => p.id !== id && !p.borta && B.liv[p.id] > 0);
     const uppg = B.uppg; ritad = "min" + uppg + "klar";
     app.innerHTML = `${bombbild()}<h2>Snabbt! Kasta till:</h2>${mal.map(p => `<button class="kast" style="background-color:${p.farg}" data-t="${p.id}">${gubbe(p.farg)}${esc(p.namn)}</button>`).join("")}`;
-    knapp("[data-t]", b => { pip(900, .15); pip(300, .3, "sine"); effekt(`<div class="flyger">${bombbild()}</div>`, 600); skickaTillVard({ t: "kasta", till: b.dataset.t, uppg }); });
+    knapp("[data-t]", b => { ljud("kast", { v: 1.3 }); effekt(`<div class="flyger">${bombbild()}</div>`, 600); skickaTillVard({ t: "kasta", till: b.dataset.t, uppg }); });
   }
 
   /* --- Avsluta ett pågående spel --- */
