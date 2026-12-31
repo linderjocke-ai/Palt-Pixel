@@ -111,7 +111,7 @@
       try { localStorage.setItem("pp-panik-namn", namn); } catch (e) {}
       pip(660); return true;
     };
-    const T = "ABCDEFGHJKLMNPRSTUVXZ";
+    const T = "BCDFGHJKLMNPRSTVXZ";
     const nyKod = () => Array.from({ length: 4 }, () => T[Math.floor(Math.random() * T.length)]).join("");
     const skapa = app.querySelector("#skapa");
     if (skapa) skapa.onclick = () => { if (harNamn()) anslut(nyKod(), true); };
@@ -148,7 +148,7 @@
       else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
       forraSkrov = S.panik.skrov; forraPoang = S.panik.poang;
     } else { forraSkrov = 5; forraPoang = 0; }
-    if (!jag()) return satt("full", `<h2>Rummet är fullt</h2>`);
+    if (!jag()) return S.spelare.length < 6 ? satt("ansluter", '<p class="laddar">Ansluter …</p>') : satt("full", `<h2 class="laddar">Rummet är fullt</h2><p>Högst sex kan spela samtidigt.</p>`);
     document.body.classList.toggle("har", S.fas === "spel" && S.spel === "bomb" && S.bomb.hallare === id && !S.bomb.paus);
     if (S.fas === "lobby") return lobby();
     if (nya[S.fas] && S.fas !== "spel") return nya[S.fas]();
