@@ -332,7 +332,7 @@ body.tv .steget .gubbe,body.tv .steget .gubbe.vinnare{margin:0 auto}
 .liven{position:absolute;left:-10%;width:120%;top:-8px;height:5px;display:flex}.liven i{flex:1;margin:0 1px;border-radius:2px;background:var(--l);box-shadow:0 0 0 1px #0008}.liven i.tom{background:#0009}
 .vapen{position:absolute;left:50%;top:62%;width:86%;height:43%;margin-top:-21.500%;transform-origin:0 50%}.vapen svg{display:block;width:100%;height:100%}
 .bubbla{display:none;position:absolute;left:-18%;top:-18%;width:136%;height:136%;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#ffffff66,#4cc9f033 60%,#4cc9f077)}
-.skytt.skold .bubbla{display:block;animation:puls .8s infinite}.skytt.trippel .vapen{filter:drop-shadow(0 0 4px #ffc53d)}
+.skytt.skold .bubbla,.skytt.skydd .bubbla,.skytt.spegel .bubbla{display:block;animation:puls .8s infinite}.skytt.spegel .bubbla{border-color:#d7c8ff;background:radial-gradient(circle at 35% 30%,#fff9,#c77dff55 60%,#c77dff99)}.skytt.rullar .kropp{animation:snurra .4s linear infinite}.skytt.trippel .vapen{filter:drop-shadow(0 0 4px #ffc53d)}
 .skytt.het .kropp:before{content:"";position:absolute;left:-14%;top:-14%;width:128%;height:128%;border-radius:50%;background:radial-gradient(#ffc53d99,#ff7a3d55 55%,transparent 70%);animation:puls .4s infinite}
 .skytt.utslagen{opacity:.22}.skytt.utslagen .kropp{animation:svimma .5s forwards}.skytt.utslagen .vapen,.skytt.utslagen .liven,.skytt.utslagen .bubbla{display:none}@keyframes svimma{to{transform:rotate(100deg) scale(.7)}}
 .plusett{position:absolute;left:50%;top:-30px;font-style:normal;font-size:1.3rem;color:var(--gul);white-space:nowrap;text-shadow:0 2px 0 #000,0 0 8px #000;animation:stig 1.1s forwards;z-index:5}.plusett.liten{font-size:.95rem;color:#fff}
@@ -358,3 +358,29 @@ body.tv .skytt>span{font-size:2.3vh;top:-4.4vh}body.tv .liven{height:.9vh;top:-1
 body.tv .feed{top:1.4vh}body.tv .feed div{font-size:2.8vh;padding:.7vh 1.6vw}body.tv .plus.guld{font-size:12vh}
 .skytt.ner>span{top:auto;bottom:-23px}.skytt.ner .liven{top:auto;bottom:-8px}body.tv .skytt.ner>span{top:auto;bottom:-4.4vh}body.tv .skytt.ner .liven{top:auto;bottom:-1.5vh}
 .lp small{font-size:.72rem}
+
+/* ==== Laserstriden v2: hela banan på varje skärm ==== */
+.stridfull{position:fixed;z-index:1;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none}
+.ram,.scen,.marken,.figlager{position:absolute;left:0;top:0;width:100%;height:100%}.scen{display:block}.marken,.figlager{pointer-events:none;overflow:hidden}
+.stridfull .tavlan{position:absolute;left:0;right:0;top:calc(8px + env(safe-area-inset-top));padding:0 60px}
+.stridfull .lp{justify-content:flex-end}.stridfull .lp:last-child{justify-content:flex-start}.stridfull .lp b{font-size:2.1rem;text-shadow:0 2px 0 #0009}
+.marke{position:absolute;left:0;top:0;width:0;height:0;color:var(--l);font-size:10px;text-align:center;will-change:transform}
+.marke>span{position:absolute;bottom:7px;left:-50px;width:100px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}.marke.jag>span{color:var(--gul)}
+.marke>div{position:absolute;bottom:0;left:-15px;width:30px;height:5px;border-radius:3px;background:#0b0820cc;box-shadow:0 0 0 1px #0b0820cc;overflow:hidden}
+.marke i,.marke u{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:3px;background:var(--l);transform-origin:left}.marke u{background:#bdf3ff;height:2px}
+.marke.ute>div,.marke.ute>span{opacity:0}.marke .plusett{top:auto;bottom:16px;left:0}
+.stridfull .feed{top:calc(118px + env(safe-area-inset-top));z-index:3}.stridfull .feed div{display:table;padding:3px 12px}.feed svg{width:18px;height:18px;vertical-align:-4px;margin:0 6px}
+.mitt{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);width:176px;pointer-events:none;z-index:3;text-align:center}
+.vapenruta{--f:#fff;display:flex;align-items:center;gap:8px;background:#0d0a20b8;border:2px solid var(--f);border-radius:14px;padding:4px 8px;text-align:left}.vapenruta svg{width:30px;height:30px;flex:none}.vapenruta div{flex:1;min-width:0}.vapenruta b{display:block;font-size:.78rem;line-height:1.1;white-space:nowrap}.vapenruta em{font-style:normal;color:var(--f);font-size:1.1rem}
+.vapenruta.ny{animation:pop .35s}.tidrad{height:4px;border-radius:3px;background:#ffffff1f;margin-top:3px;overflow:hidden}.tidrad i{display:block;height:100%;background:var(--f);transform-origin:left}@keyframes rinn{to{transform:scaleX(0)}}
+.livrad{height:9px;border-radius:6px;background:#0b0820cc;margin-top:5px;overflow:hidden;box-shadow:0 0 0 2px #0b0820cc}.livrad i{display:block;height:100%;background:linear-gradient(#fff6,#fff0),var(--l);transform-origin:left;transition:transform .12s}
+#extra{position:absolute;left:100%;top:0;margin-left:6px;display:flex;flex-direction:column;gap:3px}#extra svg{width:24px;height:24px;display:block;animation:pop .3s}
+#bonusnamn{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:2.1rem;opacity:0;pointer-events:none;text-shadow:0 3px 0 #000a,0 0 20px #000;z-index:3}#bonusnamn.visa{animation:bonusnamn 1.2s}@keyframes bonusnamn{0%{opacity:0;transform:scale(.4)}20%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+.spakzon{position:absolute;left:0;bottom:0;width:50%;height:56%;touch-action:none;z-index:2}.spakzon.hoger{left:50%}
+.spakzon .bas{left:26%;top:auto;bottom:auto;top:calc(100% - 62px);margin:-46px 0 0 -46px;width:92px;height:92px;opacity:.42;transform:none}.spakzon.hoger .bas{left:74%;border-color:var(--l)}.spakzon .bas.pa{opacity:.95}
+.spakzon .knopp{left:20px;top:20px}.spakzon.hoger .knopp{background:var(--l)}.spakzon .bas span{position:absolute;left:0;right:0;bottom:-19px;font-size:.75rem;color:#fff;text-align:center}.spakzon .bas.pa span{opacity:0}
+#rulla{position:absolute;z-index:4;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));width:62px;height:62px;margin-left:-31px;padding:0;border-radius:50%;background-color:var(--gron);touch-action:none}#rulla svg{width:30px;height:30px;display:block;margin:5px auto 0}#rulla small{display:block;font-size:.68rem;margin-top:-2px}#rulla.vilar{opacity:.35}
+.stridfull .uteruta{z-index:3;top:36%;bottom:auto;left:50%;right:auto;width:220px;margin-left:-110px;padding:18px;border-radius:20px;pointer-events:none}.slag.mild{opacity:0;background:none;box-shadow:inset 0 0 50px 12px #ff2d55;animation:slag .26s}
+@media(orientation:landscape){body:not(.tv) .stridfull .tavlan{padding:0 60px;top:2px;max-width:420px;margin:0 auto}body:not(.tv) .stridfull .lp b{font-size:1.6rem}body:not(.tv) .mittid small{display:none}body:not(.tv) .mitt{left:auto;right:12px;bottom:auto;top:62px;transform:none;width:136px}body:not(.tv) #extra{left:auto;right:100%;margin:0 6px 0 0}.spakzon{height:78%;width:44%}.spakzon.hoger{left:56%}.spakzon .bas{left:70px;top:calc(100% - 74px)}.spakzon.hoger .bas{left:calc(100% - 70px)}#rulla{left:auto;right:128px;margin:0;bottom:14px}.stridfull .feed{top:36px}}
+body.tv .stridfull .tavlan{width:auto;padding:0 3vw;top:1.4vh}body.tv .stridfull .lp b{font-size:9vh}body.tv .stridfull .feed{top:14.5vh}body.tv .stridfull .feed div{font-size:3vh;padding:.7vh 1.6vw}body.tv .feed svg{width:4.4vh;height:4.4vh;vertical-align:-1.1vh}
+body.tv .marke{font-size:2.3vh}body.tv .marke>span{left:-15vh;width:30vh;bottom:1.7vh}body.tv .marke>div{left:-3.6vh;width:7.2vh;height:1.1vh}

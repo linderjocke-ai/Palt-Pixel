@@ -232,7 +232,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     else return;
     publicera();
   }
-  let senast = 0, senastPos = 0, snart = false;
+  let senast = 0;
   setInterval(() => {
     const t = nu();
     let andrat = false;
@@ -248,12 +248,9 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   setInterval(() => {
     const R = S.fas !== "spel" ? null : S.jakt ? nya.jakt : S.strid ? strid : null;
     if (!R) return;
-    const andrat = R.steg(), t = nu();
-    if (andrat === "snart") snart = true;
-    if (andrat === true || (snart && t - senast > 280)) { snart = false; senast = t; publicera(); }
-    // Utan TV ritar varje telefon banan själv och behöver få positioner och skott.
-    if (S.tv) { if (R === strid) strid.tomHandelser(); }
-    else if (skickaPos && t - senastPos > (S.spelare.length > 4 ? 200 : 160)) { senastPos = t; skickaPos(R.pos(), R === strid ? strid.tomHandelser() : undefined); }
+    if (R.steg()) { senast = nu(); publicera(); }
+    // Laserstriden syns på alla skärmar. Tre mot en skickas bara ut när ingen TV visar banan.
+    if (skickaPos && (R === strid || !S.tv)) skickaPos(R.pos(), R === strid ? strid.tomHandelser() : []);
   }, 33);
   return { ta, pos: () => S.strid ? strid.pos() : nya.jakt.pos() };
 };

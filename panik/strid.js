@@ -1,35 +1,65 @@
-/* Laserstriden, spelledarens del: karta, skott, träffar och poäng. */
+/* Laserstriden, spelledarens del: karta, vapen, sköldar, träffar och poäng. */
 "use strict";
 window.Strid = (function () {
   const B = 160, H = 90;
-  // Halva banan ritas, resten är samma sak roterad ett halvt varv, så att lagen får lika villkor.
+  // Halva banan beskrivs, resten är samma sak roterad ett halvt varv, så att lagen får lika villkor.
   const spegla = v => { const ut = v.slice(); v.forEach(([x, y, w, h]) => { const m = [B - x - w, H - y - h, w, h]; if (m[0] !== x || m[1] !== y) ut.push(m); }); return ut; };
   const banor = [
     spegla([[74, 35, 12, 20], [30, 12, 6, 20], [30, 58, 6, 20], [52, 30, 14, 5], [52, 66, 6, 14]]),
     spegla([[44, 0, 5, 28], [44, 44, 5, 20], [66, 20, 28, 5], [76, 39, 8, 12], [22, 37, 5, 16]]),
     spegla([[34, 17, 9, 9], [34, 64, 9, 9], [55, 40.5, 9, 9], [58, 12, 9, 9], [58, 69, 9, 9], [74, 27, 12, 6]])
   ];
-  return { B, H, banor, skottfart: 78, lag: [{ namn: "Orange", farg: "#ffa62b" }, { namn: "Blå", farg: "#4cc9f0" }], ute: 3000 };
+  // takt = millisekunder mellan skotten, liv är 100 från början.
+  const vapen = [
+    { id: "blaster", namn: "Blaster", farg: "#ffffff", takt: 330, skada: 25, fart: 82, sprid: 0.12, rackv: 88 },
+    { id: "auto", namn: "Kulsprutan", farg: "#ffc53d", takt: 105, skada: 14, fart: 105, sprid: 0.24, rackv: 85, tid: 8000 },
+    { id: "salva", namn: "Trippelsalvan", farg: "#3ddc97", takt: 640, salva: 3, skada: 24, fart: 130, sprid: 0.03, rackv: 125, tid: 9000 },
+    { id: "hagel", namn: "Hagelbössan", farg: "#ff9f43", takt: 720, antal: 7, skada: 17, fart: 100, sprid: 0.5, rackv: 42, tid: 9000 },
+    { id: "laser", namn: "Laserstrålen", farg: "#ff4fd8", takt: 100, skada: 12, rackv: 100, tid: 6000 },
+    { id: "blixt", namn: "Elkanonen", farg: "#7df9ff", takt: 480, skada: 34, rackv: 44, kedja: 32, tid: 8000 },
+    { id: "bomb", namn: "Bomber", farg: "#ff5470", takt: 700, skada: 66, radie: 14, rackv: 56, styck: 3, tid: 15000 }
+  ];
+  const bonus = {
+    skold: { namn: "Sköld", farg: "#4cc9f0" }, spegel: { namn: "Spegelsköld", farg: "#d7c8ff" }, kraft: { namn: "Superladdning", farg: "#ff4d4d" },
+    fart: { namn: "Turbofart", farg: "#3ddc97" }, hjarta: { namn: "Fullt liv", farg: "#ff8fab" }
+  };
+  const FART = 27, R = 4;
+  // Flyttar en figur och håller den utanför murarna. Används av både spelledaren och telefonerna.
+  function flytta(f, dx, dy, vagg) {
+    f.x += dx; f.y += dy;
+    for (const w of vagg) {
+      const nx = Math.max(w[0], Math.min(w[0] + w[2], f.x)), ny = Math.max(w[1], Math.min(w[1] + w[3], f.y));
+      const ax = f.x - nx, ay = f.y - ny, d = Math.hypot(ax, ay);
+      if (d < R && d > 0) { f.x = nx + ax / d * R; f.y = ny + ay / d * R; }
+      else if (d === 0) { if (Math.min(f.x - w[0], w[0] + w[2] - f.x) < Math.min(f.y - w[1], w[1] + w[3] - f.y)) f.x = f.x < w[0] + w[2] / 2 ? w[0] - R : w[0] + w[2] + R; else f.y = f.y < w[1] + w[3] / 2 ? w[1] - R : w[1] + w[3] + R; }
+    }
+    f.x = Math.max(R, Math.min(B - R, f.x)); f.y = Math.max(R, Math.min(H - R, f.y));
+  }
+  const farten = flaggor => FART * (flaggor & 4 ? 1.5 : 1) * (flaggor & 64 ? 0.85 : 1) * (flaggor & 256 ? 0.6 : 1);
+  return { B, H, R, FART, banor, vapen, bonus, flytta, farten, bombtid: 650, rulla: { tid: 430, vila: 2800, fart: 2.3 }, lag: [{ namn: "Orange", farg: "#ffa62b" }, { namn: "Blå", farg: "#4cc9f0" }], ute: 3000 };
 })();
 window.StridVard = function (A) {
-  const { S, nu, aktiva, slump, blanda, rang, avsluta } = A, K = window.Strid;
-  const FART = 27, R = 4, RACKVIDD = 88, TAKT = 330, BONUS = 7000;
-  let fys = {}, skott = [], senast = 0, nr = 0, nastaKraft = 0, handelser = [], smutsig = false;
-  const vagg = () => K.banor[S.strid.karta];
+  const { S, nu, aktiva, slump, blanda, rang, avsluta } = A, K = window.Strid, TAU = Math.PI * 2;
+  const V = K.vapen, NR = V.reduce((o, v, i) => { o[v.id] = i; return o; }, {});
+  let fys = {}, skott = [], bomber = [], senast = 0, nr = 0, nastaKraft = 0, omgang = 0, handelser = [];
+  const vagg = () => K.banor[S.strid.karta], t1 = v => Math.round(v * 10) / 10;
   const iVagg = (x, y, r) => vagg().some(v => x > v[0] - r && x < v[0] + v[2] + r && y > v[1] - r && y < v[1] + v[3] + r);
   const handelse = e => { handelser.push(e); if (A.vidHandelse) A.vidHandelse(e); };
-  // Går det en rak linje mellan två punkter utan att en mur är i vägen?
-  function fri(ax, ay, bx, by) {
-    return !vagg().some(v => {
-      let t0 = 0, t1 = 1;
+  // Hur långt når en rak linje innan den träffar en mur? 1 = hela vägen fram.
+  function fritt(ax, ay, bx, by) {
+    let kort = 1;
+    for (const v of vagg()) {
+      let t0 = 0, t2 = 1, miss = false;
       for (const [p, d, a, b] of [[ax, bx - ax, v[0], v[0] + v[2]], [ay, by - ay, v[1], v[1] + v[3]]]) {
-        if (Math.abs(d) < 1e-6) { if (p < a || p > b) return false; continue; }
+        if (Math.abs(d) < 1e-6) { if (p < a || p > b) miss = true; continue; }
         const u = (a - p) / d, w = (b - p) / d;
-        t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w));
+        t0 = Math.max(t0, Math.min(u, w)); t2 = Math.min(t2, Math.max(u, w));
       }
-      return t0 <= t1;
-    });
+      if (!miss && t0 <= t2) kort = Math.min(kort, t0);
+    }
+    return kort;
   }
+  const fri = (a, b) => fritt(a.x, a.y, b.x, b.y) >= 1;
 
   /* lagindelning */
   const antal = l => S.spelare.filter(p => !p.borta && S.lag[p.id] === l).length;
@@ -49,32 +79,129 @@ window.StridVard = function (A) {
   }
 
   function hem(id) {
-    const f = fys[id], i = f.plats;
-    f.x = f.lag ? K.B - 9 : 9; f.y = [45, 22, 68, 34, 56][i % 5]; if (f.lag) f.y = K.H - f.y;
-    f.a = f.lag ? Math.PI : 0; f.hp = S.strid.maxhp[id]; f.ute = 0; f.skydd = nu() + 1800;
-    S.strid.hp[id] = f.hp;
+    const f = fys[id];
+    f.x = f.lag ? K.B - 9 : 9; f.y = [45, 22, 68, 34, 56][f.plats % 5]; if (f.lag) f.y = K.H - f.y;
+    Object.assign(f, { a: f.lag ? Math.PI : 0, hp: f.max, ute: 0, skydd: nu() + 1800, vapen: 0, vapenTill: 0, styck: 0, skold: 0, skoldTill: 0, spegel: 0, kraft: 0, turbo: 0, trog: 0, rullar: 0, salva: 0, strale: 0 });
   }
+  const fiender = f => Object.keys(fys).filter(i => fys[i].lag !== f.lag && !fys[i].ute && !fys[i].borta);
+
+  // Siktehjälp: utan sikte tas närmaste motståndare, med sikte rättas små missar.
+  function sikta(f, rackv, overMur, fart, vidd) {
+    let mal = null, bast = 1e9, a = f.sikte >= 0 ? f.sikte / 32 * TAU : f.a;
+    for (const id of fiender(f)) {
+      const e = fys[id], d = Math.hypot(e.x - f.x, e.y - f.y);
+      if (d > rackv || (!overMur && !fri(f, e))) continue;
+      const tid = fart ? d / fart * 0.6 : 0, r = Math.atan2(e.y + e.vy * tid - f.y, e.x + e.vx * tid - f.x);
+      let v = Math.abs(((r - (f.sikte >= 0 ? f.sikte / 32 * TAU : f.a)) % TAU + TAU * 1.5) % TAU - Math.PI);
+      if (f.sikte >= 0 && v > vidd) continue;
+      if (f.sikte < 0) v = d;
+      if (v < bast) { bast = v; mal = id; a = r; }
+    }
+    return { a, mal };
+  }
+
+  function traffa(id, av, skada, x, y) {
+    const J = S.strid, f = fys[id], t = nu();
+    if (f.ute || t < f.skydd) return 1;
+    J.stat[av].t++;
+    if (t < f.skoldTill && f.skold > 0) {
+      f.skold -= skada;
+      if (f.skold > 0) return 1;
+      skada = -f.skold; f.skold = 0; handelse(["x", id]);
+      if (skada <= 0) return 1;
+    }
+    f.hp -= skada;
+    if (f.hp > 0.5) return 0;
+    const s = J.stat[av];
+    f.hp = 0; f.ute = t + K.ute; J.ute[id] = 1; f.strale = 0;
+    J.poang[1 - f.lag]++; s.k++; s.svit++; J.stat[id].d++; J.stat[id].svit = 0;
+    handelse(["u", id, av, Math.round(f.x), Math.round(f.y), s.svit, fys[av] ? fys[av].vapen : 0]);
+    f.andrat = true;
+    return 0;
+  }
+
+  function nyttSkott(f, id, a, v, lag) {
+    const s = { nr: ++nr, av: id, lag: lag == null ? f.lag : lag, x: f.x + Math.cos(a) * 5, y: f.y + Math.sin(a) * 5, vx: Math.cos(a) * v.fart, vy: Math.sin(a) * v.fart, kvar: v.rackv, skada: v.skada * (nu() < f.kraft ? 1.6 : 1), v: NR[v.id] };
+    if (fritt(f.x, f.y, s.x, s.y) < 1) return;
+    skott.push(s); visaSkott(s);
+  }
+  const visaSkott = s => handelse(["s", s.nr, t1(s.x), t1(s.y), t1(s.vx), t1(s.vy), s.lag, s.v, Math.round(s.kvar)]);
+
+  function skjut(id, t) {
+    const f = fys[id], v = V[f.vapen], stark = t < f.kraft ? 1.6 : 1;
+    f.nastaSkott = t + v.takt; f.vill = 0;
+    if (v.id === "bomb") {
+      const { a, mal } = sikta(f, v.rackv, true, 0, 0.6); f.a = a;
+      const d = mal ? Math.hypot(fys[mal].x - f.x, fys[mal].y - f.y) : 40;
+      const b = { av: id, lag: f.lag, x: Math.max(3, Math.min(K.B - 3, f.x + Math.cos(a) * d)), y: Math.max(3, Math.min(K.H - 3, f.y + Math.sin(a) * d)), till: t + K.bombtid, skada: v.skada * stark, r: v.radie * (stark > 1 ? 1.25 : 1) };
+      bomber.push(b); handelse(["g", ++nr, t1(f.x), t1(f.y), t1(b.x), t1(b.y), f.lag, id]);
+      if (--f.styck <= 0) f.vapenTill = t;
+      return;
+    }
+    if (v.id === "blixt") {
+      const { a, mal } = sikta(f, v.rackv, false, 0, 0.7); f.a = a;
+      const punkter = [t1(f.x + Math.cos(a) * 5), t1(f.y + Math.sin(a) * 5)], tagna = [];
+      if (!mal) {
+        const k = fritt(f.x, f.y, f.x + Math.cos(a) * 24, f.y + Math.sin(a) * 24);
+        punkter.push(t1(f.x + Math.cos(a) * 24 * k), t1(f.y + Math.sin(a) * 24 * k));
+      }
+      for (let nasta = mal; nasta && tagna.length < 4;) {
+        const e = fys[nasta]; tagna.push(nasta); punkter.push(t1(e.x), t1(e.y));
+        if (t >= e.spegel) { e.trog = t + 700; traffa(nasta, id, v.skada * stark, e.x, e.y); }
+        nasta = fiender(f).filter(i => !tagna.includes(i) && Math.hypot(fys[i].x - e.x, fys[i].y - e.y) < v.kedja && fri(e, fys[i]))[0];
+      }
+      handelse(["l", f.lag, punkter]);
+      return;
+    }
+    if (v.id === "laser") return strala(id, t, v, stark);
+    const { a } = sikta(f, v.rackv * 0.85, false, v.fart, 0.3); f.a = a;
+    if (v.salva) { f.salva = v.salva - 1; f.nastaSalva = t + 75; }
+    for (let i = 0; i < (v.antal || 1); i++) nyttSkott(f, id, a + (v.antal ? (i / (v.antal - 1) - 0.5) * v.sprid + (Math.random() - 0.5) * 0.06 : (Math.random() - 0.5) * v.sprid), v);
+  }
+  function strala(id, t, v, stark) {
+    const f = fys[id], { a } = sikta(f, v.rackv, false, 0, 0.22); f.a = a;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    // Strålen stannar vid murar och banans kant, men går igenom motståndare.
+    const kant = Math.min(v.rackv, cx > 0 ? (K.B - f.x) / cx : cx < 0 ? -f.x / cx : 1e9, cy > 0 ? (K.H - f.y) / cy : cy < 0 ? -f.y / cy : 1e9);
+    const l = kant * fritt(f.x, f.y, f.x + cx * kant, f.y + cy * kant);
+    f.strale = l; f.straleTill = t + 160;
+    for (const i of fiender(f)) {
+      const e = fys[i], u = (e.x - f.x) * cx + (e.y - f.y) * cy;
+      if (u < 0 || u > l + 2 || Math.abs((e.x - f.x) * -cy + (e.y - f.y) * cx) > 5) continue;
+      if (t < e.spegel) traffa(id, i, v.skada * 0.7, f.x, f.y);
+      else { traffa(i, id, v.skada * stark, e.x, e.y); handelse(["t", 0, Math.round(e.x), Math.round(e.y), f.lag, 0]); }
+    }
+  }
+
   const strid = {
     slumpaLag, sakraLag, bytLag,
     start() {
       sakraLag();
       const med = aktiva(), t = nu(), n = [antal(0), antal(1)];
-      fys = {}; skott = []; handelser = []; nastaKraft = t + 4500 + 6000; smutsig = false;
-      S.strid = { omgang: ++S.nr, karta: Math.floor(Math.random() * K.banor.length), poang: [0, 0], mal: 6 + 3 * Math.max(n[0], n[1]), hp: {}, maxhp: {}, ute: {}, stat: {}, kraft: [], guld: false, start: t + 4500, slutar: t + 4500 + 100000 };
+      fys = {}; skott = []; bomber = []; handelser = []; nastaKraft = t + 4500 + 1500; omgang = 0;
+      let karta; do karta = Math.floor(Math.random() * K.banor.length); while (karta === strid.forra); strid.forra = karta;
+      S.strid = { omgang: ++S.nr, karta, poang: [0, 0], mal: 8 + 4 * Math.max(n[0], n[1]), ute: {}, stat: {}, kraft: [], guld: false, start: t + 4500, slutar: t + 4500 + 120000 };
       const raknare = [0, 0];
       med.forEach(p => {
         const l = S.lag[p.id], mindre = Math.max(1, n[1 - l] / n[l]);
-        // Laget med färre spelare får lite mer liv.
-        S.strid.maxhp[p.id] = Math.round(4 * (1 + (mindre - 1) * 0.2));
         S.strid.stat[p.id] = { k: 0, d: 0, t: 0, svit: 0 };
-        fys[p.id] = { lag: l, plats: raknare[l]++, ix: 0, iy: 0, skjut: false, sikte: -1, vill: 0, sett: 0, nastaSkott: 0, takt: TAKT, trippel: 0, fart: 0 };
+        // Laget med färre spelare får lite mer liv.
+        fys[p.id] = { lag: l, plats: raknare[l]++, max: 100 * (1 + (mindre - 1) * 0.2), ix: 0, iy: 0, vx: 0, vy: 0, skjut: false, sikte: -1, vill: 0, sett: 0, nastaSkott: 0, rullVila: 0 };
         hem(p.id);
       });
       senast = t;
     },
     ta(m) {
       const f = fys[m.id], t = nu();
-      if (!f || m.t !== "spak") return false;
+      if (!f) return false;
+      if (m.t === "rulla") {
+        if (t > f.rullVila && !f.ute && t > S.strid.start) {
+          f.rullar = t + K.rulla.tid; f.rullVila = t + K.rulla.vila;
+          const l = Math.hypot(f.ix, f.iy); f.rx = l ? f.ix / l : Math.cos(f.a); f.ry = l ? f.iy / l : Math.sin(f.a);
+        }
+        return false;
+      }
+      if (m.t !== "spak") return false;
       const l = Math.hypot(m.x, m.y);
       if (!isFinite(l)) return false;
       f.ix = l > 0.2 ? m.x / l : 0; f.iy = l > 0.2 ? m.y / l : 0; f.sett = t;
@@ -82,29 +209,30 @@ window.StridVard = function (A) {
       f.sikte = m.a >= 0 && m.a < 32 ? m.a : -1;
       return false;
     },
-    skjut(id, t) {
-      const f = fys[id], fiender = Object.keys(fys).filter(i => fys[i].lag !== f.lag && !fys[i].ute && !fys[i].borta).map(i => fys[i]);
-      let a = f.sikte >= 0 ? f.sikte / 32 * Math.PI * 2 : f.a;
-      // Siktehjälp: utan sikte tas närmaste synliga motståndare, med sikte rättas små missar.
-      let basta = null, bv = 1e9;
-      for (const e of fiender) {
-        const d = Math.hypot(e.x - f.x, e.y - f.y);
-        if (d > RACKVIDD * 0.8 || !fri(f.x, f.y, e.x, e.y)) continue;
-        const tid = d / K.skottfart * 0.6, r = Math.atan2(e.y + e.iy * FART * tid - f.y, e.x + e.ix * FART * tid - f.x);
-        let v = Math.abs(((r - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
-        if (f.sikte >= 0 && v > 0.3) continue;
-        if (f.sikte < 0) v = d;
-        if (v < bv) { bv = v; basta = r; }
+    flaggor(f, t, id) {
+      const s = S.strid && S.strid.stat[id];
+      return (f.ute ? 1 : 0) | (t < f.skydd ? 2 : 0) | (t < f.turbo ? 4 : 0) | (t < f.kraft ? 8 : 0) | (s && s.svit >= 3 ? 16 : 0) | (t < f.rullar ? 32 : 0) | (f.skjut || t < f.vill ? 64 : 0) | (t < f.spegel ? 128 : 0) | (t < f.trog ? 256 : 0) | (t < f.skoldTill && f.skold > 0 ? 512 : 0);
+    },
+    taBonus(id, typ, t) {
+      const f = fys[id], i = NR[typ];
+      if (i != null) { const igen = f.vapen === i && t < f.vapenTill; f.vapen = i; f.vapenTill = t + V[i].tid; f.styck = V[i].styck || 0; f.nastaSkott = 0; f.salva = 0; if (igen) f.kraft = Math.max(f.kraft, t + V[i].tid); }
+      else if (typ === "skold") { f.skold = 70; f.skoldTill = t + 15000; }
+      else if (typ === "spegel") f.spegel = t + 6000;
+      else if (typ === "kraft") f.kraft = t + 8000;
+      else if (typ === "fart") f.turbo = t + 8000;
+      else f.hp = f.max;
+    },
+    nyaBonusar(t) {
+      const J = S.strid;
+      nastaKraft = t + 6500;
+      if (J.kraft.length > 4) return;
+      // Bonusar kommer i par, lika långt från båda lagen. Vapen varannan gång.
+      const typ = omgang++ % 2 ? slump(Object.keys(K.bonus)) : slump(V.slice(1).filter(v => !J.kraft.some(q => q[2] === v.id))).id;
+      for (let i = 0; i < 60; i++) {
+        const x = 34 + Math.random() * 44, y = 9 + Math.random() * (K.H - 18), p = [[x, y], [K.B - x, K.H - y]];
+        if (Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) < 18 || p.some(([a, b]) => iVagg(a, b, 5.5) || J.kraft.some(q => Math.hypot(q[0] - a, q[1] - b) < 15))) continue;
+        p.forEach(([a, b]) => J.kraft.push([Math.round(a), Math.round(b), typ, ++nr])); return;
       }
-      if (basta !== null) a = basta;
-      f.a = a; f.nastaSkott = t + f.takt; f.vill = 0;
-      a += (Math.random() - 0.5) * 0.13;
-      (t < f.trippel ? [-0.2, 0, 0.2] : [0]).forEach(d => {
-        const s = { nr: ++nr, av: id, lag: f.lag, x: f.x + Math.cos(a + d) * 5, y: f.y + Math.sin(a + d) * 5, vx: Math.cos(a + d) * K.skottfart, vy: Math.sin(a + d) * K.skottfart, kvar: RACKVIDD };
-        if (iVagg(s.x, s.y, 0)) return;
-        skott.push(s);
-        handelse(["s", s.nr, Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10, Math.round(s.vx * 10) / 10, Math.round(s.vy * 10) / 10, s.lag]);
-      });
     },
     steg() {
       const J = S.strid, t = nu(), dt = Math.min(0.1, (t - senast) / 1000);
@@ -113,66 +241,60 @@ window.StridVard = function (A) {
       let andrat = false;
       const med = aktiva().map(p => p.id).filter(i => fys[i]);
       for (const id of Object.keys(fys)) {
-        const f = fys[id];
-        f.borta = !med.includes(id);
-        if (f.ute) { if (t > f.ute) { hem(id); delete J.ute[id]; handelse(["h", id]); andrat = true; } continue; }
-        if (f.borta || t - f.sett > 2500) { f.skjut = false; f.ix = f.iy = 0; continue; }
-        const v = FART * (t < f.fart ? 1.5 : 1) * (f.skjut ? 0.85 : 1);
-        f.x += f.ix * v * dt; f.y += f.iy * v * dt;
-        for (const w of vagg()) {
-          const nx = Math.max(w[0], Math.min(w[0] + w[2], f.x)), ny = Math.max(w[1], Math.min(w[1] + w[3], f.y));
-          const dx = f.x - nx, dy = f.y - ny, d = Math.hypot(dx, dy);
-          if (d < R && d > 0) { f.x = nx + dx / d * R; f.y = ny + dy / d * R; }
-          else if (d === 0) { if (Math.min(f.x - w[0], w[0] + w[2] - f.x) < Math.min(f.y - w[1], w[1] + w[3] - f.y)) f.x = f.x < w[0] + w[2] / 2 ? w[0] - R : w[0] + w[2] + R; else f.y = f.y < w[1] + w[3] / 2 ? w[1] - R : w[1] + w[3] + R; }
-        }
-        f.x = Math.max(R, Math.min(K.B - R, f.x)); f.y = Math.max(R + 3, Math.min(K.H - R, f.y));
-        if (f.sikte >= 0) f.a = f.sikte / 32 * Math.PI * 2; else if (!f.skjut && (f.ix || f.iy)) f.a = Math.atan2(f.iy, f.ix);
-        if ((f.skjut || t < f.vill) && t > f.nastaSkott) strid.skjut(id, t);
+        const f = fys[id]; f.borta = !med.includes(id);
+        if (f.ute) { f.vx = f.vy = 0; if (t > f.ute) { hem(id); delete J.ute[id]; handelse(["h", id, f.x, f.y]); andrat = true; } continue; }
+        if (f.borta || t - f.sett > 2500) { f.skjut = false; f.ix = f.iy = 0; }
+        if (f.borta) continue;
+        if (f.vapen && t > f.vapenTill) { f.vapen = 0; f.salva = 0; f.strale = 0; }
+        const rullar = t < f.rullar, v = rullar ? K.FART * K.rulla.fart : K.farten(strid.flaggor(f, t, id));
+        f.vx = (rullar ? f.rx : f.ix) * v; f.vy = (rullar ? f.ry : f.iy) * v;
+        K.flytta(f, f.vx * dt, f.vy * dt, vagg());
+        if (f.sikte >= 0 && V[f.vapen].id !== "laser") f.a = f.sikte / 32 * TAU; else if (!f.skjut && (f.ix || f.iy)) f.a = Math.atan2(f.iy, f.ix);
+        if (rullar) f.a = Math.atan2(f.ry, f.rx);
+        else if (f.salva > 0 && t > f.nastaSalva) { f.salva--; f.nastaSalva = t + 75; nyttSkott(f, id, f.a + (Math.random() - 0.5) * V[f.vapen].sprid, V[f.vapen]); }
+        else if ((f.skjut || t < f.vill) && t > f.nastaSkott) skjut(id, t);
+        if (f.strale && t > f.straleTill) f.strale = 0;
         const k = J.kraft.findIndex(q => Math.hypot(q[0] - f.x, q[1] - f.y) < 8);
-        if (k >= 0) {
-          const typ = J.kraft.splice(k, 1)[0][2];
-          if (typ === "trippel") f.trippel = t + BONUS; else if (typ === "fart") f.fart = t + BONUS; else if (typ === "skold") f.skydd = t + 5000;
-          else { f.hp = J.maxhp[id]; J.hp[id] = f.hp; }
-          handelse(["b", id, typ]); andrat = true;
-        }
+        if (k >= 0) { const typ = J.kraft.splice(k, 1)[0][2]; strid.taBonus(id, typ, t); handelse(["b", id, typ]); andrat = true; }
       }
       const kvar = [];
       for (const s of skott) {
-        const ds = K.skottfart * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.kvar -= ds;
-        if (s.kvar < 0 || s.x < 0 || s.x > K.B || s.y < 0 || s.y > K.H || iVagg(s.x, s.y, 0.3)) continue;
-        const id = Object.keys(fys).find(i => { const f = fys[i]; return f.lag !== s.lag && !f.ute && !f.borta && Math.hypot(f.x - s.x, f.y - s.y) < 5; });
+        const px = s.x, py = s.y, ds = Math.hypot(s.vx, s.vy) * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.kvar -= ds;
+        if (s.kvar < 0 || s.x < 0 || s.x > K.B || s.y < 0 || s.y > K.H || fritt(px, py, s.x, s.y) < 1) continue;
+        const id = Object.keys(fys).find(i => { const f = fys[i]; return f.lag !== s.lag && !f.ute && !f.borta && t > f.rullar && Math.hypot(f.x - s.x, f.y - s.y) < 5.2; });
         if (!id) { kvar.push(s); continue; }
-        const f = fys[id], skyddad = t < f.skydd;
-        handelse(["t", s.nr, Math.round(s.x), Math.round(s.y), s.lag, skyddad ? 1 : 0]);
-        if (skyddad) continue;
-        f.hp--; J.hp[id] = f.hp; smutsig = true; J.stat[s.av].t++;
-        if (f.hp <= 0) {
-          f.ute = t + K.ute; J.ute[id] = 1; f.trippel = f.fart = 0;
-          J.poang[s.lag]++; J.stat[s.av].k++; J.stat[s.av].svit++; J.stat[id].d++; J.stat[id].svit = 0;
-          handelse(["u", id, s.av, Math.round(f.x), Math.round(f.y), J.stat[s.av].svit]); andrat = true;
+        const f = fys[id];
+        if (t < f.spegel) {
+          // Spegelskölden skickar tillbaka skottet mot den som sköt.
+          const till = fys[s.av], fart = Math.hypot(s.vx, s.vy), a = till && !till.ute ? Math.atan2(till.y - s.y, till.x - s.x) : Math.atan2(-s.vy, -s.vx);
+          handelse(["t", s.nr, Math.round(s.x), Math.round(s.y), s.lag, 2]);
+          Object.assign(s, { nr: ++nr, av: id, lag: f.lag, vx: Math.cos(a) * fart, vy: Math.sin(a) * fart, kvar: 90 }); s.x += Math.cos(a) * 6; s.y += Math.sin(a) * 6;
+          visaSkott(s); kvar.push(s); continue;
         }
+        handelse(["t", s.nr, Math.round(s.x), Math.round(s.y), s.lag, traffa(id, s.av, s.skada, s.x, s.y)]);
       }
       skott = kvar;
-      if (t > nastaKraft) {
-        nastaKraft = t + 8500;
-        if (J.kraft.length < 2) for (let i = 0; i < 40; i++) {
-          const x = 70 + Math.random() * 20, y = 9 + Math.random() * (K.H - 18);
-          if (iVagg(x, y, 6) || J.kraft.some(q => Math.hypot(q[0] - x, q[1] - y) < 20)) continue;
-          J.kraft.push([Math.round(x), Math.round(y), slump(["trippel", "skold", "fart", "hjarta"]), ++nr]); andrat = true; break;
+      bomber = bomber.filter(b => {
+        if (t < b.till) return true;
+        handelse(["e", t1(b.x), t1(b.y), b.r, b.lag]);
+        for (const id of Object.keys(fys)) {
+          const f = fys[id], d = Math.hypot(f.x - b.x, f.y - b.y);
+          if (f.lag !== b.lag && !f.ute && !f.borta && d < b.r + 3) traffa(id, b.av, (t < f.spegel ? 0.4 : 1) * b.skada * (1 - 0.6 * Math.min(1, d / b.r)), f.x, f.y);
         }
-      }
+        return false;
+      });
+      for (const f of Object.values(fys)) if (f.andrat) { f.andrat = false; andrat = true; }
+      if (t > nastaKraft) { strid.nyaBonusar(t); andrat = true; }
       const kvarI = [0, 1].map(l => med.some(i => fys[i].lag === l)), P = J.poang;
       let vann = null;
       if (!kvarI[0] || !kvarI[1]) vann = kvarI[0] ? 0 : 1;
-      else if (P[0] >= J.mal || P[1] >= J.mal) vann = P[0] > P[1] ? 0 : 1;
-      else if (J.guld && P[0] !== P[1]) vann = P[0] > P[1] ? 0 : 1;
+      else if (P[0] >= J.mal || P[1] >= J.mal || (J.guld && P[0] !== P[1])) vann = P[0] > P[1] ? 0 : 1;
       else if (t > J.slutar) {
         if (P[0] !== P[1]) vann = P[0] > P[1] ? 0 : 1;
         else if (!J.guld) { J.guld = true; J.slutar = t + 45000; andrat = true; }
         else { const h = l => Object.keys(fys).filter(i => fys[i].lag === l).reduce((a, i) => a + J.stat[i].t, 0); vann = h(0) >= h(1) ? 0 : 1; }
       }
       if (vann !== null) { strid.klart(vann); return true; }
-      if (smutsig) { smutsig = false; if (S.tv) andrat = andrat || "snart"; }
       return andrat;
     },
     klart(vann) {
@@ -186,11 +308,12 @@ window.StridVard = function (A) {
     },
     tick() { return false; },
     tomHandelser() { const h = handelser; handelser = []; return h; },
+    // [id, x, y, flaggor, liv i procent, riktning 0–63, vapen, strålens längd eller antal bomber]
     pos() {
       const t = nu();
       return Object.keys(fys).filter(i => !fys[i].borta).map(id => {
-        const f = fys[id], s = S.strid ? S.strid.stat[id] : { svit: 0 };
-        return [id, Math.round(f.x * 10) / 10, Math.round(f.y * 10) / 10, (f.ute ? 1 : 0) | (t < f.skydd ? 2 : 0) | (t < f.fart ? 4 : 0) | (t < f.trippel ? 8 : 0) | (s.svit >= 3 ? 16 : 0), f.hp, Math.round(((f.a / (Math.PI * 2)) % 1 + 1) % 1 * 64) % 64];
+        const f = fys[id];
+        return [id, t1(f.x), t1(f.y), strid.flaggor(f, t, id), Math.ceil(f.hp / f.max * 100), Math.round(((f.a / TAU) % 1 + 1) % 1 * 64) % 64, f.vapen, V[f.vapen].id === "bomb" ? f.styck : Math.round(f.strale)];
       });
     }
   };

@@ -36,13 +36,57 @@
   // Snabba styrsignaler går i en egen kanal per telefon, så att de inte skickas ut till alla andra.
   let egen = null, egenKlar = false;
   const uppkanaler = {}, uppklara = {};
+
+  // Direktkoppling mellan telefonerna och spelledaren. Går den inte att öppna används servern i stället.
+  const kopplingar = {};
+  let direkt = null, forsok = 0;
+  const oppen = k => !!k && k.dc && k.dc.readyState === "open";
+  const samlat = pc => new Promise(r => { if (pc.iceGatheringState === "complete") return r(); const t = setTimeout(r, 2500); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); r(); } }); });
+  const nyPc = () => new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  const las_json = f => e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } f(m); };
+  async function oppnaDirekt() {
+    if (vard || !window.RTCPeerConnection || oppen(direkt) || forsok > 5) return;
+    forsok++;
+    try {
+      if (direkt) direkt.pc.close();
+      const pc = nyPc(), dc = pc.createDataChannel("spel"); direkt = { pc, dc };
+      dc.onopen = () => { forsok = 0; };
+      dc.onmessage = las_json(taPos);
+      await pc.setLocalDescription(await pc.createOffer()); await samlat(pc);
+      skickaTillVard({ t: "rtc", sdp: pc.localDescription.sdp });
+    } catch (e) { direkt = null; }
+  }
+  async function svaraDirekt(m) {
+    if (!window.RTCPeerConnection || !/^[a-z0-9]{1,12}$/.test(m.id) || Object.keys(kopplingar).length > 12) return;
+    try {
+      if (kopplingar[m.id]) kopplingar[m.id].pc.close();
+      const k = kopplingar[m.id] = { pc: nyPc(), dc: null };
+      k.pc.ondatachannel = e => { k.dc = e.channel; k.dc.onmessage = las_json(x => { x.id = m.id; vard.ta(x); }); };
+      await k.pc.setRemoteDescription({ type: "offer", sdp: m.sdp }); await k.pc.setLocalDescription(await k.pc.createAnswer()); await samlat(k.pc);
+      kanal.send({ type: "broadcast", event: "rtc", payload: { till: m.id, sdp: k.pc.localDescription.sdp } });
+    } catch (e) { delete kopplingar[m.id]; }
+  }
+  function taPos(m) { pos = m.p; if (vyer && m.h) m.h.forEach(vyer.handelse); }
+  // Spelledaren skickar ut positioner: ofta till dem med direktkoppling, glesare via servern till resten.
+  let handDirekt = [], handNat = [], santDirekt = 0, santNat = 0;
+  function sandPos(p, h) {
+    const t = Date.now(), n = S ? S.spelare.length : 1, saknar = S && S.spelare.some(x => x.id !== id && !x.borta && !oppen(kopplingar[x.id]));
+    h.forEach(e => { handDirekt.push(e); if (saknar) handNat.push(e); });
+    if (t - santDirekt > 40) {
+      const s = JSON.stringify({ p, h: handDirekt }); santDirekt = t; handDirekt = [];
+      for (const k of Object.values(kopplingar)) if (oppen(k)) try { k.dc.send(s); } catch (e) {}
+    }
+    if (!saknar) handNat = [];
+    else if (t - santNat > (n > 4 ? 200 : 160)) { santNat = t; kanal.send({ type: "broadcast", event: "pos", payload: { p, h: handNat } }); handNat = []; }
+  }
   function skickaTillVard(m, snabb) {
     m.id = id;
     if (vard) vard.ta(m);
+    else if (snabb && oppen(direkt)) { try { direkt.dc.send(JSON.stringify(m)); } catch (e) {} }
     else if (snabb && egenKlar && S && S.upp && S.upp.includes(id)) egen.send({ type: "broadcast", event: "till", payload: m });
     else if (kanal) kanal.send({ type: "broadcast", event: "till", payload: m });
   }
-  const hej = ny => { if (!tv) skickaTillVard({ t: "hej", namn, ny }); };
+  const hej = ny => { if (!tv) skickaTillVard({ t: "hej", namn, ny }, !ny); };
 
   function anslut(nyKod, arVard, somTv) {
     kod = nyKod;
@@ -58,21 +102,24 @@
         }
         st.upp = Object.keys(uppklara).filter(x => uppklara[x]);
         kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st);
-      }, somTv, (pp, h) => kanal.send({ type: "broadcast", event: "pos", payload: h ? { p: pp, h } : { p: pp } }), e => { if (vyer) vyer.handelse(e); });
-      kanal.on("broadcast", { event: "till" }, ({ payload }) => vard.ta(payload));
+      }, somTv, sandPos, e => { if (vyer) vyer.handelse(e); });
+      kanal.on("broadcast", { event: "till" }, ({ payload }) => payload.t === "rtc" ? svaraDirekt(payload) : vard.ta(payload));
     } else {
       kanal.on("broadcast", { event: "lage" }, ({ payload }) => ta(payload));
-      kanal.on("broadcast", { event: "pos" }, ({ payload }) => { pos = payload.p; if (vyer && payload.h) payload.h.forEach(vyer.handelse); });
+      kanal.on("broadcast", { event: "pos" }, ({ payload }) => { if (!oppen(direkt)) taPos(payload); });
+      kanal.on("broadcast", { event: "rtc" }, ({ payload }) => { if (payload.till === id && direkt && direkt.pc.signalingState === "have-local-offer") direkt.pc.setRemoteDescription({ type: "answer", sdp: payload.sdp }).catch(() => {}); });
+      setInterval(() => { if (S && !document.hidden) oppnaDirekt(); }, 9000); setTimeout(oppnaDirekt, 1500);
       egen = klient.channel("panik-" + kod + "-" + id, { config: { broadcast: { self: false } } });
       egen.subscribe(x => { egenKlar = x === "SUBSCRIBED"; });
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, pip, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => vard ? vard.pos() : pos, vidStad: f => stada.push(f), ritaOm: () => rita()
+      S: () => S, pos: () => vard ? vard.pos() : pos, takt: () => vard || oppen(direkt) ? 45 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip, satt }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
+    setTimeout(() => window.Strid3D.ladda(), 2500);
     kanal.subscribe(st => { if (st === "SUBSCRIBED") hej(true); });
     hallVaken();
   }
@@ -139,7 +186,8 @@
     const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
     document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
-    document.body.classList.toggle("kontroll", !tv && S.tv && S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
+    document.body.classList.toggle("kontroll", !tv && S.tv && S.fas === "spel" && S.spel === "jakt");
+    document.body.classList.toggle("strid", S.fas === "spel" && S.spel === "strid");
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));

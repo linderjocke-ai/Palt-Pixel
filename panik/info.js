@@ -15,8 +15,8 @@ window.Bild = {
 window.Info = {
   ordning: ["strid", "jakt", "stopp", "klotter", "panik", "bomb"],
   spel: {
-    strid: { namn: "Laserstriden", kort: "Två lag, en bana, massor av laser", farg: "#ff9f43", min: 2, bild: () => Bild.laser(),
-      regler: ["Spring med vänster tumme. Skjut med höger.", "Göm dig bakom murarna och ta bonusarna i mitten.", "Varje utslagen motståndare ger laget en poäng."] },
+    strid: { namn: "Laserstriden", kort: "Två lag, laser, bomber och blixtar", farg: "#ff9f43", min: 2, bild: () => Bild.laser(),
+      regler: ["Spring med vänster tumme. Håll höger för att skjuta, dra för att sikta.", "Plocka vapen och sköldar på banan. De räcker bara en stund!", "Rulla undan när det hettar till. Varje utslagning ger laget en poäng."] },
     jakt: { namn: "Tre mot en", kort: "Ett monster jagar resten", farg: "#c77dff", min: 2, bild: () => Bild.monster("#c77dff"),
       regler: ["En av er är monstret. Resten är astronauter.", "Astronauterna ska hinna samla alla kristaller.", "Fångad? Då sitter du fast i slem tills en kompis rör vid dig."] },
     stopp: { namn: "Stoppa klockan", kort: "Tryck på rätt sekund", farg: "#ffc53d", min: 2, bild: () => Bild.klocka(),

@@ -1,145 +1,130 @@
-/* Laserstriden: banan, effekterna och kontrollerna. Samma bana ritas på TV:n eller, utan TV, på varje telefon. */
+/* Laserstriden: det som syns och styrs på varje skärm. Själva ritandet sköts av strid3d.js eller strid2d.js. */
 "use strict";
 window.StridVy = function (H, V) {
   const { app, id, esc, satt, knapp, pip, vibrera, send, vidStad } = H, { spelare, senare, upprepa } = V;
-  const K = window.Strid, LAG = K.lag, Bild = window.Bild;
-  const BLASTER = `<svg viewBox="0 0 40 20" aria-hidden="true"><rect x="16" y="5" width="20" height="8" rx="3" fill="#f4f1ff"/><rect x="33" y="3.500" width="5" height="11" rx="2" fill="#ffc53d"/><rect x="18" y="12" width="6" height="7" rx="2" fill="#8d82c4"/><rect x="20" y="7" width="9" height="3" rx="1.500" fill="var(--l)"/></svg>`;
-  const KRAFT = {
-    trippel: ["Trippelskott", "#ffc53d", '<path d="M8 20h24M8 20l22-9M8 20l22 9" stroke="#1b1440" stroke-width="4" stroke-linecap="round"/>'],
-    skold: ["Sköld", "#4cc9f0", '<path d="M20 7l11 4v9q0 9-11 13Q9 29 9 20v-9z" fill="#1b1440"/>'],
-    fart: ["Turbofart", "#3ddc97", '<path d="M23 6L10 22h8l-2 12 14-17h-8z" fill="#1b1440"/>'],
-    hjarta: ["Fullt liv", "#ff8fab", '<path d="M20 32Q7 23 7 15q0-7 6.500-7 4.500 0 6.500 5 2-5 6.500-5Q33 8 33 15q0 8-13 17z" fill="#1b1440"/>']
+  const K = window.Strid, LAG = K.lag, Bild = window.Bild, TAU = Math.PI * 2;
+  const BLASTER = `<svg viewBox="0 0 40 20" aria-hidden="true"><rect x="16" y="5" width="20" height="8" rx="3" fill="#f4f1ff"/><rect x="33" y="3.500" width="5" height="11" rx="2" fill="#ffc53d"/><rect x="18" y="12" width="6" height="7" rx="2" fill="#8d82c4"/></svg>`;
+  const s = 'stroke="#1b1440" stroke-linecap="round" stroke-linejoin="round" fill="none"', FORM = {
+    blaster: `<path d="M9 15h20v7H18l-2 8h-5l2-8H9z" fill="#1b1440"/>`,
+    auto: `<path d="M8 13h13M8 20h20M8 27h13M31 20h1" ${s} stroke-width="4"/>`,
+    salva: `<path d="M8 13l7 7-7 7M17 13l7 7-7 7M26 13l7 7-7 7" ${s} stroke-width="3.600"/>`,
+    hagel: `<path d="M9 20l22-10M9 20l24-3M9 20l24 4M9 20l21 11" ${s} stroke-width="3"/><circle cx="9" cy="20" r="3.500" fill="#1b1440"/>`,
+    laser: `<path d="M6 20h28" ${s} stroke-width="5"/><path d="M12 11h16M12 29h16" ${s} stroke-width="2.600"/>`,
+    blixt: `<path d="M23 5L10 22h8l-2 13 14-18h-8z" fill="#1b1440"/>`,
+    bomb: `<circle cx="18" cy="23" r="10" fill="#1b1440"/><path d="M24 15l4-5q4-1 4 3" ${s} stroke-width="3"/><circle cx="33" cy="14" r="2.500" fill="#fff"/>`,
+    skold: `<path d="M20 7l11 4v9q0 9-11 13Q9 29 9 20v-9z" fill="#1b1440"/>`,
+    spegel: `<path d="M20 7l11 4v9q0 9-11 13Q9 29 9 20v-9z" ${s} stroke-width="3.400"/><path d="M15 24l10-10M25 14h-5M25 14v5" ${s} stroke-width="3"/>`,
+    kraft: `<path d="M20 6l4 9 10 1-7.500 7 2 10-8.500-5-8.500 5 2-10L6 16l10-1z" fill="#1b1440"/>`,
+    fart: `<path d="M9 12l8 8-8 8M20 12l8 8-8 8" ${s} stroke-width="4.500"/>`,
+    hjarta: `<path d="M20 32Q7 23 7 15q0-7 6.500-7 4.500 0 6.500 5 2-5 6.500-5Q33 8 33 15q0 8-13 17z" fill="#1b1440"/>`
   };
-  const KNOPPAR = Object.keys(KRAFT).reduce((o, k) => { o[k] = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${KRAFT[k][1]}" stroke="#fff" stroke-width="2"/>${KRAFT[k][2]}</svg>`; return o; }, {});
+  const info = t => K.bonus[t] || K.vapen.find(v => v.id === t);
+  const ikon = t => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.500" fill="${info(t).farg}" stroke="#ffffff" stroke-width="2.500"/>${FORM[t]}</svg>`;
   const lagNamn = l => `Lag ${LAG[l].namn}`;
   const iLag = (S, l) => S.spelare.filter(p => S.lag && S.lag[p.id] === l);
-  let bana = null, forraPoang = [0, 0], forraHp = null;
+  const las = () => { try { return localStorage.getItem("pp-strid-enkel") === "1"; } catch (e) { return false; } };
+  const enkel = v => { try { localStorage.setItem("pp-strid-enkel", v ? "1" : "0"); } catch (e) {} };
+  const svag = H.tv || (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+  let match = null, forraPoang = [0, 0];
 
-  /* ---------- Banan ---------- */
-  function bygg(ram, S, vyB, vyH, k) {
-    const J = S.strid, vagg = K.banor[J.karta], tv = H.tv, fig = {}, kraft = {}, skott = {}, max = tv ? 170 : 60;
-    const q = tv ? 1 : Math.min(2, window.devicePixelRatio || 1), qd = tv ? 1 : Math.min(1.5, q);
-    ram.style.width = vyB + "px"; ram.style.height = vyH + "px";
-    const varld = document.createElement("div"); varld.className = "varld"; varld.style.width = K.B * k + "px"; varld.style.height = K.H * k + "px";
-    const duk = z => { const c = document.createElement("canvas"); c.width = K.B * k * z; c.height = K.H * k * z; varld.appendChild(c); const x = c.getContext("2d"); x.scale(k * z, k * z); return x; };
-    const golv = duk(q), luft = duk(qd);
-    ram.appendChild(varld);
-    const rund = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); };
-    function murar() {
-      for (const [x, y, w, h] of vagg) {
-        golv.fillStyle = "#120c30"; rund(golv, x, y + 1.6, w, h, 1.6);
-        golv.fillStyle = "#5a4aa8"; rund(golv, x, y, w, h, 1.6);
-        golv.fillStyle = "#8472de"; rund(golv, x, y - 1.4, w, h, 1.6);
-        golv.fillStyle = "#a597f2"; rund(golv, x + 1, y - 0.5, w - 2, 1.1, 0.5);
-      }
+  /* ---------- Matchen ---------- */
+  function starta(ram, S) {
+    const J = S.strid, vagg = K.banor[J.karta], figurer = {}, marken = {}, skott = {}, mittLag = S.lag[id] || 0;
+    const lager = document.createElement("div"); lager.className = "marken"; ram.appendChild(lager);
+    let R = null, L = null, igang = true, senast = performance.now(), forraPos = null, seg = 0, bilder = 0, matt = 0, niva = 0, tathet = Math.min(window.devicePixelRatio || 1, H.tv ? 1 : svag ? 1.25 : 2);
+    // På högkant vrids banan så att det egna laget alltid är längst ner.
+    const lage = () => {
+      const hog = !H.tv && ram.clientHeight > ram.clientWidth;
+      return hog ? { hog, fram: mittLag ? [-1, 0] : [1, 0], hoger: mittLag ? [0, -1] : [0, 1], marg: { t: 122, b: Math.max(72, ram.clientHeight * .1), v: 1, h: 1 } }
+        : { hog, fram: [0, -1], hoger: [1, 0], marg: H.tv ? { t: innerHeight * .135, b: innerHeight * .02, v: 10, h: 10 } : { t: 34, b: 6, v: 40, h: 40 } };
+    };
+    const vy = { tv: H.tv, svag, lage, ikon, blaster: BLASTER };
+    function byggOm(tre) {
+      if (R) R.bort();
+      try { R = (tre ? window.Strid3D : window.Strid2D).bygg(ram, S, vy); } catch (e) { if (!tre) throw e; R = window.Strid2D.bygg(ram, S, vy); }
+      L = lage(); R.storlek(L, tathet); R.bonusar(H.S().strid ? H.S().strid.kraft : []);
     }
-    (function ritaGolv() {
-      const g = golv.createLinearGradient(0, 0, K.B, 0);
-      g.addColorStop(0, "#5c3b2c"); g.addColorStop(0.24, "#2c2160"); g.addColorStop(0.76, "#2c2160"); g.addColorStop(1, "#1d4a72");
-      golv.fillStyle = g; golv.fillRect(0, 0, K.B, K.H);
-      golv.strokeStyle = "#ffffff0d"; golv.lineWidth = 0.3; golv.beginPath();
-      for (let x = 10; x < K.B; x += 10) { golv.moveTo(x, 0); golv.lineTo(x, K.H); }
-      for (let y = 10; y < K.H; y += 10) { golv.moveTo(0, y); golv.lineTo(K.B, y); }
-      golv.stroke();
-      [[0, 0], [1, K.B - 18]].forEach(([l, x]) => { golv.globalAlpha = 0.16; golv.fillStyle = LAG[l].farg; golv.fillRect(x, 0, 18, K.H); golv.globalAlpha = 1; });
-      golv.strokeStyle = "#ffffff1c"; golv.lineWidth = 0.6; golv.beginPath(); golv.arc(K.B / 2, K.H / 2, 17, 0, 7); golv.stroke();
-      murar();
-    })();
-    // Träffar lämnar färgfläckar på golvet, så att banan berättar vad som har hänt.
-    function flack(x, y, farg, stor) {
-      golv.fillStyle = farg; golv.globalAlpha = 0.4;
-      for (let i = 0; i < (stor ? 11 : 4); i++) { const a = Math.random() * 7, d = Math.random() * (stor ? 8 : 3); golv.beginPath(); golv.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, (stor ? 2.6 : 1.1) * Math.random() + 0.5, 0, 7); golv.fill(); }
-      golv.globalAlpha = 1; murar();
-    }
-    let smulor = [], ringar = [], senast = performance.now(), igang = true, kx = 0, ky = 0;
-    function gnistor(x, y, farg, n, fart) {
-      for (let i = 0; i < (tv ? n : Math.ceil(n / 2)) && smulor.length < max; i++) { const a = Math.random() * 7, v = fart * (0.3 + Math.random()); smulor.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, s: 0.5 + Math.random() * 1.1, farg }); }
-    }
-    const nya = (pid, klass, html) => { const e = fig[pid] && fig[pid].e; if (!e) return; const d = document.createElement("em"); d.className = klass; d.innerHTML = html; e.appendChild(d); setTimeout(() => d.remove(), 1100); };
-    function rita() {
+    byggOm(false);
+    if (!las()) window.Strid3D.ladda().then(ok => { if (ok && igang) { byggOm(true); seg = bilder = 0; } });
+    const omstorlek = () => { L = lage(); R.storlek(L, tathet); };
+    window.addEventListener("resize", omstorlek);
+
+    function bild() {
       if (!igang) return;
-      const nu = performance.now(), dt = Math.min(0.1, (nu - senast) / 1000); senast = nu;
-      const mjuk = 1 - Math.exp(-dt * (H.vard ? 25 : 12));
-      for (const [pid, x, y, f, hp, a] of H.pos() || []) {
-        let g = fig[pid];
-        const l = S.lag[pid] || 0;
+      requestAnimationFrame(bild);
+      const nu = performance.now(), dt = Math.min(.1, (nu - senast) / 1000); senast = nu;
+      const pos = H.pos() || [], ny = pos !== forraPos; forraPos = pos;
+      const finns = {};
+      for (const [pid, x, y, f, hp, a, v, ex] of pos) {
+        finns[pid] = 1; let g = figurer[pid]; const ta = a / 64 * TAU;
         if (!g) {
-          const e = document.createElement("div"); e.className = "skytt" + (pid === id ? " jag" : ""); e.style.setProperty("--l", LAG[l].farg);
-          e.style.width = e.style.height = 11 * k + "px";
-          e.innerHTML = `<div class="kropp">${Bild.gubbe(LAG[l].farg)}<i class="bubbla"></i></div><div class="vapen">${BLASTER}</div><span>${esc(spelare(S, pid).namn)}</span><div class="liven">${"<i></i>".repeat(J.maxhp[pid] || 4)}</div>`;
-          varld.appendChild(e); g = fig[pid] = { e, x, y, f: -1, hp: -1, a: -1, v: e.querySelector(".vapen"), liv: e.querySelectorAll(".liven i") };
+          const l = S.lag[pid] || 0; g = figurer[pid] = { lag: l, jag: pid === id, x, y, tx: x, ty: y, vx: 0, vy: 0, a: ta, f, hp, v, ex, t: nu };
+          const e = document.createElement("div"); e.className = "marke" + (g.jag ? " jag" : ""); e.style.setProperty("--l", LAG[l].farg); e.innerHTML = `<span>${esc(spelare(S, pid).namn)}</span><div><i></i><u></u></div>`; lager.appendChild(e);
+          marken[pid] = { e, i: e.querySelector("i"), u: e.querySelector("u"), hp: -1, f: -1 };
         }
-        const hopp = Math.hypot(x - g.x, y - g.y) > 30;
-        let mx = x, my = y;
-        if (pid === id && !H.vard && !(f & 1)) { mx += spak.x * 3.5; my += spak.y * 3.5; }
-        g.x += (mx - g.x) * (hopp ? 1 : mjuk); g.y += (my - g.y) * (hopp ? 1 : mjuk);
-        g.e.style.transform = `translate(${(g.x - 5.5) * k}px,${(g.y - 5.5) * k}px)`;
-        const ner = g.y < 15; if (g.ner !== ner) { g.ner = ner; g.e.classList.toggle("ner", ner); }
-        if (g.a !== a) { g.a = a; g.v.style.transform = `rotate(${a * 5.625}deg)${a > 16 && a < 48 ? " scaleY(-1)" : ""}`; }
-        if (g.f !== f) { g.f = f; [["utslagen", 1], ["skold", 2], ["fart", 4], ["trippel", 8], ["het", 16]].forEach(([n, b]) => g.e.classList.toggle(n, !!(f & b))); }
-        if (g.hp !== hp) { g.hp = hp; g.liv.forEach((e, i) => e.classList.toggle("tom", i >= hp)); if (pid === id && !S.tv) visaLiv(hp, J.maxhp[id]); }
-        if ((f & 4) && !(f & 1) && Math.random() < dt * 25) gnistor(g.x, g.y + 3, "#3ddc97", 1, 6);
+        if (ny) {
+          const d = Math.max(.02, (nu - g.t) / 1000), hopp = Math.hypot(x - g.tx, y - g.ty) > 22 || (g.f & 1);
+          if (!H.vard) { const m = hopp ? 0 : 1; g.vx += ((x - g.tx) / d * m - g.vx) * .6; g.vy += ((y - g.ty) / d * m - g.vy) * .6; }
+          if (hopp && !(f & 1)) { g.x = x; g.y = y; }
+          g.tx = x; g.ty = y; g.t = nu; g.ta = ta; g.v = v; g.ex = ex;
+          if (g.jag && hp < g.hp && !(f & 1)) { vibrera(35); H.effekt('<div class="slag mild"></div>', 260); }
+          if (g.jag && (f & 1) && !(g.f & 1)) { vibrera([160, 60, 160]); H.effekt('<div class="slag"></div>', 400); }
+          g.f = f; g.hp = hp;
+        }
+        const ox = g.x, oy = g.y;
+        if (g.jag && !H.vard && !(f & 33)) {
+          // Den egna figuren flyttas direkt och rättas sedan mjukt mot spelledarens läge.
+          const w = K.farten(f); K.flytta(g, spak.x * w * dt, spak.y * w * dt, vagg);
+          const m = 1 - Math.exp(-dt * 4.5); g.x += (g.tx + spak.x * w * .06 - g.x) * m; g.y += (g.ty + spak.y * w * .06 - g.y) * m;
+        } else { const m = 1 - Math.exp(-dt * (H.vard ? 26 : 13)), s = H.vard ? 0 : .05; g.x += (g.tx + g.vx * s - g.x) * m; g.y += (g.ty + g.vy * s - g.y) * m; }
+        if (dt > 0 && (H.vard || g.jag)) { g.vx += ((g.x - ox) / dt - g.vx) * Math.min(1, dt * 14); g.vy += ((g.y - oy) / dt - g.vy) * Math.min(1, dt * 14); }
+        const mal = g.jag && spak.a >= 0 && g.v !== 4 ? spak.a / 32 * TAU : g.ta || 0; g.a += Math.atan2(Math.sin(mal - g.a), Math.cos(mal - g.a)) * (1 - Math.exp(-dt * 18));
+        const k = marken[pid], p = R.skarm(g.x, g.y, 19); k.e.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+        if (k.hp !== hp) { k.hp = hp; k.i.style.transform = `scaleX(${hp / 100})`; }
+        if (k.f !== f) { k.f = f; k.e.classList.toggle("ute", !!(f & 1)); k.u.hidden = !(f & 512); }
+        if (g.jag) mittVapen(v, ex, f, hp);
       }
-      if (vyB < K.B * k - 1) {
-        const m = fig[id] || { x: K.B / 2, y: K.H / 2 };
-        const tx = Math.max(vyB - K.B * k, Math.min(0, vyB / 2 - m.x * k)), ty = Math.max(vyH - K.H * k, Math.min(0, vyH / 2 - m.y * k));
-        const km = 1 - Math.exp(-dt * 7); kx += (tx - kx) * km; ky += (ty - ky) * km;
-        varld.style.transform = `translate(${kx}px,${ky}px)`;
-      }
-      luft.clearRect(0, 0, K.B, K.H);
+      for (const n in figurer) if (!finns[n]) { delete figurer[n]; marken[n].e.remove(); delete marken[n]; }
       for (const n in skott) {
-        const s = skott[n]; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= K.skottfart * dt;
-        const mur = vagg.some(v => s.x > v[0] && s.x < v[0] + v[2] && s.y > v[1] - 1 && s.y < v[1] + v[3]);
-        if (mur || s.l < 0 || s.x < 0 || s.x > K.B || s.y < 0 || s.y > K.H) { delete skott[n]; if (s.l >= 0) gnistor(s.x, s.y, LAG[s.lag].farg, 5, 14); continue; }
-        const f = LAG[s.lag].farg;
-        luft.lineCap = "round"; luft.strokeStyle = f;
-        luft.globalAlpha = 0.28; luft.lineWidth = 2.8; luft.beginPath(); luft.moveTo(s.x - s.vx * 0.075, s.y - s.vy * 0.075); luft.lineTo(s.x, s.y); luft.stroke();
-        luft.globalAlpha = 1; luft.lineWidth = 1.5; luft.beginPath(); luft.moveTo(s.x - s.vx * 0.05, s.y - s.vy * 0.05); luft.lineTo(s.x, s.y); luft.stroke();
-        luft.strokeStyle = "#fff"; luft.lineWidth = 0.6; luft.beginPath(); luft.moveTo(s.x - s.vx * 0.03, s.y - s.vy * 0.03); luft.lineTo(s.x, s.y); luft.stroke();
+        const s = skott[n]; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= Math.hypot(s.vx, s.vy) * dt;
+        const mur = vagg.some(v => s.x > v[0] && s.x < v[0] + v[2] && s.y > v[1] && s.y < v[1] + v[3]);
+        if (mur) R.handelse(["t", 1, s.x, s.y, s.lag, 0], {});
+        if (mur || s.l < 0 || s.x < 0 || s.x > K.B || s.y < 0 || s.y > K.H) delete skott[n];
       }
-      smulor = smulor.filter(p => (p.l -= dt * 1.7) > 0);
-      for (const p of smulor) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 2.5; p.vy *= 1 - dt * 2.5; luft.globalAlpha = p.l; luft.fillStyle = p.farg; luft.beginPath(); luft.arc(p.x, p.y, p.s, 0, 7); luft.fill(); }
-      ringar = ringar.filter(r => (r.l -= dt * 2) > 0);
-      for (const r of ringar) { luft.globalAlpha = r.l; luft.strokeStyle = r.farg; luft.lineWidth = 2.2 * r.l; luft.beginPath(); luft.arc(r.x, r.y, 3 + (1 - r.l) * r.r, 0, 7); luft.stroke(); }
-      luft.globalAlpha = 1;
-      requestAnimationFrame(rita);
+      R.rita(dt, figurer, skott);
+      // Hackar det sänks upplösningen i steg, och till sist byts 3D mot enkel grafik.
+      if (!document.hidden && dt < .1) { seg += dt; bilder++; }
+      if (seg > 1.6 && !window.STRID_LAS) {
+        const fps = bilder / seg; seg = bilder = 0; matt++;
+        if (matt > 1 && fps < 34 && R.namn === "3d") { if (niva < 3) { niva++; tathet *= .75; omstorlek(); } else if (fps < 20) { if (H.tv) enkel(true); byggOm(false); } }
+      }
     }
-    requestAnimationFrame(rita);
-    vidStad(() => { igang = false; bana = null; });
+    requestAnimationFrame(bild);
+    vidStad(() => { igang = false; match = null; window.removeEventListener("resize", omstorlek); if (R) R.bort(); });
+
     let sistaPip = 0;
+    const ljud = (nara, f, l, t) => { const n = performance.now(); if (!nara && !H.tv && H.S().tv) return; if (!nara && n - sistaPip < 60) return; sistaPip = n; pip(f, l, t); };
+    const siffra = (pid, klass, text) => { const k = marken[pid]; if (!k) return; const d = document.createElement("em"); d.className = klass; d.textContent = text; k.e.appendChild(d); setTimeout(() => d.remove(), 1100); };
     return {
+      byt() { byggOm(R.namn === "2d"); },
+      riktning: (x, y) => [L.hoger[0] * x - L.fram[0] * y, L.hoger[1] * x - L.fram[1] * y],
+      bonusar: l => R.bonusar(l),
       handelse(e) {
-        const t = performance.now();
-        if (e[0] === "s") {
-          skott[e[1]] = { x: e[2], y: e[3], vx: e[4], vy: e[5], lag: e[6], l: 88 };
-          gnistor(e[2], e[3], "#fff6c9", 2, 12);
-          if (t - sistaPip > 70) { sistaPip = t; pip(e[6] ? 760 : 620, 0.05, "square"); }
-        } else if (e[0] === "t") {
-          delete skott[e[1]];
-          gnistor(e[2], e[3], e[5] ? "#ffffff" : LAG[e[4]].farg, 9, 22);
-          if (!e[5]) flack(e[2], e[3], LAG[e[4]].farg, false);
-          pip(e[5] ? 1500 : 210, 0.07, "sawtooth");
-        } else if (e[0] === "u") {
-          const l = S.lag[e[2]] || 0;
-          gnistor(e[3], e[4], LAG[l].farg, 34, 42); gnistor(e[3], e[4], "#ffe27a", 14, 28);
-          ringar.push({ x: e[3], y: e[4], l: 1, r: 26, farg: LAG[l].farg }, { x: e[3], y: e[4], l: 0.8, r: 14, farg: "#fff" });
-          flack(e[3], e[4], LAG[l].farg, true);
-          nya(e[2], "plusett", e[5] >= 3 ? `${e[5]} i rad!` : "+1");
-          pip(80, 0.5, "sawtooth"); pip(1040, 0.18);
-          if (tv || e[1] === id) H.skaka();
+        const min = e[1] === id;
+        if (e[0] === "s") { skott[e[1]] = { x: e[2], y: e[3], vx: e[4], vy: e[5], lag: e[6], v: e[7], l: e[8] }; const jag = figurer[id] && Math.hypot(figurer[id].x - e[2], figurer[id].y - e[3]) < 9; ljud(jag, [660, 520, 900, 240][e[7]] || 700, e[7] === 3 ? .12 : .05, e[7] === 3 ? "sawtooth" : "square"); }
+        else if (e[0] === "t") { if (e[1]) delete skott[e[1]]; ljud(false, e[5] ? 1500 : 210, .06, "sawtooth"); }
+        else if (e[0] === "l") { ljud(false, 1900, .05, "sawtooth"); ljud(false, 90, .18, "sawtooth"); }
+        else if (e[0] === "g") ljud(e[7] === id, 340, .25, "sine");
+        else if (e[0] === "e") { ljud(true, 55, .55, "sawtooth"); ljud(true, 95, .35, "square"); }
+        else if (e[0] === "b") { siffra(e[1], "plusett liten", info(e[2]).namn); if (min) { vibrera(30); nyBonus(e[2]); } ljud(min, 880, .1); ljud(min, 1320, .2); }
+        else if (e[0] === "x") ljud(min, 1700, .25, "triangle");
+        else if (e[0] === "u") {
+          const l = S.lag[e[2]] || 0; siffra(e[2], "plusett", e[5] >= 3 ? `${e[5]} i rad!` : "+1");
+          ljud(true, 80, .4, "sawtooth"); if (e[2] === id) { pip(1040, .2); vibrera(60); }
           const feed = app.querySelector("#feed");
-          if (feed) {
-            const d = document.createElement("div");
-            d.innerHTML = `<b style="color:${LAG[l].farg}">${esc(spelare(S, e[2]).namn)}</b> slog ut <b style="color:${LAG[1 - l].farg}">${esc(spelare(S, e[1]).namn)}</b>`;
-            feed.appendChild(d); while (feed.children.length > 3) feed.firstChild.remove(); setTimeout(() => d.remove(), 3500);
-          }
-        } else if (e[0] === "b") { nya(e[1], "plusett liten", KRAFT[e[2]][0]); pip(880, 0.1); pip(1320, 0.2); }
-        else if (e[0] === "h") { const g = fig[e[1]]; if (g) ringar.push({ x: S.lag[e[1]] ? K.B - 9 : 9, y: g.y, l: 0.7, r: 9, farg: "#fff" }); }
-      },
-      kraft(lista) {
-        const kvar = lista.map(p => p[3]);
-        Object.keys(kraft).forEach(n => { if (!kvar.includes(+n)) { const e = kraft[n]; delete kraft[n]; e.classList.add("tagen"); setTimeout(() => e.remove(), 350); } });
-        lista.forEach(p => { if (!kraft[p[3]]) { const e = document.createElement("div"); e.className = "kristall"; e.innerHTML = `<i>${KNOPPAR[p[2]]}</i>`; e.style.width = e.style.height = 9 * k + "px"; e.style.transform = `translate(${(p[0] - 4.5) * k}px,${(p[1] - 4.5) * k}px)`; varld.appendChild(e); kraft[p[3]] = e; } });
+          if (feed) { const d = document.createElement("div"); d.innerHTML = `<b style="color:${LAG[l].farg}">${esc(spelare(S, e[2]).namn)}</b>${ikon(K.vapen[e[6] || 0].id)}<b style="color:${LAG[1 - l].farg}">${esc(spelare(S, e[1]).namn)}</b>`; feed.appendChild(d); while (feed.children.length > (H.tv ? 3 : 1)) feed.firstChild.remove(); setTimeout(() => d.remove(), 2800); }
+        }
+        R.handelse(e, figurer);
       }
     };
   }
@@ -153,7 +138,7 @@ window.StridVy = function (H, V) {
       if (p !== null) return;
       e.preventDefault(); p = e.pointerId; try { zon.setPointerCapture(p); } catch (x) {}
       const r = zon.getBoundingClientRect(); cx = e.clientX; cy = e.clientY;
-      bas.style.transform = `translate(${cx - r.left}px,${cy - r.top}px)`; bas.classList.add("pa"); knopp.style.transform = ""; andrad(true, 0, 0, true);
+      bas.style.left = cx - r.left + "px"; bas.style.top = cy - r.top + "px"; bas.classList.add("pa"); knopp.style.transform = ""; andrad(true, 0, 0, true);
     };
     zon.onpointermove = e => {
       if (e.pointerId !== p) return;
@@ -161,72 +146,72 @@ window.StridVy = function (H, V) {
       knopp.style.transform = l ? `translate(${dx / l * m}px,${dy / l * m}px)` : "";
       andrad(true, l < 13 ? 0 : dx / l, l < 13 ? 0 : dy / l, false);
     };
-    zon.onpointerup = zon.onpointercancel = e => { if (e.pointerId !== p) return; p = null; bas.classList.remove("pa"); knopp.style.transform = ""; andrad(false, 0, 0, true); };
+    zon.onpointerup = zon.onpointercancel = e => { if (e.pointerId !== p) return; p = null; bas.classList.remove("pa"); bas.style.left = bas.style.top = ""; knopp.style.transform = ""; andrad(false, 0, 0, true); };
   }
-  function kontroller(S) {
+  function kontroller() {
     Object.assign(spak, { x: 0, y: 0, s: 0, a: -1 });
-    const min = S.spelare.length > 4 ? 200 : 125;
     let sista = "0,0,0,-1", sant = 0, nere = false;
     const skicka = genast => {
       const nyckel = [spak.x.toFixed(2), spak.y.toFixed(2), spak.s, spak.a].join(), t = performance.now(), aktiv = spak.s || spak.x || spak.y;
-      if (nyckel === sista ? !(aktiv && t - sant > 900) : !genast && t - sant < min) return;
+      if (nyckel === sista ? !(aktiv && t - sant > 900) : !genast && t - sant < H.takt()) return;
       sant = t; sista = nyckel; send({ t: "spak", x: +spak.x.toFixed(2), y: +spak.y.toFixed(2), s: spak.s, a: spak.a }, true);
     };
-    upprepa(50, () => skicka(false));
+    upprepa(30, () => skicka(false));
+    // Riktningen på skärmen räknas om till banans riktning, eftersom banan kan vara vriden.
+    const vrid = (x, y) => match ? match.riktning(x, y) : [x, y];
     pinne(app.querySelector("#ga"), (pa, x, y, genast) => {
-      if (!x && !y) spak.x = spak.y = 0; else { const a = Math.round(Math.atan2(y, x) / (Math.PI / 8)) * (Math.PI / 8); spak.x = Math.cos(a); spak.y = Math.sin(a); }
+      if (!x && !y) spak.x = spak.y = 0; else { const w = vrid(x, y), a = Math.round(Math.atan2(w[1], w[0]) / (Math.PI / 12)) * (Math.PI / 12); spak.x = Math.cos(a); spak.y = Math.sin(a); }
       if (genast) skicka(true);
     });
     pinne(app.querySelector("#skjut"), (pa, x, y, genast) => {
-      spak.s = pa ? 1 : 0;
-      spak.a = !pa || (!x && !y) ? -1 : (Math.round(Math.atan2(y, x) / (Math.PI * 2) * 32) + 32) % 32;
-      if (genast) skicka(true);
-      if (pa && !nere) vibrera(15);
-      nere = pa;
+      const w = vrid(x, y); spak.s = pa ? 1 : 0; spak.a = !pa || (!x && !y) ? -1 : (Math.round(Math.atan2(w[1], w[0]) / TAU * 32) + 32) % 32;
+      if (genast) skicka(true); if (pa && !nere) vibrera(12); nere = pa;
     });
+    const r = app.querySelector("#rulla");
+    r.onpointerdown = e => { e.preventDefault(); if (r.classList.contains("vilar")) return; send({ t: "rulla" }, true); pip(420, .12, "sine"); vibrera(20); r.classList.add("vilar"); setTimeout(() => r.classList.remove("vilar"), K.rulla.vila); };
     vidStad(() => Object.assign(spak, { x: 0, y: 0, s: 0, a: -1 }));
   }
-  function visaLiv(hp, max) {
-    const e = app.querySelector("#mittliv"); if (!e) return;
-    e.innerHTML = Array.from({ length: max || 4 }, (_, i) => `<i class="${i < hp ? "" : "tom"}">♥</i>`).join("");
-    if (forraHp !== null && hp < forraHp) { vibrera(hp <= 0 ? [200, 60, 200] : 70); H.effekt('<div class="slag"></div>', 400); }
-    forraHp = hp;
+
+  /* det egna vapnet, livet och bonusarna */
+  let visat = "";
+  function mittVapen(v, ex, f, hp) {
+    const b = K.vapen[v], nyckel = [v, b.id === "bomb" ? ex : 0, f & 0x28e, hp].join(); if (nyckel === visat) return;
+    const e = app.querySelector("#mittvapen"); if (!e) return; const bytte = +visat.split(",")[0] !== v; visat = nyckel;
+    if (bytte) { e.innerHTML = `${ikon(b.id)}<div><b>${b.namn}</b>${b.tid ? `<div class="tidrad"><i style="animation:rinn ${b.tid}ms linear forwards"></i></div>` : ""}</div><em id="styck"></em>`; e.style.setProperty("--f", b.farg); e.classList.remove("ny"); void e.offsetWidth; if (v) e.classList.add("ny"); }
+    app.querySelector("#styck").textContent = b.id === "bomb" ? "×" + ex : "";
+    app.querySelector("#mittliv").style.transform = `scaleX(${hp / 100})`;
+    app.querySelector("#extra").innerHTML = [[512, "skold"], [128, "spegel"], [8, "kraft"], [4, "fart"]].filter(x => f & x[0]).map(x => ikon(x[1])).join("");
   }
+  function nyBonus(typ) { visat = visat.replace(/^\d+/, "-1"); const e = app.querySelector("#bonusnamn"); if (!e) return; e.textContent = info(typ).namn + "!"; e.style.color = info(typ).farg; e.classList.remove("visa"); void e.offsetWidth; e.classList.add("visa"); }
 
   /* ---------- Skärmar ---------- */
   function lagkort(S, ar) {
     return `<div class="lagen">${[0, 1].map(l => `<div class="lagkort" style="--l:${LAG[l].farg}"><h2>${lagNamn(l)}</h2>${iLag(S, l).map(p => `<div data-p="${p.id}" class="lagsp${p.borta ? " borta" : ""}${p.id === id ? " jag" : ""}">${Bild.gubbe(LAG[l].farg)}<b>${esc(p.namn)}</b><small>&nbsp;</small></div>`).join("")}</div>`).join(ar || "")}</div>`;
   }
-  function vy(S) {
-    const J = S.strid, mitt = S.lag[id], visaBana = H.tv || !S.tv;
-    const tavla = `<div class="tavlan"><div class="lp" style="--l:${LAG[0].farg}"><small>${H.tv ? iLag(S, 0).map(p => esc(p.namn)).join(" · ") : "Orange"}</small><b id="p0">0</b></div>
+  function vyn(S) {
+    const J = S.strid, mitt = S.lag[id];
+    satt("strid" + J.omgang, `<div class="stridfull"><div class="ram" id="ram"></div>
+      <div class="tavlan"><div class="lp" style="--l:${LAG[0].farg}"><small>${H.tv ? iLag(S, 0).map(p => esc(p.namn)).join(" · ") : ""}</small><b id="p0">0</b></div>
       <div class="mittid"><div class="sekunder" id="sek"></div><small id="malet">först till ${J.mal}</small></div>
-      <div class="lp" style="--l:${LAG[1].farg}"><b id="p1">0</b><small>${H.tv ? iLag(S, 1).map(p => esc(p.namn)).join(" · ") : "Blå"}</small></div></div>`;
-    satt("strid" + J.omgang, `${tavla}${visaBana ? '<div class="stridram" id="ram"><div class="feed" id="feed"></div></div>' : ""}
-      ${H.tv ? "" : `<div class="mittlag" style="--l:${LAG[mitt].farg}">${visaBana ? "" : Bild.gubbe(LAG[mitt].farg)}<div><b>${lagNamn(mitt)}</b><span id="mittliv"></span></div></div>
-        <div class="dubbel" id="dubbel" style="--l:${LAG[mitt].farg}"><div class="zon" id="ga"><span>Spring</span><div class="bas"><i class="knopp"></i></div></div>
-        <div class="zon skjutzon" id="skjut"><span>Håll för att skjuta<br>Dra för att sikta</span><div class="bas"><i class="knopp"></i></div></div><div class="uteruta" id="uteruta" hidden></div></div>`}
+      <div class="lp" style="--l:${LAG[1].farg}"><b id="p1">0</b><small>${H.tv ? iLag(S, 1).map(p => esc(p.namn)).join(" · ") : ""}</small></div></div>
+      <div class="feed" id="feed"></div>
+      ${H.tv ? "" : `<div class="mitt" style="--l:${LAG[mitt].farg}"><div class="vapenruta" id="mittvapen"></div><div class="livrad"><i id="mittliv"></i></div><div id="extra"></div></div><div id="bonusnamn"></div>
+        <div class="spakzon" id="ga"><div class="bas"><i class="knopp"></i><span>Spring</span></div></div>
+        <div class="spakzon hoger" id="skjut" style="--l:${LAG[mitt].farg}"><div class="bas"><i class="knopp"></i><span>Skjut</span></div></div>
+        <button id="rulla" aria-label="Rulla undan"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31 21a11 11 0 11-4-9.500" stroke="#1b1440" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M30 4v10H20z" fill="#1b1440"/></svg><small>Rulla</small></button>
+        <div class="uteruta" id="uteruta" hidden></div>`}</div>
       <div class="jaktstart vs" id="stridstart">${lagkort(S, '<em class="mot">mot</em>')}<div class="nedrakning sen"><b>3</b><b>2</b><b>1</b></div></div>`, () => {
-      forraPoang = [0, 0]; forraHp = null;
-      if (visaBana) {
-        const ram = app.querySelector("#ram");
-        if (H.tv) { const k = Math.min(innerHeight * 0.8 / K.H, innerWidth * 0.94 / K.B); bana = bygg(ram, S, K.B * k, K.H * k, k); }
-        else { const b = app.clientWidth - 28, h = Math.min(innerHeight * 0.42, b * 0.85), k = Math.max(b / 96, h / K.H); bana = bygg(ram, S, b, h, k); }
-      }
-      if (!H.tv) { kontroller(S); visaLiv(J.hp[id], J.maxhp[id]); }
-      klocka(J); H.guld = false;
-      pip(200, .4, "sawtooth"); pip(400, .5);
+      forraPoang = [0, 0]; visat = "-1";
+      match = starta(app.querySelector("#ram"), S);
+      if (!H.tv) kontroller();
+      klocka(J); H.guld = false; pip(200, .4, "sawtooth"); pip(400, .5);
       senare(Math.max(0, J.nedrakning), () => { const e = app.querySelector("#stridstart"); if (e) e.classList.add("bort"); pip(1200, .35); });
     });
     if (J.guld && !H.guld) { H.guld = true; klocka(J); app.querySelector("#malet").textContent = "nästa poäng vinner!"; H.effekt('<div class="plus guld">Sista poängen!</div>', 1400); pip(1400, .5); }
-    if (bana) bana.kraft(J.kraft);
-    [0, 1].forEach(l => {
-      const e = app.querySelector("#p" + l); e.textContent = J.poang[l];
-      if (J.poang[l] > forraPoang[l]) { e.classList.remove("hoppa-till"); void e.offsetWidth; e.classList.add("hoppa-till"); if (!H.tv && S.tv && l === mitt) pip(990, .12); }
-    });
+    if (match) match.bonusar(J.kraft);
+    [0, 1].forEach(l => { const e = app.querySelector("#p" + l); e.textContent = J.poang[l]; if (J.poang[l] > forraPoang[l]) { e.classList.remove("hoppa-till"); void e.offsetWidth; e.classList.add("hoppa-till"); } });
     forraPoang = J.poang.slice();
     if (!H.tv) {
-      if (S.tv) visaLiv(J.hp[id], J.maxhp[id]);
       const u = app.querySelector("#uteruta"), ute = !!J.ute[id];
       if (ute && u.hidden) { u.hidden = false; const slut = Date.now() + K.ute; upprepa(200, () => { const s = Math.ceil((slut - Date.now()) / 1000); if (s > 0) u.innerHTML = `<h2>Utslagen!</h2><p>Tillbaka om ${s}</p>`; }); }
       if (!ute) u.hidden = true;
@@ -238,7 +223,7 @@ window.StridVy = function (H, V) {
     const slut = Date.now() + J.kvar; let forra = null;
     const tick = () => {
       const e = app.querySelector("#sek"); if (!e) return;
-      const s = Math.max(0, Math.min(100, Math.ceil((slut - Date.now()) / 1000)));
+      const s = Math.max(0, Math.min(120, Math.ceil((slut - Date.now()) / 1000)));
       if (s === forra) return;
       forra = s; e.textContent = s; e.classList.toggle("bratt", s <= 10);
       if (s <= 10 && s && H.tv) pip(660, .07, "square");
@@ -246,7 +231,7 @@ window.StridVy = function (H, V) {
     tick(); klockan = setInterval(tick, 200); vidStad(() => clearInterval(klockan));
   }
   return {
-    vy, lagkort, LAG, lagNamn, iLag,
-    handelse: e => { if (bana) bana.handelse(e); }
+    vy: vyn, lagkort, LAG, lagNamn, iLag, ikon, enkel, arEnkel: las,
+    handelse: e => { if (match) match.handelse(e); }
   };
 };

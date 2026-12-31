@@ -28,9 +28,11 @@ window.Vyer = function (H) {
       <div class="introbild">${I.bild()}</div><h1>${I.namn}</h1>
       <ol class="regler">${I.regler.map((r, i) => `<li style="--i:${i}">${r}</li>`).join("")}</ol>
       ${H.tv ? "" : '<button class="gron stor-knapp" id="redo">Jag är redo</button>'}
-      ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? '<button class="liten" id="slumpa">Slumpa lagen</button>' : ""}</div>`}` : chips(S)}</section>`, () => {
+      ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? '<button class="liten" id="slumpa">Slumpa lagen</button>' : ""}</div><button class="tyst" id="grafik"></button>`}` : chips(S)}</section>`, () => {
       pip(520, .15);
       knapp("#bytlag", () => { pip(700, .08); send({ t: "lag" }); });
+      const gr = app.querySelector("#grafik"), grText = () => { gr.textContent = strid.arEnkel() ? "Enkel grafik är på. Byt till 3D" : "Hackar det? Byt till enkel grafik"; };
+      if (gr) { grText(); gr.onclick = () => { strid.enkel(!strid.arEnkel()); grText(); }; }
       knapp("#slumpa", () => { pip(700, .08); send({ t: "slumpa" }); });
       knapp("#redo", b => { pip(880, .12); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
     });
