@@ -103,7 +103,7 @@
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
       <button class="bla" id="med">Gå med</button></div>
-      ${fran ? "" : '<button class="gron" id="somtv">Visa spelet på TV</button>'}<p>Med TV: öppna sidan där och tryck på knappen ovanför. Utan TV: den bästa telefonen skapar rummet.</p>`;
+      ${fran ? "" : '<button class="gron" id="somtv">Visa spelet på TV</button><p>Med TV: öppna sidan där och tryck på knappen ovanför. Utan TV: den bästa telefonen skapar rummet.</p>'}`;
     const n = app.querySelector("#namn"), k = app.querySelector("#kod");
     const harNamn = () => {
       namn = n.value.trim();
