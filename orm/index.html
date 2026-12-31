@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7fd6c2">
+<title>Ormrummet</title>
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body class="start">
+<canvas id="duk"></canvas>
+
+<main id="meny">
+  <h1>Ormrummet</h1>
+  <p id="ingress">Styr en orm genom ditt eget vardagsrum. Ät, väx och lura de andra ormarna att krocka med dig.</p>
+  <div class="knappar">
+    <button id="start" type="button" disabled>Kollar headsetet …</button>
+    <button id="skarm" type="button" class="andra" hidden>Spela på skärmen</button>
+  </div>
+  <p id="tips" role="status"></p>
+  <div class="val">
+    <fieldset><legend>Din orm</legend><div id="skinn"></div></fieldset>
+    <fieldset id="ruta-rum"><legend>Fri golvyta</legend><div class="rad" id="rum"></div></fieldset>
+    <fieldset><legend>Motståndare</legend><div class="rad" id="niva"></div></fieldset>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <div id="poang"><b>10</b><span></span></div>
+  <ol id="lista"></ol>
+  <button id="stang" type="button" aria-label="Avsluta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button id="turbo" type="button">Turbo</button>
+  <div id="styrspak" hidden><i></i></div>
+</div>
+
+<div id="slut" hidden>
+  <div class="kort"><h2></h2><b></b><p></p>
+    <button id="igen" type="button">Spela igen</button>
+    <button id="hem" type="button" class="andra">Till startsidan</button></div>
+</div>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
