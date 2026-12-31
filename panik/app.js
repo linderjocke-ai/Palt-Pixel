@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null;
+  let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
   const Musik = window.Musik;
@@ -21,9 +21,7 @@
   visaLjud();
 
   /* figurer och effekter */
-  const gubbe = (c, extra = "") => `<svg class="gubbe ${extra}" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6V2" stroke="${c}" stroke-width="3"/><circle cx="32" cy="3" r="3" fill="${c}"/><rect x="10" y="44" width="44" height="18" rx="9" fill="${c}"/><circle cx="32" cy="28" r="23" fill="#f4f1ff"/><rect x="14" y="16" width="36" height="25" rx="12" fill="#1b1440"/><g class="ogon" fill="${c}"><circle cx="24" cy="28" r="4"/><circle cx="40" cy="28" r="4"/></g><path d="M27 35q5 4 10 0" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M18 21q4-4 10-4" stroke="#fff8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
-  const raket = `<svg class="raket" viewBox="0 0 80 130" aria-hidden="true"><path class="laga" d="M28 96Q40 135 52 96Z" fill="#ff9f43"/><path class="laga" d="M33 96Q40 118 47 96Z" fill="#ffe27a"/><path d="M22 66L4 102l22-9zM58 66l18 36-22-9z" fill="#ff5470"/><path d="M40 4C66 28 62 74 54 96H26C18 74 14 28 40 4z" fill="#f4f1ff"/><path d="M40 4c10 9 16 20 18 30H22C24 24 30 13 40 4z" fill="#ff5470"/><circle cx="40" cy="55" r="13" fill="#4cc9f0" stroke="#3b3170" stroke-width="5"/></svg>`;
-  const bombbild = (extra = "") => `<svg class="bomb ${extra}" viewBox="0 0 120 120" aria-hidden="true"><path d="M76 30q6-22 28-18" stroke="#d9a35b" stroke-width="5" fill="none" stroke-linecap="round"/><g class="gnista"><path d="M104 0l4 8 9-3-5 8 8 5-10 1 1 10-7-7-7 7 1-10-10-1 8-5-5-8 9 3z" fill="#ffc53d"/><circle cx="104" cy="13" r="4" fill="#fff"/></g><rect x="62" y="22" width="24" height="18" rx="4" transform="rotate(35 74 31)" fill="#514a70"/><circle cx="54" cy="70" r="42" fill="#1d1830" stroke="#6d6590" stroke-width="3"/><path d="M24 58q6-18 26-21" stroke="#fff5" stroke-width="7" fill="none" stroke-linecap="round"/><g class="ogon" fill="#fff"><ellipse cx="42" cy="68" rx="8" ry="10"/><ellipse cx="68" cy="68" rx="8" ry="10"/></g><g fill="#1d1830"><circle cx="44" cy="70" r="4"/><circle cx="66" cy="70" r="4"/></g><ellipse cx="55" cy="92" rx="10" ry="7" fill="#ff5470"/></svg>`;
+  const Bild = window.Bild, Info = window.Info, gubbe = Bild.gubbe, raket = Bild.raket(), bombbild = Bild.bomb;
   function effekt(html, tid = 900) {
     const d = document.createElement("div"); d.className = "effekt"; d.innerHTML = html;
     document.body.appendChild(d); setTimeout(() => d.remove(), tid);
@@ -35,9 +33,13 @@
   async function hallVaken() { try { las_ = await navigator.wakeLock.request("screen"); } catch (e) {} }
 
   /* nätverk */
-  function skickaTillVard(m) {
+  // Snabba styrsignaler går i en egen kanal per telefon, så att de inte skickas ut till alla andra.
+  let egen = null, egenKlar = false;
+  const uppkanaler = {}, uppklara = {};
+  function skickaTillVard(m, snabb) {
     m.id = id;
     if (vard) vard.ta(m);
+    else if (snabb && egenKlar && S && S.upp && S.upp.includes(id)) egen.send({ type: "broadcast", event: "till", payload: m });
     else if (kanal) kanal.send({ type: "broadcast", event: "till", payload: m });
   }
   const hej = ny => { if (!tv) skickaTillVard({ t: "hej", namn, ny }); };
@@ -48,12 +50,27 @@
     klient = klient || window.supabase.createClient(K.supabaseUrl, K.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     kanal = klient.channel("panik-" + kod, { config: { broadcast: { self: false } } });
     if (arVard) {
-      vard = window.Vard(kod, st => { kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st); }, somTv);
+      vard = window.Vard(kod, st => {
+        for (const p of st.spelare) if (p.id !== id && !uppkanaler[p.id]) {
+          uppkanaler[p.id] = klient.channel("panik-" + kod + "-" + p.id, { config: { broadcast: { self: false } } })
+            .on("broadcast", { event: "till" }, ({ payload }) => { if (payload.id === p.id) vard.ta(payload); })
+            .subscribe(x => { uppklara[p.id] = x === "SUBSCRIBED"; });
+        }
+        st.upp = Object.keys(uppklara).filter(x => uppklara[x]);
+        kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st);
+      }, somTv, pp => kanal.send({ type: "broadcast", event: "pos", payload: { p: pp } }));
       kanal.on("broadcast", { event: "till" }, ({ payload }) => vard.ta(payload));
     } else {
       kanal.on("broadcast", { event: "lage" }, ({ payload }) => ta(payload));
+      kanal.on("broadcast", { event: "pos" }, ({ payload }) => { pos = payload.p; });
+      egen = klient.channel("panik-" + kod + "-" + id, { config: { broadcast: { self: false } } });
+      egen.subscribe(x => { egenKlar = x === "SUBSCRIBED"; });
     }
-    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip }); }
+    vyer = window.Vyer({
+      app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, pip, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
+      S: () => S, pos: () => vard ? vard.pos() : pos, vidStad: f => stada.push(f), ritaOm: () => rita()
+    });
+    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip, satt }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
     kanal.subscribe(st => { if (st === "SUBSCRIBED") hej(true); });
@@ -81,7 +98,7 @@
 
   function start() {
     const fran = (new URLSearchParams(location.search).get("rum") || "").toUpperCase().slice(0, 4);
-    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Två spel för 2–6 telefoner</p>
+    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Fem partyspel för 2–6 spelare</p>
       <div class="kort"><input id="namn" maxlength="12" placeholder="Ditt namn" autocomplete="off" value="${esc(namn)}">
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
@@ -108,18 +125,23 @@
     };
   }
 
-  const lista = extra => `<div class="spelare">${S.spelare.map((p, i) => `<div class="sp${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : p.id === id ? "du" : "&nbsp;"}</small></div>`).join("")}</div>`;
+  const lista = extra => `<div class="spelare">${S.spelare.map((p, i) => `<div data-p="${p.id}" class="sp${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : p.id === id ? "du" : "&nbsp;"}</small></div>`).join("")}</div>`;
   const knapp = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
   // Ritar bara om när något som syns har ändrats, snällt mot svaga telefoner.
   function satt(nyckel, html, efter) {
     if (nyckel === ritad) return false;
-    ritad = nyckel; app.innerHTML = html; if (efter) efter(); return true;
+    stada.forEach(f => f()); stada = [];
+    ritad = nyckel; app.innerHTML = typeof html === "function" ? html() : html; if (efter) efter(); return true;
   }
 
-  let forraSkrov = 5, forraPoang = 0, fest = 0;
+  let forraSkrov = 5, forraPoang = 0;
   function rita() {
-    if (tv) return tv(S);
+    const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
+    if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
+    document.body.classList.toggle("lugn", S.fas === "spel" && S.spel === "jakt");
+    if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
+    document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));
     if (S.panik && S.fas === "spel") {
       if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); pip(90, .4, "sawtooth"); vibrera(250); }
       else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
@@ -128,20 +150,24 @@
     if (!jag()) return satt("full", `<h2>Rummet är fullt</h2>`);
     document.body.classList.toggle("har", S.fas === "spel" && S.spel === "bomb" && S.bomb.hallare === id && !S.bomb.paus);
     if (S.fas === "lobby") return lobby();
-    if (S.fas === "slut") return slut();
+    if (nya[S.fas] && S.fas !== "spel") return nya[S.fas]();
     if (jag().vantar) return satt("vanta", `<h2>Spel pågår</h2><p>Du är med från nästa omgång.</p>`);
+    if (nya.spel) return nya.spel();
     S.spel === "panik" ? panik() : bomb();
   }
 
   function lobby() {
     const n = S.spelare.length;
-    satt("lobby" + JSON.stringify(S.spelare) , `<h2>Rumskod</h2><div class="kod">${esc(S.kod)}</div>
-      ${arVard() ? '<button class="tyst" id="dela">Dela länk</button>' : ""}${lista()}
+    const led = S.spelare.find(p => p.id === S.ledare);
+    satt("lobby" + S.ledare + JSON.stringify(S.spelare), `<div class="kodrad"><div><small>Rumskod</small><div class="kod">${esc(S.kod)}</div></div>${arVard() ? '<button class="liten" id="dela">Dela länk</button>' : ""}</div>
+      <div class="trangt">${lista()}</div>
       ${arVard() ? (n < 2 ? "<p>Väntar på fler …</p>" : `
-        <button class="bla val" data-s="panik">Panik på skeppet<small>Ni mot skeppet. Ropa ut era order!</small></button>
-        <button class="rod val" data-s="bomb">Bomben<small>Alla mot alla. Lös uppgiften, kasta vidare.</small></button>`)
-        : "<p>Väntar på att värden startar …</p>"}`, () => {
+        <button class="blandval" id="mix">${Bild.blandning}<span>Blanda alla spel<small>Samla stjärnor. Sist väntar prispallen!</small></span></button>
+        <p class="eller">eller välj ett spel</p>
+        <div class="spelval">${Info.ordning.map(k => { const I = Info.spel[k], for_fa = n < I.min; return `<button data-s="${k}" style="--f:${I.farg}" ${for_fa ? "disabled" : ""}><i>${I.bild()}</i><b>${I.namn}</b><small>${for_fa ? "Kräver " + I.min + " spelare" : I.kort}</small></button>`; }).join("")}</div>`)
+        : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p>`}`, () => {
       knapp("[data-s]", b => skickaTillVard({ t: "starta", spel: b.dataset.s }));
+      knapp("#mix", () => skickaTillVard({ t: "mix" }));
       knapp("#dela", async b => {
         const url = location.origin + location.pathname + "?rum=" + S.kod;
         try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); b.textContent = "Länken är kopierad"; } } catch (e) {}
@@ -248,19 +274,11 @@
     knapp("[data-t]", b => { pip(900, .15); pip(300, .3, "sine"); effekt(`<div class="flyger">${bombbild()}</div>`, 600); skickaTillVard({ t: "kasta", till: b.dataset.t, uppg }); });
   }
 
-  /* --- Slut --- */
-  function slut() {
-    const s = S.slut, v = s.vinnare && S.spelare.find(p => p.id === s.vinnare);
-    satt("slut" + S.nr + arVard(), `${s.spel === "panik"
-      ? `${raket.replace("raket", "raket trasig")}<div class="pang">${s.poang} poäng</div><h2>Skeppet gick sönder på nivå ${s.niva}</h2>`
-      : `${v ? gubbe(v.farg, "vinnare") : ""}<div class="pang">${v ? esc(v.namn) : "Ingen"} vann!</div>
-        <i class="fyrverkeri" style="left:18%;top:14%"></i><i class="fyrverkeri" style="left:78%;top:24%;color:#4cc9f0;animation-delay:.5s"></i><i class="fyrverkeri" style="left:46%;top:8%;color:#ff5470;animation-delay:1s"></i>`}
-      ${lista()}${arVard() ? `<button class="gron" id="igen">Spela igen</button><button class="tyst" id="byt">Byt spel</button>` : "<p>Värden väljer vad som händer nu.</p>"}`, () => {
-      if (fest !== S.nr) { fest = S.nr; if (s.spel === "bomb") konfetti(); }
-      knapp("#igen", () => skickaTillVard({ t: "starta", spel: s.spel }));
-      knapp("#byt", () => skickaTillVard({ t: "lobby" }));
-    });
-  }
+  /* --- Avsluta ett pågående spel --- */
+  const fraga = document.getElementById("fraga");
+  document.getElementById("avsluta").onclick = () => { fraga.hidden = false; };
+  document.getElementById("nej").onclick = () => { fraga.hidden = true; };
+  document.getElementById("ja").onclick = () => { fraga.hidden = true; skickaTillVard({ t: "lobby" }); };
 
   if (!window.supabase || !window.PP_KONFIG) app.innerHTML = "<p class='laddar'>Kunde inte ladda. Ladda om sidan.</p>";
   else start();

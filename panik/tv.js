@@ -1,9 +1,8 @@
 /* TV-läget: ritar spelet på storskärm. Spelarna styr från sina telefoner. */
 "use strict";
 window.Tv = function (app, H) {
-  const { gubbe, raket, bombbild, esc, effekt, konfetti, pip } = H;
-  let ritad = "", forra = null;
-  const satt = (nyckel, html, efter) => { if (nyckel === ritad) return; ritad = nyckel; app.innerHTML = html; if (efter) efter(); };
+  const { gubbe, raket, bombbild, esc, effekt, pip, satt } = H;
+  let forra = null;
   const adress = location.host + location.pathname.replace(/\/$/, "");
   const namn = (S, id) => esc((S.spelare.find(p => p.id === id) || {}).namn || "?");
   const rad = (S, extra, klass) => `<div class="tvrad">${S.spelare.map((p, i) => `<div class="sp ${klass ? klass(p) : ""}${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : "&nbsp;"}</small></div>`).join("")}</div>`;
@@ -23,15 +22,7 @@ window.Tv = function (app, H) {
         <div class="tvlobby"><div class="qr">${qr(S.kod)}</div>
         <div><p>Skanna koden, eller gå till<br><strong>${esc(adress)}</strong><br>och skriv</p><div class="kod">${esc(S.kod)}</div></div></div>
         ${S.spelare.length ? rad(S) : ""}
-        <p>${S.spelare.length < 2 ? "Väntar på spelare …" : `<strong>${ledare}</strong> väljer spel på sin telefon`}</p>`);
-    }
-    if (S.fas === "slut") {
-      const s = S.slut, v = s.vinnare && S.spelare.find(p => p.id === s.vinnare);
-      forra = null;
-      return satt("slut" + S.nr, `${s.spel === "panik"
-        ? `${raket.replace("raket", "raket trasig")}<div class="pang">${s.poang} poäng</div><h2>Skeppet gick sönder på nivå ${s.niva}</h2>`
-        : `${v ? gubbe(v.farg, "vinnare") : ""}<div class="pang">${v ? esc(v.namn) : "Ingen"} vann!</div>`}
-        ${rad(S)}<p><strong>${namn(S, S.ledare)}</strong> väljer vad som händer nu</p>`, () => { if (s.spel === "bomb") konfetti(); });
+        <p>${S.spelare.length < 2 ? "Väntar på spelare …" : `<strong>${ledare}</strong> väljer spel på sin telefon`}</p>`, () => { forra = null; });
     }
     if (S.spel === "panik") {
       if (P.paus) { forra = null; return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><h2>Läs era order högt!</h2><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => pip(520, .3)); }

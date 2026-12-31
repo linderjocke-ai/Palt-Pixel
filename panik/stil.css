@@ -62,7 +62,7 @@ box-shadow:0 -46px,33px -33px,46px 0,33px 33px,0 46px,-33px 33px,-46px 0,-33px -
 /* ---- utseende v2: bara transform och opacity animeras, för svaga telefoner ---- */
 html{background:linear-gradient(#2a1b63,#14102b 45%,#1d0f3d) fixed var(--bg)}body{background:transparent}
 body.har{background:#5a1236d0}
-.rymd{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.rymd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;overflow:hidden;pointer-events:none}
 .rymd i{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;color:#fff;
 box-shadow:30px 40px,190px 90px,330px 30px,80px 220px,260px 260px,40px 380px,350px 420px,150px 470px,290px 560px,60px 620px,220px 690px,370px 190px,30px 840px,190px 890px,330px 830px,80px 1020px,260px 1060px,40px 1180px,350px 1220px,150px 1270px,290px 1360px,60px 1420px,220px 1490px,370px 990px;animation:driv 40s linear infinite}
 .rymd i+i{left:47px;width:3px;height:3px;color:#8fdcff;opacity:.5;animation-duration:22s}
@@ -128,8 +128,8 @@ button.tyst{background-image:none;box-shadow:none}
 @keyframes smack{from{transform:scale(.1)}to{transform:scale(3.5);opacity:0}}
 .skaka{animation:skaka .5s}
 @keyframes skaka{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
-.effekt{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-.slag{position:absolute;inset:0;background:#ff2d55;opacity:0;animation:slag .5s}@keyframes slag{20%{opacity:.55}}
+.effekt{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:5;overflow:hidden}
+.slag{position:absolute;top:0;right:0;bottom:0;left:0;background:#ff2d55;opacity:0;animation:slag .5s}@keyframes slag{20%{opacity:.55}}
 .plus{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:4rem;color:var(--gron);text-shadow:0 4px 0 #0008;animation:plus .9s forwards}
 @keyframes plus{from{transform:scale(.4)}40%{transform:scale(1.2)}to{transform:translateY(-90px);opacity:0}}
 .flyger{position:absolute;left:0;right:0;top:25%;animation:flyg .6s ease-in forwards}
@@ -159,3 +159,158 @@ body.tv .gubbe.vinnare{width:24vh;height:24vh;margin:0}
 body.tv .pang{margin:0;font-size:12vh}body.tv .pang.stor{font-size:22vh}
 body.tv .bomb:not(.liten){width:26vh;height:26vh}
 body.tv #ljud{width:6vh;height:6vh;min-width:42px;min-height:42px}
+
+/* ==== v5: meny, regler, nya spel, resultat ==== */
+.monster,.klocka,.penna,.bland{display:block;flex:none;overflow:visible}
+#avsluta{display:none;position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));left:10px;width:42px;height:42px;padding:9px;border-radius:50%;background:#ffffff22;color:var(--text);box-shadow:none}
+#avsluta svg{display:block;width:24px;height:24px}
+body.kan-avsluta #avsluta{display:block}body.tv #avsluta{display:none}
+body.kan-avsluta .topp{padding-left:50px;font-size:.9rem}body.kan-avsluta .skrov{font-size:1.05rem;letter-spacing:1px}
+#fraga{position:fixed;z-index:20;top:0;right:0;bottom:0;left:0;background:#0b0820d9;display:flex;align-items:center;justify-content:center;padding:24px}
+#fraga .kort{width:100%;max-width:340px;background:#2b2259;padding:22px}
+
+.kodrad{display:flex;align-items:flex-end;justify-content:space-between;padding-right:52px}
+.kodrad small{color:var(--dim)}.kodrad .kod{font-size:2.9rem;line-height:1;text-align:left}
+button.liten{font-size:1rem;padding:10px 14px;background-color:#554a8c;color:var(--text);margin-bottom:4px}
+.trangt .spelare{grid-template-columns:repeat(4,1fr);gap:6px}
+.trangt .sp{padding:6px 4px;font-size:.88rem}.trangt .gubbe{width:36px;height:36px}.trangt .sp small{font-size:.7rem}
+.blandval{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;font-size:1.35rem;background:linear-gradient(100deg,#ffc53d,#ff8fab 55%,#c77dff);box-shadow:0 5px 0 #0006,0 0 26px #ffc53d55}
+.blandval .bland{width:62px;height:62px;animation:vicka 1.6s ease-in-out infinite alternate}
+.blandval small{display:block;font-size:.9rem;opacity:.8}
+.eller{margin:-2px 0 -4px;font-size:.95rem}
+.spelval{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spelval button{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;text-align:left;padding:10px;background:linear-gradient(170deg,#372c70,#1d1644);color:var(--text);border:2px solid var(--f);font-size:1rem;line-height:1.1;box-shadow:0 5px 0 #0005,inset 0 0 20px -10px var(--f)}
+.spelval button:first-child{grid-column:1/-1;grid-template-columns:64px 1fr}.spelval button:first-child i{height:58px}.spelval button:first-child b{font-size:1.25rem}
+.spelval i{grid-row:1/3;height:46px;display:flex;align-items:center;justify-content:center}
+.spelval i svg{height:100%;width:auto;max-width:100%;margin:0;animation:none}.spelval svg *{animation:none}
+.spelval b{align-self:end}.spelval small{align-self:start;color:var(--dim);font-size:.8rem;margin-top:3px}
+
+.runda{font-size:1.1rem;margin-top:12px}.runda strong{color:var(--gul);font-size:1.3em}
+.introd,.resultat,.final{display:flex;flex-direction:column;gap:14px;flex:1}
+.introd h1{color:var(--f);font-size:2.3rem}
+.delar{display:flex;justify-content:center;margin:14px 52px 0}
+.delar i{width:28px;height:8px;border-radius:8px;background:#ffffff2b;margin:0 4px}.delar .gjord{background:var(--gron)}.delar .nu{background:var(--gul);box-shadow:0 0 12px var(--gul)}
+.introbild,.klockram{height:128px;margin-top:10px;display:flex;justify-content:center;align-items:center;animation:pop .5s}
+.introbild svg,.klockram svg{height:100%;width:auto;margin:0}
+.introbild .monster{animation:vicka .8s ease-in-out infinite alternate}
+.pennan{animation:skriva .7s ease-in-out infinite alternate;transform-origin:22px 88px}@keyframes skriva{to{transform:translate(9px,3px) rotate(7deg)}}
+.visare{animation:snurra 3s linear infinite;transform-origin:50px 64px}@keyframes snurra{to{transform:rotate(360deg)}}
+.regler{list-style:none;counter-reset:r;display:grid;gap:9px}
+.regler li{counter-increment:r;display:grid;grid-template-columns:36px 1fr;align-items:center;gap:12px;background:#ffffff12;border-radius:16px;padding:11px 14px;line-height:1.25;animation:in .45s backwards;animation-delay:calc(var(--i)*.14s)}
+.regler li:before{content:counter(r);width:36px;height:36px;border-radius:50%;background:var(--f);color:#1a1033;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+@keyframes in{from{opacity:0;transform:translateX(-26px)}}
+.stor-knapp{font-size:1.5rem;padding:18px}
+.introd .spelare{grid-template-columns:repeat(4,1fr);gap:6px}.introd .sp{padding:6px 4px;font-size:.88rem}.introd .sp .gubbe{width:34px;height:34px}.introd .sp small{font-size:.75rem}
+
+.maltid{font-size:5rem;line-height:1;text-align:center;color:var(--gul);text-shadow:0 5px 0 #0007,0 0 34px #ffc53d77}.maltid small{font-size:1.5rem;color:var(--text)}
+.twist{font-size:1.15rem;padding:12px 16px;border-radius:16px;background:#ffffff12;color:var(--text)}.twist.extra{background:var(--rod);color:#1a1033}
+.siffror{font-size:5.4rem;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;background:#0d0a20;border:3px solid var(--kant);border-radius:24px;padding:14px 0;color:#7dffc0;text-shadow:0 0 22px #3ddc9799}
+.siffror.dold{color:#554a8c;text-shadow:none}.siffror.ljuger{color:var(--rod);text-shadow:0 0 22px #ff547099}
+.stoppknapp{width:min(74vw,300px);height:min(74vw,300px);max-height:46vh;max-width:46vh;margin:10px auto 0;border-radius:50%;font-size:3rem;color:#fff;background:radial-gradient(circle at 35% 28%,#ff94a6,#ff3d5e 45%,#c91f42);border:10px solid #fff6e9;box-shadow:0 12px 0 #7a1030,0 20px 40px #0008;touch-action:none}
+.stoppknapp:active,.stoppknapp:disabled{transform:translateY(9px);box-shadow:0 3px 0 #7a1030}.stoppknapp:disabled{font-size:2rem;opacity:.75}
+.lopp{background:#0d0a20cc;border:2px solid var(--kant);border-radius:20px;padding:4px 10px}
+.lrad{display:grid;grid-template-columns:1fr 78px;align-items:center;height:78px;position:relative}
+.lrad+.lrad{border-top:2px solid #ffffff10}
+.lnamn{position:absolute;top:4px;left:4px;font-size:.85rem;color:var(--c)}
+.bana{position:relative;height:100%;margin:0 24px 0 18px}
+.mallinje{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(#fff 0 8px,#ffc53d 8px 16px)}
+.lopare{position:absolute;left:0;bottom:6px;width:100%;animation:lop 3s linear backwards}.lopare .gubbe{width:44px;height:44px;margin:0 0 0 -22px}
+@keyframes lop{from{transform:translateX(0)}}
+.svar{text-align:right;animation:pop .4s 3.1s backwards}.svar b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.svar small{color:var(--gron);font-size:.85rem}
+.avslojande{animation:pop .5s 3.4s backwards}.avslojande p{margin-top:8px;font-size:1.1rem}
+
+.ritord{font-size:2.3rem;line-height:1.1;text-align:center;color:var(--gul);text-shadow:0 4px 0 #0007;animation:pop .5s}
+.ritrad{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding-right:50px;font-size:1.15rem;line-height:1.15;color:var(--gul)}
+body.kan-avsluta .ritrad{padding-left:50px}
+.sekunder{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--text)}.sekunder.bratt{color:var(--rod);animation:puls .5s infinite}
+.papper{position:relative;margin:0 auto;background:#fffdf6;border-radius:18px;box-shadow:0 10px 26px #0007;overflow:hidden}
+.papper canvas{display:block;width:100%;height:100%;touch-action:none}
+.blindtext{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#c9bfe6;pointer-events:none}
+#prick{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#1b144055;pointer-events:none}
+.pennor{display:flex;justify-content:center;gap:9px}.pennval{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid #fff3}.pennval.vald{border-color:#fff;transform:translateY(-4px) scale(1.08)}
+.verktyg{display:flex;gap:10px}.verktyg button{flex:1;padding:12px;font-size:1.05rem;background-color:#554a8c;color:var(--text)}.verktyg .vald{background-color:var(--bla);color:#1a1033}
+.galleri{display:grid;gap:14px;justify-content:center}
+.tavla{display:block;width:100%;background:#fffdf6;color:#1b1440;border-radius:14px;padding:8px 8px 6px;text-align:center;font-size:1.1rem;box-shadow:0 8px 18px #0006;transform:rotate(-1.5deg);animation:in .4s backwards;animation-delay:calc(var(--i)*.12s)}
+.tavla:nth-child(even){transform:rotate(1.5deg)}
+button.tavla{background-image:none}button.tavla:disabled{opacity:.55}.tavla.min{background:#d9d2ee}button.tavla.vald{opacity:1;box-shadow:0 0 0 5px var(--gron)}
+.tavla small{display:block;font-size:.85rem;color:#6a5f8f}.tavla.bast{box-shadow:0 0 0 5px var(--gul),0 0 34px #ffc53d99}
+.teckning{display:block;width:100%;height:auto;border-radius:8px;background:#fff}.teckning path{fill:none;stroke-linecap:round;stroke-linejoin:round}.teckning text{font-size:90px;fill:#c9bfe6}
+
+body.lugn .rymd i{animation:none}
+.matare{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding-right:52px}body.kan-avsluta .matare{padding-left:52px}
+.kristallrad{display:flex;align-items:center;font-size:1.7rem}.kristallrad i{width:32px;height:32px;margin-right:8px}.kristallrad svg{display:block}
+.arena{position:relative;overflow:hidden;margin:0 auto;border-radius:20px;border:3px solid #6654b0;background:radial-gradient(circle at 50% 45%,#4a3a94,#231a55 75%);box-shadow:0 0 34px #6654b088,inset 0 0 40px #0007;box-sizing:content-box}
+.arena:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background-image:radial-gradient(circle,#ffffff14 2px,transparent 3px);background-size:9% 12%}
+.hinder,.kristall,.fig{position:absolute;left:0;top:0}.hinder svg,.kristall svg{display:block;width:100%;height:100%}
+.kristall i{display:block;animation:svav 1.8s ease-in-out infinite,pop .4s}.kristall.tagen i{animation:tagen .35s forwards}
+@keyframes tagen{to{transform:scale(2.2);opacity:0}}
+.fig{will-change:transform;z-index:2}.fig .kropp{width:100%;height:100%;position:relative}
+.fig .gubbe,.fig .monster{width:100%;height:100%;margin:0}
+.fig.arMonster{z-index:3}.fig.arMonster .monster{animation:puls .7s ease-in-out infinite}
+.fig>span{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.fig.jag>span{color:var(--gul)}
+.slem{display:none;position:absolute;top:-14%;left:-14%;width:128%;height:128%;border-radius:46% 54% 50% 50%/52% 48% 56% 44%;background:radial-gradient(circle at 35% 28%,#d8ffb0cc,#7ddc3dbb 55%,#4c9a1fcc)}
+.slem u{position:absolute;left:0;bottom:-7px;width:100%;height:6px;border-radius:4px;background:#fff;transform:scaleX(0);transform-origin:left}
+.frusen .slem{display:block;animation:pop .3s}.skyddad .kropp{opacity:.55}.rusar .kropp{filter:brightness(1.5)}.yr .monster{animation:vicka .15s infinite alternate}
+.roll{font-size:1.15rem;color:var(--text);min-height:1.4em}.roll.fast{color:#b8ff6a}
+.rollkort{height:130px;display:flex;justify-content:center;align-items:center}.rollkort svg{height:100%;width:auto}
+.styrning{flex:1;display:grid;grid-template-columns:1fr 112px;gap:12px;min-height:180px}
+.zon{position:relative;overflow:hidden;border-radius:24px;background:#ffffff10;border:2px dashed #ffffff33;touch-action:none}
+.zon span{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:var(--dim);font-size:.95rem;pointer-events:none}
+.bas{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;background:#ffffff1f;border:3px solid #ffffff55;opacity:0;pointer-events:none}.bas.pa{opacity:1}
+#knopp{position:absolute;left:25px;top:25px;width:48px;height:48px;border-radius:50%;background:var(--gul);box-shadow:0 4px 0 #0006}
+#rusa{align-self:center;width:112px;height:112px;border-radius:50%;padding:0;background-color:var(--bla);font-size:1.3rem;touch-action:none;position:relative;overflow:hidden}
+.styrning.mon #rusa{background-color:var(--rod)}
+#rusa.vilar{opacity:.45}.styrning.fast{opacity:.35}
+.jaktstart{position:fixed;z-index:4;top:0;right:0;bottom:0;left:0;background:#14102bf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;transition:opacity .3s}
+.jaktstart .monster{width:150px;height:150px;animation:vicka .5s ease-in-out infinite alternate}.jaktstart h1{font-size:2.1rem}.jaktstart .nedrakning{width:100%}
+.jaktstart.bort{opacity:0;pointer-events:none}
+.nedrakning.sen b{animation-delay:1.3s}.nedrakning.sen b:nth-child(2){animation-delay:2.4s}.nedrakning.sen b:nth-child(3){animation-delay:3.4s}
+
+.resbild{display:flex;justify-content:center;align-items:center;min-height:110px;margin-top:6px}
+.resbild .gubbe.vinnare{width:110px;height:110px;margin:16px 4px 0}.resbild .monster{width:130px;height:130px;animation:puls .7s infinite}.vinnarrad{display:flex}
+.resultat .pang,.final .pang{margin:0;font-size:2.7rem;line-height:1.05}.pang.lang{font-size:2.1rem!important}
+.masterverk{width:190px;background:#fffdf6;padding:8px;border-radius:12px;transform:rotate(-2deg);box-shadow:0 10px 24px #0007;animation:pop .5s}.masterverk small{display:block;color:#1b1440;text-align:center;font-size:.85rem;margin-top:4px}
+.reslista{display:grid;gap:8px}
+.res{display:flex;align-items:center;background:linear-gradient(90deg,#372c70,#1d1644);border-left:6px solid var(--c);border-radius:14px;padding:6px 12px;animation:in .4s backwards;animation-delay:calc(var(--i)*.12s + .3s)}
+.res em{font-style:normal;font-size:1.4rem;width:28px;color:var(--c)}.res svg{width:40px;height:40px;margin:0 10px 0 0}.res div{flex:1;min-width:0;text-align:left}.res div b{display:block}.res small{color:var(--dim);font-size:.85rem}
+.stj{color:var(--gul);font-size:1.15rem;animation:pop .5s 1s backwards}.stj i{font-style:normal}.tot{font-size:1.6rem;min-width:46px;text-align:right}
+.pall{display:flex;align-items:flex-end;justify-content:center;margin-top:24px}
+.steget{width:31%;text-align:center;margin:0 1%;animation:upp .6s backwards}.steget.p1{animation-delay:2.2s}.steget.p2{animation-delay:1.3s}.steget.p3{animation-delay:.4s}
+@keyframes upp{from{transform:translateY(120px);opacity:0}}
+.steget .gubbe{width:64px;height:64px}.steget .gubbe.vinnare{width:88px;height:88px;margin:0 auto}
+.steget b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block{border-radius:14px 14px 0 0;background:linear-gradient(var(--c),#231a55);color:#1a1033;margin-top:6px;padding-top:8px}.block em{font-style:normal;font-size:2.6rem;line-height:1;display:block}.block span{color:#fff;font-size:1.15rem;text-shadow:0 1px 3px #000}
+.p1 .block{height:170px}.p2 .block{height:120px}.p3 .block{height:86px}
+@media(max-height:660px){.introbild,.klockram{height:92px}.regler li{padding:8px 12px}.resbild .gubbe.vinnare{width:80px;height:80px}.resbild .monster{width:90px;height:90px}.resbild{min-height:84px}}
+
+/* TV */
+body.tv{overflow:hidden}
+body.tv #app{display:grid;grid-template-columns:100%;align-content:center;justify-items:center;grid-gap:2.4vh}
+.tvrad{display:grid;grid-auto-flow:column;grid-auto-columns:14vw;grid-gap:1.6vw;justify-content:center}body.tv .sp{width:auto}
+.tvlobby{display:grid;grid-template-columns:auto auto;grid-gap:6vw}
+body.tv .introd,body.tv .resultat,body.tv .final{display:grid;grid-gap:2.2vh;justify-items:center;width:100%}
+body.tv .introd h1{font-size:9vh}body.tv .introbild,body.tv .klockram{height:22vh;margin:0}
+body.tv .delar{margin:0}body.tv .delar i{width:5vw;height:1.4vh}
+body.tv .regler{grid-gap:1.6vh;text-align:left}body.tv .regler li{font-size:3.6vh;padding:1.6vh 2vw;grid-template-columns:6vh 1fr}body.tv .regler li:before{width:6vh;height:6vh;font-size:3.4vh}
+body.tv .runda{font-size:4vh;margin:0}body.tv .maltid{font-size:22vh}body.tv .maltid small{font-size:6vh}body.tv .twist{font-size:3.8vh;padding:1.6vh 3vw}
+body.tv .siffror{font-size:26vh;width:74vh;padding:3vh 0;border-width:.8vh}
+body.tv .lopp{width:86vw;padding:1vh 2vw}body.tv .lrad{height:12.5vh;grid-template-columns:1fr 13vw}body.tv .lnamn{font-size:2.8vh}body.tv .lopare .gubbe{width:9vh;height:9vh;margin-left:-4.5vh}body.tv .bana{margin:0 5vh}
+body.tv .svar b{font-size:5vh}body.tv .svar small{font-size:2.8vh}body.tv .avslojande p{margin-top:1vh}
+body.tv .ritord{font-size:11vh}body.tv .sekunder{font-size:13vh;line-height:1}body.tv .ritar .gubbe{animation:vicka .35s ease-in-out infinite alternate}
+body.tv .galleri{grid-gap:3vh 2vw}body.tv .tavla{padding:1.2vh;font-size:3.4vh}body.tv .tavla small{font-size:2.4vh}
+.jaktv{display:grid;grid-template-columns:1fr auto 1fr;grid-gap:2vw;align-items:center;width:100%}
+body.tv .matare{display:block;padding:0;text-align:center}body.tv .kristallrad{justify-content:center;font-size:7vh;margin-bottom:5vh}body.tv .kristallrad i{width:8vh;height:8vh}
+body.tv .fig>span{font-size:2.3vh;top:-2.4vh}
+.jrad{display:flex;align-items:center;margin:1.6vh 0;text-align:left;font-size:3vh}.jrad svg{width:8vh;height:8vh;margin:0 1vw 0 0}.jrad small{display:block;color:var(--dim);font-size:2.2vh}.jrad.fast small{color:#b8ff6a}.jrad .monster{animation:none}
+body.tv .jaktstart .monster{width:34vh;height:34vh}body.tv .jaktstart h1{font-size:10vh}body.tv .nedrakning{width:100%;height:14vh;font-size:12vh}
+body.tv .resbild{min-height:0;margin:0}body.tv .resbild .gubbe.vinnare{width:20vh;height:20vh;margin:1vh 1vw 0}body.tv .resbild .monster{width:22vh;height:22vh}body.tv .resbild .raket{width:12vh;height:18vh}
+body.tv .masterverk{width:36vh}body.tv .masterverk small{font-size:2.4vh}
+body.tv .resultat .pang,body.tv .final .pang{font-size:10vh!important}
+body.tv .reslista{grid-gap:1.4vh 2vw;grid-template-columns:repeat(2,38vw)}body.tv .res{font-size:3.4vh;padding:.8vh 1.4vw}body.tv .res small{font-size:2.4vh}body.tv .res svg{width:7vh;height:7vh}body.tv .res em{font-size:4.5vh;width:3vw}body.tv .stj{font-size:3.8vh}body.tv .tot{font-size:5vh;min-width:5vw}
+body.tv .pall{width:70vw;margin:0}body.tv .steget b{font-size:4vh}body.tv .steget .gubbe{width:12vh;height:12vh}body.tv .steget .gubbe.vinnare{width:16vh;height:16vh}
+body.tv .block em{font-size:8vh}body.tv .block span{font-size:4vh}body.tv .p1 .block{height:32vh}body.tv .p2 .block{height:23vh}body.tv .p3 .block{height:16vh}
+@media(prefers-reduced-motion:reduce){.nedrakning,.effekt{display:block}}
+.undan{padding:6px 50px 0;min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.1;font-size:1.3rem}body.tv .undan{padding:0;min-height:0}
+.final .pang{animation:pop .5s 2.7s backwards}
+body.tv .steget .gubbe,body.tv .steget .gubbe.vinnare{margin:0 auto}
