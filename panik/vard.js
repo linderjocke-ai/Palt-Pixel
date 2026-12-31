@@ -1,6 +1,6 @@
 /* Spelledaren. Körs bara i den telefon som skapade rummet; alla andra får tillståndet skickat till sig. */
 "use strict";
-window.Vard = function (kod, skicka, tv, skickaPos) {
+window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   const FARGER = ["#ffc53d", "#4cc9f0", "#3ddc97", "#ff5470", "#c77dff", "#ff9f43"];
   const NAMN_A = ["Turbo", "Plasma", "Kvant", "Mega", "Laser", "Palt", "Nebulosa", "Gravitations", "Reserv", "Snö", "Norrskens", "Fika"];
   const NAMN_B = ["pumpen", "spaken", "generatorn", "kvarnen", "ventilen", "kanonen", "tratten", "vispen", "kompassen", "bastun", "tutan", "kylen"];
@@ -8,7 +8,7 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
   const blanda = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   const S = { tv: !!tv, ledare: null, kod, fas: "lobby", spel: null, spelare: [], mix: null, intro: null, slut: null, nr: 0,
-    panik: null, bomb: null, stopp: null, klotter: null, jakt: null };
+    panik: null, bomb: null, stopp: null, klotter: null, jakt: null, strid: null, lag: null };
   const sedd = {};
   const nu = () => Date.now();
   const hitta = id => S.spelare.find(p => p.id === id);
@@ -142,6 +142,7 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
   /* ---------- Gemensamt ---------- */
   const STJARNOR = [5, 3, 2, 1, 1, 1];
   const nya = window.NyaSpel({ S, nu, aktiva, slump, blanda, rang, avsluta: r => avsluta(r) });
+  const strid = window.StridVard({ S, nu, aktiva, slump, blanda, rang, vidHandelse, avsluta: r => avsluta(r) });
   const SPEL = {
     panik: { start: startaPanik, tick: tickPanik, ta(m) {
       if (m.t === "styr") { styr(m.id, m.sid, m.varde); return true; }
@@ -149,7 +150,7 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
       return false;
     } },
     bomb: { start: startaBomb, tick: tickBomb, ta(m) { if (m.t !== "kasta" || m.uppg !== S.bomb.uppg) return false; kasta(m.id, m.till); return true; } },
-    stopp: nya.stopp, klotter: nya.klotter, jakt: nya.jakt
+    stopp: nya.stopp, klotter: nya.klotter, jakt: nya.jakt, strid
   };
   const kvarvarande = () => S.spelare.filter(p => !p.borta);
   const kanSpela = spel => window.Info.spel[spel] && kvarvarande().length >= window.Info.spel[spel].min;
@@ -165,19 +166,21 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
       S.mix.nasta = nastaSpel();
     }
   }
-  function rensa() { S.panik = S.bomb = S.stopp = S.klotter = S.jakt = S.intro = S.slut = null; }
+  function rensa() { S.panik = S.bomb = S.stopp = S.klotter = S.jakt = S.strid = S.intro = S.slut = null; }
   function nastaSpel() { for (let i = S.mix.i + 1; i < S.mix.lista.length; i++) if (kanSpela(S.mix.lista[i])) return S.mix.lista[i]; return null; }
   function forbered(spel, medIntro) {
     S.spelare = kvarvarande(); S.spelare.forEach(x => { x.vantar = false; });
     rensa(); S.spel = spel; S.nr++;
+    if (spel === "strid") strid.sakraLag();
     if (medIntro) { S.fas = "intro"; S.intro = { redo: [], slutar: nu() + 60000 }; } else starta();
   }
   function starta() { S.intro = null; S.fas = "spel"; SPEL[S.spel].start(); }
-  function tillLobby() { rensa(); S.fas = "lobby"; S.mix = null; S.spel = null; S.spelare.forEach(x => { x.vantar = false; }); }
+  function tillLobby() { rensa(); S.fas = "lobby"; S.mix = null; S.spel = null; S.lag = null; S.spelare.forEach(x => { x.vantar = false; }); }
 
   function publicera() {
     const forsta = S.tv ? S.spelare.find(p => !p.borta) : S.spelare[0];
     S.ledare = forsta ? forsta.id : null;
+    if (S.fas === "intro" && S.spel === "strid" && kanSpela("strid")) strid.sakraLag();
     const t = nu(), k = JSON.parse(JSON.stringify(S));
     // Skicka återstående tid i stället för klockslag, telefonernas klockor går olika.
     if (k.panik) {
@@ -187,7 +190,8 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
     if (k.bomb) delete k.bomb.slut;
     if (k.stopp) { k.stopp.gatt = t - k.stopp.start; }
     if (k.jakt) k.jakt.nedrakning = k.jakt.start - t;
-    [k.stopp, k.klotter, k.jakt, k.intro].forEach(x => { if (x) { x.kvar = x.slutar - t; delete x.slutar; delete x.start; } });
+    if (k.strid) k.strid.nedrakning = k.strid.start - t;
+    [k.stopp, k.klotter, k.jakt, k.strid, k.intro].forEach(x => { if (x) { x.kvar = x.slutar - t; delete x.slutar; delete x.start; } });
     skicka(k);
   }
   function ta(m) {
@@ -210,7 +214,7 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
     const vard = !!forsta && forsta.id === m.id;
     const ledig = S.fas === "lobby" || S.fas === "slut" || S.fas === "final";
     if (m.t === "starta" && vard && ledig && kanSpela(m.spel)) {
-      const igen = S.fas === "slut" && S.spel === m.spel;
+      const igen = S.fas === "slut" && S.spel === m.spel && m.spel !== "strid";
       S.mix = null; forbered(m.spel, !igen);
     } else if (m.t === "mix" && vard && ledig) {
       const lista = blanda(window.Info.ordning.filter(kanSpela));
@@ -222,11 +226,13 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
       if (n) { S.mix.i = S.mix.lista.indexOf(n); forbered(n, true); } else { rensa(); S.fas = "final"; S.nr++; }
     } else if (m.t === "lobby" && vard) tillLobby();
     else if (m.t === "redo" && S.fas === "intro") { if (!S.intro.redo.includes(m.id)) S.intro.redo.push(m.id); }
+    else if (m.t === "lag" && S.fas === "intro" && S.lag) { if (!strid.bytLag(m.id)) return; }
+    else if (m.t === "slumpa" && vard && S.fas === "intro" && S.lag) strid.slumpaLag();
     else if (S.fas === "spel" && !p.vantar) { if (!SPEL[S.spel].ta(m)) return; }
     else return;
     publicera();
   }
-  let senast = 0, senastPos = 0;
+  let senast = 0, senastPos = 0, snart = false;
   setInterval(() => {
     const t = nu();
     let andrat = false;
@@ -240,10 +246,14 @@ window.Vard = function (kod, skicka, tv, skickaPos) {
     if (andrat || t - senast > (S.klotter ? 2200 : 1200)) { senast = t; publicera(); }
   }, 200);
   setInterval(() => {
-    if (S.fas !== "spel" || !S.jakt) return;
-    if (nya.jakt.steg()) { senast = nu(); publicera(); }
-    // Utan TV ritar varje telefon banan själv och behöver få positionerna.
-    if (!S.tv && skickaPos && nu() - senastPos > 160) { senastPos = nu(); skickaPos(nya.jakt.pos()); }
+    const R = S.fas !== "spel" ? null : S.jakt ? nya.jakt : S.strid ? strid : null;
+    if (!R) return;
+    const andrat = R.steg(), t = nu();
+    if (andrat === "snart") snart = true;
+    if (andrat === true || (snart && t - senast > 280)) { snart = false; senast = t; publicera(); }
+    // Utan TV ritar varje telefon banan själv och behöver få positioner och skott.
+    if (S.tv) { if (R === strid) strid.tomHandelser(); }
+    else if (skickaPos && t - senastPos > (S.spelare.length > 4 ? 200 : 160)) { senastPos = t; skickaPos(R.pos(), R === strid ? strid.tomHandelser() : undefined); }
   }, 33);
-  return { ta, pos: () => nya.jakt.pos() };
+  return { ta, pos: () => S.strid ? strid.pos() : nya.jakt.pos() };
 };

@@ -58,11 +58,11 @@
         }
         st.upp = Object.keys(uppklara).filter(x => uppklara[x]);
         kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st);
-      }, somTv, pp => kanal.send({ type: "broadcast", event: "pos", payload: { p: pp } }));
+      }, somTv, (pp, h) => kanal.send({ type: "broadcast", event: "pos", payload: h ? { p: pp, h } : { p: pp } }), e => { if (vyer) vyer.handelse(e); });
       kanal.on("broadcast", { event: "till" }, ({ payload }) => vard.ta(payload));
     } else {
       kanal.on("broadcast", { event: "lage" }, ({ payload }) => ta(payload));
-      kanal.on("broadcast", { event: "pos" }, ({ payload }) => { pos = payload.p; });
+      kanal.on("broadcast", { event: "pos" }, ({ payload }) => { pos = payload.p; if (vyer && payload.h) payload.h.forEach(vyer.handelse); });
       egen = klient.channel("panik-" + kod + "-" + id, { config: { broadcast: { self: false } } });
       egen.subscribe(x => { egenKlar = x === "SUBSCRIBED"; });
     }
@@ -98,7 +98,7 @@
 
   function start() {
     const fran = (new URLSearchParams(location.search).get("rum") || "").toUpperCase().slice(0, 4);
-    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Fem partyspel för 2–6 spelare</p>
+    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Partyspel för 2–6 spelare</p>
       <div class="kort"><input id="namn" maxlength="12" placeholder="Ditt namn" autocomplete="off" value="${esc(namn)}">
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
@@ -138,7 +138,8 @@
   function rita() {
     const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
-    document.body.classList.toggle("lugn", S.fas === "spel" && S.spel === "jakt");
+    document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
+    document.body.classList.toggle("kontroll", !tv && S.tv && S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));
