@@ -114,7 +114,8 @@
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, pip, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => vard ? vard.pos() : pos, takt: () => vard || oppen(direkt) ? 45 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
+      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 8 : 5) ? p : null; }, // annars gamla positioner från förra spelet
+      takt: () => vard || oppen(direkt) ? 45 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip, satt }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
@@ -200,7 +201,7 @@
     document.body.classList.toggle("har", S.fas === "spel" && S.spel === "bomb" && S.bomb.hallare === id && !S.bomb.paus);
     if (S.fas === "lobby") return lobby();
     if (nya[S.fas] && S.fas !== "spel") return nya[S.fas]();
-    if (jag().vantar) return satt("vanta", `<h2>Spel pågår</h2><p>Du är med från nästa omgång.</p>`);
+    if (jag().vantar) return satt("vanta", `<div class="vantar">${gubbe(jag().farg, "vinnare")}<h2>Spelet har börjat</h2><p>Du är med från nästa spel. Heja på de andra så länge!</p></div>`);
     if (nya.spel) return nya.spel();
     S.spel === "panik" ? panik() : bomb();
   }

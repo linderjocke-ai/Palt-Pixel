@@ -21,7 +21,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     const fore = blanda(NAMN_A.slice()), efter = blanda(NAMN_B.slice());
     let n = 0;
     const paneler = {};
-    for (const p of S.spelare) {
+    for (const p of aktiva()) {
       paneler[p.id] = blanda(["knapp", "vaxel", "steg", "knapp"]).map(typ => {
         const namn = fore[n % fore.length] + efter[(n + Math.floor(n / efter.length)) % efter.length];
         return { id: "s" + n++, typ, namn, varde: 0 };
@@ -101,7 +101,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   /* ---------- Bomben ---------- */
   function startaBomb() {
     S.bomb = { ute: [], liv: {}, hallare: null, slut: 0, paus: 0, sprang: null, runda: 0, uppg: 0 };
-    S.spelare.forEach(p => S.bomb.liv[p.id] = 3);
+    aktiva().forEach(p => S.bomb.liv[p.id] = 3);
     nyBomb(slump(aktiva()).id);
     S.bomb.paus = nu() + 3000; S.bomb.slut += 3000;
   }
@@ -172,7 +172,14 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     S.spelare = kvarvarande(); S.spelare.forEach(x => { x.vantar = false; });
     rensa(); S.spel = spel; S.nr++;
     if (spel === "strid") strid.sakraLag();
-    if (medIntro) { S.fas = "intro"; S.intro = { redo: [], slutar: nu() + 60000 }; } else starta();
+    if (medIntro) { S.fas = "intro"; S.intro = { redo: [], alla: false, frittFran: nu() + 12000, slutar: nu() + 60000 }; } else starta();
+  }
+  // Startar med dem som har tryckt att de är redo. De andra hoppar in från nästa spel.
+  const redoNu = () => S.intro ? kvarvarande().filter(p => S.intro.redo.includes(p.id)) : [];
+  function startaMedRedo() {
+    if (redoNu().length < window.Info.spel[S.spel].min) return false;
+    S.spelare.forEach(p => { p.vantar = !S.intro.redo.includes(p.id); });
+    starta(); return true;
   }
   function starta() { S.intro = null; S.fas = "spel"; SPEL[S.spel].start(); }
   function tillLobby() { rensa(); S.fas = "lobby"; S.mix = null; S.spel = null; S.lag = null; S.spelare.forEach(x => { x.vantar = false; }); }
@@ -191,7 +198,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     if (k.stopp) { k.stopp.gatt = t - k.stopp.start; }
     if (k.jakt) k.jakt.nedrakning = k.jakt.start - t;
     if (k.strid) k.strid.nedrakning = k.strid.start - t;
-    [k.stopp, k.klotter, k.jakt, k.strid, k.intro].forEach(x => { if (x) { x.kvar = x.slutar - t; delete x.slutar; delete x.start; } });
+    [k.stopp, k.klotter, k.jakt, k.strid, k.intro].forEach(x => { if (x) { x.kvar = x.slutar - t; delete x.slutar; delete x.start; delete x.frittFran; } });
     skicka(k);
   }
   function ta(m) {
@@ -214,7 +221,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     const vard = !!forsta && forsta.id === m.id;
     const ledig = S.fas === "lobby" || S.fas === "slut" || S.fas === "final";
     if (m.t === "starta" && vard && ledig && kanSpela(m.spel)) {
-      const igen = S.fas === "slut" && S.spel === m.spel && m.spel !== "strid";
+      const igen = S.fas === "slut" && S.spel === m.spel && m.spel !== "strid" && !S.spelare.some(x => x.vantar);
       S.mix = null; forbered(m.spel, !igen);
     } else if (m.t === "mix" && vard && ledig) {
       const lista = blanda(window.Info.ordning.filter(kanSpela));
@@ -226,6 +233,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
       if (n) { S.mix.i = S.mix.lista.indexOf(n); forbered(n, true); } else { rensa(); S.fas = "final"; S.nr++; }
     } else if (m.t === "lobby" && vard) tillLobby();
     else if (m.t === "redo" && S.fas === "intro") { if (!S.intro.redo.includes(m.id)) S.intro.redo.push(m.id); }
+    else if (m.t === "tvinga" && S.fas === "intro" && (vard || (S.intro.alla && S.intro.redo.includes(m.id)))) { if (!startaMedRedo()) return; }
     else if (m.t === "lag" && S.fas === "intro" && S.lag) { if (!strid.bytLag(m.id)) return; }
     else if (m.t === "slumpa" && vard && S.fas === "intro" && S.lag) strid.slumpaLag();
     else if (S.fas === "spel" && !p.vantar) { if (!SPEL[S.spel].ta(m)) return; }
@@ -239,9 +247,11 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     S.spelare.forEach((p, i) => { if ((i || S.tv) && !p.borta && t - sedd[p.id] > 9000) { p.borta = true; andrat = true; } });
     if (S.fas === "lobby") { const f = S.spelare.length; S.spelare = S.spelare.filter((p, i) => (!i && !S.tv) || !p.borta); if (f !== S.spelare.length) andrat = true; }
     if (S.fas === "intro" && (t > S.intro.slutar || (aktiva().length && aktiva().every(p => S.intro.redo.includes(p.id))))) {
-      if (kanSpela(S.spel)) starta(); else tillLobby();
+      if (t > S.intro.slutar && startaMedRedo()) { /* de som är redo kör */ } else if (kanSpela(S.spel)) starta(); else tillLobby();
       andrat = true;
     }
+    // Har den som väljer spel lagt ifrån sig telefonen får vem som helst av de redo starta.
+    if (S.fas === "intro" && !S.intro.alla && t > S.intro.frittFran) { S.intro.alla = true; andrat = true; }
     if (S.fas === "spel") andrat = SPEL[S.spel].tick(t) || andrat;
     if (andrat || t - senast > (S.klotter ? 2200 : 1200)) { senast = t; publicera(); }
   }, 200);

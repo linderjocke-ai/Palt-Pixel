@@ -53,7 +53,7 @@ window.NyaSpel = function (A) {
   const TID = 20000;
   let anvanda = [];
   const klotter = {
-    start() { S.klotter = { runda: 0, antal: 2, poang: {}, basta: null, fas: "" }; klotter.nasta(); },
+    start() { S.klotter = { runda: 0, antal: 2, duell: aktiva().length === 2, poang: {}, basta: null, fas: "" }; klotter.nasta(); },
     nasta() {
       const K = S.klotter; K.runda++;
       if (anvanda.length > ORD.length - 4) anvanda = [];
@@ -81,7 +81,10 @@ window.NyaSpel = function (A) {
       }
       if (m.t === "rost" && K.fas === "rosta" && m.varv === K.varv) {
         if (K.roster[K.varv][m.id] || m.pa === m.id || !K.ordning.includes(m.pa) || !K.ordning.includes(m.id)) return false;
-        K.roster[K.varv][m.id] = m.pa; return true;
+        // Är det bara två som ritar sätter man betyg 1–5 på den andras bild i stället för att rösta.
+        const duell = K.ordning.length === 2;
+        if (duell && !(m.betyg >= 1 && m.betyg <= 5)) return false;
+        K.roster[K.varv][m.id] = duell ? Math.round(m.betyg) : m.pa; return true;
       }
       return false;
     },
@@ -97,7 +100,7 @@ window.NyaSpel = function (A) {
       if (K.fas === "rosta" && (slut || aktiva().every(p => !K.ordning.includes(p.id) || K.roster[K.varv][p.id]))) {
         if (K.varv === 0) { K.varv = 1; K.slutar = t + 25000; return true; }
         K.ordning.forEach(id => {
-          const n = K.roster.map(r => Object.values(r).filter(x => x === id).length);
+          const n = K.roster.map(r => K.ordning.length === 2 ? r[K.ordning.find(x => x !== id)] || 0 : Object.values(r).filter(x => x === id).length);
           K.givna[id] = n; K.poang[id] = (K.poang[id] || 0) + n[0] + n[1];
           if (K.bilder[id].length && n[0] + n[1] > (K.basta ? K.basta.n : 0)) K.basta = { n: n[0] + n[1], id, ord: K.ord, bild: K.bilder[id] };
         });
@@ -105,7 +108,7 @@ window.NyaSpel = function (A) {
       }
       if (K.fas === "visa" && slut) {
         if (K.runda < K.antal) klotter.nasta();
-        else avsluta({ spel: "klotter", basta: K.basta, placering: rang(aktiva().map(p => ({ id: p.id, v: K.poang[p.id] || 0, text: (K.poang[p.id] || 0) === 1 ? "1 röst" : (K.poang[p.id] || 0) + " röster" }))) });
+        else avsluta({ spel: "klotter", basta: K.basta, placering: rang(aktiva().map(p => ({ id: p.id, v: K.poang[p.id] || 0, text: K.duell ? (K.poang[p.id] || 0) + " poäng" : (K.poang[p.id] || 0) === 1 ? "1 röst" : (K.poang[p.id] || 0) + " röster" }))) });
         return true;
       }
       return false;

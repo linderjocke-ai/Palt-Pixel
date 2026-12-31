@@ -62,11 +62,11 @@ window.StridVard = function (A) {
   const fri = (a, b) => fritt(a.x, a.y, b.x, b.y) >= 1;
 
   /* lagindelning */
-  const antal = l => S.spelare.filter(p => !p.borta && S.lag[p.id] === l).length;
+  const antal = l => S.spelare.filter(p => !p.borta && !p.vantar && S.lag[p.id] === l).length;
   function slumpaLag() {
     S.lag = {};
     const s = Math.random() < 0.5 ? 0 : 1;
-    blanda(S.spelare.filter(p => !p.borta).map(p => p.id)).forEach((id, i) => { S.lag[id] = (i + s) % 2; });
+    blanda(S.spelare.filter(p => !p.borta && !p.vantar).map(p => p.id)).forEach((id, i) => { S.lag[id] = (i + s) % 2; });
   }
   function sakraLag() {
     if (!S.lag) return slumpaLag();

@@ -21,7 +21,7 @@ window.StridVy = function (H, V) {
   const info = t => K.bonus[t] || K.vapen.find(v => v.id === t);
   const ikon = t => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.500" fill="${info(t).farg}" stroke="#ffffff" stroke-width="2.500"/>${FORM[t]}</svg>`;
   const lagNamn = l => `Lag ${LAG[l].namn}`;
-  const iLag = (S, l) => S.spelare.filter(p => S.lag && S.lag[p.id] === l);
+  const iLag = (S, l) => S.spelare.filter(p => !p.vantar && S.lag && S.lag[p.id] === l);
   const las = () => { try { return localStorage.getItem("pp-strid-enkel") === "1"; } catch (e) { return false; } };
   const enkel = v => { try { localStorage.setItem("pp-strid-enkel", v ? "1" : "0"); } catch (e) {} };
   const svag = H.tv || (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;

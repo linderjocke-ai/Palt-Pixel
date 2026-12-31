@@ -27,7 +27,7 @@ window.Vyer = function (H) {
       ${S.mix ? `<div class="delar">${S.mix.lista.map((x, i) => `<i class="${i < S.mix.i ? "gjord" : i === S.mix.i ? "nu" : ""}"></i>`).join("")}</div>` : ""}
       <div class="introbild">${I.bild()}</div><h1>${I.namn}</h1>
       <ol class="regler">${I.regler.map((r, i) => `<li style="--i:${i}">${r}</li>`).join("")}</ol>
-      ${H.tv ? "" : '<button class="gron stor-knapp" id="redo">Jag är redo</button>'}
+      ${H.tv ? '<p id="redotext"></p>' : '<button class="gron stor-knapp" id="redo">Jag är redo</button><button class="tvinga" id="tvinga" hidden></button>'}
       ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? '<button class="liten" id="slumpa">Slumpa lagen</button>' : ""}</div><button class="tyst" id="grafik"></button>`}` : chips(S)}</section>`, () => {
       pip(520, .15);
       knapp("#bytlag", () => { pip(700, .08); send({ t: "lag" }); });
@@ -38,6 +38,13 @@ window.Vyer = function (H) {
     });
     const b = app.querySelector("#redo");
     if (b && jag) { b.disabled = true; b.textContent = "Väntar på de andra …"; }
+    const inne = S.spelare.filter(p => !p.borta), redo = inne.filter(p => S.intro.redo.includes(p.id)).length, tv = app.querySelector("#tvinga"), rt = app.querySelector("#redotext");
+    if (rt) rt.textContent = `${redo} av ${inne.length} är redo`;
+    if (tv) {
+      tv.hidden = !(redo >= I.min && redo < inne.length && (S.ledare === id || (jag && S.intro.alla)));
+      tv.innerHTML = `Starta nu med ${redo} spelare<small>De andra är med från nästa spel</small>`;
+      tv.onclick = () => { pip(990, .15); tv.disabled = true; setTimeout(() => { tv.disabled = false; }, 1500); send({ t: "tvinga" }); };
+    }
     markera(S.intro.redo, "redo");
   }
 
@@ -134,7 +141,21 @@ window.Vyer = function (H) {
     if (K.fas === "samla") { lamnaIn(); return satt(nyckel, `<div class="introbild">${Bild.penna()}</div><h2>Pennan ner!</h2>`, () => { pip(330, .4, "square"); vibrera(120); }); }
     if (K.fas === "rosta") {
       const roster = K.roster[K.varv], min = roster[id], med = K.ordning.includes(id);
-      satt(nyckel + K.varv, `<p class="runda">${esc(K.ord)}</p><h2>${FRAGA[K.varv]}</h2>
+      if (K.ordning.length === 2 && med && !H.tv) {
+        const andra = K.ordning.find(x => x !== id);
+        satt(nyckel + K.varv, `<p class="runda">${esc(K.ord)}</p><h2>${K.varv ? "Hur rolig är bilden?" : "Hur snygg är bilden?"}</h2>
+          <div class="tavla ensam">${teckning(K.bilder[andra])}<b>${namn(S, andra)}</b></div><div class="betyg">${[1, 2, 3, 4, 5].map(n => `<button data-b="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><p id="rostat"></p>`, () => {
+          pip(700, .15);
+          knapp("[data-b]", b => {
+            const n = +b.dataset.b; pip(600 + n * 90, .15); vibrera(25);
+            app.querySelectorAll("[data-b]").forEach(x => { x.disabled = true; x.classList.toggle("pa", +x.dataset.b <= n); });
+            send({ t: "rost", runda: K.runda, varv: K.varv, pa: andra, betyg: n });
+          });
+        });
+        app.querySelector("#rostat").textContent = min ? "Väntar på den andra …" : "Tryck på en stjärna";
+        return;
+      }
+      satt(nyckel + K.varv, `<p class="runda">${esc(K.ord)}</p><h2>${K.ordning.length === 2 ? (K.varv ? "Hur roliga är bilderna?" : "Hur snygga är bilderna?") : FRAGA[K.varv]}</h2>
         ${galleri(S, K, (x, i) => `<${H.tv ? "div" : `button data-r="${x}" ${x === id || !med ? "disabled" : ""}`} class="tavla${x === id && !H.tv ? " min" : ""}" style="--i:${i}">${teckning(K.bilder[x])}<b>${x === id && !H.tv ? "Din" : "ABCDEF"[i]}</b></${H.tv ? "div" : "button"}>`)}
         <p id="rostat"></p>`, () => {
         pip(700, .15);

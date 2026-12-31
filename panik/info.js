@@ -21,7 +21,7 @@ window.Info = {
       regler: ["En av er är monstret. Resten är astronauter.", "Astronauterna ska hinna samla alla kristaller.", "Fångad? Då sitter du fast i slem tills en kompis rör vid dig."] },
     stopp: { namn: "Stoppa klockan", kort: "Tryck på rätt sekund", farg: "#ffc53d", min: 2, bild: () => Bild.klocka(),
       regler: ["Ni får en tid att pricka, till exempel 7,00 sekunder.", "Klockan syns bara en kort stund. Räkna i huvudet!", "Tre rundor. Den som är närmast får flest poäng."] },
-    klotter: { namn: "Klottret", kort: "Rita, skratta, rösta", farg: "#3ddc97", min: 3, bild: () => Bild.penna(),
+    klotter: { namn: "Klottret", kort: "Rita, skratta, rösta", farg: "#3ddc97", min: 2, bild: () => Bild.penna(),
       regler: ["Alla ritar samma sak på 20 sekunder.", "Rösta på den snyggaste och den roligaste bilden.", "Andra rundan får en extra regel."] },
     panik: { namn: "Panik på skeppet", kort: "Ropa och rädda skeppet", farg: "#4cc9f0", min: 2, bild: () => Bild.raket(),
       regler: ["Läs din order högt. Någon av er har reglaget!", "Lyssna på de andra och tryck på det de ropar.", "Vid meteorregn måste alla höja skölden."] },
