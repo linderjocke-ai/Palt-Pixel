@@ -3,532 +3,1329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jeopardy – Palt & Pixel</title>
+  <title>Nyårs-Jeopardy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b192c;
-      --board-bg: #06101e;
-      --card-bg: #122c54;
-      --card-hover: #1d4075;
-      --gold: #f6c945;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --danger: #ef4444;
+      --bg: #08090c;
+      --bg-elevated: rgba(20, 22, 30, 0.72);
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.085);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fa;
+      --text-muted: #98a2b3;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --accent-gold: #f5c451;
       --success: #22c55e;
+      --danger: #ef4444;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 18px 50px -12px rgba(124, 92, 255, 0.32);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      padding: 16px;
+      background-image:
+        radial-gradient(ellipse 65% 50% at 15% -10%, rgba(124, 92, 255, 0.24), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 85% 0%, rgba(0, 212, 255, 0.16), transparent 60%),
+        radial-gradient(ellipse 50% 45% at 50% 105%, rgba(245, 196, 81, 0.12), transparent 60%);
     }
 
-    header {
+    /* Subtle noise grid overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    h1 {
-      font-size: 1.6rem;
-      color: var(--gold);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(124, 92, 255, 0.35);
     }
 
-    .controls {
+    .brand h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
       display: flex;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: transform 0.1s, opacity 0.2s, background 0.2s;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.2);
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .btn-primary {
-      background: var(--gold);
-      color: #0b192c;
+      background: linear-gradient(135deg, var(--accent), #5b3df5);
+      border-color: transparent;
+      color: #fff;
     }
 
     .btn-primary:hover {
-      opacity: 0.9;
+      filter: brightness(1.08);
+      box-shadow: 0 8px 20px rgba(124, 92, 255, 0.35);
     }
 
-    .scoreboard {
+    .btn-success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-gold {
+      background: rgba(245, 196, 81, 0.16);
+      border-color: rgba(245, 196, 81, 0.4);
+      color: #fde68a;
+    }
+
+    /* Game Board */
+    .board {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      flex: 1;
+      min-height: 460px;
+    }
+
+    .cat-header {
+      background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.03));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.35vw, 1.15rem);
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #fff;
+      min-height: 76px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .tile {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent-gold);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 82px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(0, 212, 255, 0.08));
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .tile:hover:not(.used) {
+      transform: translateY(-3px) scale(1.015);
+      border-color: rgba(124, 92, 255, 0.55);
+      box-shadow: var(--shadow-glow);
+      color: #fff;
+    }
+
+    .tile:hover:not(.used)::after {
+      opacity: 1;
+    }
+
+    .tile span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tile.used {
+      background: rgba(255, 255, 255, 0.018);
+      border-color: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.14);
+      cursor: default;
+    }
+
+    .tile .edit-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.7rem;
+      background: rgba(124, 92, 255, 0.3);
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: #e2e8f0;
+      z-index: 2;
+    }
+
+    /* Scoreboard */
+    .scoreboard-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .scoreboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
       gap: 10px;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .scoreboard-head h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
     }
 
     .team-card {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .team-card.leader {
+      border-color: rgba(245, 196, 81, 0.55);
+      box-shadow: 0 0 24px -8px rgba(245, 196, 81, 0.3);
+    }
+
+    .team-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .team-name {
       background: transparent;
       border: none;
       color: var(--text);
-      text-align: center;
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
       width: 100%;
-      margin-bottom: 4px;
       outline: none;
     }
 
     .team-name:focus {
-      border-bottom: 1px solid var(--gold);
+      border-bottom: 1px solid var(--accent);
     }
 
     .team-score {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
     }
 
-    .score-btns {
+    .team-score.negative {
+      color: #fca5a5;
+    }
+
+    .team-actions {
       display: flex;
-      justify-content: center;
       gap: 6px;
     }
 
-    .score-btns button {
-      padding: 4px 10px;
-      font-size: 0.85rem;
-    }
-
-    .board-wrapper {
-      overflow-x: auto;
+    .team-actions .btn {
       flex: 1;
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(130px, 1fr));
-      gap: 8px;
-      background: var(--board-bg);
-      padding: 8px;
-      border-radius: 10px;
-      min-width: 960px;
-    }
-
-    .category-header {
-      background: #0f2342;
-      color: var(--text);
-      font-weight: 700;
-      text-align: center;
-      padding: 14px 8px;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
       justify-content: center;
-      min-height: 64px;
-      border-bottom: 3px solid var(--gold);
+      padding: 5px 8px;
+      font-size: 0.78rem;
     }
 
-    .cell {
-      background: var(--card-bg);
-      color: var(--gold);
-      font-size: 1.5rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 82px;
-      border-radius: 6px;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .cell:hover:not(.used) {
-      background: var(--card-hover);
-      transform: scale(1.02);
-    }
-
-    .cell.used {
-      background: rgba(255, 255, 255, 0.03);
-      color: transparent;
-      cursor: default;
-    }
-
-    /* Modal */
-    .modal-overlay {
+    /* Modals */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 16, 30, 0.92);
+      background: rgba(5, 6, 10, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 100;
     }
 
-    .modal-overlay.active {
+    .modal-backdrop.open {
       display: flex;
     }
 
     .modal {
-      background: #102545;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      max-width: 720px;
       width: 100%;
-      padding: 32px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-width: 980px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #11131a;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 28px 32px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .modal-meta {
-      color: var(--gold);
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(124, 92, 255, 0.16);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      color: #c4b5fd;
+    }
+
+    .pill.gold {
+      background: rgba(245, 196, 81, 0.16);
+      border-color: rgba(245, 196, 81, 0.4);
+      color: #fde68a;
+    }
+
+    .q-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: -0.02em;
+      padding: 16px 8px;
+    }
+
+    .media-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .media-stage img,
+    .media-stage video {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #000;
+    }
+
+    .media-stage iframe {
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 16px;
+      background: #000;
+    }
+
+    .answer-box {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      padding: 20px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .answer-box.visible {
+      display: flex;
+    }
+
+    .answer-label {
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      margin-bottom: 16px;
-      font-size: 0.95rem;
-    }
-
-    .modal-question {
-      font-size: 1.65rem;
-      line-height: 1.4;
-      margin-bottom: 24px;
-    }
-
-    .modal-answer {
-      font-size: 1.35rem;
       color: #86efac;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      padding: 14px;
-      border-radius: 8px;
-      margin-bottom: 24px;
-      display: none;
     }
 
-    .modal-answer.visible {
-      display: block;
+    .answer-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+      font-weight: 800;
+      color: #fff;
     }
 
-    .modal-actions {
+    /* Timer */
+    .timer-row {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.25s linear;
+    }
+
+    .timer-fill.low {
+      background: linear-gradient(90deg, #f97316, #ef4444);
+    }
+
+    .timer-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 34px;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    .award-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
 
-    .award-section {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 16px;
-      margin-top: 12px;
-    }
-
-    .award-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .award-buttons {
+    .award-team {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .btn-success {
-      background: var(--success);
-      color: #052e16;
+    .award-team strong {
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .btn-danger {
-      background: var(--danger);
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
       color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .board {
+        overflow-x: auto;
+        min-height: 360px;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Confetti canvas */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Jeopardy – Palt &amp; Pixel</h1>
-    <div class="controls">
-      <button class="btn-secondary" id="resetBtn">Nollställ spelplan</button>
-    </div>
-  </header>
+  <canvas id="confetti"></canvas>
 
-  <section class="scoreboard" id="scoreboard"></section>
-
-  <main class="board-wrapper">
-    <div class="board" id="board"></div>
-  </main>
-
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <div class="modal-meta" id="modalMeta"></div>
-      <div class="modal-question" id="modalQuestion"></div>
-      <div class="modal-answer" id="modalAnswer"></div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="showAnswerBtn">Visa svar</button>
-        <button class="btn-secondary" id="closeModalBtn">Stäng</button>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">J</div>
+        <div>
+          <h1 id="gameTitle">Nyårs-Jeopardy</h1>
+          <p id="gameSubtitle">Popkultur • 10–14 år • TV-läge</p>
+        </div>
       </div>
-      <div class="award-section">
-        <div class="award-label">Ge/dra av poäng för denna fråga:</div>
-        <div class="award-buttons" id="awardButtons"></div>
+
+      <div class="toolbar">
+        <button class="btn" id="editModeBtn">✏️ Redigera</button>
+        <button class="btn" id="soundBtn">🔊 Ljud: På</button>
+        <button class="btn" id="importExportBtn">⇄ Imp / Exp</button>
+        <button class="btn" id="resetBoardBtn">↺ Återställ plan</button>
+        <button class="btn btn-gold" id="winnerBtn">🏆 Utse vinnare</button>
+      </div>
+    </header>
+
+    <main class="board" id="board"></main>
+
+    <section class="scoreboard-wrap">
+      <div class="scoreboard-head">
+        <h2>Poängtavla (Lag eller Alla mot alla)</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="addTeamBtn">+ Lägg till lag / spelare</button>
+        </div>
+      </div>
+      <div class="teams-grid" id="teamsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Question Modal -->
+  <div class="modal-backdrop" id="questionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="pill" id="qCategoryPill">Kategori</span>
+          <span class="pill gold" id="qValuePill">200</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="timerToggleBtn">⏸ Pausa timer</button>
+          <button class="btn" id="closeQBtn">✕ Stäng</button>
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-val" id="timerVal">30s</div>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+      <div class="media-stage" id="qMedia"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="revealAnswerBtn" style="padding:12px 24px; font-size:0.98rem;">
+          👁 Visa svar
+        </button>
+        <button class="btn btn-danger" id="wrongBuzzBtn">
+          ✕ Fel svar (ljud)
+        </button>
+      </div>
+
+      <div class="answer-box" id="answerBox">
+        <span class="answer-label">Rätt svar</span>
+        <div class="answer-text" id="aText"></div>
+        <div class="media-stage" id="aMedia"></div>
+      </div>
+
+      <div class="award-grid" id="awardGrid"></div>
+    </div>
+  </div>
+
+  <!-- Edit Clue Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-header">
+        <span class="pill">Redigera fråga</span>
+        <button class="btn" id="closeEditBtn">✕ Stäng</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Kategorinamn</label>
+          <input type="text" id="editCatName" />
+        </div>
+        <div class="field">
+          <label>Poängvärde</label>
+          <input type="number" id="editValue" step="50" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Fråga</label>
+          <textarea id="editQ"></textarea>
+          <label>Media för fråga (YouTube-länk, bild-URL, video-URL eller klistra in bild)</label>
+          <input type="text" id="editQMedia" placeholder="https://youtube.com/... eller bild-URL" />
+          <input type="file" id="editQFile" accept="image/*,video/*" style="font-size:0.8rem; color:var(--text-muted);" />
+        </div>
+        <div class="field">
+          <label>Svar</label>
+          <textarea id="editA"></textarea>
+          <label>Media för svar (valfritt)</label>
+          <input type="text" id="editAMedia" placeholder="https://youtube.com/... eller bild-URL" />
+          <input type="file" id="editAFile" accept="image/*,video/*" style="font-size:0.8rem; color:var(--text-muted);" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--text-muted); cursor:pointer;">
+          <input type="checkbox" id="editUsed" /> Markera som redan spelad
+        </label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="cancelEditBtn">Avbryt</button>
+          <button class="btn btn-primary" id="saveEditBtn">💾 Spara ändringar</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Import / Export Modal -->
+  <div class="modal-backdrop" id="ioModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-header">
+        <span class="pill">Importera / Exportera spel (JSON)</span>
+        <button class="btn" id="closeIoBtn">✕ Stäng</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--text-muted);">
+        Klistra in en JSON-kod från chatten för att ladda ett helt nytt spel direkt, eller kopiera din nuvarande kod för att spara den.
+      </p>
+      <textarea id="ioTextarea" style="min-height:240px; font-family:monospace; font-size:0.82rem;"></textarea>
+      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="restoreDefaultBtn">Återställ standardspel</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="copyIoBtn">📋 Kopiera</button>
+          <button class="btn btn-primary" id="importIoBtn">⬆ Ladda in spel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div class="modal-backdrop" id="winnerModal">
+    <div class="modal" style="max-width:560px; text-align:center; align-items:center;">
+      <div style="font-size:3.5rem;">🏆</div>
+      <div class="pill gold">Kvällens vinnare</div>
+      <div id="winnerName" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:2.4rem; font-weight:800;"></div>
+      <div id="winnerScore" style="font-size:1.4rem; color:var(--accent-gold); font-weight:700;"></div>
+      <button class="btn btn-primary" id="closeWinnerBtn" style="margin-top:8px;">Stäng</button>
+    </div>
+  </div>
+
   <script>
-    const categories = [
-      {
-        title: "Sverige",
-        questions: [
-          { value: 100, q: "Vad heter Sveriges största sjö?", a: "Vänern" },
-          { value: 200, q: "Vilken svensk stad kallas ofta 'Lilla London'?", a: "Göteborg" },
-          { value: 300, q: "Vad heter Sveriges högsta berg?", a: "Kebnekaise" },
-          { value: 400, q: "Vilket landskap är känt för sina dalahästar?", a: "Dalarna" },
-          { value: 500, q: "Vilket år blev Sverige medlem i EU?", a: "1995" }
-        ]
-      },
-      {
-        title: "Natur & Djur",
-        questions: [
-          { value: 100, q: "Vilket är världens största däggdjur?", a: "Blåvalen" },
-          { value: 200, q: "Hur många ben har en spindel?", a: "8 ben" },
-          { value: 300, q: "Vad heter processen där växter omvandlar solljus till energi?", a: "Fotosyntes" },
-          { value: 400, q: "Vilket djur är världens snabbaste landdjur?", a: "Geparden" },
-          { value: 500, q: "Vilket är det enda däggdjur som kan flyga?", a: "Fladdermusen" }
-        ]
-      },
-      {
-        title: "Film & Musik",
-        questions: [
-          { value: 100, q: "Vilken svensk popgrupp vann Eurovision 1974 med 'Waterloo'?", a: "ABBA" },
-          { value: 200, q: "Vad heter den unge trollkarlen i J.K. Rowlings bok- och filmserie?", a: "Harry Potter" },
-          { value: 300, q: "Vilken planet kommer Stålmannen (Superman) ifrån?", a: "Krypton" },
-          { value: 400, q: "Vilken regissör står bakom filmer som Jurassic Park och Hajen?", a: "Steven Spielberg" },
-          { value: 500, q: "Vilket band släppte det klassiska albumet 'Abbey Road'?", a: "The Beatles" }
-        ]
-      },
-      {
-        title: "Sport",
-        questions: [
-          { value: 100, q: "Hur många spelare från samma lag är på planen samtidigt i en fotbollsmatch?", a: "11 spelare" },
-          { value: 200, q: "I vilken sport används begreppen 'strike' och 'spare'?", a: "Bowling" },
-          { value: 300, q: "Hur långt är ett klassiskt maratonlopp (ungefär i km)?", a: "42,195 km" },
-          { value: 400, q: "Vilken svensk bordtennisspelare kallas 'J-O'?", a: "Jan-Ove Waldner" },
-          { value: 500, q: "I vilken stad hölls de olympiska sommarspelen 2024?", a: "Paris" }
-        ]
-      },
-      {
-        title: "Vetenskap",
-        questions: [
-          { value: 100, q: "Vilken planet kallas för 'den röda planeten'?", a: "Mars" },
-          { value: 200, q: "Vad har den kemiska beteckningen H2O?", a: "Vatten" },
-          { value: 300, q: "Vid vilken temperatur (Celsius) kokar vatten vid normalt lufttryck?", a: "100 °C" },
-          { value: 400, q: "Vilken svensk vetenskapsman är känd för att ha uppfunnit dynamiten?", a: "Alfred Nobel" },
-          { value: 500, q: "Vad heter grundämnet med kemisk beteckning 'Au'?", a: "Guld" }
-        ]
-      },
-      {
-        title: "Nyårsafton",
-        questions: [
-          { value: 100, q: "Vilken dikt läses traditionellt upp i SVT varje tolvslag?", a: "Nyårsklockan (av Alfred Tennyson)" },
-          { value: 200, q: "Vad heter den berömda tv-sketchen med 'Same procedure as last year'?", a: "Grevinnan och betjänten (Dinner for One)" },
-          { value: 300, q: "Vilken maträtt är en klassisk, lyxigare nyårshuvudrätt i Sverige, ofta med potatisgratäng?", a: "Oxfilé" },
-          { value: 400, q: "Vilket land/område är först i världen med att fira in det nya året?", a: "Kiribati (Kiritimati / Julön)" },
-          { value: 500, q: "I vilket land äter man traditionellt tolv vindruvor vid tolvslaget för lycka?", a: "Spanien" }
-        ]
-      },
-      {
-        title: "Blandat",
-        questions: [
-          { value: 100, q: "Vilken färg får man om man blandar blått och gult?", a: "Grönt" },
-          { value: 200, q: "Vilken svensk stad är känd för sin domkyrka och är Sveriges fjärde största stad?", a: "Uppsala" },
-          { value: 300, q: "Vem målade det berömda konstverket Mona Lisa?", a: "Leonardo da Vinci" },
-          { value: 400, q: "Hur många sidor har en vanlig sexkantig figur (hexagon)?", a: "6 sidor" },
-          { value: 500, q: "Vad heter huvudstaden i Australien?", a: "Canberra" }
-        ]
+    const DEFAULT_GAME = {
+      title: "Nyårs-Jeopardy",
+      subtitle: "Popkultur • 10–14 år • TV-läge",
+      teams: [
+        { name: "Lag 1", score: 0 },
+        { name: "Lag 2", score: 0 },
+        { name: "Lag 3", score: 0 }
+      ],
+      categories: [
+        {
+          name: "Tv-spel",
+          clues: [
+            { value: 200, q: "Vad heter den blå igelkotten som samlar guldringar och springer supersnabbt?", a: "Sonic the Hedgehog", used: false },
+            { value: 400, q: "I Minecraft: vilket exploderande grönt monster hatar katter men älskar att smyga upp bakom spelare?", a: "Creeper", used: false },
+            { value: 600, q: "Vad heter den gyllene, glödande dröm-itemen i Fortnite som introducerades redan i Chapter 1 och gör att man får full shield och HP?", a: "Chug Jug", used: false },
+            { value: 800, q: "Vad heter riket som Link försöker rädda i The Legend of Zelda-spelen?", a: "Hyrule", used: false },
+            { value: 1000, q: "Vilket år släpptes det allra första Super Mario Bros. till Nintendo Entertainment System (NES) i Japan?", a: "1985", used: false }
+          ]
+        },
+        {
+          name: "Tv-serier & filmer",
+          clues: [
+            { value: 200, q: "Vad heter den gula familjen i Springfield med Homer, Marge, Bart, Lisa och Maggie?", a: "Familjen Simpson (The Simpsons)", used: false },
+            { value: 400, q: "I Stranger Things: vad heter den läskiga spegelvärlden som ligger under staden Hawkins?", a: "The Upside Down", used: false },
+            { value: 600, q: "Vilken skådespelare gör rösten till den snälle snögubben Olof i den engelska versionen av Frost (Frozen)?", a: "Josh Gad", used: false },
+            { value: 800, q: "Vad heter bussen med tre våningar som trollkarlar kan åka med i Harry Potter?", a: "Nattbussen (The Knight Bus)", used: false },
+            { value: 1000, q: "Vad heter företaget som ligger bakom succéfilmer som Toy Story, Hitta Nemo och Insidan ut?", a: "Pixar Animation Studios", used: false }
+          ]
+        },
+        {
+          name: "Manga & anime",
+          clues: [
+            { value: 200, q: "I One Piece: vad kallas den legendariska skatten som alla pirater letar efter – och vad heter huvudpersonen?", a: "One Piece och Monkey D. Luffy", used: false },
+            { value: 400, q: "I Naruto: vilket slags magiskt djur är förseglat inuti Naruto Uzumaki?", a: "En niosvansad räv (Kurama / Nine-Tails)", used: false },
+            { value: 600, q: "I Demon Slayer (Kimetsu no Yaiba): vad heter Tanjiros lillasyster som har förvandlats till en demon men ändå skyddar människor?", a: "Nezuko Kamado", used: false },
+            { value: 800, q: "I Death Note: vad heter Shinigamin (dödsguden) som tappar sin anteckningsbok och älskar äpplen?", a: "Ryuk", used: false },
+            { value: 1000, q: "I Attack on Titan (Shingeki no Kyojin): vad heter huvudpersonen som vill besegra alla jättar?", a: "Eren Yeager", used: false }
+          ]
+        },
+        {
+          name: "YouTubers",
+          clues: [
+            { value: 200, q: "Vilken amerikansk YouTuber är känd för sina galna utmaningar med miljontals dollar och en egen chokladkaka (Feastables)?", a: "MrBeast (Jimmy Donaldson)", used: false },
+            { value: 400, q: "Vilken svensk YouTuber från Göteborg har varit en av världens absolut största och brukade kalla sina följare för 'bros'?", a: "PewDiePie (Felix Kjellberg)", used: false },
+            { value: 600, q: "Vad heter den svenska YouTube-gruppen/trion med Tomu och hans kompisar som ofta gör Minecraft- och gamingvideor för barn? (Eller nämn en annan stor svensk gaming-YouTuber!)", a: "T.ex. Matinbum, Stamsite, Figgehn eller IJustWantToBeCool", used: false },
+            { value: 800, q: "Vilken känd Minecraft-YouTuber är känd för sina spännande 'Minecraft Manhunt'-videor där han ska klara spelet medan vänner jagar honom?", a: "Dream", used: false },
+            { value: 1000, q: "Vilken svensk humortrio (Victor, Emil och Joel) slog igenom på YouTube med sketcher och har även gjort succéprogram på SVT?", a: "IJustWantToBeCool (IJWTBC)", used: false }
+          ]
+        },
+        {
+          name: "Memes",
+          clues: [
+            { value: 200, q: "Vilken gul, knubbig hundras (Shiba Inu) blev känd över hela internet med fraser som 'such wow' och 'very scare'?", a: "Doge", used: false },
+            { value: 400, q: "Vad kallas det berömda internet-skämtet där någon lurar dig att klicka på en länk som istället spelar Rick Astleys låt 'Never Gonna Give You Up'?", a: "Rickroll (Rickrolling)", used: false },
+            { value: 600, q: "Vilket uttryck används som meme/slang för att beskriva en person som har extremt mycket självförtroende och karisma (kort för 'charisma')?", a: "Rizz", used: false },
+            { value: 800, q: "I den klassiska memen 'Distracted Boyfriend': hur många personer syns på bilden?", a: "3 personer", used: false },
+            { value: 1000, q: "Vad heter grodan som figurerat i tusentals klassiska internetmemes – ofta i sorgsen eller nöjd version?", a: "Pepe the Frog", used: false }
+          ]
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "nyars_jeopardy_modern_v1";
+    let state = loadState();
+    let editMode = false;
+    let soundEnabled = true;
+    let activeClue = null; // { cIdx, rIdx }
+    let editTarget = null; // { cIdx, rIdx }
+    let timerInterval = null;
+    let timerLeft = 30;
+    let timerPaused = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_GAME));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Kunde inte spara i localStorage (t.ex. stor videofil).", e);
       }
-    ];
+    }
 
-    let teams = [
-      { name: "Lag 1", score: 0 },
-      { name: "Lag 2", score: 0 },
-      { name: "Lag 3", score: 0 },
-      { name: "Lag 4", score: 0 }
-    ];
+    /* Simple Web Audio API Sound Effects */
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
 
-    let activeCell = null;
-    let activeValue = 0;
+    function playTone(freq, duration = 0.14, type = "sine", gainVal = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + delay;
+        g.gain.setValueAtTime(gainVal, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (e) {}
+    }
 
-    const scoreboardEl = document.getElementById("scoreboard");
-    const boardEl = document.getElementById("board");
-    const modalOverlay = document.getElementById("modalOverlay");
-    const modalMeta = document.getElementById("modalMeta");
-    const modalQuestion = document.getElementById("modalQuestion");
-    const modalAnswer = document.getElementById("modalAnswer");
-    const showAnswerBtn = document.getElementById("showAnswerBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const awardButtonsEl = document.getElementById("awardButtons");
-    const resetBtn = document.getElementById("resetBtn");
+    const sfx = {
+      click: () => playTone(520, 0.08, "triangle", 0.09),
+      correct: () => {
+        playTone(523.25, 0.15, "triangle", 0.12, 0);
+        playTone(659.25, 0.15, "triangle", 0.12, 0.09);
+        playTone(783.99, 0.25, "triangle", 0.14, 0.18);
+      },
+      wrong: () => {
+        playTone(180, 0.25, "sawtooth", 0.1, 0);
+        playTone(135, 0.35, "sawtooth", 0.1, 0.18);
+      },
+      tick: () => playTone(880, 0.05, "sine", 0.05),
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.3, "triangle", 0.13, i * 0.1));
+      }
+    };
 
-    function renderScoreboard() {
-      scoreboardEl.innerHTML = "";
-      teams.forEach((team, idx) => {
+    /* Confetti */
+    function fireConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#7c5cff", "#00d4ff", "#f5c451", "#22c55e", "#f472b6", "#ffffff"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.3,
+        r: 4 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -3 + Math.random() * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: -8 + Math.random() * 16
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 130) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    /* Media Helper */
+    function renderMedia(url) {
+      if (!url || !url.trim()) return "";
+      const u = url.trim();
+      // YouTube
+      const ytMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      // Video file / data URL
+      if (u.startsWith("data:video") || /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(u)) {
+        return `<video src="${u}" controls playsinline></video>`;
+      }
+      // Image
+      return `<img src="${u}" alt="Media" />`;
+    }
+
+    /* Render Board */
+    function renderBoard() {
+      document.getElementById("gameTitle").textContent = state.title || "Nyårs-Jeopardy";
+      document.getElementById("gameSubtitle").textContent = state.subtitle || "";
+
+      const board = document.getElementById("board");
+      const numCats = state.categories.length;
+      const numRows = Math.max(...state.categories.map(c => c.clues.length));
+      board.style.gridTemplateColumns = `repeat(${numCats}, minmax(150px, 1fr))`;
+      board.innerHTML = "";
+
+      // Headers
+      state.categories.forEach((cat, cIdx) => {
+        const h = document.createElement("div");
+        h.className = "cat-header";
+        h.textContent = cat.name;
+        if (editMode) {
+          h.style.cursor = "pointer";
+          h.title = "Klicka för att byta namn på kategorin";
+          h.onclick = () => {
+            const next = prompt("Nytt kategorinamn:", cat.name);
+            if (next !== null && next.trim()) {
+              cat.name = next.trim();
+              saveState();
+              renderBoard();
+            }
+          };
+        }
+        board.appendChild(h);
+      });
+
+      // Tiles
+      for (let rIdx = 0; rIdx < numRows; rIdx++) {
+        for (let cIdx = 0; cIdx < numCats; cIdx++) {
+          const clue = state.categories[cIdx].clues[rIdx];
+          const tile = document.createElement("div");
+          tile.className = "tile" + (clue.used ? " used" : "");
+          tile.innerHTML = `<span>${clue.value}</span>` + (editMode ? `<div class="edit-dot">Ändra</div>` : "");
+          tile.onclick = () => {
+            if (editMode) {
+              openEditModal(cIdx, rIdx);
+            } else if (!clue.used) {
+              openQuestionModal(cIdx, rIdx);
+            }
+          };
+          board.appendChild(tile);
+        }
+      }
+    }
+
+    /* Render Teams */
+    function renderTeams() {
+      const grid = document.getElementById("teamsGrid");
+      grid.innerHTML = "";
+      const maxScore = Math.max(...state.teams.map(t => t.score), 0);
+
+      state.teams.forEach((team, idx) => {
         const card = document.createElement("div");
-        card.className = "team-card";
+        const isLeader = maxScore > 0 && team.score === maxScore;
+        card.className = "team-card" + (isLeader ? " leader" : "");
+
         card.innerHTML = `
-          <input class="team-name" value="${team.name}" data-idx="${idx}" />
-          <div class="team-score">${team.score}</div>
-          <div class="score-btns">
-            <button class="btn-secondary" data-idx="${idx}" data-delta="-100">-100</button>
-            <button class="btn-secondary" data-idx="${idx}" data-delta="100">+100</button>
+          <div class="team-top">
+            <input class="team-name" value="${team.name.replace(/"/g, '&quot;')}" aria-label="Lagnamn" />
+            <button class="btn" style="padding:3px 7px; font-size:0.75rem;" title="Ta bort lag">✕</button>
+          </div>
+          <div class="team-score ${team.score < 0 ? 'negative' : ''}">${team.score}</div>
+          <div class="team-actions">
+            <button class="btn btn-danger" data-delta="-100">-100</button>
+            <button class="btn btn-success" data-delta="100">+100</button>
           </div>
         `;
-        scoreboardEl.appendChild(card);
-      });
 
-      scoreboardEl.querySelectorAll(".team-name").forEach(input => {
-        input.addEventListener("change", (e) => {
-          teams[e.target.dataset.idx].name = e.target.value;
-        });
-      });
+        const input = card.querySelector(".team-name");
+        input.onchange = () => {
+          team.name = input.value.trim() || `Lag ${idx + 1}`;
+          saveState();
+        };
 
-      scoreboardEl.querySelectorAll(".score-btns button").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          const idx = Number(e.target.dataset.idx);
-          const delta = Number(e.target.dataset.delta);
-          teams[idx].score += delta;
-          renderScoreboard();
+        card.querySelector(".team-top .btn").onclick = () => {
+          if (state.teams.length > 1) {
+            state.teams.splice(idx, 1);
+            saveState();
+            renderTeams();
+          }
+        };
+
+        card.querySelectorAll("[data-delta]").forEach(b => {
+          b.onclick = () => {
+            team.score += Number(b.dataset.delta);
+            saveState();
+            renderTeams();
+          };
         });
+
+        grid.appendChild(card);
       });
     }
 
-    function renderBoard() {
-      boardEl.innerHTML = "";
-      categories.forEach(cat => {
-        const header = document.createElement("div");
-        header.className = "category-header";
-        header.textContent = cat.title;
-        boardEl.appendChild(header);
+    /* Question Modal */
+    function startTimer(seconds = 30) {
+      clearInterval(timerInterval);
+      timerLeft = seconds;
+      timerPaused = false;
+      document.getElementById("timerToggleBtn").textContent = "⏸ Pausa timer";
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerLeft -= 1;
+        updateTimerUI();
+        if (timerLeft <= 5 && timerLeft > 0) sfx.tick();
+        if (timerLeft <= 0) {
+          clearInterval(timerInterval);
+          sfx.wrong();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (timerLeft / 30) * 100);
+      const fill = document.getElementById("timerFill");
+      fill.style.width = pct + "%";
+      fill.classList.toggle("low", timerLeft <= 8);
+      document.getElementById("timerVal").textContent = Math.max(0, timerLeft) + "s";
+    }
+
+    function openQuestionModal(cIdx, rIdx) {
+      sfx.click();
+      activeClue = { cIdx, rIdx };
+      const cat = state.categories[cIdx];
+      const clue = cat.clues[rIdx];
+
+      document.getElementById("qCategoryPill").textContent = cat.name;
+      document.getElementById("qValuePill").textContent = clue.value + " poäng";
+      document.getElementById("qText").textContent = clue.q;
+      document.getElementById("qMedia").innerHTML = renderMedia(clue.qMedia);
+      document.getElementById("aText").textContent = clue.a;
+      document.getElementById("aMedia").innerHTML = renderMedia(clue.aMedia);
+      document.getElementById("answerBox").classList.remove("visible");
+
+      // Award buttons
+      const awardGrid = document.getElementById("awardGrid");
+      awardGrid.innerHTML = "";
+      state.teams.forEach((team) => {
+        const box = document.createElement("div");
+        box.className = "award-team";
+        box.innerHTML = `
+          <strong>${team.name}</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-success" style="flex:1; justify-content:center;">+${clue.value}</button>
+            <button class="btn btn-danger" style="flex:1; justify-content:center;">-${clue.value}</button>
+          </div>
+        `;
+        const [plusBtn, minusBtn] = box.querySelectorAll("button");
+        plusBtn.onclick = () => {
+          team.score += clue.value;
+          clue.used = true;
+          sfx.correct();
+          fireConfetti();
+          saveState();
+          renderTeams();
+          renderBoard();
+        };
+        minusBtn.onclick = () => {
+          team.score -= clue.value;
+          sfx.wrong();
+          saveState();
+          renderTeams();
+        };
+        awardGrid.appendChild(box);
       });
 
-      for (let row = 0; row < 5; row++) {
-        categories.forEach((cat) => {
-          const item = cat.questions[row];
-          const cell = document.createElement("div");
-          cell.className = "cell";
-          cell.textContent = item.value;
-          cell.addEventListener("click", () => {
-            if (cell.classList.contains("used")) return;
-            openQuestion(cat.title, item, cell);
-          });
-          boardEl.appendChild(cell);
-        });
+      document.getElementById("questionModal").classList.add("open");
+      startTimer(30);
+    }
+
+    function closeQuestionModal() {
+      clearInterval(timerInterval);
+      if (activeClue) {
+        state.categories[activeClue.cIdx].clues[activeClue.rIdx].used = true;
+        saveState();
+        renderBoard();
       }
+      document.getElementById("qMedia").innerHTML = "";
+      document.getElementById("aMedia").innerHTML = "";
+      document.getElementById("questionModal").classList.remove("open");
+      activeClue = null;
     }
 
-    function openQuestion(categoryTitle, item, cellEl) {
-      activeCell = cellEl;
-      activeValue = item.value;
-      modalMeta.textContent = `${categoryTitle} • ${item.value} poäng`;
-      modalQuestion.textContent = item.q;
-      modalAnswer.textContent = `Svar: ${item.a}`;
-      modalAnswer.classList.remove("visible");
-      showAnswerBtn.style.display = "inline-block";
+    /* Edit Modal */
+    function openEditModal(cIdx, rIdx) {
+      editTarget = { cIdx, rIdx };
+      const cat = state.categories[cIdx];
+      const clue = cat.clues[rIdx];
+      document.getElementById("editCatName").value = cat.name;
+      document.getElementById("editValue").value = clue.value;
+      document.getElementById("editQ").value = clue.q || "";
+      document.getElementById("editA").value = clue.a || "";
+      document.getElementById("editQMedia").value = clue.qMedia || "";
+      document.getElementById("editAMedia").value = clue.aMedia || "";
+      document.getElementById("editUsed").checked = !!clue.used;
+      document.getElementById("editModal").classList.add("open");
+    }
 
-      awardButtonsEl.innerHTML = "";
-      teams.forEach((team, idx) => {
-        const plusBtn = document.createElement("button");
-        plusBtn.className = "btn-success";
-        plusBtn.textContent = `+${item.value} ${team.name}`;
-        plusBtn.addEventListener("click", () => {
-          teams[idx].score += item.value;
-          renderScoreboard();
-          closeQuestion(true);
-        });
-
-        const minusBtn = document.createElement("button");
-        minusBtn.className = "btn-danger";
-        minusBtn.textContent = `-${item.value} ${team.name}`;
-        minusBtn.addEventListener("click", () => {
-          teams[idx].score -= item.value;
-          renderScoreboard();
-        });
-
-        awardButtonsEl.appendChild(plusBtn);
-        awardButtonsEl.appendChild(minusBtn);
+    function bindFileInput(fileId, targetInputId) {
+      document.getElementById(fileId).addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById(targetInputId).value = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       });
-
-      modalOverlay.classList.add("active");
     }
+    bindFileInput("editQFile", "editQMedia");
+    bindFileInput("editAFile", "editAMedia");
 
-    function closeQuestion(markUsed) {
-      if (markUsed && activeCell) {
-        activeCell.classList.add("used");
-      }
-      modalOverlay.classList.remove("active");
-      activeCell = null;
-    }
-
-    showAnswerBtn.addEventListener("click", () => {
-      modalAnswer.classList.add("visible");
-      showAnswerBtn.style.display = "none";
+    // Allow pasting image directly into media inputs
+    ["editQMedia", "editAMedia"].forEach(id => {
+      document.getElementById(id).addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              document.getElementById(id).value = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            e.preventDefault();
+            break;
+          }
+        }
+      });
     });
 
-    closeModalBtn.addEventListener("click", () => closeQuestion(true));
-
-    resetBtn.addEventListener("click", () => {
-      teams.forEach(t => (t.score = 0));
-      renderScoreboard();
+    /* Event Bindings */
+    document.getElementById("editModeBtn").onclick = () => {
+      editMode = !editMode;
+      const btn = document.getElementById("editModeBtn");
+      btn.classList.toggle("btn-primary", editMode);
+      btn.textContent = editMode ? "✓ Klar med redigering" : "✏️ Redigera";
       renderBoard();
+    };
+
+    document.getElementById("soundBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Ljud: På" : "🔇 Ljud: Av";
+    };
+
+    document.getElementById("addTeamBtn").onclick = () => {
+      state.teams.push({ name: `Lag ${state.teams.length + 1}`, score: 0 });
+      saveState();
+      renderTeams();
+    };
+
+    document.getElementById("resetBoardBtn").onclick = () => {
+      if (!confirm("Vill du återställa alla rutor till ospelade och nollställa poängen?")) return;
+      state.categories.forEach(c => c.clues.forEach(cl => cl.used = false));
+      state.teams.forEach(t => t.score = 0);
+      saveState();
+      renderBoard();
+      renderTeams();
+    };
+
+    document.getElementById("winnerBtn").onclick = () => {
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      const top = sorted[0];
+      document.getElementById("winnerName").textContent = top.name;
+      document.getElementById("winnerScore").textContent = `${top.score} poäng`;
+      document.getElementById("winnerModal").classList.add("open");
+      sfx.win();
+      fireConfetti();
+    };
+
+    document.getElementById("closeWinnerBtn").onclick = () => {
+      document.getElementById("winnerModal").classList.remove("open");
+    };
+
+    document.getElementById("revealAnswerBtn").onclick = () => {
+      clearInterval(timerInterval);
+      document.getElementById("answerBox").classList.add("visible");
+      sfx.click();
+    };
+
+    document.getElementById("wrongBuzzBtn").onclick = () => sfx.wrong();
+
+    document.getElementById("timerToggleBtn").onclick = () => {
+      timerPaused = !timerPaused;
+      document.getElementById("timerToggleBtn").textContent = timerPaused ? "▶ Starta timer" : "⏸ Pausa timer";
+    };
+
+    document.getElementById("closeQBtn").onclick = closeQuestionModal;
+
+    document.getElementById("closeEditBtn").onclick = () => document.getElementById("editModal").classList.remove("open");
+    document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.remove("open");
+    document.getElementById("saveEditBtn").onclick = () => {
+      if (!editTarget) return;
+      const cat = state.categories[editTarget.cIdx];
+      const clue = cat.clues[editTarget.rIdx];
+      cat.name = document.getElementById("editCatName").value.trim() || cat.name;
+      clue.value = Number(document.getElementById("editValue").value) || 200;
+      clue.q = document.getElementById("editQ").value;
+      clue.a = document.getElementById("editA").value;
+      clue.qMedia = document.getElementById("editQMedia").value.trim();
+      clue.aMedia = document.getElementById("editAMedia").value.trim();
+      clue.used = document.getElementById("editUsed").checked;
+      saveState();
+      renderBoard();
+      document.getElementById("editModal").classList.remove("open");
+    };
+
+    /* Import / Export */
+    document.getElementById("importExportBtn").onclick = () => {
+      document.getElementById("ioTextarea").value = JSON.stringify(state, null, 2);
+      document.getElementById("ioModal").classList.add("open");
+    };
+    document.getElementById("closeIoBtn").onclick = () => document.getElementById("ioModal").classList.remove("open");
+    document.getElementById("copyIoBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("ioTextarea").value);
+      alert("JSON kopierad!");
+    };
+    document.getElementById("importIoBtn").onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("ioTextarea").value);
+        if (!Array.isArray(parsed.categories)) throw new Error("Saknar categories");
+        state = parsed;
+        if (!Array.isArray(state.teams) || !state.teams.length) {
+          state.teams = [{ name: "Lag 1", score: 0 }, { name: "Lag 2", score: 0 }];
+        }
+        saveState();
+        renderBoard();
+        renderTeams();
+        document.getElementById("ioModal").classList.remove("open");
+      } catch (e) {
+        alert("Ogiltig JSON-kod: " + e.message);
+      }
+    };
+    document.getElementById("restoreDefaultBtn").onclick = () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_GAME));
+      saveState();
+      renderBoard();
+      renderTeams();
+      document.getElementById("ioModal").classList.remove("open");
+    };
+
+    /* Keyboard shortcut: Esc closes modals */
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (document.getElementById("questionModal").classList.contains("open")) closeQuestionModal();
+        document.getElementById("editModal").classList.remove("open");
+        document.getElementById("ioModal").classList.remove("open");
+        document.getElementById("winnerModal").classList.remove("open");
+      }
     });
 
-    renderScoreboard();
+    // Init
     renderBoard();
+    renderTeams();
   </script>
 </body>
 </html>
