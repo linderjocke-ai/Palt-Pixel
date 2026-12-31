@@ -125,10 +125,10 @@ window.Strid3D = (function () {
     return ihop(D);
   }
   // Räknar ut hur armarna ska böjas för att hålla vapnet, i förhållande till bröstkorgen.
-  function siktarmar(Q) {
+  function siktarmar(Q, mal_) {
     const { ben, rot } = gorBen(Q), ut = {}, W = i => { const q = new T.Quaternion(); ben[i].getWorldQuaternion(q); return q; }, P = i => new T.Vector3().setFromMatrixPosition(ben[i].matrixWorld);
     const s3 = P(Q.nr.spine_03), grepp = new T.Vector3(-.1, s3.y - .06, .37);
-    [["r", grepp.clone().add(new T.Vector3(-.01, -.07, -.09)), new T.Vector3(-.75, -1, -.2)], ["l", grepp.clone().add(new T.Vector3(.075, -.03, .13)), new T.Vector3(.9, -1, 0)]].forEach(([k, mal, pol]) => {
+    (mal_ ? mal_(s3) : [["r", grepp.clone().add(new T.Vector3(-.01, -.07, -.09)), new T.Vector3(-.75, -1, -.2)], ["l", grepp.clone().add(new T.Vector3(.075, -.03, .13)), new T.Vector3(.9, -1, 0)]]).forEach(([k, mal, pol]) => {
       const u = Q.nr["upperarm_" + k], n = Q.nr["lowerarm_" + k], h = Q.nr["hand_" + k], S = P(u), E = P(n), H = P(h), a = S.distanceTo(E), b = E.distanceTo(H);
       const r = mal.clone().sub(S), d = Math.min(r.length(), (a + b) * .995); r.normalize();
       const x = (a * a - b * b + d * d) / (2 * d), y = Math.sqrt(Math.max(0, a * a - x * x)), pp = pol.clone().addScaledVector(r, -pol.dot(r)).normalize();
@@ -385,5 +385,7 @@ window.Strid3D = (function () {
       bort() { slask.forEach(x => x.dispose && x.dispose()); if (rend.domElement.parentNode) rend.domElement.remove(); }
     };
   }
-  return { kan, ladda, bygg };
+  // Delarna som de andra 3D-spelen bygger sina scener av (scen3d.js).
+  const verktyg = () => ({ T, D: gemensamt(), astronaut, gorBen, lagg, siktarmar, ihop, M, farg, klot, lada, ror });
+  return { kan, ladda, bygg, verktyg };
 })();

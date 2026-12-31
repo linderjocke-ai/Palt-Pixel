@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 14;
+  const VERSION = 15;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -135,7 +135,7 @@
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, ljud, damp: Musik.damp, slinga: Musik.slinga, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : S.on ? 11 : 6) ? p : null; }, // annars gamla positioner från förra spelet
+      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : S.on ? 10 : S.drag ? 4 : 6) ? p : null; }, // annars gamla positioner från förra spelet
       posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt }); }
@@ -232,8 +232,8 @@
   function rita() {
     const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
-    document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
-    document.body.classList.toggle("strid", S.fas === "spel" && S.spel === "strid");
+    document.body.classList.toggle("lugn", S.fas === "spel" && ["jakt", "strid", "on", "drag"].includes(S.spel));
+    document.body.classList.toggle("strid", S.fas === "spel" && ["strid", "on", "drag"].includes(S.spel));
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));

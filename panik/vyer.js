@@ -20,11 +20,14 @@ window.Vyer = function (H) {
   const medlemmar = S => S.spelare.map(p => p.id + p.borta).join();
 
   const strid = window.StridVy(H, { spelare, senare, upprepa });
+  const on = window.OnVy(H, { spelare, senare, upprepa }), drag = window.DragVy(H, { spelare, senare, upprepa, strid }), LAGSPEL = ["strid", "drag"];
+  // Händelser från spelledaren går till det spel som är igång.
+  const handelse = e => { const S = H.S(); (S && S.on ? on : S && S.drag ? drag : strid).handelse(e); };
 
   /* ---------- Regler före spelet ---------- */
   function intro(S) {
     const I = Info.spel[S.spel], jag = S.intro.redo.includes(id);
-    const lagspel = S.spel === "strid" && S.lag;
+    const lagspel = LAGSPEL.includes(S.spel) && S.lag;
     satt("intro" + S.nr + medlemmar(S) + (lagspel ? JSON.stringify(S.lag) + S.ledare : ""), `<section class="introd" style="--f:${I.farg}">
       ${S.mix ? `<div class="delar">${S.mix.lista.map((x, i) => `<i class="${i < S.mix.i ? "gjord" : i === S.mix.i ? "nu" : ""}"></i>`).join("")}</div>` : ""}
       <div class="introbild">${I.bild()}</div><h1>${I.namn}</h1>
@@ -36,7 +39,7 @@ window.Vyer = function (H) {
       const gr = app.querySelector("#grafik"), grText = () => { gr.textContent = strid.arEnkel() ? "Enkel grafik är på. Byt till 3D" : "Hackar det? Byt till enkel grafik"; };
       if (gr) { grText(); gr.onclick = () => { strid.enkel(!strid.arEnkel()); grText(); }; }
       knapp("#slumpa", () => { ljud("pop"); send({ t: "slumpa" }); });
-      knapp("#redo", b => { ljud("redo"); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
+      knapp("#redo", b => { if (S.spel === "drag") window.Skak.fraga(); ljud("redo"); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
     });
     const b = app.querySelector("#redo");
     if (b && jag) { b.disabled = true; b.textContent = "Väntar på de andra …"; }
@@ -385,6 +388,7 @@ window.Vyer = function (H) {
     const s = S.slut, vinnare = s.placering.filter(x => x.plats === 1);
     if (s.spel === "panik") return [s.raddat ? "Skeppet är räddat!" : "Skeppet gick sönder", `Nivå ${s.niva} · ${s.poang} poäng tillsammans`, Bild.raket(s.raddat ? "" : "trasig")];
     if (s.spel === "strid") return [`${strid.lagNamn(s.vann)} vann!`, `${s.poang[s.vann]}–${s.poang[1 - s.vann]}${s.basta.length ? " · Bästa skytt: " + s.basta.map(x => namn(S, x)).join(", ") : ""}`, `<div class="vinnarrad">${s.placering.filter(x => x.lag === s.vann).map(() => Bild.gubbe(strid.LAG[s.vann].farg, "vinnare")).join("")}</div>`];
+    if (s.spel === "drag") return [`${strid.lagNamn(s.vann)} vann!`, `${s.poang[s.vann]}–${s.poang[1 - s.vann]} i dragkamp · Starkast: ${s.basta.map(x => namn(S, x)).join(", ")}`, `<div class="vinnarrad">${s.placering.filter(x => x.lag === s.vann).map(() => Bild.gubbe(strid.LAG[s.vann].farg, "vinnare")).join("")}</div>`];
     if (s.spel === "jakt") {
       const m = spelare(S, s.monster);
       return s.vann === "monster" ? [`${esc(m.namn)} vann!`, s.tid ? `Tiden tog slut. Astronauterna fick ${s.samlade} av ${s.mal} kristaller.` : "Monstret fångade alla astronauter.", Bild.monster(m.farg, "vinnare")]
@@ -399,7 +403,7 @@ window.Vyer = function (H) {
       const [rub, under, bild] = rubrik(S);
       return `<section class="resultat">${X ? `<p class="runda">Spel ${X.i + 1} av ${X.lista.length} klart</p>` : ""}
         <div class="resbild">${bild}</div><div class="pang${rub.length > 14 ? " lang" : ""}">${rub}</div>${under ? `<p>${under}</p>` : ""}
-        <div class="reslista">${s.placering.map((x, i) => { const p = s.spel === "strid" ? { namn: spelare(S, x.id).namn, farg: strid.LAG[x.lag].farg } : spelare(S, x.id); return `<div class="res" style="--c:${p.farg};--i:${i}"><em>${x.plats}</em>${s.spel === "jakt" && x.id === s.monster ? Bild.monster(p.farg) : Bild.gubbe(p.farg)}<div><b>${esc(p.namn)}</b><small>${x.text || ""}</small></div>${X ? `<span class="stj">+${x.stj}<i>★</i></span><span class="tot">${X.poang[x.id] || 0}</span>` : ""}</div>`; }).join("")}</div>
+        <div class="reslista">${s.placering.map((x, i) => { const p = LAGSPEL.includes(s.spel) ? { namn: spelare(S, x.id).namn, farg: strid.LAG[x.lag].farg } : spelare(S, x.id); return `<div class="res" style="--c:${p.farg};--i:${i}"><em>${x.plats}</em>${s.spel === "jakt" && x.id === s.monster ? Bild.monster(p.farg) : Bild.gubbe(p.farg)}<div><b>${esc(p.namn)}</b><small>${x.text || ""}</small></div>${X ? `<span class="stj">+${x.stj}<i>★</i></span><span class="tot">${X.poang[x.id] || 0}</span>` : ""}</div>`; }).join("")}</div>
         ${H.tv ? `<p>${X ? (X.nasta ? `Nästa spel: <strong>${Info.spel[X.nasta].namn}</strong>` : "Dags för prispallen!") : `<strong>${namn(S, S.ledare)}</strong> väljer vad som händer nu`}</p>`
           : led ? (X ? `<button class="gron" id="nasta">${X.nasta ? "Nästa: " + Info.spel[X.nasta].namn : "Till prispallen"}</button>` : `<button class="gron" id="igen">Spela ${esc(Info.spel[s.spel].namn)} igen</button><button class="tyst" id="byt">Välj annat spel</button>`)
           : `<p>${namn(S, S.ledare)} väljer vad som händer nu.</p>`}</section>`;
@@ -431,5 +435,5 @@ window.Vyer = function (H) {
       knapp("#byt", () => send({ t: "lobby" }));
     });
   }
-  return { intro, stopp, klotter, jakt, resultat, final, strid: strid.vy, handelse: strid.handelse };
+  return { intro, stopp, klotter, jakt, resultat, final, strid: strid.vy, on: on.vy, drag: drag.vy, handelse };
 };

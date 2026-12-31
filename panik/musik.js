@@ -10,7 +10,7 @@ window.Musik = (function () {
   lat.loop = true; lat.preload = "auto"; lat.volume = GRUND;
 
   /* effekterna ligger i en enda fil: först en innehållsförteckning, sedan ljuden på rad */
-  fetch("effekter.bin?v=1").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { radata = b; packaUpp(); }).catch(() => {});
+  fetch("effekter.bin?v=2").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { radata = b; packaUpp(); }).catch(() => {});
   const avkoda = b => new Promise((ja, nej) => { const p = ac.decodeAudioData(b, ja, nej); if (p && p.catch) p.catch(nej); });
   async function packaUpp() {
     if (!ac || !radata || lista) return;

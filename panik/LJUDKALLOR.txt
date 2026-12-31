@@ -13,3 +13,4 @@ Ljudeffekterna i effekter.bin är klippta och blandade från fria ljud (CC0):
 - Swishes Sound Pack av artisticdude: https://opengameart.org/content/swishes-sound-pack
 
 Några korta toner, larmet och trumvirveln är gjorda för spelet.
+- 100 CC0 SFX av rubberduck: https://opengameart.org/content/100-cc0-sfx
