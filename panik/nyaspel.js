@@ -1,5 +1,18 @@
 /* Spelledarens del av Stoppa klockan, Klottret och Tre mot en. */
 "use strict";
+// Rörelsen i Tre mot en. Samma räkning hos spelledaren och i telefonen, så att den egna figuren kan svara direkt.
+window.Jakt = {
+  FART: 26, MFART: [0, 28.5, 24.5, 27, 30, 33.5],
+  fart(J, monster, rusar) { return (monster ? this.MFART[J.antal] : this.FART) * (rusar ? 2.1 : 1); },
+  flytta(f, dx, dy, J, M) {
+    f.x += dx; f.y += dy;
+    for (const h of J.hinder) {
+      const a = f.x - h[0], b = f.y - h[1], d = Math.hypot(a, b) || 0.01, min = h[2] + f.r * 0.85;
+      if (d < min) { f.x = h[0] + a / d * min; f.y = h[1] + b / d * min; }
+    }
+    f.x = Math.max(f.r, Math.min(M.b - f.r, f.x)); f.y = Math.max(f.r + 4, Math.min(M.h - f.r, f.y));
+  }
+};
 window.NyaSpel = function (A) {
   const { S, nu, aktiva, slump, blanda, avsluta, rang } = A;
   const hel = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -124,7 +137,7 @@ window.NyaSpel = function (A) {
   ];
   const HORN = [[9, 13], [111, 80], [111, 13], [9, 80], [9, 45], [111, 45]];
   // Fler astronauter ger ett snabbare monster och fler kristaller, så att det blir jämnt.
-  const FART = 26, MFART = [0, 28.5, 24.5, 27, 30, 33.5], MAL = [0, 8, 8, 12, 17, 21], TINA = [0, 2500, 4500, 9000, 0, 0];
+  const MAL = [0, 8, 8, 12, 17, 21], TINA = [0, 2500, 4500, 9000, 0, 0];
   let fys = {}, senastStrid = 0, varit = [], kristallNr = 0;
   const avst = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const jakt = {
@@ -161,7 +174,7 @@ window.NyaSpel = function (A) {
       if (m.t === "ror") {
         const l = Math.hypot(m.x, m.y);
         if (!isFinite(l)) return false;
-        f.ix = l > 0.2 ? m.x / l : 0; f.iy = l > 0.2 ? m.y / l : 0; f.sett = t;
+        f.ix = l > 0.2 ? m.x / l : 0; f.iy = l > 0.2 ? m.y / l : 0; f.sett = t; if (m.n > 0) { f.n = m.n; f.nTid = t; }
       } else if (m.t === "rusa" && t > f.vila && t > S.jakt.start && !f.frusen) {
         f.rusar = t + M.rusa; f.vila = t + (f.monster ? M.vilaMonster : M.vilaAstro);
       }
@@ -178,13 +191,8 @@ window.NyaSpel = function (A) {
       for (const id of Object.keys(fys)) {
         const f = fys[id];
         if (f.frusen || t < f.stopp || !med.includes(id) || t - f.sett > 2500) continue;
-        const v = (f.monster ? MFART[J.antal] : FART) * (t < f.rusar ? 2.1 : 1);
-        f.x += f.ix * v * dt; f.y += f.iy * v * dt;
-        for (const h of J.hinder) {
-          const dx = f.x - h[0], dy = f.y - h[1], d = Math.hypot(dx, dy) || 0.01, min = h[2] + f.r * 0.85;
-          if (d < min) { f.x = h[0] + dx / d * min; f.y = h[1] + dy / d * min; }
-        }
-        f.x = Math.max(f.r, Math.min(M.b - f.r, f.x)); f.y = Math.max(f.r + 4, Math.min(M.h - f.r, f.y));
+        const v = window.Jakt.fart(J, f.monster, t < f.rusar);
+        window.Jakt.flytta(f, f.ix * v * dt, f.iy * v * dt, J, M);
       }
       for (const id of astro) {
         const f = fys[id];
@@ -223,7 +231,7 @@ window.NyaSpel = function (A) {
       const t = nu();
       return Object.keys(fys).map(id => {
         const f = fys[id];
-        return [id, Math.round(f.x * 10) / 10, Math.round(f.y * 10) / 10, (f.frusen ? 1 : 0) | (t < f.skydd ? 2 : 0) | (t < f.rusar ? 4 : 0) | (t < f.stopp ? 8 : 0), Math.round(f.rad * 10)];
+        return [id, Math.round(f.x * 10) / 10, Math.round(f.y * 10) / 10, (f.frusen ? 1 : 0) | (t < f.skydd ? 2 : 0) | (t < f.rusar ? 4 : 0) | (t < f.stopp ? 8 : 0), Math.round(f.rad * 10), f.n ? Math.round(f.n + t - f.nTid) : 0];
       });
     }
   };

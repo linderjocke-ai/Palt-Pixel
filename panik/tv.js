@@ -5,7 +5,7 @@ window.Tv = function (app, H) {
   let forra = null;
   const adress = location.host + location.pathname.replace(/\/$/, "");
   const namn = (S, id) => esc((S.spelare.find(p => p.id === id) || {}).namn || "?");
-  const rad = (S, extra, klass) => `<div class="tvrad">${S.spelare.map((p, i) => `<div class="sp ${klass ? klass(p) : ""}${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : "&nbsp;"}</small></div>`).join("")}</div>`;
+  const rad = (S, extra, klass) => `<div class="tvrad">${S.spelare.map((p, i) => `<div data-p="${p.id}" class="sp ${klass ? klass(p) : ""}${p.borta ? " borta" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>${extra ? extra(p) : "&nbsp;"}</small></div>`).join("")}</div>`;
   const hjartan = (S, p) => `<span class="liv">${"♥".repeat(Math.max(0, S.bomb.liv[p.id] || 0)) || "ute"}</span>`;
 
   function qr(kod) {
@@ -22,7 +22,7 @@ window.Tv = function (app, H) {
         <div class="tvlobby"><div class="qr">${qr(S.kod)}</div>
         <div><p>Skanna koden, eller gå till<br><strong>${esc(adress)}</strong><br>och skriv</p><div class="kod">${esc(S.kod)}</div></div></div>
         ${S.spelare.length ? rad(S) : ""}
-        <p>${S.spelare.length < 2 ? "Väntar på spelare …" : `<strong>${ledare}</strong> väljer spel på sin telefon`}</p>`, () => { forra = null; });
+        <p>${S.spelare.length < 2 ? "Väntar på spelare …" : `<strong>${ledare}</strong> väljer spel på sin telefon`}</p><p id="nathjalp"></p>`, () => { forra = null; });
     }
     if (S.spel === "panik") {
       if (P.paus) { forra = null; return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><h2>Läs era order högt!</h2><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => { ljud("niva"); H.H3(); }); }

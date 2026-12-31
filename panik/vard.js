@@ -259,8 +259,8 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     const R = S.fas !== "spel" ? null : S.jakt ? nya.jakt : S.strid ? strid : null;
     if (!R) return;
     if (R.steg()) { senast = nu(); publicera(); }
-    // Laserstriden syns på alla skärmar. Tre mot en skickas bara ut när ingen TV visar banan.
-    if (skickaPos && (R === strid || !S.tv)) skickaPos(R.pos(), R === strid ? strid.tomHandelser() : []);
+    // Banan syns på alla skärmar, även när en TV är med: då kan den egna figuren svara direkt i telefonen.
+    if (skickaPos) skickaPos(R.pos(), R === strid ? strid.tomHandelser() : []);
   }, 16);
   return { ta, pos: () => S.strid ? strid.pos() : nya.jakt.pos() };
 };

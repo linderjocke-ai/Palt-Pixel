@@ -248,11 +248,12 @@ window.Vyer = function (H) {
     const satt_ = (e, x, y, d) => { e.style.width = e.style.height = d * k + "px"; e.style.transform = `translate(${(x - d / 2) * k}px,${(y - d / 2) * k}px)`; };
     J.hinder.forEach(h => { const e = document.createElement("div"); e.className = "hinder"; e.innerHTML = Bild.sten; satt_(e, h[0], h[1], h[2] * 2.15); plats.appendChild(e); });
     let senast = performance.now(), igang = true;
+    const M = window.Mjuk(H), JK = window.Jakt, borjar = performance.now() + Math.max(0, J.nedrakning || 0);
     function rita() {
       if (!igang) return;
       const nu = performance.now(), dt = Math.min(0.1, (nu - senast) / 1000); senast = nu;
-      const pos = H.pos(), mjuk = H.vard ? 1 - Math.exp(-dt * 25) : 1 - Math.exp(-dt * 12);
-      for (const [pid, x, y, f, rad] of pos || []) {
+      const pos = H.pos(), ny = M.ny(pos, nu), mjuk = 1 - Math.exp(-dt * 45);
+      for (const [pid, x, y, f, rad, klocka] of pos || []) {
         let g = fig[pid];
         const mon = pid === J.monster, p = spelare(S, pid);
         if (!g) {
@@ -261,12 +262,18 @@ window.Vyer = function (H) {
           e.style.setProperty("--c", p.farg);
           e.innerHTML = `<div class="kropp">${mon ? Bild.monster(p.farg) : Bild.gubbe(p.farg)}<i class="slem"><u></u></i></div><span>${esc(p.namn)}</span>`;
           const d = mon ? 19 : 12; e.style.width = e.style.height = d * k + "px";
-          plats.appendChild(e); g = fig[pid] = { e, d, x, y, f: -1, r: -1, u: e.querySelector("u") };
+          plats.appendChild(e); g = fig[pid] = { e, d, x, y, r_: 0, f: -1, r: -1, u: e.querySelector("u") };
         }
-        let mx = x, my = y;
-        // Den egna figuren ligger lite före, så att styrningen känns direkt trots nätet.
-        if (pid === id && !H.vard && !(f & 9)) { mx += spak.x * 3.5; my += spak.y * 3.5; }
-        g.x += (mx - g.x) * mjuk; g.y += (my - g.y) * mjuk;
+        if (H.vard) { g.x += (x - g.x) * mjuk; g.y += (y - g.y) * mjuk; }
+        else if (pid === id && !(f & 9)) {
+          // Den egna figuren går direkt i telefonen, med samma regler som hos spelledaren.
+          if (ny) M.jamfor(g, x, y, klocka);
+          const v = nu > borjar ? JK.fart(J, mon, nu < spak.rusar) : 0, [rx, ry] = M.ratta(dt), q = { x: g.x, y: g.y, r: mon ? 7 : 4.2 };
+          JK.flytta(q, spak.x * v * dt + rx, spak.y * v * dt + ry, J, A); g.x = q.x; g.y = q.y; M.minns(nu, g); M.glom(pid);
+        } else {
+          if (ny) M.lagg(pid, x, y);
+          const p = M.las(pid) || { x, y }; if (pid === id) { M.nolla(); g.x += (x - g.x) * mjuk; g.y += (y - g.y) * mjuk; } else { g.x = p.x; g.y = p.y; }
+        }
         g.e.style.transform = `translate(${(g.x - g.d / 2) * k}px,${(g.y - g.d / 2) * k}px)`;
         if (g.f !== f) { g.f = f; g.e.classList.toggle("frusen", !!(f & 1)); g.e.classList.toggle("skyddad", !!(f & 2)); g.e.classList.toggle("rusar", !!(f & 4)); g.e.classList.toggle("yr", !!(f & 8)); }
         if (g.r !== rad) { g.r = rad; g.u.style.transform = `scaleX(${rad / 10})`; }
@@ -283,19 +290,16 @@ window.Vyer = function (H) {
       }
     };
   }
-  const spak = { x: 0, y: 0 };
+  const spak = { x: 0, y: 0, rusar: 0 };
   function byggSpak() {
     const zon = app.querySelector("#zon"), bas = app.querySelector("#bas"), knopp = app.querySelector("#knopp"), rusa = app.querySelector("#rusa");
     let p = null, cx = 0, cy = 0, sant = 0, sista = "0,0";
-    const min = (S => S.spelare.length > 4 ? 190 : 130)(H.S());
     function skicka(tvinga) {
-      const nyckel = spak.x.toFixed(2) + "," + spak.y.toFixed(2), t = performance.now();
-      if (!tvinga && (nyckel === sista || t - sant < min)) return;
-      if (tvinga && nyckel === sista && t - sant < 900) return;
-      sant = t; sista = nyckel; send({ t: "ror", x: +spak.x.toFixed(2), y: +spak.y.toFixed(2) }, true);
+      const nyckel = spak.x.toFixed(2) + "," + spak.y.toFixed(2), t = performance.now(), gar = spak.x || spak.y;
+      if (nyckel === sista ? !(gar && t - sant > 400) : !tvinga && t - sant < H.takt()) return;
+      sant = t; sista = nyckel; send({ t: "ror", x: +spak.x.toFixed(2), y: +spak.y.toFixed(2), n: Math.round(t) }, true);
     }
-    // Skickar bara när riktningen ändras, och en påminnelse i sekunden medan man håller inne.
-    upprepa(60, () => { skicka(false); if (p !== null && performance.now() - sant > 900) skicka(true); });
+    upprepa(16, () => skicka(false));
     zon.onpointerdown = e => {
       if (p !== null) return;
       e.preventDefault(); p = e.pointerId;
@@ -319,24 +323,24 @@ window.Vyer = function (H) {
     rusa.onpointerdown = e => {
       e.preventDefault();
       if (rusa.classList.contains("vilar")) return;
-      send({ t: "rusa" }, true); ljud(H.S().jakt && H.S().jakt.monster === id ? "morr" : "rusa"); vibrera(30);
+      send({ t: "rusa" }, true); spak.rusar = performance.now() + Info.arena.rusa; ljud(H.S().jakt && H.S().jakt.monster === id ? "morr" : "rusa"); vibrera(30);
       rusa.classList.add("vilar"); setTimeout(() => rusa.classList.remove("vilar"), +rusa.dataset.vila);
     };
-    vidStad(() => { spak.x = spak.y = 0; });
+    vidStad(() => { spak.x = spak.y = spak.rusar = 0; });
   }
   function jakt(S) {
-    const J = S.jakt, mon = J.monster === id, m = spelare(S, J.monster), visaBana = H.tv || !S.tv;
+    const J = S.jakt, mon = J.monster === id, m = spelare(S, J.monster);
     const matare = `<div class="matare"><div class="kristallrad"><i>${Bild.kristall}</i><b id="jk"></b></div><div class="sekunder" id="sek"></div></div>`;
     satt("jakt" + J.omgang, `${H.tv
       ? `<div class="jaktv"><div>${matare}</div><div class="arena" id="arena"></div><div class="jstatus" id="jstatus"></div></div>`
-      : `${matare}${visaBana ? '<div class="arena" id="arena"></div>' : `<div class="rollkort">${mon ? Bild.monster(m.farg) : Bild.gubbe(spelare(S, id).farg, "stor")}</div>`}
+      : `${matare}<div class="arena" id="arena"></div>
         <p class="roll" id="roll"></p>
         <div class="styrning${mon ? " mon" : ""}"><div class="zon" id="zon"><span>Dra för att gå</span><div class="bas" id="bas"><i id="knopp"></i></div></div>
         <button id="rusa" data-vila="${mon ? Info.arena.vilaMonster : Info.arena.vilaAstro}">${mon ? "Rusa" : "Spring"}</button></div>`}
       <div class="jaktstart" id="jaktstart">${Bild.monster(m.farg)}<h1>${mon ? "Du är monstret!" : esc(m.namn) + " är monstret!"}</h1>
         <p>${mon ? "Fånga alla innan de har samlat kristallerna." : `Samla ${J.mal} kristaller tillsammans. Fly när monstret kommer!`}</p><div class="nedrakning sen"><b>3</b><b>2</b><b>1</b></div></div>`, () => {
       forraFrusna = []; forraSamlade = 0;
-      if (visaBana) {
+      {
         const e = app.querySelector("#arena");
         bana = byggBana(e, S, H.tv ? Math.min(innerHeight * 0.86 * 4 / 3, innerWidth * 0.62) : Math.min(app.clientWidth - 28, innerHeight * 0.44 * 4 / 3));
       }

@@ -10,6 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
+  const VERSION = 14;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -49,9 +50,9 @@
     forsok++;
     try {
       if (direkt) direkt.pc.close();
-      const pc = nyPc(), dc = pc.createDataChannel("spel"); direkt = { pc, dc };
+      const pc = nyPc(), dc = pc.createDataChannel("spel"), sc = pc.createDataChannel("snabb", { ordered: false, maxRetransmits: 0 }); direkt = { pc, dc, sc };
       dc.onopen = () => { forsok = 0; };
-      dc.onmessage = las_json(taPos);
+      dc.onmessage = sc.onmessage = las_json(taPos);
       await pc.setLocalDescription(await pc.createOffer()); await samlat(pc);
       skickaTillVard({ t: "rtc", sdp: pc.localDescription.sdp });
     } catch (e) { direkt = null; }
@@ -61,28 +62,48 @@
     try {
       if (kopplingar[m.id]) kopplingar[m.id].pc.close();
       const k = kopplingar[m.id] = { pc: nyPc(), dc: null };
-      k.pc.ondatachannel = e => { k.dc = e.channel; k.dc.onmessage = las_json(x => { x.id = m.id; vard.ta(x); }); };
+      k.pc.ondatachannel = e => { const c = e.channel; if (c.label === "snabb") k.sc = c; else k.dc = c; c.onmessage = las_json(x => { x.id = m.id; tag(x); }); };
       await k.pc.setRemoteDescription({ type: "offer", sdp: m.sdp }); await k.pc.setLocalDescription(await k.pc.createAnswer()); await samlat(k.pc);
       kanal.send({ type: "broadcast", event: "rtc", payload: { till: m.id, sdp: k.pc.localDescription.sdp } });
     } catch (e) { delete kopplingar[m.id]; }
   }
-  function taPos(m) { pos = m.p; posTid = m.t || 0; if (vyer && m.h) m.h.forEach(vyer.handelse); }
+  // Lägen och styrning går i en kanal där gamla paket får försvinna. Ett tappat paket stoppar då inte de som kommer efter.
+  const snabbt = (k, s) => { try { const c = k.sc && k.sc.readyState === "open" ? k.sc : k.dc; if (c.bufferedAmount < 12000) c.send(s); } catch (e) {} };
+  const sakert = (k, s) => { try { k.dc.send(s); } catch (e) {} };
+  const sistNr = {};
+  function tag(m) {
+    if (m.t === "ping") { const k = kopplingar[m.id]; if (k && oppen(k)) snabbt(k, JSON.stringify({ pong: m.s })); return; }
+    if (m.nr) { if (m.nr <= (sistNr[m.id] || 0)) return; sistNr[m.id] = m.nr; } // styrning som kommer i fel ordning
+    vard.ta(m);
+  }
+  let ping = null;
+  setInterval(() => { if (oppen(direkt)) snabbt(direkt, JSON.stringify({ t: "ping", s: performance.now() })); else ping = null; }, 1500);
+  function taPos(m) {
+    if (m.pong) { const d = performance.now() - m.pong; ping = ping === null ? d : ping + (d - ping) * .3; return; }
+    if (m.p && !((m.t || 0) < posTid && posTid - m.t < 5000)) { pos = m.p; posTid = m.t || 0; }
+    if (vyer && m.h) m.h.forEach(vyer.handelse);
+  }
   // Spelledaren skickar ut positioner: ofta till dem med direktkoppling, glesare via servern till resten.
   let handDirekt = [], handNat = [], santDirekt = 0, santNat = 0;
   function sandPos(p, h) {
     const t = Date.now(), n = S ? S.spelare.length : 1, saknar = S && S.spelare.some(x => x.id !== id && !x.borta && !oppen(kopplingar[x.id]));
     h.forEach(e => { handDirekt.push(e); if (saknar) handNat.push(e); });
-    if (t - santDirekt > 30) {
-      const s = JSON.stringify({ t, p, h: handDirekt }); santDirekt = t; handDirekt = [];
-      for (const k of Object.values(kopplingar)) if (oppen(k)) try { k.dc.send(s); } catch (e) {}
-    }
+    if (handDirekt.length) { const s = JSON.stringify({ t, h: handDirekt }); handDirekt = []; for (const k of Object.values(kopplingar)) if (oppen(k)) sakert(k, s); }
+    if (t - santDirekt > 24) { const s = JSON.stringify({ t, p }); santDirekt = t; for (const k of Object.values(kopplingar)) if (oppen(k)) snabbt(k, s); }
     if (!saknar) handNat = [];
     else if (t - santNat > (n > 4 ? 200 : 160)) { santNat = t; kanal.send({ type: "broadcast", event: "pos", payload: { t, p, h: handNat } }); handNat = []; }
   }
+  let nr = 0, forraSpak = "";
   function skickaTillVard(m, snabb) {
     m.id = id;
-    if (vard) vard.ta(m);
-    else if (snabb && oppen(direkt)) { try { direkt.dc.send(JSON.stringify(m)); } catch (e) {} }
+    if (vard) return vard.ta(m);
+    const spak = m.t === "ror" || m.t === "spak";
+    if (spak) m.nr = nr = Math.max(nr + 1, Date.now());
+    if (snabb && oppen(direkt)) {
+      // Att man börjar, stannar eller skjuter måste fram. Resten av styrningen skickas så ofta att ett tappat paket inte märks.
+      const s = JSON.stringify(m), lage = !(m.x || m.y) + "|" + (m.s || 0);
+      if (!spak || lage !== forraSpak) sakert(direkt, s); if (spak) { snabbt(direkt, s); forraSpak = lage; }
+    }
     else if (snabb && egenKlar && S && S.upp && S.upp.includes(id)) egen.send({ type: "broadcast", event: "till", payload: m });
     else if (kanal) kanal.send({ type: "broadcast", event: "till", payload: m });
   }
@@ -97,13 +118,13 @@
       vard = window.Vard(kod, st => {
         for (const p of st.spelare) if (p.id !== id && !uppkanaler[p.id]) {
           uppkanaler[p.id] = klient.channel("panik-" + kod + "-" + p.id, { config: { broadcast: { self: false } } })
-            .on("broadcast", { event: "till" }, ({ payload }) => { if (payload.id === p.id) vard.ta(payload); })
+            .on("broadcast", { event: "till" }, ({ payload }) => { if (payload.id === p.id) tag(payload); })
             .subscribe(x => { uppklara[p.id] = x === "SUBSCRIBED"; });
         }
-        st.upp = Object.keys(uppklara).filter(x => uppklara[x]);
+        st.upp = Object.keys(uppklara).filter(x => uppklara[x]); st.direkt = st.spelare.filter(p => p.id === id || oppen(kopplingar[p.id])).map(p => p.id); st.v = VERSION;
         kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st);
       }, somTv, sandPos, e => { if (vyer) vyer.handelse(e); });
-      kanal.on("broadcast", { event: "till" }, ({ payload }) => payload.t === "rtc" ? svaraDirekt(payload) : vard.ta(payload));
+      kanal.on("broadcast", { event: "till" }, ({ payload }) => payload.t === "rtc" ? svaraDirekt(payload) : tag(payload));
     } else {
       kanal.on("broadcast", { event: "lage" }, ({ payload }) => ta(payload));
       kanal.on("broadcast", { event: "pos" }, ({ payload }) => { if (!oppen(direkt)) taPos(payload); });
@@ -114,7 +135,7 @@
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, ljud, damp: Musik.damp, slinga: Musik.slinga, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : 5) ? p : null; }, // annars gamla positioner från förra spelet
+      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : S.on ? 11 : 6) ? p : null; }, // annars gamla positioner från förra spelet
       posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt }); }
@@ -138,9 +159,18 @@
   }, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && kod) { hallVaken(); hej(true); } });
 
+  // I menyn syns vem som har snabb koppling till spelledaren och vem som går omvägen via servern.
+  const kom = {};
+  function visaNat() {
+    const seg = S.spelare.filter(p => { kom[p.id] = kom[p.id] || Date.now(); return !p.borta && !(S.direkt || []).includes(p.id); });
+    S.spelare.forEach(p => { const e = app.querySelector(`[data-p="${p.id}"] small`); if (!e) return; const s = seg.includes(p), vantar = s && Date.now() - kom[p.id] < 12000; e.textContent = vantar ? "kopplar …" : s ? "via servern" : "snabb"; e.className = vantar ? "" : s ? "nseg" : "nsnabb"; });
+    const h = app.querySelector("#nathjalp"), n = seg.filter(p => Date.now() - kom[p.id] > 12000);
+    if (h) h.innerHTML = n.length ? `${n.map(p => esc(p.namn)).join(" och ")} går via servern och får segare styrning. Samma wifi som spelledaren brukar lösa det.` : "";
+  }
   let forraAntal = 0;
   function ta(st) {
-    S = st; senastSvar = Date.now(); statusrad.hidden = true; rita();
+    S = st; senastSvar = Date.now(); statusrad.hidden = true; rita(); if (S.fas === "lobby") visaNat();
+    if (S.v > VERSION) { statusrad.hidden = false; statusrad.textContent = "Det finns en ny version. Ladda om sidan."; }
     const n = S.spelare.filter(p => !p.borta).length; if (S.fas === "lobby" && n > forraAntal && (tv || !S.tv)) ljud("in"); forraAntal = n;
     // Bakgrundsljud som hör till läget: bomben tickar och larmet går.
     const har = S.fas === "spel" && (tv || !S.tv), B = S.fas === "spel" && S.spel === "bomb" && S.bomb && !S.bomb.paus, M = S.fas === "spel" && S.spel === "panik" && S.panik && S.panik.meteor;
@@ -203,7 +233,6 @@
     const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
     document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || S.spel === "strid"));
-    document.body.classList.toggle("kontroll", !tv && S.tv && S.fas === "spel" && S.spel === "jakt");
     document.body.classList.toggle("strid", S.fas === "spel" && S.spel === "strid");
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
@@ -231,7 +260,7 @@
         <button class="blandval" id="mix">${Bild.blandning}<span>Blanda alla spel<small>Samla stjärnor. Sist väntar prispallen!</small></span></button>
         <p class="eller">eller välj ett spel</p>
         <div class="spelval">${Info.ordning.map(k => { const I = Info.spel[k], for_fa = n < I.min; return `<button data-s="${k}" style="--f:${I.farg}" ${for_fa ? "disabled" : ""}><i>${I.bild()}</i><b>${I.namn}</b><small>${for_fa ? "Kräver " + I.min + " spelare" : I.kort}</small></button>`; }).join("")}</div>`)
-        : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p>`}`, () => {
+        : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p>`}<p id="nathjalp"></p>`, () => {
       knapp("[data-s]", b => skickaTillVard({ t: "starta", spel: b.dataset.s }));
       knapp("#mix", () => skickaTillVard({ t: "mix" }));
       knapp("#dela", async b => {
