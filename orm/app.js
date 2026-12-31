@@ -17,7 +17,13 @@ const ordning = n => n + (n === 1 || n === 2 ? ":a" : ":e");
 
 // ---------- Scen ----------
 const duk = $("#duk");
-const ritare = new T.WebGLRenderer({ canvas: duk, antialias: true, alpha: true, powerPreference: "high-performance" });
+let ritare;
+try { ritare = new T.WebGLRenderer({ canvas: duk, antialias: true, alpha: true, powerPreference: "high-performance" }); }
+catch (fel) {
+  $("#start").hidden = true; $(".val").hidden = true;
+  $("#tips").textContent = "Spelet behöver 3D-grafik, och den är avstängd i den här webbläsaren. Prova en annan webbläsare.";
+  throw fel;
+}
 ritare.setPixelRatio(Math.min(devicePixelRatio, 2));
 ritare.xr.enabled = true;
 const scen = new T.Scene();
