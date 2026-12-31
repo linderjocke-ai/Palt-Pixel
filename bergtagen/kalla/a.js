@@ -1,3 +1,4 @@
+import {makePlym} from './plym.js';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {COMMON} from './glsl.js';import {makeBild,BAKAD} from './bild.js';import {rng,pnoise,Geo,makeTex,makeTrim,lovbjork} from './form.js';
