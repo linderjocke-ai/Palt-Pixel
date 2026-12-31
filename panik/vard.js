@@ -1,13 +1,13 @@
 /* Spelledaren. Körs bara i den telefon som skapade rummet; alla andra får tillståndet skickat till sig. */
 "use strict";
-window.Vard = function (kod, skicka) {
+window.Vard = function (kod, skicka, tv) {
   const FARGER = ["#ffc53d", "#4cc9f0", "#3ddc97", "#ff5470", "#c77dff", "#ff9f43"];
   const NAMN_A = ["Turbo", "Plasma", "Kvant", "Mega", "Laser", "Palt", "Nebulosa", "Gravitations", "Reserv", "Snö", "Norrskens", "Fika"];
   const NAMN_B = ["pumpen", "spaken", "generatorn", "kvarnen", "ventilen", "kanonen", "tratten", "vispen", "kompassen", "bastun", "tutan", "kylen"];
   const slump = a => a[Math.floor(Math.random() * a.length)];
   const blanda = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  const S = { kod, fas: "lobby", spel: null, spelare: [], panik: null, bomb: null, slut: null, nr: 0 };
+  const S = { tv: !!tv, ledare: null, kod, fas: "lobby", spel: null, spelare: [], panik: null, bomb: null, slut: null, nr: 0 };
   const sedd = {};
   const nu = () => Date.now();
   const hitta = id => S.spelare.find(p => p.id === id);
@@ -126,6 +126,8 @@ window.Vard = function (kod, skicka) {
   /* ---------- Gemensamt ---------- */
   function avsluta(slut) { S.fas = "slut"; S.slut = slut; }
   function publicera() {
+    const forsta = S.tv ? S.spelare.find(p => !p.borta) : S.spelare[0];
+    S.ledare = forsta ? forsta.id : null;
     const t = nu(), k = JSON.parse(JSON.stringify(S));
     // Skicka återstående tid i stället för klockslag, telefonernas klockor går olika.
     if (k.panik) {
@@ -151,7 +153,8 @@ window.Vard = function (kod, skicka) {
     }
     if (!p) return;
     sedd[m.id] = nu(); p.borta = false;
-    const vard = S.spelare[0] && S.spelare[0].id === m.id;
+    const forsta = S.tv ? S.spelare.find(x => !x.borta) : S.spelare[0];
+    const vard = !!forsta && forsta.id === m.id;
     if (m.t === "starta" && vard && S.fas !== "spel" && aktivaEllerNya().length >= 2) {
       S.spelare = aktivaEllerNya(); S.spelare.forEach(x => x.vantar = false);
       S.fas = "spel"; S.spel = m.spel; S.slut = null; S.panik = null; S.bomb = null;
@@ -170,8 +173,8 @@ window.Vard = function (kod, skicka) {
   setInterval(() => {
     const t = nu();
     let andrat = false;
-    S.spelare.forEach((p, i) => { if (i && !p.borta && t - sedd[p.id] > 9000) { p.borta = true; andrat = true; } });
-    if (S.fas === "lobby") { const f = S.spelare.length; S.spelare = S.spelare.filter((p, i) => !i || !p.borta); if (f !== S.spelare.length) andrat = true; }
+    S.spelare.forEach((p, i) => { if ((i || S.tv) && !p.borta && t - sedd[p.id] > 9000) { p.borta = true; andrat = true; } });
+    if (S.fas === "lobby") { const f = S.spelare.length; S.spelare = S.spelare.filter((p, i) => (!i && !S.tv) || !p.borta); if (f !== S.spelare.length) andrat = true; }
     if (S.fas === "spel") andrat = (S.spel === "panik" ? tickPanik() : tickBomb()) || andrat;
     if (andrat || t - senast > 1200) { senast = t; publicera(); }
   }, 200);

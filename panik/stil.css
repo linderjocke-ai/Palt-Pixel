@@ -139,3 +139,23 @@ button.tyst{background-image:none;box-shadow:none}
 #ljud{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));right:10px;width:42px;height:42px;padding:9px;border-radius:50%;background:#ffffff22;color:var(--text);box-shadow:none}
 #ljud svg{display:block;width:24px;height:24px}#ljud .kryss{display:none}#ljud.av .kryss{display:inline}#ljud.av .vag{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.nedrakning,.effekt,.small{display:none}}
+/* ---- TV-läget ---- */
+body.tv #app{max-width:none;height:100vh;justify-content:center;align-items:center;gap:2.5vh;padding:3vh 4vw;text-align:center}
+body.tv h1{font-size:9vh}body.tv h2{font-size:5.5vh}body.tv p{font-size:3.6vh}body.tv p strong{color:var(--gul)}
+body.tv .kod{font-size:14vh}
+.tvlobby{display:flex;align-items:center;gap:6vw}.qr{width:36vh;height:36vh;background:#fff;border-radius:2vh;padding:1vh}.qr svg{display:block;width:100%;height:100%}
+.tvrad{display:flex;justify-content:center;align-items:flex-end;gap:2vw;width:100%}
+body.tv .sp{width:14vw;padding:1.5vh;font-size:3.4vh}body.tv .sp small{font-size:2.6vh}body.tv .sp .gubbe{width:11vh;height:11vh}
+.sp.klar{background:#14804a}
+body.tv .sp.har{background:#7a1c45;transform:scale(1.18);box-shadow:0 0 40px var(--c)}
+.sp .bomb.liten{margin:-2vh auto 0;width:13vh;height:13vh}
+.tvbomb{width:100%;padding-top:8vh}
+.tvtopp{display:flex;justify-content:space-between;align-items:center;width:80%}body.tv .skrov{font-size:7vh}
+body.tv .mal{width:80%;height:4vh;flex:none}
+body.tv .raket{width:14vh;height:22vh}
+#skepp.illa .raket{animation:skaka .35s linear infinite}
+body.tv .larm{flex:none;width:90%;padding:5vh}body.tv .larm h2{font-size:10vh}
+body.tv .gubbe.vinnare{width:24vh;height:24vh;margin:0}
+body.tv .pang{margin:0;font-size:12vh}body.tv .pang.stor{font-size:22vh}
+body.tv .bomb:not(.liten){width:26vh;height:26vh}
+body.tv #ljud{width:6vh;height:6vh;min-width:42px;min-height:42px}

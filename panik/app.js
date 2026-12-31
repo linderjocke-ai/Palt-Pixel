@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraSprang = 0, forraOrder = 0;
+  let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null;
 
   /* ljud och vibration */
   const Musik = window.Musik;
@@ -40,19 +40,20 @@
     if (vard) vard.ta(m);
     else if (kanal) kanal.send({ type: "broadcast", event: "till", payload: m });
   }
-  const hej = ny => skickaTillVard({ t: "hej", namn, ny });
+  const hej = ny => { if (!tv) skickaTillVard({ t: "hej", namn, ny }); };
 
-  function anslut(nyKod, arVard) {
+  function anslut(nyKod, arVard, somTv) {
     kod = nyKod;
     const K = window.PP_KONFIG;
     klient = klient || window.supabase.createClient(K.supabaseUrl, K.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     kanal = klient.channel("panik-" + kod, { config: { broadcast: { self: false } } });
     if (arVard) {
-      vard = window.Vard(kod, st => { kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st); });
+      vard = window.Vard(kod, st => { kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st); }, somTv);
       kanal.on("broadcast", { event: "till" }, ({ payload }) => vard.ta(payload));
     } else {
       kanal.on("broadcast", { event: "lage" }, ({ payload }) => ta(payload));
     }
+    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, pip }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
     kanal.subscribe(st => { if (st === "SUBSCRIBED") hej(true); });
@@ -64,7 +65,7 @@
     hej(false);
     const tyst = !vard && Date.now() - senastSvar > 5000;
     statusrad.hidden = !tyst;
-    if (tyst) statusrad.textContent = S ? "Tappat kontakten. Värdens telefon måste vara tänd med spelet framme." : `Hittar inte rum ${kod}. Kolla koden.`;
+    if (tyst) statusrad.textContent = S ? "Tappat kontakten. Spelet måste vara framme på TV:n eller värdens telefon." : `Hittar inte rum ${kod}. Kolla koden.`;
     if (!S && tyst && !document.getElementById("avbryt")) {
       app.innerHTML += '<button class="tyst" id="avbryt">Tillbaka</button>';
       document.getElementById("avbryt").onclick = () => location.href = location.pathname;
@@ -76,7 +77,7 @@
 
   /* skärmar */
   const jag = () => S.spelare.find(p => p.id === id);
-  const arVard = () => S.spelare[0] && S.spelare[0].id === id;
+  const arVard = () => S.ledare === id;
 
   function start() {
     const fran = (new URLSearchParams(location.search).get("rum") || "").toUpperCase().slice(0, 4);
@@ -85,7 +86,7 @@
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
       <button class="bla" id="med">Gå med</button></div>
-      <p>Den med bäst telefon skapar rummet.</p>`;
+      ${fran ? "" : '<button class="gron" id="somtv">Visa spelet på TV</button>'}<p>Med TV: öppna sidan där och tryck på knappen ovanför. Utan TV: den bästa telefonen skapar rummet.</p>`;
     const n = app.querySelector("#namn"), k = app.querySelector("#kod");
     const harNamn = () => {
       namn = n.value.trim();
@@ -93,12 +94,12 @@
       try { localStorage.setItem("pp-panik-namn", namn); } catch (e) {}
       pip(660); return true;
     };
+    const T = "ABCDEFGHJKLMNPRSTUVXZ";
+    const nyKod = () => Array.from({ length: 4 }, () => T[Math.floor(Math.random() * T.length)]).join("");
     const skapa = app.querySelector("#skapa");
-    if (skapa) skapa.onclick = () => {
-      if (!harNamn()) return;
-      const T = "ABCDEFGHJKLMNPRSTUVXZ";
-      anslut(Array.from({ length: 4 }, () => T[Math.floor(Math.random() * T.length)]).join(""), true);
-    };
+    if (skapa) skapa.onclick = () => { if (harNamn()) anslut(nyKod(), true); };
+    const somTv = app.querySelector("#somtv");
+    if (somTv) somTv.onclick = () => anslut(nyKod(), true, true);
     app.querySelector("#med").onclick = () => {
       const v = k.value.trim().toUpperCase();
       if (!harNamn()) return;
@@ -117,6 +118,8 @@
 
   let forraSkrov = 5, forraPoang = 0, fest = 0;
   function rita() {
+    if (tv) return tv(S);
+    Musik.baraEffekter(S.tv);
     if (S.panik && S.fas === "spel") {
       if (S.panik.skrov < forraSkrov) { skakaOm(); effekt('<div class="slag"></div>', 500); pip(90, .4, "sawtooth"); vibrera(250); }
       else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); pip(990, .12); }
