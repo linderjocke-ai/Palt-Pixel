@@ -347,15 +347,15 @@ const BILD=(()=>{const e=$('#bild'),d=e.firstElementChild,im=d.querySelector('im
  im.addEventListener('error',()=>{B.trasig=true;B.visa(false)});return B})();
 /* ===== filmen som öppnar spelet: titeln över svart, flygningen och kraschen, som glider över i startmenyn ===== */
 /* Samma fil används en gång till när man trycker på start: motorn brinner, planet slår i, och bilden blir svart. */
-const FILM=(()=>{const e=$('#film'),v=e.querySelector('video'),B=document.body,K=[0,.46,5,.46,6,.53,6.7,.42,8.9,.37,8.92,.5,10,.52,12.15,.5,12.17,.46,13.2,.46,14,.42,15.57,.38,15.59,.32,16,.33,16.5,.42,17.48,.45,17.51,.48,19.07,.5,19.09,.15,19.5,.25,20,.36,20.5,.46,21,.5,22.32,.48,22.34,.46,23,.4,23.5,.42,24.1,.5,24.5,.44,25,.47,26,.5,26.6,.42,32,.42],ti=e.querySelector('svg');
- const F={läge:'',på:false,t:0,n:0,r:0,trasig:false,v,e,FRÅN:24.0416,SMÄLL:25.68,UT:29.7,
+const FILM=(()=>{const e=$('#film'),v=e.querySelector('video'),B=document.body,K=[0,.46,5,.46,6,.53,6.7,.42,8.9,.37,8.92,.15,9.33,.25,9.83,.36,10.33,.46,10.83,.5,12.74,.48,12.76,.5,13.25,.46,13.92,.4,14.42,.42,15.02,.5,15.42,.44,15.92,.47,16.92,.5,17.52,.42,24,.42],ti=e.querySelector('svg');
+ const F={läge:'',på:false,t:0,n:0,r:0,trasig:false,v,e,FRÅN:14.9583,SMÄLL:16.6,UT:20.6,
  ljud(){const x=snd.x;if(!x||F.g||TEST)return;F.g=x.createGain();x.createMediaElementSource(v).connect(F.g).connect(x.destination)},
  vol(m,s=.02){if(F.g)F.g.gain.setTargetAtTime(m,snd.x.currentTime,s)},
  vänta(){F.läge='vänta';F.på=true;B.dataset.intro='1'},
  spela(){if(F.läge!=='vänta')return;F.läge='redo';F.t=0},
  kör(){F.läge='spelar';F.t=0;F.ct=-1;F.still=0;F.ljud();F.vol(.85);v.muted=!S.snd;const p=v.play();p&&p.catch(()=>{if(F.läge!=='spelar')return;v.muted=true;v.play().catch(()=>F.ut(1))})},
  hoppa(){if(F.läge==='spelar'&&F.t>.7||F.läge==='redo'&&F.t>1.2)F.ut(1)},
- ut(fort){if(F.läge==='ut'||!F.på)return;F.läge='ut';F.på=false;F.t=0;F.fort=!!fort;BILD.t0=100+Math.max(v.currentTime,29)-21.3333-BILD.t;if(musik.a)try{musik.a.currentTime=0}catch{}e.classList.remove('kan');e.classList.toggle('fort',!!fort);e.classList.add('ut');F.vol(0,fort?.15:.7);delete B.dataset.intro;if(modeN!=='touch')valj($('#mFort').disabled?$('#mSpela'):$('#mFort'))},
+ ut(fort){if(F.läge==='ut'||!F.på)return;F.läge='ut';F.på=false;F.t=0;F.fort=!!fort;BILD.t0=100+Math.max(v.currentTime,19.9)-12.25-BILD.t;if(musik.a)try{musik.a.currentTime=0}catch{}e.classList.remove('kan');e.classList.toggle('fort',!!fort);e.classList.add('ut');F.vol(0,fort?.15:.7);delete B.dataset.intro;if(modeN!=='touch')valj($('#mFort').disabled?$('#mSpela'):$('#mFort'))},
  göm(){e.hidden=true;e.classList.remove('ut','fort','kan','stor');try{v.pause();v.currentTime=F.FRÅN}catch{}F.läge=''},
  /* svarar ja om det blir en krasch på film */
  smäll(){if(TEST&&!window.__FILM||F.trasig||v.readyState<1)return false;if(F.läge==='ut')F.göm();F.läge='smäll';F.t=0;F.visad=false;e.hidden=true;F.ljud();v.muted=!S.snd;F.vol(1);if(Math.abs(v.currentTime-F.FRÅN)>.05)v.currentTime=F.FRÅN;v.play().catch(()=>{F.läge==='smäll'&&F.svart()});return true},
