@@ -110,7 +110,31 @@ function ljudknapp() {
   b.onclick = () => { ljud = !ljud; spara("ljud", ljud); b.innerHTML = ikon(ljud ? "ljud" : "tyst"); musikLage(); };
   return b;
 }
+/* ---------- Helskärm ---------- */
+// Vissa tv- och surfplattewebbläsare har bara de äldre webkit-namnen
+const HEL = document.documentElement;
+const kanHel = !!(HEL.requestFullscreen || HEL.webkitRequestFullscreen);
+const arHel = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function vaxlaHel() {
+  const f = arHel() ? (document.exitFullscreen || document.webkitExitFullscreen).bind(document)
+    : (HEL.requestFullscreen || HEL.webkitRequestFullscreen).bind(HEL);
+  Promise.resolve(f()).catch(() => {});
+}
+function helknapp() {
+  if (!kanHel) return "";
+  const b = el(`<button class="rund helknapp"></button>`);
+  b.onclick = vaxlaHel; ritaHel(b);
+  return b;
+}
+function ritaHel(b) {
+  const t = arHel() ? "Lämna helskärm" : "Helskärm";
+  b.innerHTML = ikon(arHel() ? "minska" : "helskarm"); b.title = t; b.setAttribute("aria-label", t);
+}
+["fullscreenchange", "webkitfullscreenchange"].forEach(h => document.addEventListener(h, () => document.querySelectorAll(".helknapp").forEach(ritaHel)));
+
 const IKONER = {
+  helskarm: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  minska: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
   spela: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   bok: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13"/>',
@@ -233,7 +257,7 @@ function sida(titel, bred) {
   rensa(); scrollTo(0, 0);
   const s = el(`<div class="sida ${bred ? "bred" : ""}"><header class="topp"><button class="rund" aria-label="Tillbaka">${ikon("tillbaka")}</button><h2>${esc(titel)}</h2></header></div>`);
   s.querySelector("button").onclick = meny;
-  s.querySelector("header").appendChild(ljudknapp());
+  s.querySelector("header").append(helknapp(), ljudknapp());
   app.appendChild(s);
   musikLage();
   return s;
@@ -253,7 +277,7 @@ function meny() {
     if (g === "skapa") skapa();
     if (g === "bank") visaBank();
   };
-  s.appendChild(ljudknapp());
+  s.append(helknapp(), ljudknapp());
   app.appendChild(s);
   musikLage();
 }
@@ -374,7 +398,7 @@ function lobby() {
   s.querySelector("[data-ql]").onclick = visaLedarQR;
   s.querySelector("[data-m]").onclick = meny;
   s.querySelector("[data-s]").onclick = () => { parti.fas = "spel"; oppen?.remove(); andrat(); };
-  s.appendChild(ljudknapp());
+  s.append(helknapp(), ljudknapp());
   app.appendChild(s);
   musikLage();
 }
@@ -386,7 +410,8 @@ function spelplan() {
   const s = el(`<div class="spel"><main class="plan" style="grid-template-columns:repeat(${n},minmax(120px,1fr))"></main><section class="lag"></section>
     <div class="fot"><div class="rad"><button class="knapp liten gra" data-g="meny">☰ Meny</button><button class="knapp liten gra" data-g="ledare">Spelledar-QR</button>${parti.svarssatt === "buzzer" ? `<button class="knapp liten gra" data-g="buzzer">Buzzer-QR</button>` : ""}</div>
     <strong>${parti.svarssatt === "tur" ? "Turen: " + esc(parti.lag[parti.tur]?.namn) : parti.svarssatt === "ropa" ? "Ropa ditt namn för att svara!" : "Tryck på din buzzer för att svara!"}</strong>
-    <button class="knapp liten guld" data-g="vinnare">🏆 Utse vinnare</button></div></div>`);
+    <div class="rad hoger"><button class="knapp liten guld" data-g="vinnare">🏆 Utse vinnare</button></div></div></div>`);
+  s.querySelector(".fot .hoger").prepend(helknapp());
   const plan = s.querySelector(".plan");
   parti.kategorier.forEach(k => plan.appendChild(el(`<div class="kat">${window.Lank.katIkon(k.namn)}<span>${esc(k.namn)}</span></div>`)));
   NIVAER.forEach((v, r) => parti.kategorier.forEach((k, i) => {
