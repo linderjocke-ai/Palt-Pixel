@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 15;
+  const VERSION = 17;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -86,7 +86,7 @@
   // Spelledaren skickar ut positioner: ofta till dem med direktkoppling, glesare via servern till resten.
   let handDirekt = [], handNat = [], santDirekt = 0, santNat = 0;
   function sandPos(p, h) {
-    const t = Date.now(), n = S ? S.spelare.length : 1, saknar = S && S.spelare.some(x => x.id !== id && !x.borta && !oppen(kopplingar[x.id]));
+    const t = Date.now(), n = S ? S.spelare.filter(x => !x.bot).length : 1, saknar = S && S.spelare.some(x => x.id !== id && !x.bot && !x.borta && !oppen(kopplingar[x.id]));
     h.forEach(e => { handDirekt.push(e); if (saknar) handNat.push(e); });
     if (handDirekt.length) { const s = JSON.stringify({ t, h: handDirekt }); handDirekt = []; for (const k of Object.values(kopplingar)) if (oppen(k)) sakert(k, s); }
     if (t - santDirekt > 24) { const s = JSON.stringify({ t, p }); santDirekt = t; for (const k of Object.values(kopplingar)) if (oppen(k)) snabbt(k, s); }
@@ -98,7 +98,7 @@
     m.id = id;
     if (vard) return vard.ta(m);
     const spak = m.t === "ror" || m.t === "spak";
-    if (spak) m.nr = nr = Math.max(nr + 1, Date.now());
+    if (spak || m.t === "val") m.nr = nr = Math.max(nr + 1, Date.now());
     if (snabb && oppen(direkt)) {
       // Att man börjar, stannar eller skjuter måste fram. Resten av styrningen skickas så ofta att ett tappat paket inte märks.
       const s = JSON.stringify(m), lage = !(m.x || m.y) + "|" + (m.s || 0);
@@ -116,12 +116,12 @@
     kanal = klient.channel("panik-" + kod, { config: { broadcast: { self: false } } });
     if (arVard) {
       vard = window.Vard(kod, st => {
-        for (const p of st.spelare) if (p.id !== id && !uppkanaler[p.id]) {
+        for (const p of st.spelare) if (p.id !== id && !p.bot && !uppkanaler[p.id]) {
           uppkanaler[p.id] = klient.channel("panik-" + kod + "-" + p.id, { config: { broadcast: { self: false } } })
             .on("broadcast", { event: "till" }, ({ payload }) => { if (payload.id === p.id) tag(payload); })
             .subscribe(x => { uppklara[p.id] = x === "SUBSCRIBED"; });
         }
-        st.upp = Object.keys(uppklara).filter(x => uppklara[x]); st.direkt = st.spelare.filter(p => p.id === id || oppen(kopplingar[p.id])).map(p => p.id); st.v = VERSION;
+        st.upp = Object.keys(uppklara).filter(x => uppklara[x]); st.direkt = st.spelare.filter(p => p.id === id || p.bot || oppen(kopplingar[p.id])).map(p => p.id); st.v = VERSION;
         kanal.send({ type: "broadcast", event: "lage", payload: st }); ta(st);
       }, somTv, sandPos, e => { if (vyer) vyer.handelse(e); });
       kanal.on("broadcast", { event: "till" }, ({ payload }) => payload.t === "rtc" ? svaraDirekt(payload) : tag(payload));
@@ -136,9 +136,9 @@
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, ljud, damp: Musik.damp, slinga: Musik.slinga, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
       S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : S.on ? 10 : S.drag ? 4 : 6) ? p : null; }, // annars gamla positioner från förra spelet
-      posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
+      posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.filter(p => !p.bot).length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
-    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt }); }
+    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt, folkrad, valda }); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
     setTimeout(() => window.Strid3D.ladda(), 2500);
@@ -163,7 +163,7 @@
   const kom = {};
   function visaNat() {
     const seg = S.spelare.filter(p => { kom[p.id] = kom[p.id] || Date.now(); return !p.borta && !(S.direkt || []).includes(p.id); });
-    S.spelare.forEach(p => { const e = app.querySelector(`[data-p="${p.id}"] small`); if (!e) return; const s = seg.includes(p), vantar = s && Date.now() - kom[p.id] < 12000; e.textContent = vantar ? "kopplar …" : s ? "via servern" : "snabb"; e.className = vantar ? "" : s ? "nseg" : "nsnabb"; });
+    S.spelare.forEach(p => { const e = app.querySelector(`[data-p="${p.id}"] small`); if (!e) return; if (p.bot) { e.textContent = "bot"; return; } const s = seg.includes(p), vantar = s && Date.now() - kom[p.id] < 12000; e.textContent = vantar ? "kopplar …" : s ? "via servern" : "snabb"; e.className = vantar ? "" : s ? "nseg" : "nsnabb"; });
     const h = app.querySelector("#nathjalp"), n = seg.filter(p => Date.now() - kom[p.id] > 12000);
     if (h) h.innerHTML = n.length ? `${n.map(p => esc(p.namn)).join(" och ")} går via servern och får segare styrning. Samma wifi som spelledaren brukar lösa det.` : "";
   }
@@ -186,7 +186,7 @@
 
   function start() {
     const fran = (new URLSearchParams(location.search).get("rum") || "").toUpperCase().slice(0, 4);
-    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Partyspel för 2–6 spelare</p>
+    app.innerHTML = `${raket}<h1>Panik <em>&amp;</em> Pang</h1><p>Partyspel för 1–6 spelare, med eller utan botar</p>
       <div class="kort"><input id="namn" maxlength="12" placeholder="Ditt namn" autocomplete="off" value="${esc(namn)}">
       ${fran ? "" : '<button id="skapa">Skapa ett rum</button><p>eller gå med i ett</p>'}
       <input id="kod" maxlength="4" placeholder="Rumskod" autocomplete="off" autocapitalize="characters" value="${esc(fran)}">
@@ -242,7 +242,7 @@
       else if (S.panik.poang > forraPoang) { effekt('<div class="plus">+1</div>'); if (!S.tv) ljud("plus"); }
       forraSkrov = S.panik.skrov; forraPoang = S.panik.poang;
     } else { forraSkrov = 5; forraPoang = 0; }
-    if (!jag()) return S.spelare.length < 6 ? satt("ansluter", '<p class="laddar">Ansluter …</p>') : satt("full", `<h2 class="laddar">Rummet är fullt</h2><p>Högst sex kan spela samtidigt.</p>`);
+    if (!jag()) return S.spelare.filter(p => !p.bot).length < 6 ? satt("ansluter", '<p class="laddar">Ansluter …</p>') : satt("full", `<h2 class="laddar">Rummet är fullt</h2><p>Högst sex kan spela samtidigt.</p>`);
     document.body.classList.toggle("har", S.fas === "spel" && S.spel === "bomb" && S.bomb.hallare === id && !S.bomb.paus);
     if (S.fas === "lobby") return lobby();
     if (nya[S.fas] && S.fas !== "spel") return nya[S.fas]();
@@ -251,23 +251,57 @@
     S.spel === "panik" ? panik() : bomb();
   }
 
+  // Spelarkorten ritas om bara när någon kommer eller går, och bara nya kort hoppar fram.
+  let folkNyckel = "", sedda = [];
+  function folkrad(e) {
+    const ny = S.ledare + JSON.stringify(S.spelare); if (ny === folkNyckel && e.firstChild) return; folkNyckel = ny;
+    e.innerHTML = S.spelare.map((p, i) => `<div data-p="${p.id}" class="sp${p.borta ? " borta" : ""}${sedda.includes(p.id) ? " sedd" : ""}" style="--c:${p.farg};--i:${i}">${gubbe(p.farg)}<b>${esc(p.namn)}</b><small>&nbsp;</small></div>`).join("");
+    sedda = S.spelare.map(p => p.id);
+  }
+  // De spel som är valda visas för alla, i den ordning de ska spelas.
+  let valdNyckel = "";
+  function valda(e) {
+    const ny = S.val.join(); if (ny === valdNyckel && e.dataset.klar) return; valdNyckel = ny; e.dataset.klar = 1;
+    e.innerHTML = S.val.map((k, i) => `<span style="--f:${Info.spel[k].farg}"><em>${i + 1}</em><i>${Info.spel[k].bild()}</i>${Info.spel[k].namn}</span>`).join("");
+  }
+
+  let val = [], valTid = 0, botMal = 0, botTid = 0;
+  // Hela valet skickas varje gång, så att det sista trycket alltid gäller.
+  const skickaVal = () => { skickaTillVard({ t: "val", spel: val, botar: antalBotar() }); visaVal(); };
+  function sattVal(ny) { val = ny; valTid = Date.now(); skickaVal(); }
+  // Räknar direkt i telefonen, så att snabba tryck inte tappas i väntan på svar.
+  const antalBotar = () => Date.now() - botTid < 900 ? botMal : S.spelare.filter(p => p.bot).length;
+  function visaVal() {
+    const b = app.querySelector("#kor"), n = S.spelare.filter(p => !p.borta).length; if (!b) return;
+    app.querySelectorAll("[data-s]").forEach(x => { const i = val.indexOf(x.dataset.s); x.classList.toggle("vald", i >= 0); x.setAttribute("aria-pressed", i >= 0); x.querySelector("em").textContent = i >= 0 ? i + 1 : ""; });
+    b.disabled = !val.length || n < 2;
+    b.innerHTML = n < 2 ? "Lägg till botar eller vänta på fler" : !val.length ? "Tryck på spelen ni vill spela" : val.length === 1 ? `Starta ${Info.spel[val[0]].namn}` : `Starta ${val.length} spel<small>Flest stjärnor står överst på prispallen</small>`;
+    app.querySelector("#alla").textContent = val.length === Info.ordning.length ? "Rensa" : "Välj alla";
+    const fri = 6 - S.spelare.filter(p => !p.bot).length, botar = antalBotar(); app.querySelector("#botantal").textContent = botar; app.querySelector("#farre").disabled = !botar; app.querySelector("#fler").disabled = botar >= fri;
+  }
   function lobby() {
-    const n = S.spelare.length;
     const led = S.spelare.find(p => p.id === S.ledare);
-    satt("lobby" + S.ledare + JSON.stringify(S.spelare), `<div class="kodrad"><div><small>Rumskod</small><div class="kod">${esc(S.kod)}</div></div>${arVard() ? '<button class="liten" id="dela">Dela länk</button>' : ""}</div>
-      <div class="trangt">${lista()}</div>
-      ${arVard() ? (n < 2 ? "<p>Väntar på fler …</p>" : `
-        <button class="blandval" id="mix">${Bild.blandning}<span>Blanda alla spel<small>Samla stjärnor. Sist väntar prispallen!</small></span></button>
-        <p class="eller">eller välj ett spel</p>
-        <div class="spelval">${Info.ordning.map(k => { const I = Info.spel[k], for_fa = n < I.min; return `<button data-s="${k}" style="--f:${I.farg}" ${for_fa ? "disabled" : ""}><i>${I.bild()}</i><b>${I.namn}</b><small>${for_fa ? "Kräver " + I.min + " spelare" : I.kort}</small></button>`; }).join("")}</div>`)
-        : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p>`}<p id="nathjalp"></p>`, () => {
-      knapp("[data-s]", b => skickaTillVard({ t: "starta", spel: b.dataset.s }));
-      knapp("#mix", () => skickaTillVard({ t: "mix" }));
+    satt("lobby" + S.ledare, `<div class="kodrad"><div><small>Rumskod</small><div class="kod">${esc(S.kod)}</div></div>${arVard() ? '<button class="liten" id="dela">Dela länk</button>' : ""}</div>
+      <div class="trangt"><div class="spelare" id="folk"></div></div>
+      ${arVard() ? `<div class="botrad">${Bild.robot}<div><b>Botar</b><small>Fyller på upp till sex</small></div><button id="farre" aria-label="Ta bort en bot">−</button><em id="botantal">0</em><button id="fler" aria-label="Lägg till en bot">+</button></div>
+        <div class="valrad"><h2>Välj spel</h2><button class="liten" id="alla">Välj alla</button></div>
+        <div class="spelval">${Info.ordning.map(k => { const I = Info.spel[k]; return `<button data-s="${k}" style="--f:${I.farg}"><i>${I.bild()}</i><b>${I.namn}</b><small>${I.kort}</small><em></em></button>`; }).join("")}</div>
+        <p id="nathjalp"></p><div class="startrad"><button class="gron" id="kor"></button></div>`
+        : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p><div class="valda" id="valda"></div><p id="nathjalp"></p>`}`, () => {
+      folkNyckel = valdNyckel = ""; valTid = 0;
+      // Ett tryck tar med spelet, ett till tar bort det. Siffran visar när det spelas.
+      knapp("[data-s]", b => { const k = b.dataset.s, med = val.includes(k); ljud(med ? "pop" : "plock", { takt: med ? .8 : 1 + val.length * .06 }); vibrera(15); sattVal(med ? val.filter(x => x !== k) : val.concat(k)); });
+      knapp("#alla", () => { ljud("pop"); sattVal(val.length === Info.ordning.length ? [] : val.concat(blanda(Info.ordning.filter(x => !val.includes(x))))); });
+      const botar = d => { ljud("pop", { takt: d > 0 ? 1.15 : .85 }); botMal = Math.max(0, antalBotar() + d); botTid = Date.now(); skickaVal(); };
+      knapp("#farre", () => botar(-1)); knapp("#fler", () => botar(1));
+      knapp("#kor", b => { ljud("redo"); b.disabled = true; setTimeout(visaVal, 1500); skickaTillVard({ t: "mix", spel: val, botar: antalBotar() }); });
       knapp("#dela", async b => {
         const url = location.origin + location.pathname + "?rum=" + S.kod;
         try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); b.textContent = "Länken är kopierad"; } } catch (e) {}
       });
     });
+    folkrad(app.querySelector("#folk"));
+    if (arVard()) { if (Date.now() - valTid > 1500) val = S.val.slice(); visaVal(); } else valda(app.querySelector("#valda"));
   }
 
   /* --- Panik --- */
@@ -287,6 +321,7 @@
     satt("panik" + P.niva + mina.map(s => s.id).join(), `<div class="topp"><span id="niva"></span><span class="skrov" id="skrov"></span></div>
       <div class="mal"><i id="mal"></i></div>
       <div class="kort order"><strong id="order"></strong><div class="tid"><i></i></div></div>
+      ${S.spelare.some(p => p.bot) ? '<div class="rop" id="rop"></div>' : ""}
       <div class="panel">${mina.map((s, i) => `<div class="styr f${i}"><b>${esc(s.namn)}</b>${
         s.typ === "knapp" ? `<button data-k="${s.id}">Tryck</button>` :
         s.typ === "vaxel" ? `<button data-v="${s.id}"></button>` :
@@ -301,6 +336,13 @@
     app.querySelector("#mal").style.width = (P.klara / P.mal * 100) + "%";
     app.querySelector("#order").textContent = o ? o.text : "…";
     if (o) { tidSlut = Date.now() + o.kvar; tidTotal = o.tid; if (o.nr !== forraOrder) { forraOrder = o.nr; ljud("order"); } }
+    // Botarna kan inte ropa. Gäller deras order någon människas reglage syns den som en pratbubbla för alla.
+    const ro = app.querySelector("#rop");
+    if (ro) {
+      const bot = x => (S.spelare.find(p => p.id === x) || {}).bot, manskliga = Object.keys(P.paneler).filter(x => !bot(x)).flatMap(x => P.paneler[x].map(s => s.id));
+      const l = Object.entries(P.order).filter(([av, x]) => bot(av) && manskliga.includes(x.styr)).sort((a, b) => a[1].nr - b[1].nr).slice(0, 2), ny = l.map(x => x[1].nr).join();
+      if (ro.dataset.nu !== ny) { const fore = (ro.dataset.nu || "").split(","); ro.dataset.nu = ny; ro.innerHTML = l.map(([av, x]) => { const p = S.spelare.find(q => q.id === av); return `<div class="${fore.includes(String(x.nr)) ? "sedd" : ""}" style="--c:${p.farg}">${gubbe(p.farg)}<span><small>${esc(p.namn)} ropar</small>${esc(x.text)}</span></div>`; }).join(""); if (l.some(x => !fore.includes(String(x[1].nr)))) ljud("pop"); }
+    }
     for (const s of mina) {
       const v = app.querySelector(`[data-v="${s.id}"]`);
       if (v) { v.textContent = s.varde ? "PÅ" : "AV"; v.classList.toggle("av", !s.varde); }

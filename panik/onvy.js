@@ -12,9 +12,17 @@ window.OnVy = function (H, V) {
   let match = null, klockslag = 0;
   const spak = { x: 0, y: 0 };
 
+  // TV:n visar hela ön. I telefonen följer kameran den egna figuren, så att gubbarna inte blir för små på den stora ön.
+  function ram_(f, r, blick) {
+    const hel = Math.max(24, r + 9), g = f[id];
+    if (!blick || !g || g.f & 2) return { x: 0, y: 0, z: hel };
+    const z = Math.min(hel, 46), fri = Math.max(0, hel - z + 3), d = Math.hypot(g.x, g.y) || 1, k = Math.min(1, fri / d);
+    return { x: g.x * k, y: g.y * k, z };
+  }
+
   /* ---------- 3D ---------- */
   function scen3(ram, q) {
-    const C = window.Scen3D.bygg(ram, { svag: q.svag, skuggyta: 58 }), { T, scen, kam, farg, ihop, eget, O, F, M, D } = C, fig = {}, n = K.plattor.length, S = K.S;
+    const C = window.Scen3D.bygg(ram, { svag: q.svag, skuggyta: K.R + 14 }), { T, scen, kam, farg, ihop, eget, O, F, M, D } = C, fig = {}, n = K.plattor.length, S = K.S;
     C.himmel.color.set("#ffe3f1"); C.himmel.groundColor.set("#7a4bb5"); C.himmel.intensity = 1.75; C.sol.color.set("#ffe2b0"); C.sol.intensity = 2.9; C.sol.position.set(-58, 78, 40);
     // Tre lager per platta: gräs, jord och en klippa som smalnar av nedåt.
     const vrid = Math.PI / 6 * 0, gras = C.hop(eget(ihop([{ geo: new T.CylinderGeometry(S * .985, S * .985, 1.7, 6), m: M(0, -.85, 0, 1, 1, 1, 0, vrid), f: [1, 1, 1] }, { geo: new T.CylinderGeometry(S * .8, S * .97, .5, 6), m: M(0, .2, 0, 1, 1, 1, 0, vrid), f: [1.12, 1.12, 1.05] }])), eget(new T.MeshLambertMaterial({ vertexColors: true })), n);
@@ -26,10 +34,10 @@ window.OnVy = function (H, V) {
     const deko = []; K.plattor.forEach((p, i) => { for (let j = 0; j < 3; j++) { const r = Math.abs(Math.sin((i * 7 + j) * 78.233) * 12543.123) % 1; if (r < .42) deko.push({ i, x: Math.cos(r * 40) * S * .58, z: Math.sin(r * 40) * S * .58, s: .7 + r, t: j % 2 }); } });
     const blom = C.hop(eget(ihop([{ geo: new T.CylinderGeometry(.09, .12, 1, 5), m: M(0, .5, 0), f: farg("#3f9e58") }, { geo: new T.SphereGeometry(.42, 7, 5), m: M(0, 1.1, 0, 1, .7, 1), f: [1, 1, 1] }])), eget(new T.MeshLambertMaterial({ vertexColors: true })), deko.length), BLOM = ["#ff7ab8", "#fff3b0", "#c9a6ff", "#ffffff"].map(c => new T.Color(c));
     // Moln, små öar och ett hav av ljus långt där nere
-    const moln = C.hop(eget(new T.SphereGeometry(1, 12, 8)), eget(new T.MeshLambertMaterial({ emissive: "#ff9ec4", emissiveIntensity: .32, transparent: true, opacity: .93 })), q.svag ? 26 : 60), mo = Array.from({ length: q.svag ? 26 : 60 }, (_, i) => { const g = Math.floor(i / 5), a = g * 2.4, r = 40 + (g * 37) % 78; return { x: Math.cos(a) * r + (i % 5 - 2) * 8, y: -62 - (g * 13) % 26, z: Math.sin(a) * r - 26 + ((i * 7) % 5) * 2, s: 7 + (i * 5) % 7, v: 1.2 + g % 3 * .7 }; });
+    const moln = C.hop(eget(new T.SphereGeometry(1, 12, 8)), eget(new T.MeshLambertMaterial({ emissive: "#ff9ec4", emissiveIntensity: .32, transparent: true, opacity: .93 })), q.svag ? 26 : 60), mo = Array.from({ length: q.svag ? 26 : 60 }, (_, i) => { const g = Math.floor(i / 5), a = g * 2.4, r = K.R + (g * 37) % 78; return { x: Math.cos(a) * r + (i % 5 - 2) * 8, y: -62 - (g * 13) % 26, z: Math.sin(a) * r - 26 + ((i * 7) % 5) * 2, s: 7 + (i * 5) % 7, v: 1.2 + g % 3 * .7 }; });
     mo.forEach((m, i) => moln.setColorAt(i, F.set(["#ffe9f4", "#ffd3e6", "#e9dcff"][i % 3])));
-    const holmar = [[-78, -20, -72, 9], [84, -34, -58, 12], [62, -8, -110, 8], [-104, -44, -30, 10]].map(([x, y, z, r], k) => { const m = new T.Mesh(eget(ihop([{ geo: new T.CylinderGeometry(r, r * .92, r * .25, 7), f: farg("#6fd879") }, { geo: new T.ConeGeometry(r * .92, r * 1.9, 7), m: M(0, -r * 1.07, 0, 1, 1, 1, Math.PI), f: farg("#8a63b0") }, { geo: new T.ConeGeometry(r * .3, r * .9, 6), m: M(r * .3, r * .7, -r * .1), f: farg("#3fae68") }, { geo: new T.ConeGeometry(r * .22, r * .7, 6), m: M(-r * .3, r * .55, r * .2), f: farg("#57c477") }])), D.lam); m.position.set(x, y, z); scen.add(m); return { m, y, k }; });
-    const bonus = {}, bilder = {}; let tid = 0, lodd = new Float32Array(n), zoom = K.R + 8, fro = null, klar = false, borta = 0;
+    const holmar = [[-96, -22, -84, 9], [104, -38, -66, 12], [74, -8, -128, 8], [-128, -48, -34, 10]].map(([x, y, z, r], k) => { const m = new T.Mesh(eget(ihop([{ geo: new T.CylinderGeometry(r, r * .92, r * .25, 7), f: farg("#6fd879") }, { geo: new T.ConeGeometry(r * .92, r * 1.9, 7), m: M(0, -r * 1.07, 0, 1, 1, 1, Math.PI), f: farg("#8a63b0") }, { geo: new T.ConeGeometry(r * .3, r * .9, 6), m: M(r * .3, r * .7, -r * .1), f: farg("#3fae68") }, { geo: new T.ConeGeometry(r * .22, r * .7, 6), m: M(-r * .3, r * .55, r * .2), f: farg("#57c477") }])), D.lam); m.position.set(x, y, z); scen.add(m); return { m, y, k }; });
+    const bonus = {}, bilder = {}; let tid = 0, lodd = new Float32Array(n), zoom = K.R + 8, mx = 0, my = 0, fro = null, klar = false, borta = 0;
     function bild(typ) { if (bilder[typ]) return bilder[typ]; const c = document.createElement("canvas"); c.width = c.height = 128; const t = eget(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; const i = new Image(); i.onload = () => { c.getContext("2d").drawImage(i, 0, 0, 128, 128); t.needsUpdate = true; }; i.src = "data:image/svg+xml," + encodeURIComponent(ikon(typ).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); return bilder[typ] = t; }
     function plattor(sek, fr) {
       const ras = K.ras(fr); if (fr !== fro) { fro = fr; klar = false; lodd.fill(0); }
@@ -56,12 +64,12 @@ window.OnVy = function (H, V) {
     return {
       namn: "3d", C,
       storlek(t) { const hog = ram.clientHeight > ram.clientWidth; ner = H.tv ? .015 : hog ? .13 : .03; C.storlek(t, ner); bredd = ram.clientWidth / Math.max(1, ram.clientHeight); },
-      rita(dt, f, sek, fr, lugn) {
+      rita(dt, f, sek, fr, lugn, blick) {
         tid += dt; const r = plattor(sek, fr), skugg = [], hog = bredd < 1;
-        zoom += (Math.max(24, r + 9) - zoom) * Math.min(1, dt * .8);
+        const B = ram_(f, r, blick); zoom += (B.z - zoom) * Math.min(1, dt * 1.6); mx += (B.x - mx) * Math.min(1, dt * 3.5); my += (B.y - my) * Math.min(1, dt * 3.5);
         // Kameran går närmare när ön krymper och gungar lite, så att det känns att ön svävar.
         const vf = kam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * bredd), a = (hog ? .98 : .8) + Math.sin(tid * .3) * .015, d = Math.max((zoom + 2) / Math.tan(hf), (zoom * Math.sin(a) + 9) / Math.tan(vf) * (hog ? 1 : 1.02)) + zoom * Math.cos(a) * .75, v = Math.sin(tid * .21) * .07 + (lugn ? Math.sin(tid * .5) * .25 : 0);
-        POS.set(Math.sin(v) * Math.cos(a) * d, Math.sin(a) * d, Math.cos(v) * Math.cos(a) * d); kam.position.copy(POS); kam.lookAt(LOOK.set(0, 3, 0));
+        POS.set(mx + Math.sin(v) * Math.cos(a) * d, Math.sin(a) * d, my + Math.cos(v) * Math.cos(a) * d); kam.position.copy(POS); kam.lookAt(LOOK.set(mx, 3, my));
         for (const pid in f) {
           const g = f[pid]; let o = fig[pid]; if (!o) o = fig[pid] = C.figur(g.farg, g.jag);
           const fart = Math.hypot(g.vx, g.vy); let y = 0, sk = window.Scen3D.SK * (o.sk = (o.sk || 1) + ((g.f & 16 ? 1.6 : 1) - (o.sk || 1)) * Math.min(1, dt * 8));
@@ -97,14 +105,16 @@ window.OnVy = function (H, V) {
 
   /* ---------- Enkel grafik ---------- */
   function scen2(ram) {
-    const c = document.createElement("canvas"); c.className = "scen"; ram.insertBefore(c, ram.firstChild); const g = c.getContext("2d"), lista = {}; let W = 1, Ho = 1, k = 1, cy = 0, t = 1, tid = 0, bonus = [], eff = [];
-    const P = (x, y, h = 0) => [W / 2 + x * k, cy + y * k * .82 - h * k * .62];
+    const c = document.createElement("canvas"); c.className = "scen"; ram.insertBefore(c, ram.firstChild); const g = c.getContext("2d"), lista = {}; let W = 1, Ho = 1, k = 1, cy = 0, t = 1, tid = 0, bonus = [], eff = [], hog = false, zoom = K.R + 8, mx = 0, my = 0;
+    const P = (x, y, h = 0) => [W / 2 + (x - mx) * k, cy + (y - my) * k * .82 - h * k * .62];
     const gn = (x, y, z, f, n, v) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; eff.push({ x, y: z, h: y, vx: Math.cos(a) * v * Math.random(), vy: Math.sin(a) * v * Math.random(), vh: 8 + Math.random() * v, l: 1, f }); } };
     return {
       namn: "2d", C: { gnistor: gn, ring() {}, boll() {}, skaka() {} }, traff() {}, bonusar(l) { bonus = l; }, skarm: (x, y, z) => { const p = P(x, z, y); return [p[0], p[1], true]; },
-      storlek(d) { t = Math.min(d, 1.5); W = ram.clientWidth; Ho = ram.clientHeight; c.width = W * t; c.height = Ho * t; c.style.width = W + "px"; c.style.height = Ho + "px"; const hog = Ho > W; k = Math.min(W / 98, Ho * (hog ? .5 : .78) / 86); cy = Ho * (H.tv ? .54 : hog ? .37 : .52); },
-      rita(dt, f, sek, fr) {
-        tid += dt; g.setTransform(t, 0, 0, t, 0, 0); g.clearRect(0, 0, W, Ho); const ras = K.ras(fr);
+      storlek(d) { t = Math.min(d, 1.5); W = ram.clientWidth; Ho = ram.clientHeight; c.width = W * t; c.height = Ho * t; c.style.width = W + "px"; c.style.height = Ho + "px"; hog = Ho > W; cy = Ho * (H.tv ? .54 : hog ? .37 : .52); },
+      rita(dt, f, sek, fr, lugn, blick) {
+        let rr = 0; K.ras(fr).forEach((v, i) => { if (v > sek) rr = Math.max(rr, K.plattor[i].d); });
+        const B = ram_(f, rr, blick); zoom += (B.z - zoom) * Math.min(1, dt * 1.6); mx += (B.x - mx) * Math.min(1, dt * 3.5); my += (B.y - my) * Math.min(1, dt * 3.5);
+        k = Math.min(W / (2 * zoom - 4), Ho * (hog ? .5 : .78) / (2 * zoom - 16)); tid += dt; g.setTransform(t, 0, 0, t, 0, 0); g.clearRect(0, 0, W, Ho); const ras = K.ras(fr);
         const hex = (p, h, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6, q = P(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, h); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.closePath(); };
         // Först alla kanter, sedan alla ovansidor, så att ön blir en sammanhängande yta.
         [0, 1].forEach(lager => K.plattor.forEach((p, i) => { const kv = ras[i] - sek; if (kv < -1.4) return; const h = kv < 0 ? -kv * kv * 40 : 0; g.globalAlpha = kv < 0 ? Math.max(0, 1 + kv / 1.4) : 1; if (!lager) { g.fillStyle = "#7a4a5e"; hex(p, h - 6, K.S * .97); g.fill(); return; } g.fillStyle = kv < 1.7 && kv > 0 ? (Math.sin(sek * 18) > 0 ? "#ff7a4d" : "#ffb36b") : kv <= 0 ? "#ff7a4d" : i % 3 ? "#62d06c" : "#7be07a"; hex(p, h, K.S * .98); g.fill(); })); g.globalAlpha = 1;
@@ -125,7 +135,7 @@ window.OnVy = function (H, V) {
   function starta(ram, S) {
     const lager = document.createElement("div"); lager.className = "marken"; ram.appendChild(lager);
     const q = window.Scen3D.kvalitet(H.tv), J0 = S.on, f = {}, mark = {}, M = window.Mjuk(H); let R = null, igang = true, forra = performance.now(), runda = 0, sek = -3, efterslap = [];
-    H.rasljud = p => { const nu = performance.now(); if (nu - (H.sistRas || 0) > 160) { H.sistRas = nu; if (H.tv || !H.S().tv) ljud("ras", { v: .7, pan: p.x / 60 }); } };
+    H.rasljud = p => { const nu = performance.now(); if (nu - (H.sistRas || 0) > 160) { H.sistRas = nu; if (H.tv || !H.S().tv) ljud("ras", { v: .7, pan: p.x / 80 }); } };
     const vakt = window.Scen3D.vakt(q, { sank(t, sk) { if (R.C.utanSkuggor && sk) R.C.utanSkuggor(); R.storlek(t); }, enkel() { byt(false); } });
     function byt(tre) { if (R) R.bort(); R = tre ? scen3(ram, q) : scen2(ram); R.storlek(q.tathet); R.bonusar(H.S().on ? H.S().on.kraft : []); if (tre) { const F = window.Scen3D; void F; } }
     byt(false);
@@ -159,7 +169,7 @@ window.OnVy = function (H, V) {
         }
         g.a += Math.atan2(Math.sin(g.ta - g.a), Math.cos(g.ta - g.a)) * (1 - Math.exp(-dt * 20)); g.vinner = J.fas === "paus" && J.vann === pid;
       }
-      R.rita(dt, f, sek, J.fro, J.fas === "paus"); if (R.namn === "3d") vakt(dt);
+      R.rita(dt, f, sek, J.fro, J.fas === "paus", !H.tv && ram.clientWidth < 700); if (R.namn === "3d") vakt(dt);
       for (const pid in mark) {
         const g = f[pid], m = mark[pid]; if (g.f & 2) { if (!m.b) { m.b = 1; m.e.classList.add("ute"); } continue; } const p = R.skarm(g.x, g.h || 20, g.y); m.e.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
         if (m.yr !== g.yr) { m.yr = g.yr; m.s.textContent = g.yr ? g.yr + " %" : ""; m.s.style.color = g.yr > 110 ? "#ff5470" : g.yr > 55 ? "#ff9f43" : "#fff"; }
@@ -183,10 +193,10 @@ window.OnVy = function (H, V) {
         else if (e[0] === "k" && g) {
           const stark = e[6] > 100; if (min && !H.vard) { g.vx = e[3]; g.vy = e[4]; g.slir = performance.now() + e[5]; g.dash = 0; }
           R.traff(e[1]); C.gnistor(e[7], 10, e[8], "#fff3b0", stark ? 22 : 12, stark ? 40 : 26, 1.1, 1); C.boll(e[7], 9, e[8], stark ? "#ff9f43" : "#ffffff", stark ? 9 : 6, .18); C.ring(e[7], 2, e[8], "#ffffff", stark ? 15 : 9, .35); C.skaka(stark ? .55 : .25);
-          if (har() || min || mig) ljud(stark ? "storknuff" : "smock", { v: har() ? 1 : .7, stor: stark, pan: e[7] / 60 }); if (min) vibrera(stark ? [120, 40, 120] : 70); if (mig) vibrera(40);
-        } else if (e[0] === "f" && g) { if (har() || min) ljud("fallvissla", { stor: true, pan: e[3] / 60 }); if (e[2]) siffra(e[2], "+1"); if (mig) { ljud("prick", { stor: true }); vibrera(60); } C.skaka(.2); }
+          if (har() || min || mig) ljud(stark ? "storknuff" : "smock", { v: har() ? 1 : .7, stor: stark, pan: e[7] / 80 }); if (min) vibrera(stark ? [120, 40, 120] : 70); if (mig) vibrera(40);
+        } else if (e[0] === "f" && g) { if (har() || min) ljud("fallvissla", { stor: true, pan: e[3] / 80 }); if (e[2]) siffra(e[2], "+1"); if (mig) { ljud("prick", { stor: true }); vibrera(60); } C.skaka(.2); }
         else if (e[0] === "b" && g) { siffra(e[1], K.bonus[e[2]].namn); C.ring(g.x, 1, g.y, K.bonus[e[2]].farg, 14, .5); C.gnistor(g.x, 8, g.y, K.bonus[e[2]].farg, 14, 20, 1.4); if (har() || min) ljud("bonus"); if (min) { vibrera(30); const b = app.querySelector("#bonusnamn"); if (b) { b.textContent = K.bonus[e[2]].namn + "!"; b.style.color = K.bonus[e[2]].farg; b.classList.remove("visa"); void b.offsetWidth; b.classList.add("visa"); } } }
-        else if (e[0] === "v") { C.ring(e[2], 2, e[3], "#ffc53d", 38, .6); C.ring(e[2], 4, e[3], "#ffffff", 30, .45); C.boll(e[2], 4, e[3], "#ffc53d", 16, .3); C.skaka(.7); if (har()) { ljud("small", { stor: true }); H.damp(.5, 500); } }
+        else if (e[0] === "v") { C.ring(e[2], 2, e[3], "#ffc53d", 42, .6); C.ring(e[2], 4, e[3], "#ffffff", 33, .45); C.boll(e[2], 4, e[3], "#ffc53d", 16, .3); C.skaka(.7); if (har()) { ljud("small", { stor: true }); H.damp(.5, 500); } }
         else if (e[0] === "w") { if (har()) { ljud("seger", { stor: true }); ljud("applad"); H.damp(.4, 2200); } if (min && !har()) ljud("seger"); }
       }
     };

@@ -7,7 +7,7 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   const slump = a => a[Math.floor(Math.random() * a.length)];
   const blanda = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  const S = { tv: !!tv, ledare: null, kod, fas: "lobby", spel: null, spelare: [], mix: null, intro: null, slut: null, nr: 0,
+  const S = { tv: !!tv, ledare: null, kod, fas: "lobby", spel: null, val: [], spelare: [], mix: null, intro: null, slut: null, nr: 0,
     panik: null, bomb: null, stopp: null, klotter: null, jakt: null, strid: null, on: null, drag: null, lag: null };
   const sedd = {};
   const nu = () => Date.now();
@@ -101,7 +101,8 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   /* ---------- Bomben ---------- */
   function startaBomb() {
     S.bomb = { ute: [], liv: {}, hallare: null, slut: 0, paus: 0, sprang: null, runda: 0, uppg: 0 };
-    aktiva().forEach(p => S.bomb.liv[p.id] = 3);
+    // Är ni många får var och en två liv i stället för tre, annars blir det väldigt långt.
+    aktiva().forEach(p => S.bomb.liv[p.id] = aktiva().length > 4 ? 2 : 3);
     nyBomb(slump(aktiva()).id);
     S.bomb.paus = nu() + 3000; S.bomb.slut += 3000;
   }
@@ -109,7 +110,8 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   function nyBomb(id) {
     const B = S.bomb;
     B.hallare = id; B.runda++; B.uppg = ++S.nr; B.sprang = null;
-    B.slut = nu() + 16000 + Math.random() * 24000;
+    // Är bara botar kvar går det undan, så att de som åkt ut slipper vänta.
+    const n = levande(), fort = n.every(p => p.bot); B.slut = nu() + (fort ? 2500 + Math.random() * 3500 : n.length > 3 ? 13000 + Math.random() * 17000 : 16000 + Math.random() * 24000);
   }
   function kasta(id, till) {
     const B = S.bomb;
@@ -141,10 +143,11 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
 
   /* ---------- Gemensamt ---------- */
   const STJARNOR = [5, 3, 2, 1, 1, 1];
+  const vidBot = e => { botar.handelse(e); if (vidHandelse) vidHandelse(e); };
   const nya = window.NyaSpel({ S, nu, aktiva, slump, blanda, rang, avsluta: r => avsluta(r) });
-  const strid = window.StridVard({ S, nu, aktiva, slump, blanda, rang, vidHandelse, avsluta: r => avsluta(r) });
-  const on = window.OnVard({ S, nu, aktiva, slump, blanda, rang, vidHandelse, avsluta: r => avsluta(r) });
-  const drag = window.DragVard({ S, nu, aktiva, rang, strid, vidHandelse, avsluta: r => avsluta(r) });
+  const strid = window.StridVard({ S, nu, aktiva, slump, blanda, rang, vidHandelse: vidBot, avsluta: r => avsluta(r) });
+  const on = window.OnVard({ S, nu, aktiva, slump, blanda, rang, vidHandelse: vidBot, avsluta: r => avsluta(r) });
+  const drag = window.DragVard({ S, nu, aktiva, rang, strid, vidHandelse: vidBot, avsluta: r => avsluta(r) });
   const LAGSPEL = ["strid", "drag"];
   const SPEL = {
     panik: { start: startaPanik, tick: tickPanik, ta(m) {
@@ -157,6 +160,22 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   };
   const kvarvarande = () => S.spelare.filter(p => !p.borta);
   const kanSpela = spel => window.Info.spel[spel] && kvarvarande().length >= window.Info.spel[spel].min;
+
+  /* ---------- Botar ---------- */
+  // Botarna är vanliga spelare hos spelledaren. De skickar samma signaler som en telefon, men direkt.
+  const BOTNAMN = blanda(["Bulten", "Muttern", "Kugge", "Volta", "Skruvis", "Blipp", "Plåtis", "Gnista", "Bleckis", "Robban", "Pling", "Fjäder"]);
+  let botNr = 0, botAndrat = false;
+  const botar = window.Botar({ S, nu, aktiva, slump, blanda, SPEL, spela(m) { if (S.fas === "spel" && SPEL[S.spel].ta(m)) botAndrat = true; } });
+  const folk = () => S.spelare.filter(p => !p.bot);
+  const ledigFarg = () => FARGER.find(f => !S.spelare.some(x => x.farg === f));
+  function sattBotar(n) {
+    n = Math.max(0, Math.min(6 - folk().length, Math.round(n) || 0));
+    while (S.spelare.filter(p => p.bot).length > n) S.spelare.splice(S.spelare.map(p => !!p.bot).lastIndexOf(true), 1);
+    while (S.spelare.filter(p => p.bot).length < n) S.spelare.push({ id: "bot" + ++botNr + Math.random().toString(36).slice(2, 6), namn: BOTNAMN[botNr % BOTNAMN.length], farg: ledigFarg(), borta: false, vantar: false, bot: true });
+  }
+  // Den som väljer spel är alltid en människa.
+  const forst = () => S.tv ? S.spelare.find(p => !p.borta && !p.bot) : S.spelare[0];
+  const valda = l => Array.isArray(l) ? window.Info.ordning.filter(x => l.includes(x)).sort((a, b) => l.indexOf(a) - l.indexOf(b)) : [];
 
   function avsluta(r) {
     const stj = r.stjarnor; delete r.stjarnor;
@@ -172,23 +191,23 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
   function rensa() { S.panik = S.bomb = S.stopp = S.klotter = S.jakt = S.strid = S.on = S.drag = S.intro = S.slut = null; }
   function nastaSpel() { for (let i = S.mix.i + 1; i < S.mix.lista.length; i++) if (kanSpela(S.mix.lista[i])) return S.mix.lista[i]; return null; }
   function forbered(spel, medIntro) {
-    S.spelare = kvarvarande(); S.spelare.forEach(x => { x.vantar = false; });
+    S.spelare = kvarvarande().filter(p => !p.gar); S.spelare.forEach(x => { x.vantar = false; });
     rensa(); S.spel = spel; S.nr++;
     if (LAGSPEL.includes(spel)) strid.sakraLag();
-    if (medIntro) { S.fas = "intro"; S.intro = { redo: [], alla: false, frittFran: nu() + 12000, slutar: nu() + 60000 }; } else starta();
+    if (medIntro) { S.fas = "intro"; S.intro = { redo: S.spelare.filter(p => p.bot).map(p => p.id), alla: false, frittFran: nu() + 12000, slutar: nu() + 60000 }; } else starta();
   }
   // Startar med dem som har tryckt att de är redo. De andra hoppar in från nästa spel.
   const redoNu = () => S.intro ? kvarvarande().filter(p => S.intro.redo.includes(p.id)) : [];
   function startaMedRedo() {
-    if (redoNu().length < window.Info.spel[S.spel].min) return false;
+    if (redoNu().length < window.Info.spel[S.spel].min || !redoNu().some(p => !p.bot)) return false;
     S.spelare.forEach(p => { p.vantar = !S.intro.redo.includes(p.id); });
     starta(); return true;
   }
   function starta() { S.intro = null; S.fas = "spel"; SPEL[S.spel].start(); }
-  function tillLobby() { rensa(); S.fas = "lobby"; S.mix = null; S.spel = null; S.lag = null; S.spelare.forEach(x => { x.vantar = false; }); }
+  function tillLobby() { rensa(); S.fas = "lobby"; S.mix = null; S.spel = null; S.lag = null; S.spelare = S.spelare.filter(p => !p.gar); S.spelare.forEach(x => { x.vantar = false; }); }
 
   function publicera() {
-    const forsta = S.tv ? S.spelare.find(p => !p.borta) : S.spelare[0];
+    const forsta = forst();
     S.ledare = forsta ? forsta.id : null;
     if (S.fas === "intro" && LAGSPEL.includes(S.spel) && kanSpela(S.spel)) strid.sakraLag();
     const t = nu(), k = JSON.parse(JSON.stringify(S));
@@ -208,9 +227,12 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     let p = hitta(m.id);
     if (m.t === "hej") {
       if (!p) {
-        if (S.spelare.length >= 6 || !/^[a-z0-9]{1,12}$/.test(m.id)) return;
+        if (folk().length >= 6 || !/^[a-z0-9]{1,12}$/.test(m.id)) return;
         const namn = String(m.namn || "Spelare").slice(0, 12);
-        const farg = FARGER.find(f => !S.spelare.some(x => x.farg === f));
+        // Är det fullt får en bot lämna sin plats: direkt i menyn, annars när spelet är slut.
+        if (S.fas === "lobby" && S.spelare.length >= 6) sattBotar(S.spelare.filter(x => x.bot).length - 1);
+        const bot = S.spelare.length >= 6 ? S.spelare.filter(x => x.bot && !x.gar).pop() : null; if (bot) bot.gar = true;
+        const farg = bot ? bot.farg : ledigFarg();
         p = { id: m.id, namn, farg, borta: false, vantar: S.fas === "spel" };
         S.spelare.push(p);
       }
@@ -220,15 +242,19 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     }
     if (!p) return;
     sedd[m.id] = nu(); p.borta = false;
-    const forsta = S.tv ? S.spelare.find(x => !x.borta) : S.spelare[0];
+    const forsta = forst();
     const vard = !!forsta && forsta.id === m.id;
     const ledig = S.fas === "lobby" || S.fas === "slut" || S.fas === "final";
     if (m.t === "starta" && vard && ledig && kanSpela(m.spel)) {
       const igen = S.fas === "slut" && S.spel === m.spel && !LAGSPEL.includes(m.spel) && !S.spelare.some(x => x.vantar);
       S.mix = null; forbered(m.spel, !igen);
-    } else if (m.t === "mix" && vard && ledig) {
-      const lista = blanda(window.Info.ordning.filter(kanSpela));
+    } else if (m.t === "val" && vard && S.fas === "lobby") { S.val = valda(m.spel); sattBotar(m.botar); }
+    else if (m.t === "mix" && vard && ledig) {
+      // Bara de valda spelen är med, i den ordning de valdes. Ett ensamt spel blir en vanlig omgång utan prispall.
+      const l = valda(m.spel).length ? valda(m.spel) : S.val; if (S.fas === "lobby") { S.val = l; if (m.botar != null) sattBotar(m.botar); }
+      const lista = l.filter(kanSpela);
       if (!lista.length) return;
+      if (lista.length === 1) { S.mix = null; forbered(lista[0], true); return publicera(); }
       S.mix = { lista, i: 0, poang: {}, nasta: null };
       forbered(lista[0], true);
     } else if (m.t === "nasta" && vard && S.fas === "slut" && S.mix) {
@@ -238,16 +264,18 @@ window.Vard = function (kod, skicka, tv, skickaPos, vidHandelse) {
     else if (m.t === "redo" && S.fas === "intro") { if (!S.intro.redo.includes(m.id)) S.intro.redo.push(m.id); }
     else if (m.t === "tvinga" && S.fas === "intro" && (vard || (S.intro.alla && S.intro.redo.includes(m.id)))) { if (!startaMedRedo()) return; }
     else if (m.t === "lag" && S.fas === "intro" && S.lag) { if (!strid.bytLag(m.id)) return; }
+    else if (m.t === "motbotar" && vard && S.fas === "intro" && S.lag) { if (!strid.motBotar()) return; }
     else if (m.t === "slumpa" && vard && S.fas === "intro" && S.lag) strid.slumpaLag();
     else if (S.fas === "spel" && !p.vantar) { if (!SPEL[S.spel].ta(m)) return; }
     else return;
     publicera();
   }
   let senast = 0;
+  setInterval(() => { if (S.fas !== "spel") return; botar.tick(); if (botAndrat) { botAndrat = false; senast = nu(); publicera(); } }, 40);
   setInterval(() => {
     const t = nu();
     let andrat = false;
-    S.spelare.forEach((p, i) => { if ((i || S.tv) && !p.borta && t - sedd[p.id] > 9000) { p.borta = true; andrat = true; } });
+    S.spelare.forEach((p, i) => { if ((i || S.tv) && !p.bot && !p.borta && t - sedd[p.id] > 9000) { p.borta = true; andrat = true; } });
     if (S.fas === "lobby") { const f = S.spelare.length; S.spelare = S.spelare.filter((p, i) => (!i && !S.tv) || !p.borta); if (f !== S.spelare.length) andrat = true; }
     if (S.fas === "intro" && (t > S.intro.slutar || (aktiva().length && aktiva().every(p => S.intro.redo.includes(p.id))))) {
       if (t > S.intro.slutar && startaMedRedo()) { /* de som är redo kör */ } else if (kanSpela(S.spel)) starta(); else tillLobby();

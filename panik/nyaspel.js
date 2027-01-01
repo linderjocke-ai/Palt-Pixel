@@ -137,7 +137,7 @@ window.NyaSpel = function (A) {
   ];
   const HORN = [[9, 13], [111, 80], [111, 13], [9, 80], [9, 45], [111, 45]];
   // Fler astronauter ger ett snabbare monster och fler kristaller, så att det blir jämnt.
-  const MAL = [0, 8, 8, 12, 17, 21], TINA = [0, 2500, 4500, 9000, 0, 0];
+  const MAL = [0, 8, 8, 13, 20, 30], TINA = [0, 2500, 4500, 9000, 0, 0];
   let fys = {}, senastStrid = 0, varit = [], kristallNr = 0;
   const avst = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const jakt = {

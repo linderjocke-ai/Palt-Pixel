@@ -33,11 +33,12 @@ window.Vyer = function (H) {
       <div class="introbild">${I.bild()}</div><h1>${I.namn}</h1>
       <ol class="regler">${I.regler.map((r, i) => `<li style="--i:${i}">${r}</li>`).join("")}</ol>
       ${H.tv ? '<p id="redotext"></p>' : '<button class="gron stor-knapp" id="redo">Jag är redo</button><button class="tvinga" id="tvinga" hidden></button>'}
-      ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? '<button class="liten" id="slumpa">Slumpa lagen</button>' : ""}</div><button class="tyst" id="grafik"></button>`}` : chips(S)}</section>`, () => {
+      ${lagspel ? `${strid.lagkort(S)}${H.tv ? "" : `<div class="lagknappar">${strid.iLag(S, S.lag[id]).filter(p => !p.borta).length > 1 ? '<button class="liten" id="bytlag">Byt lag</button>' : ""}${S.ledare === id ? `<button class="liten" id="slumpa">Slumpa lagen</button>${S.spelare.some(p => p.bot) ? '<button class="liten" id="motbotar">Vi mot botarna</button>' : ""}` : ""}</div><button class="tyst" id="grafik"></button>`}` : chips(S)}</section>`, () => {
       if (har()) ljud("svep");
       knapp("#bytlag", () => { ljud("pop"); send({ t: "lag" }); });
       const gr = app.querySelector("#grafik"), grText = () => { gr.textContent = strid.arEnkel() ? "Enkel grafik är på. Byt till 3D" : "Hackar det? Byt till enkel grafik"; };
       if (gr) { grText(); gr.onclick = () => { strid.enkel(!strid.arEnkel()); grText(); }; }
+      knapp("#motbotar", () => { ljud("pop"); send({ t: "motbotar" }); });
       knapp("#slumpa", () => { ljud("pop"); send({ t: "slumpa" }); });
       knapp("#redo", b => { if (S.spel === "drag") window.Skak.fraga(); ljud("redo"); vibrera(20); b.disabled = true; b.textContent = "Väntar på de andra …"; send({ t: "redo" }); });
     });
@@ -46,7 +47,7 @@ window.Vyer = function (H) {
     const inne = S.spelare.filter(p => !p.borta), redo = inne.filter(p => S.intro.redo.includes(p.id)).length, tv = app.querySelector("#tvinga"), rt = app.querySelector("#redotext");
     if (rt) rt.textContent = `${redo} av ${inne.length} är redo`;
     if (tv) {
-      tv.hidden = !(redo >= I.min && redo < inne.length && (S.ledare === id || (jag && S.intro.alla)));
+      tv.hidden = !(redo >= I.min && redo < inne.length && jag && (S.ledare === id || S.intro.alla));
       tv.innerHTML = `Starta nu med ${redo} spelare<small>De andra är med från nästa spel</small>`;
       tv.onclick = () => { ljud("redo"); tv.disabled = true; setTimeout(() => { tv.disabled = false; }, 1500); send({ t: "tvinga" }); };
     }
@@ -424,7 +425,7 @@ window.Vyer = function (H) {
       return `<section class="final"><p class="runda">Prispallen</p><div class="pang lang">${forst.length === 1 ? esc(forst[0].p.namn) + " vann allt!" : forst.map(x => esc(x.p.namn)).join(" och ") + " delar segern!"}</div>
         <div class="pall">${topp.map(x => `<div class="steget p${x.plats}" style="--c:${x.p.farg}">${Bild.gubbe(x.p.farg, x.plats === 1 ? "vinnare" : "")}<b>${esc(x.p.namn)}</b><div class="block"><em>${x.plats}</em><span>${x.v} ★</span></div></div>`).join("")}</div>
         <div class="reslista">${alla.slice(3).map(x => `<div class="res" style="--c:${x.p.farg};--i:0"><em>${x.plats}</em>${Bild.gubbe(x.p.farg)}<div><b>${esc(x.p.namn)}</b></div><span class="tot">${x.v} ★</span></div>`).join("")}</div>
-        ${H.tv ? `<p><strong>${namn(S, S.ledare)}</strong> väljer vad som händer nu</p>` : S.ledare === id ? '<button class="gron" id="mer">Kör en blandning till</button><button class="tyst" id="byt">Till menyn</button>' : `<p>${namn(S, S.ledare)} väljer vad som händer nu.</p>`}</section>`;
+        ${H.tv ? `<p><strong>${namn(S, S.ledare)}</strong> väljer vad som händer nu</p>` : S.ledare === id ? '<button class="gron" id="mer">Kör samma spel igen</button><button class="tyst" id="byt">Till menyn</button>' : `<p>${namn(S, S.ledare)} väljer vad som händer nu.</p>`}</section>`;
     }, () => {
       if (H.firat !== S.nr) {
         H.firat = S.nr;

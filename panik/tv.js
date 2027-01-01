@@ -1,7 +1,7 @@
 /* TV-läget: ritar spelet på storskärm. Spelarna styr från sina telefoner. */
 "use strict";
 window.Tv = function (app, H) {
-  const { gubbe, raket, bombbild, esc, effekt, ljud, damp, satt } = H;
+  const { gubbe, raket, bombbild, esc, effekt, ljud, damp, satt, folkrad, valda } = H;
   let forra = null;
   const adress = location.host + location.pathname.replace(/\/$/, "");
   const namn = (S, id) => esc((S.spelare.find(p => p.id === id) || {}).namn || "?");
@@ -18,11 +18,14 @@ window.Tv = function (app, H) {
     const P = S.panik, B = S.bomb;
     if (S.fas === "lobby") {
       const ledare = S.ledare ? namn(S, S.ledare) : "";
-      return satt("lobby" + S.ledare + JSON.stringify(S.spelare), `<h1>Panik <em>&amp;</em> Pang</h1>
+      satt("lobby", `<h1>Panik <em>&amp;</em> Pang</h1>
         <div class="tvlobby"><div class="qr">${qr(S.kod)}</div>
         <div><p>Skanna koden, eller gå till<br><strong>${esc(adress)}</strong><br>och skriv</p><div class="kod">${esc(S.kod)}</div></div></div>
-        ${S.spelare.length ? rad(S) : ""}
-        <p>${S.spelare.length < 2 ? "Väntar på spelare …" : `<strong>${ledare}</strong> väljer spel på sin telefon`}</p><p id="nathjalp"></p>`, () => { forra = null; });
+        <div class="tvrad" id="folk"></div>
+        <p id="vem"></p><div class="valda" id="valda"></div><p id="nathjalp"></p>`, () => { forra = null; });
+      folkrad(app.querySelector("#folk")); valda(app.querySelector("#valda"));
+      const vem = ledare ? `<strong>${ledare}</strong> väljer spel på sin telefon` : "Väntar på spelare …", v = app.querySelector("#vem"); if (v.innerHTML !== vem) v.innerHTML = vem;
+      return;
     }
     if (S.spel === "panik") {
       if (P.paus) { forra = null; return satt("paus" + P.niva, `${raket}<div class="pang">Nivå ${P.niva}</div><h2>Läs era order högt!</h2><div class="nedrakning"><b>3</b><b>2</b><b>1</b></div>`, () => { ljud("niva"); H.H3(); }); }

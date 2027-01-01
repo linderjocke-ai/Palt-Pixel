@@ -180,6 +180,8 @@ window.StridVard = function (A) {
 
   const strid = {
     slumpaLag, sakraLag, bytLag,
+    // Alla människor i ett lag och botarna i det andra.
+    motBotar() { const s = S.spelare.filter(p => !p.borta && !p.vantar); if (!s.some(p => p.bot) || s.every(p => p.bot)) return false; s.forEach(p => { S.lag[p.id] = p.bot ? 1 : 0; }); return true; },
     start() {
       sakraLag();
       const med = aktiva(), t = nu(), n = [antal(0), antal(1)];
