@@ -1,5 +1,6 @@
 // Blodmåne: kopplar ihop huset (hus.js), reglerna (spel.js), grafiken och headsetet.
 import * as T from "./three.min.js";
+import { Handled } from "./handled.js";
 import { Spel, BUTIK, PILAR, VAPEN, HALSA_MAX } from "./spel.js";
 import { tolka, lattsasRum } from "./hus.js";
 import { Grafik, Skylt, byggVapen, byggSak, GEO } from "./grafik.js";
@@ -62,11 +63,14 @@ const hander = [0, 1].map(() => {
   const skylt = new Skylt(384, 96, 0.17, 22); scen.add(skylt.mesh);
   const sikte = new T.Mesh(GEO.lada, new T.MeshBasicMaterial({ color: "#ff5a4a", transparent: true, opacity: 0.3, depthWrite: false })); sikte.visible = false; scen.add(sikte);
   const streng = [0, 1].map(() => { const m = new T.Mesh(GEO.lada, new T.MeshBasicMaterial({ color: "#f3ecd8" })); m.visible = false; scen.add(m); return m; });
-  return { g, skylt, sikte, streng, modell: null, nyckel: "", skyltTid: 0, pos: new T.Vector3(), rikt: new T.Vector3(0, 0, -1), kvat: new T.Quaternion(), aktiv: false, kalla: null, nyp: false, var_a: false, var_b: false, var_s: false, spets: null };
+  return { g, skylt, sikte, streng, modell: null, nyckel: "", skyltTid: 0, pos: new T.Vector3(), stral: new T.Vector3(), rikt: new T.Vector3(0, 0, -1), kvat: new T.Quaternion(), aktiv: false, kalla: null, nyp: false, var_a: false, var_b: false, var_s: false, spets: null };
 });
 const prick = new T.Mesh(new T.SphereGeometry(0.009, 10, 8), new T.MeshBasicMaterial({ color: "#fff", depthTest: false })); prick.renderOrder = 25; prick.visible = false; scen.add(prick);
 
+const handled = new Handled(scen, Skylt);
+
 // ---------- Läge ----------
+let vapentips = false;
 let spel = null, hus = null, val = null, session = null, refrum = null, ar = true;
 let vy = "meny";                                   // meny | spel | paus | slut
 let vytid = 0, ropTid = 0, ajTid = 0, gammaltRekord = 0, slagit = false, nyttRekord = false, skannar = false, harSkannat = false;
@@ -124,6 +128,7 @@ function borja(l) {
   for (const h of hander) { h.skyltTid = 5; h.spets = null; }
   sattVy("spel");
   rop(l.lage === "overlev" ? `Överlev ${l.mal} vågor…` : "De kommer…", 3);
+  vapentips = true;
 }
 function sparaRekord() {
   const alla = minne.las("rekord", {}), r = rekord(val.id), vunnen = spel.fas === "vunnet";
@@ -183,7 +188,7 @@ function hantera() {
       case "sylta": { const p = h.pos; L.spela.splat(p); grafik.puff(p, blod ? "#7a1018" : "#6f6878", 70, { kraft: 2, storlek: 0.035 }); if (blod) for (let i = 0; i < 4; i++) grafik.flack(p.x + Math.random() * 0.4 - 0.2, p.z + Math.random() * 0.4 - 0.2, "#6a0e14", 0.12); vibb(h.hand, 1, 250); rop("Armen blev slarvsylta", 1.6); break; }
       case "skott": L.spela[h.vapen](); vibb(h.hand, h.vapen === "hagel" ? 1 : 0.4, h.vapen === "hagel" ? 90 : 30); { const m = hander[h.hand]; grafik.puff(tmp.copy(m.pos).addScaledVector(m.rikt, h.vapen === "hagel" ? 0.45 : 0.2), "#ffd27a", 6, { kraft: 0.6, liv: 0.15, tyngd: 0, storlek: 0.02 }); } break;
       case "spar": grafik.linje(h.fran, h.till, "#ffe2a8", 0.004, 0.06); if (h.vagg) grafik.puff(h.till, "#d8cdb8", 5, { kraft: 0.5, liv: 0.4 }); break;
-      case "tomt": L.spela.tomt(); rop("Tomt! Byt vapen med A eller X", 1.4); break;
+      case "tomt": L.spela.tomt(); rop("Tomt! Vrid handleden och byt vapen", 1.8); break;
       case "kast": L.spela.kast(); break;
       case "spann": L.spela.spann(); break;
       case "pilskott": L.spela.pil(h.pil); vibb(0, 0.6, 60); vibb(1, 0.6, 60); break;
@@ -246,7 +251,7 @@ function ritaMeny() {
     if (vy === "meny") {
       text(c, "Blodmåne", w / 2, 100, 120, "#ff4a4a", 700);
       text(c, info, w / 2, 725, 34, "#e9dcc0", 500);
-      ["Avtryckare: skjut.  Svinga: hugg.", "Greppknappen: ta saker och zombiearmar, släpp för att kasta.", "Båge: håll avtryckaren vid bågen, dra bak, släpp.", "A/X: byt vapen.  B/Y: byt pil.  Tryck in spaken: paus."]
+      ["Avtryckare: skjut.  Svinga: hugg.", "Greppknappen: ta saker och zombiearmar, släpp för att kasta.", "Båge: håll avtryckaren vid bågen, dra bak, släpp.", "Vrid handleden: vapenmeny.  Tryck in spaken: paus."]
         .forEach((t, i) => text(c, t, w / 2, 900 + i * 36, 29, "#c9bfd6", 500));
     } else if (vy === "butik") {
       text(c, "Butiken", w / 2, 72, 80, "#ff4a4a", 700);
@@ -460,8 +465,18 @@ function lasHander(ram) {
     const gp = s.gripSpace && ram.getPose(s.gripSpace, refrum);
     const a = (gp || rp).transform.position, b = rp.transform.orientation;
     h.kalla = s; h.aktiv = true;
-    h.pos.set(a.x, a.y, a.z); h.kvat.set(b.x, b.y, b.z, b.w); h.rikt.set(0, 0, -1).applyQuaternion(h.kvat);
+    h.pos.set(a.x, a.y, a.z); h.stral.copy(rp.transform.position); h.kvat.set(b.x, b.y, b.z, b.w); h.rikt.set(0, 0, -1).applyQuaternion(h.kvat);
   }
+}
+// Vapenmenyn på handleden.
+function vapenmeny() {
+  const tryckt = hander.map(h => !!(h.aktiv && (h.kalla?.gamepad?.buttons[0]?.pressed || h.nyp)));
+  const innan = handled.hand;
+  const val = handled.uppdatera(vy === "spel" ? spel : null, hander, tryckt, huvud, fram, huvudKvat);
+  if (handled.hand >= 0 && innan < 0) { L.spela.klick(); vibb(handled.hand, 0.4, 30); }
+  if (!val) return;
+  if (val.typ === "pil") spel.valjPil(val.v); else spel.valj(val.hand, val.v);
+  vibb(val.hand, 0.6, 50);
 }
 // Läser knapparna och ger spelet vad varje hand gör.
 function indata() {
@@ -475,7 +490,8 @@ function indata() {
       if (bb && !h.var_b && spel.har.bage) spel.bytPil(1);
     }
     h.var_a = a; h.var_b = bb; h.var_s = st; h.var_x = sx;
-    return { aktiv: h.aktiv, pos: h.pos, rikt: h.rikt, trigger: b(0) || (h.aktiv && h.nyp), grip: b(1) || (h.aktiv && h.nyp) };
+    const tyst = handled.tyst(i);
+    return { aktiv: h.aktiv, pos: h.pos, rikt: h.rikt, trigger: !tyst && (b(0) || (h.aktiv && h.nyp)), grip: b(1) || (h.aktiv && h.nyp) && !tyst };
   });
 }
 function styrMeny() {
@@ -500,6 +516,7 @@ function bild(ms, ram) {
   lasHander(ram);
   // Rummet läses av i menyerna. Under en runda ligger det fast.
   if ((!spel || spel.klart) && (rumsTid -= dt) <= 0) { rumsTid = 0.7; lasRum(ram); }
+  vapenmeny();
   const inp = indata();
   if (spel) {
     spel.huvud.x = huvud.x; spel.huvud.y = huvud.y; spel.huvud.z = huvud.z;
@@ -509,6 +526,7 @@ function bild(ms, ram) {
   if (spel) L.lage(vy === "spel" && spel.fas === "strid", vy === "spel" ? spel.halsa < 25 ? 2 : spel.halsa < 50 ? 1 : 0 : 0);
   if (ajTid > 0) ajTid -= dt;
   if (ropTid > 0) ropTid -= dt;
+  if (vapentips && vy === "spel" && ropTid <= 0) { vapentips = false; rop("Vrid handleden för att byta vapen", 4, "#e9dcc0"); }
   ropa.mesh.visible = ropTid > 0 && (vy === "spel" || vy === "meny");
   L.lyssnare(huvud, fram);
   ritaHander(dt);
@@ -527,4 +545,4 @@ $("#start").onclick = startaXR;
   document.fonts?.load("700 40px Fredoka");
 })();
 // För provkörning.
-window.bm = { get spel() { return spel; }, get vy() { return vy; }, get hus() { return hus; }, get knappar() { return knappar; }, meny, hud, ropa, hander };
+window.bm = { handled, get spel() { return spel; }, get vy() { return vy; }, get hus() { return hus; }, get knappar() { return knappar; }, meny, hud, ropa, hander };

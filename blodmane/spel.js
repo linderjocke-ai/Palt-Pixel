@@ -236,6 +236,19 @@ export class Spel {
     h.vapen = v; h.spanner = null;
     this.ut("byte", { hand: i, vapen: v });
   }
+  // Val i handledsmenyn.
+  valj(i, vapen) {
+    const h = this.hander[i], annan = this.hander[1 - i];
+    if (h.haller || !this.lista().includes(vapen)) return;
+    // Bara en hand i taget kan hålla bågen: den andra får det här vapnet i stället.
+    if (vapen === "bage" && annan.vapen === "bage") { annan.vapen = h.vapen === "bage" ? "svard" : h.vapen; annan.spanner = null; }
+    h.vapen = vapen; h.spanner = null;
+    this.ut("byte", { hand: i, vapen });
+  }
+  valjPil(pil) {
+    if (!this.pilAntal(pil)) return;
+    this.pil = pil; this.ut("pilbyte", { pil });
+  }
   bytPil(steg) {
     const l = Object.keys(PILAR);
     let i = l.indexOf(this.pil);
