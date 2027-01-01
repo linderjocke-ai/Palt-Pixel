@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spelledare – Geni eller gissning?</title>
+<link rel="stylesheet" href="/geni-eller-gissning/stil.css">
+</head>
+<body>
+<div class="sida" id="app" style="padding:14px"></div>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/konfig.js"></script>
+<script src="/geni-eller-gissning/lank.js"></script>
+<script>
+(() => {
+  const { kanal, slump, el, esc } = window.Lank;
+  const app = document.getElementById("app");
+  const rum = location.hash.slice(1);
+  let hid; try { hid = sessionStorage.getItem("geni_hid") || slump(8); sessionStorage.setItem("geni_hid", hid); } catch (e) { hid = slump(8); }
+  let S = null, senast = "", tid = 0;
+  const visa = t => app.innerHTML = '<h2>Spelledare</h2><p class="dim">' + t + '</p>';
+  if (!rum) return visa("Skanna spelledarens QR-kod på tv:n.");
+  visa("Kopplar upp… Håll spelet öppet på tv:n.");
+  const link = kanal(rum, m => { if (m.typ !== "lage") return; S = m; tid = Date.now(); rita(); }, () => skicka("hej"));
+  if (!link) return visa("Kunde inte koppla upp. Ladda om sidan.");
+  const skicka = (typ, extra) => link.skicka({ typ, hid, qid: S?.fraga?.qid, ...extra });
+  setInterval(() => { if (!S || Date.now() - tid > 6000) skicka("hej"); }, 2000);
+  function rita() {
+    if (S.ledare && S.ledare !== hid) { senast = ""; return visa("En annan telefon är redan spelledare. Välj ”Koppla en annan telefon” på tv:n."); }
+    const nyckel = JSON.stringify([S.fas, S.lag, S.tur, S.plan, S.fraga && { ...S.fraga, tid: 0 }]);
+    if (nyckel === senast) return; senast = nyckel;
+    app.innerHTML = "";
+    const f = S.fraga, namn = id => esc(S.lag.find(l => l.id === id)?.namn);
+    if (S.fas === "lobby") return visa("✅ Kopplad! Tryck ”Starta!” på tv:n.");
+    if (f) {
+      const aktiv = f.forst || (S.svarssatt === "tur" ? S.tur : null);
+      app.appendChild(el('<strong>' + esc(f.kat) + ' · ' + f.varde + ' poäng</strong>'));
+      app.appendChild(el('<div class="fraga liten">' + esc(f.q) + '</div>'));
+      app.appendChild(el('<div class="svar liten"><small class="dim">FACIT (syns bara här)</small><br>' + esc(f.a) + '</div>'));
+      app.appendChild(el('<div class="notis">' + (f.vann ? "🎉 " + namn(f.vann) : f.forst ? "🔔 " + namn(f.forst) + " svarar" : "") + '</div>'));
+      const d = el('<div class="domar">' + S.lag.map(l => {
+        const av = f.vann || f.fel.includes(l.id) ? "disabled" : "";
+        return '<div class="' + (l.id === aktiv ? "aktiv" : "") + '"><strong><span>' + esc(l.namn) + '</span><span>' + l.poang + '</span></strong><div class="rad"><button class="knapp gron" data-g="ratt" data-lag="' + l.id + '" ' + av + '>Rätt</button><button class="knapp rod" data-g="fel" data-lag="' + l.id + '" ' + av + '>Fel</button></div></div>';
+      }).join("") + '</div>');
+      app.appendChild(d);
+      app.appendChild(el('<div class="rad mitt">' + (f.visad ? "" : '<button class="knapp" data-g="visa">Visa svaret på tv:n</button>') + '<button class="knapp gra" data-g="paus">' + (f.paus ? "Starta tiden" : "Pausa tiden") + '</button><button class="knapp guld" data-g="stang">Stäng frågan</button></div>'));
+    } else {
+      app.appendChild(el('<h2>Välj fråga</h2>'));
+      const p = el('<div class="miniplan" style="grid-template-columns:repeat(' + S.plan.length + ',1fr)"></div>');
+      S.plan.forEach(k => p.appendChild(el('<div class="kat">' + esc(k.namn) + '</div>')));
+      [0, 1, 2, 3, 4].forEach(r => S.plan.forEach((k, i) => p.appendChild(el('<button class="tile" data-g="oppna" data-k="' + i + '" data-r="' + r + '" ' + (k.rutor[r].spelad ? "disabled" : "") + '>' + k.rutor[r].varde + '</button>'))));
+      app.appendChild(p);
+      app.appendChild(el('<div class="panel">' + S.lag.map(l => '<div class="rad mellan"><span>' + (S.svarssatt === "tur" && l.id === S.tur ? "👉 " : "") + esc(l.namn) + '</span><strong>' + l.poang + '</strong></div>').join("") + '</div>'));
+      app.appendChild(el('<button class="knapp guld" data-g="vinnare">🏆 Utse vinnare på tv:n</button>'));
+    }
+  }
+  app.onclick = e => {
+    const b = e.target.closest("[data-g]"); if (!b || b.disabled) return;
+    skicka(b.dataset.g, { lag: b.dataset.lag, k: +b.dataset.k, r: +b.dataset.r });
+  };
+})();
+</script>
+</body>
+</html>

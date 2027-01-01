@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzzer – Geni eller gissning?</title>
+<link rel="stylesheet" href="/geni-eller-gissning/stil.css">
+</head>
+<body>
+<div class="sida mitt" id="app"></div>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/konfig.js"></script>
+<script src="/geni-eller-gissning/lank.js"></script>
+<script>
+(() => {
+  const { kanal, slump, el, esc } = window.Lank;
+  const app = document.getElementById("app");
+  const hamta = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const satt = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  const pid = hamta("geni_pid") || slump(8); satt("geni_pid", pid);
+  let kod = location.hash.slice(1).toUpperCase(), namn = hamta("geni_namn") || "", link = null, S = null, tid = 0;
+  function start() {
+    app.innerHTML = "";
+    const f = el('<form class="panel" style="display:flex;flex-direction:column;gap:18px;width:100%"><h2>Buzzer</h2><label>Kod från tv:n<input type="text" id="k" maxlength="5" autocapitalize="characters" value="' + esc(kod) + '" required></label><label>Ditt namn eller lagnamn<input type="text" id="n" maxlength="24" value="' + esc(namn) + '" required></label><button class="knapp guld">Var med!</button></form>');
+    f.onsubmit = e => {
+      e.preventDefault();
+      kod = f.querySelector("#k").value.trim().toUpperCase(); namn = f.querySelector("#n").value.trim();
+      if (kod && namn) { satt("geni_namn", namn); location.hash = kod; anslut(); }
+    };
+    app.appendChild(f);
+  }
+  const hej = () => link.skicka({ typ: "hej", pid, namn });
+  function anslut() {
+    app.innerHTML = '<h2>Kopplar upp…</h2><p class="dim">Kontrollera koden om inget händer.</p>';
+    link?.stang();
+    link = kanal(kod, m => { if (m.typ !== "lage") return; S = m; tid = Date.now(); if (!S.lag.some(l => l.pid === pid)) hej(); rita(); }, hej);
+    const b = el('<button class="knapp liten gra">Byt kod</button>'); b.onclick = () => { link?.stang(); link = null; S = null; start(); }; app.appendChild(b);
+  }
+  function rita() {
+    const jag = S.lag.find(l => l.pid === pid);
+    if (S.svarssatt !== "buzzer") return app.innerHTML = "<h2>Det här spelet använder inte buzzer.</h2>";
+    if (!jag) return;
+    const f = S.fraga;
+    const kan = S.fas === "spel" && f && !f.forst && !f.klar && !f.visad && !f.fel.includes(jag.id);
+    const text = S.fas === "lobby" ? "Du är med! Vänta på start." : !f ? "Vänta på nästa fråga" : f.forst === jag.id ? "Du var först – svara!" : f.forst ? "Någon annan hann före" : f.fel.includes(jag.id) ? "Fel svar – vänta på nästa" : kan ? "TRYCK när du kan svaret!" : "Vänta på nästa fråga";
+    if (!app.querySelector(".buzz")) {
+      app.innerHTML = '<h2></h2><p class="dim"></p><button class="knapp rod buzz">BUZZ</button><div class="notis"></div>';
+      app.querySelector(".buzz").addEventListener("pointerdown", e => { if (e.currentTarget.disabled) return; link.skicka({ typ: "buzz", pid }); navigator.vibrate?.(80); });
+    }
+    app.querySelector("h2").textContent = jag.namn;
+    app.querySelector("p").textContent = jag.poang + " poäng";
+    app.querySelector(".buzz").disabled = !kan;
+    app.querySelector(".notis").textContent = text;
+  }
+  start();
+  if (kod && namn) anslut();
+})();
+</script>
+</body>
+</html>

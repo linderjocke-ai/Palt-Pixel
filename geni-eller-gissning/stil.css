@@ -1,0 +1,98 @@
+:root{--bg:#0d0b22;--panel:#1a1740;--line:rgba(255,255,255,.14);--text:#f7f7fb;--dim:#b4b2d0;--gold:#ffc93c;--goldD:#b07d08;--blue:#4b55e8;--blueD:#2b2f9a;--green:#22b95a;--greenD:#11703a;--red:#e8424e;--redD:#951f2a;--grey:#47446d;--greyD:#28264a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#37298a 0,var(--bg) 60%) fixed var(--bg)}
+button,input,select,textarea{font:inherit}
+[hidden]{display:none!important}
+
+/* Tjocka knappar som trycks ner */
+.knapp,.tile{--f:var(--blue);--k:var(--blueD);--d:7px;border:0;border-radius:16px;background:var(--f);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 var(--d) 0 var(--k),0 calc(var(--d) + 6px) 14px rgba(0,0,0,.4);transform:translateY(0);transition:transform .07s,box-shadow .07s,filter .15s;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.knapp:hover:not(:disabled),.tile:hover:not(:disabled){filter:brightness(1.1)}
+.knapp:active:not(:disabled),.tile:active:not(:disabled),.knapp.nere{transform:translateY(var(--d));box-shadow:0 0 0 var(--k),0 2px 5px rgba(0,0,0,.4)}
+.knapp{padding:13px 22px;font-size:1.05rem}
+.knapp.liten{--d:4px;padding:7px 13px;font-size:.9rem;border-radius:11px}
+.knapp.guld{--f:var(--gold);--k:var(--goldD);color:#2a1c00}
+.knapp.gron{--f:var(--green);--k:var(--greenD)}
+.knapp.rod{--f:var(--red);--k:var(--redD)}
+.knapp.gra{--f:var(--grey);--k:var(--greyD)}
+.knapp:disabled{opacity:.4;cursor:default}
+
+h1{font-size:clamp(2rem,6vw,3.6rem);font-weight:900;text-align:center;color:var(--gold);text-shadow:0 5px 0 var(--goldD),0 10px 24px rgba(0,0,0,.5)}
+h2{font-size:1.5rem;margin:4px 0}
+h3{font-size:1rem;color:var(--dim);margin:18px 0 8px}
+.dim{color:var(--dim)}
+.sida{max-width:860px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:14px}
+.sida.bred{max-width:1200px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.rad{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mellan{justify-content:space-between}
+.mitt{justify-content:center;text-align:center}
+.meny{display:flex;flex-direction:column;gap:20px;max-width:440px;width:100%;margin:26px auto}
+.meny .knapp{font-size:1.4rem;padding:20px}
+.val{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding-bottom:8px}
+.val .knapp{text-align:left;--f:var(--grey);--k:var(--greyD)}
+.val .knapp small{display:block;font-weight:500;opacity:.85;font-size:.85rem}
+.val .knapp.vald{--f:var(--gold);--k:var(--goldD);color:#2a1c00}
+input[type=text],textarea,select{width:100%;background:#100e2c;border:2px solid var(--line);border-radius:12px;color:#fff;padding:10px 12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold)}
+textarea{resize:vertical;min-height:54px}
+
+/* Spelplanen */
+.spel{display:flex;flex-direction:column;gap:12px;padding:12px 16px;min-height:100vh}
+.plan{display:grid;gap:14px 12px;flex:1;grid-auto-flow:row}
+.kat{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;text-transform:uppercase;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;font-size:clamp(.8rem,1.5vw,1.3rem)}
+.tile{font-size:clamp(1.3rem,4.4vh,2.6rem);color:var(--gold);min-height:56px;--d:8px}
+.tile:disabled{background:rgba(255,255,255,.04);box-shadow:none;color:rgba(255,255,255,.14);transform:translateY(8px);cursor:default}
+.lag{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.lagkort{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:8px 12px}
+.lagkort.tur{border-color:var(--gold);box-shadow:0 0 24px rgba(255,201,60,.55)}
+.lagkort .namn{font-weight:800;font-size:1.15rem;overflow-wrap:anywhere}
+.lagkort .poang{font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1.1}
+.lagkort .rad{justify-content:space-between;gap:6px}
+.fot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-bottom:6px}
+@media(min-width:821px) and (min-height:560px){.spel{height:100vh;height:100dvh}.plan{min-height:0;grid-auto-rows:minmax(0,1fr)}.tile{min-height:0}.lag{max-height:30vh;overflow:auto;flex-shrink:0;padding:2px}}
+@media(max-width:820px){.plan{overflow-x:auto;padding-bottom:10px}}
+
+/* Fråga */
+.skarm{position:fixed;inset:0;z-index:100;background:rgba(8,6,24,.93);display:flex;overflow:auto;padding:16px}
+.ruta{margin:auto;width:min(1040px,100%);background:var(--panel);border:3px solid var(--line);border-radius:26px;padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+.fraga{font-size:clamp(1.6rem,3.6vw,2.8rem);font-weight:900;text-align:center;line-height:1.25}
+.svar{background:rgba(34,185,90,.15);border:2px solid var(--green);border-radius:16px;padding:14px;text-align:center;font-size:clamp(1.3rem,2.8vw,2.1rem);font-weight:900}
+.notis{text-align:center;font-size:1.5rem;font-weight:900;color:var(--gold);min-height:1.9rem}
+.tid{height:12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.tid i{display:block;height:100%;background:linear-gradient(90deg,#00d4ff,#7c5cff);transition:width .3s linear}
+.media{display:flex;justify-content:center}
+.media img,.media video{max-width:100%;max-height:34vh;border-radius:14px}
+.media iframe{width:min(620px,100%);aspect-ratio:16/9;border:0;border-radius:14px}
+.domar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding-bottom:6px}
+.domar>div{background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:14px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:8px}
+.domar>div.aktiv{border-color:var(--gold)}
+.domar strong{display:flex;justify-content:space-between;gap:8px}
+.domar .rad{flex-wrap:nowrap}.domar .knapp{flex:1}
+.qrbox{background:#fff;border-radius:16px;padding:12px;width:min(260px,70vw)}
+.qrbox svg{display:block;width:100%;height:auto}
+.kod{font-size:2rem;font-weight:900;letter-spacing:.2em;color:var(--gold)}
+
+/* Vinnarskärm */
+.vinst{position:fixed;inset:0;z-index:150;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:16px;text-align:center;background:radial-gradient(circle at 50% 32%,#3b2a7a 0%,#14102e 45%,#06070d 100%)}
+.vinst>div.inner{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;gap:1.4vh;position:relative}
+.rays{position:fixed;left:50%;top:32%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(245,196,81,.11) 0 9deg,transparent 9deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 40%);mask-image:radial-gradient(circle,#000 0,transparent 40%);animation:spin 40s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.trophy{width:min(32vh,70vw);height:min(32vh,70vw);filter:drop-shadow(0 0 34px rgba(245,196,81,.65));animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,bob 2.2s ease-in-out .9s infinite}
+@keyframes pop{from{transform:scale(0) rotate(-25deg)}to{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
+.vlabel{font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fde68a;font-size:clamp(1rem,2.6vh,1.6rem)}
+.vnamn{font-size:clamp(2.4rem,10vh,7rem);font-weight:900;line-height:1.05;overflow-wrap:anywhere;animation:puls 1.2s ease-in-out infinite;text-shadow:0 0 30px rgba(245,196,81,.6)}
+@keyframes puls{50%{transform:scale(1.06)}}
+.ranking{list-style:none;width:min(620px,100%);display:flex;flex-direction:column;gap:6px}
+.ranking li{display:flex;gap:14px;padding:.9vh 18px;border-radius:12px;background:rgba(255,255,255,.08);font-size:clamp(1rem,2.8vh,1.5rem);font-weight:700;text-align:left}
+.ranking li.first{background:rgba(245,196,81,.25);outline:2px solid var(--gold)}
+.ranking span:first-child{min-width:2.4em}.ranking span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#fest{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+/* Mobil */
+.buzz{--d:16px;width:min(72vw,320px);height:min(72vw,320px);border-radius:50%;font-size:2.4rem;margin:18px auto 30px;display:block}
+.fraga.liten{font-size:1.4rem}.svar.liten{font-size:1.4rem}
+.miniplan{display:grid;gap:10px 6px}
+.miniplan .tile{font-size:.9rem;min-height:42px;--d:4px;border-radius:9px}
+.miniplan .tile:disabled{transform:translateY(4px)}
+.miniplan .kat{font-size:.6rem;padding:4px 2px;overflow-wrap:anywhere}
