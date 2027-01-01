@@ -72,9 +72,48 @@ function ton(f, d = .14, typ = "triangle", styrka = .12, vanta = 0) {
 const sfx = {
   ratt: () => [523, 659, 784].forEach((f, i) => ton(f, .22, "triangle", .13, i * .09)),
   fel: () => { ton(180, .25, "sawtooth", .1); ton(135, .35, "sawtooth", .1, .18); },
-  buzz: () => { ton(330, .3, "square", .09); ton(440, .35, "square", .09, .08); },
-  fanfar: () => [[523, 0], [523, .16], [523, .32], [698, .5], [880, .82], [784, 1.1], [880, 1.3], [1047, 1.55]].forEach(([f, d], i) => ton(f, i === 7 ? 1.1 : .3, "triangle", .16, d))
+  buzz: () => { ton(330, .3, "square", .09); ton(440, .35, "square", .09, .08); }
 };
+
+/* ---------- Musik: i menyer, lobby och vid vinnaren. Tyst under spelomgången. ---------- */
+const musik = new Audio("/geni-eller-gissning/musik.mp3");
+musik.loop = true; musik.preload = "auto";
+const VOLYM = .6;
+let toning = null;
+function musikLage() {
+  const ska = ljud && (!!document.querySelector(".vinst") || !document.querySelector(".spel"));
+  clearInterval(toning);
+  if (ska) { musik.volume = VOLYM; if (musik.paused) musik.play().catch(tipsaOmMusik); }
+  else if (!musik.paused) toning = setInterval(() => {
+    if (musik.volume > .08) musik.volume -= .08; else { musik.pause(); clearInterval(toning); }
+  }, 60);
+}
+function tipsaOmMusik(fel) {
+  if (fel?.name !== "NotAllowedError" || document.querySelector(".musiktips")) return;
+  document.body.appendChild(el(`<div class="musiktips">♪ Tryck var som helst för att starta musiken</div>`));
+}
+musik.addEventListener("playing", () => document.querySelector(".musiktips")?.remove());
+// Webbläsare släpper fram ljud först efter ett tryck eller en tangent
+["pointerdown", "keydown"].forEach(h => addEventListener(h, () => { if (musik.paused) setTimeout(musikLage, 0); }));
+
+function ljudknapp() {
+  const b = el(`<button class="ljudknapp" aria-label="Ljud på eller av">${ikon(ljud ? "ljud" : "tyst")}</button>`);
+  b.onclick = () => { ljud = !ljud; spara("ljud", ljud); b.innerHTML = ikon(ljud ? "ljud" : "tyst"); musikLage(); };
+  return b;
+}
+const IKONER = {
+  spela: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  bok: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13"/>',
+  pil: '<path d="M9 6l6 6-6 6"/>',
+  tillbaka: '<path d="M15 6l-6 6 6 6"/>',
+  ljud: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  tyst: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',
+  stjarna: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  slump: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>'
+};
+function ikon(n) { return `<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKONER[n]}</svg>`; }
+const LOGGA = `<div class="logga"><div class="marke">?</div><h1>Geni <em>eller</em> gissning?</h1></div>`;
 
 /* ---------- Konfetti och fyrverkerier ---------- */
 let festRam = null, festTimer = null;
@@ -183,28 +222,31 @@ function visaBuzzerQR() {
 function rensa() { lager.innerHTML = ""; app.innerHTML = ""; document.querySelectorAll(".dialog").forEach(d => d.remove()); stoppaFest(); clearInterval(tidtagare); }
 function sida(titel, bred) {
   rensa(); scrollTo(0, 0);
-  const s = el(`<div class="sida ${bred ? "bred" : ""}"><div class="rad"><button class="knapp liten gra">← Tillbaka</button><h2>${esc(titel)}</h2></div></div>`);
+  const s = el(`<div class="sida ${bred ? "bred" : ""}"><header class="topp"><button class="rund" aria-label="Tillbaka">${ikon("tillbaka")}</button><h2>${esc(titel)}</h2></header></div>`);
   s.querySelector("button").onclick = meny;
+  s.querySelector("header").appendChild(ljudknapp());
   app.appendChild(s);
+  musikLage();
   return s;
 }
 function meny() {
-  rensa(); stang_lankar();
-  const s = el(`<div class="sida"><h1>Geni eller gissning?</h1><div class="meny">
-    ${parti ? `<button class="knapp gron" data-g="fort">▶ Fortsätt spelet</button>` : ""}
-    <button class="knapp guld" data-g="nytt">Starta nytt spel</button>
-    <button class="knapp" data-g="skapa">Skapa nya frågor</button>
-    <button class="knapp gra" data-g="bank">Frågebank</button></div>
-    <div class="rad mitt"><button class="knapp liten gra" data-g="ljud">${ljud ? "🔊 Ljud på" : "🔇 Ljud av"}</button></div></div>`);
+  rensa(); stang_lankar(); scrollTo(0, 0);
+  const kort = (g, i, titel, text, extra = "") => `<button class="menykort ${extra}" data-g="${g}"><span class="bricka">${ikon(i)}</span><span class="text"><b>${titel}</b><small>${text}</small></span>${ikon("pil")}</button>`;
+  const s = el(`<div class="start">${LOGGA}<p class="underrubrik">Frågesporten för hela sällskapet</p><nav>
+    ${parti ? kort("fort", "spela", "Fortsätt spelet", esc(parti.namn), "fort") : ""}
+    ${kort("nytt", "spela", "Starta nytt spel", "Välj frågor, lag och svarssätt", "huvud")}
+    ${kort("skapa", "plus", "Skapa nya frågor", "Bygg egna spel och kategorier")}
+    ${kort("bank", "bok", "Frågebank", Object.values(bank()).flat(2).length + " frågor att bläddra bland")}</nav></div>`);
   s.onclick = e => {
     const g = e.target.closest("[data-g]")?.dataset.g;
     if (g === "fort") fortsatt();
     if (g === "nytt") nyttSpel();
     if (g === "skapa") skapa();
     if (g === "bank") visaBank();
-    if (g === "ljud") { ljud = !ljud; spara("ljud", ljud); meny(); }
   };
+  s.appendChild(ljudknapp());
   app.appendChild(s);
+  musikLage();
 }
 
 /* ---------- Nytt spel ---------- */
@@ -212,13 +254,17 @@ function nyttSpel() {
   const s = sida("Välj spel");
   const grupp = (rubrik, spel, tom) => {
     s.appendChild(el(`<h3>${rubrik}</h3>`));
-    if (!spel.length) return s.appendChild(el(`<p class="dim">${tom}</p>`));
-    const v = el(`<div class="val"></div>`);
-    spel.forEach(sp => { const b = el(`<button class="knapp">${esc(sp.namn)}<small>${esc(sp.info || sp.kategorier.length + " kategorier")}</small></button>`); b.onclick = () => installningar(sp); v.appendChild(b); });
+    if (!spel.length) return s.appendChild(el(`<p class="tom">${tom}</p>`));
+    const v = el(`<div class="spelval"></div>`);
+    spel.forEach(sp => {
+      const b = el(`<button class="spelkort"><span class="bricka">${ikon(sp.id === "slump" ? "slump" : "stjarna")}</span><b>${esc(sp.namn)}</b><small>${esc(sp.info || "Eget spel")}</small>
+        <span class="chips">${sp.kategorier.map(k => `<i>${esc(k.namn)}</i>`).join("")}</span></button>`);
+      b.onclick = () => installningar(sp); v.appendChild(b);
+    });
     s.appendChild(v);
   };
-  grupp("Dina egna spel", egnaSpel, "Inga än. Skapa ett under ”Skapa nya frågor”.");
   grupp("Färdiga spel", fardiga());
+  grupp("Dina egna spel", egnaSpel, "Du har inga egna spel än. Skapa ett under ”Skapa nya frågor” i startmenyn.");
 }
 
 function installningar(spel) {
@@ -226,8 +272,8 @@ function installningar(spel) {
   const valda = new Set(spel.kategorier.slice(0, 6).map(k => k.namn));
   let satt = las("satt", "tur");
   const namn = las("lagnamn", ["Lag 1", "Lag 2", "Lag 3"]);
-  s.appendChild(el(`<h3>Vilka kategorier ska vara med? (högst 6)</h3>`));
-  const kv = el(`<div class="val"></div>`);
+  s.appendChild(el(`<h3 class="steg"><span>1</span>Välj kategorier <small>högst 6</small></h3>`));
+  const kv = el(`<div class="val kategorier"></div>`);
   spel.kategorier.forEach(k => {
     const ospelade = (bank()[k.namn] || []).flat().filter(f => !spelade.has(fid(f.q))).length;
     const b = el(`<button class="knapp ${valda.has(k.namn) ? "vald" : ""}">${valda.has(k.namn) ? "✓ " : ""}${esc(k.namn)}<small>${bank()[k.namn] ? ospelade + " ospelade i banken" : "egen kategori"}</small></button>`);
@@ -238,7 +284,7 @@ function installningar(spel) {
     kv.appendChild(b);
   });
   s.appendChild(kv);
-  s.appendChild(el(`<h3>Hur ska spelarna få svara?</h3>`));
+  s.appendChild(el(`<h3 class="steg"><span>2</span>Hur ska spelarna svara?</h3>`));
   const sv = el(`<div class="val"></div>`);
   [["tur", "Turbaserat", "Lagen väljer och svarar i tur och ordning"], ["buzzer", "Buzzer", "Telefon, surfplatta eller dator blir buzzer"], ["ropa", "Ropa namnet", "Först att ropa får svara"]].forEach(([id, t, info]) => {
     const b = el(`<button class="knapp ${satt === id ? "vald" : ""}" data-id="${id}">${t}<small>${info}</small></button>`);
@@ -246,7 +292,7 @@ function installningar(spel) {
     sv.appendChild(b);
   });
   s.appendChild(sv);
-  s.appendChild(el(`<h3>Lag eller spelare</h3>`));
+  s.appendChild(el(`<h3 class="steg"><span>3</span>Lag eller spelare</h3>`));
   const not = el(`<p class="dim">Vid buzzer skriver spelarna sina namn på sina egna enheter. Du behöver inte lägga till dem här.</p>`);
   const hint = () => not.hidden = satt !== "buzzer";
   s.appendChild(not); hint();
@@ -264,7 +310,7 @@ function installningar(spel) {
     lv.appendChild(p);
   };
   ritaLag(); s.appendChild(lv);
-  const start = el(`<button class="knapp guld" style="font-size:1.4rem;margin-top:14px">Till spelet →</button>`);
+  const start = el(`<button class="knapp guld stor">Till spelet →</button>`);
   start.onclick = () => {
     let lag = namn.map(n => n.trim()).filter(Boolean);
     spara("lagnamn", lag);
@@ -278,7 +324,7 @@ function installningar(spel) {
       lag: lag.map(n => ({ id: slump(6), namn: n, poang: 0 })) };
     spara("parti", parti); starta_lankar(); spara("parti", parti); lobby();
   };
-  s.appendChild(start);
+  const rad = el(`<div class="startrad"></div>`); rad.appendChild(start); s.appendChild(rad);
 }
 
 function fortsatt() { starta_lankar(); parti.fas === "lobby" ? lobby() : spelplan(); if (parti.fraga) visaFraga(); }
@@ -293,7 +339,7 @@ function lobby() {
   const oppen = document.querySelector(".dialog");
   app.innerHTML = ""; lager.innerHTML = "";
   const buzzer = parti.svarssatt === "buzzer";
-  const s = el(`<div class="sida bred mitt"><h1>Geni eller gissning?</h1>
+  const s = el(`<div class="sida bred mitt lobby">${LOGGA}
     <div class="rad mitt" style="align-items:stretch">
     ${buzzer ? `<div class="panel"><h2>Spelare: skanna här</h2><div class="rad mitt" style="margin:10px 0"><div class="qrbox">${qrSvg(adress("buzzer", parti.kod))}</div></div>
       <p class="dim">eller ${esc(location.host)}/geni-eller-gissning/buzzer</p><div class="kod">${parti.kod}</div></div>` : ""}
@@ -304,7 +350,9 @@ function lobby() {
   s.querySelector("[data-ql]").onclick = visaLedarQR;
   s.querySelector("[data-m]").onclick = meny;
   s.querySelector("[data-s]").onclick = () => { parti.fas = "spel"; oppen?.remove(); andrat(); };
+  s.appendChild(ljudknapp());
   app.appendChild(s);
+  musikLage();
 }
 
 /* ---------- Spelplanen ---------- */
@@ -337,6 +385,7 @@ function spelplan() {
     if (g === "vinnare") vinnare();
   };
   app.appendChild(s);
+  musikLage();
 }
 
 /* ---------- Frågan ---------- */
@@ -425,8 +474,8 @@ function vinnare() {
     <div class="vnamn">${topp.map(l => esc(l.namn)).join(" &amp; ")}</div><h2 style="color:var(--gold)">${bast} poäng</h2>
     <ol class="ranking">${s.map(l => { const p = s.findIndex(x => x.poang === l.poang) + 1; return `<li class="${p === 1 ? "first" : ""}"><span>${["🥇", "🥈", "🥉"][p - 1] || p + "."}</span><span>${esc(l.namn)}</span><span>${l.poang} p</span></li>`; }).join("")}</ol>
     <button class="knapp">Tillbaka till spelet</button></div></div>`);
-  v.querySelector("button").onclick = () => { v.remove(); stoppaFest(); };
-  document.body.appendChild(v); fest(true); sfx.fanfar();
+  v.querySelector("button").onclick = () => { v.remove(); stoppaFest(); musikLage(); };
+  document.body.appendChild(v); fest(true); musik.currentTime = 0; musikLage();
 }
 
 /* ---------- Frågebanken ---------- */
