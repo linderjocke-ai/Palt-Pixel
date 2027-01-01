@@ -14,3 +14,5 @@ Ljudeffekterna i effekter.bin är klippta och blandade från fria ljud (CC0):
 
 Några korta toner, larmet och trumvirveln är gjorda för spelet.
 - 100 CC0 SFX av rubberduck: https://opengameart.org/content/100-cc0-sfx
+
+Ljuden till samarbetsspelen kommer från samma paket: Impact Sounds av Kenney, 100 CC0 SFX, 100 CC0 SFX #2 och 80 CC0 creature SFX av rubberduck.

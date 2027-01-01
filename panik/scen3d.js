@@ -7,7 +7,11 @@ window.Scen3D = (function () {
     armar.knuff = V.siktarmar(V.D.Q, s => [["r", v(-.17, s.y + .02, .56), v(-1, -.5, 0)], ["l", v(.17, s.y + .02, .56), v(1, -.5, 0)]]);
     armar.rep = V.siktarmar(V.D.Q, s => [["r", v(-.03, s.y - .2, .4), v(-1, -.7, 0)], ["l", v(.03, s.y - .16, .56), v(1, -.7, 0)]]);
     armar.jubel = V.siktarmar(V.D.Q, s => [["r", v(-.6, s.y + .5, .1), v(-1, -.4, 0)], ["l", v(.6, s.y + .5, .1), v(1, -.4, 0)]]);
-    armar.flax = V.siktarmar(V.D.Q, s => [["r", v(-.6, s.y + .2, .05), v(-.2, -1, 0)], ["l", v(.6, s.y + .2, .05), v(.2, -1, 0)]]); } return ok; });
+    armar.flax = V.siktarmar(V.D.Q, s => [["r", v(-.6, s.y + .2, .05), v(-.2, -1, 0)], ["l", v(.6, s.y + .2, .05), v(.2, -1, 0)]]);
+    armar.bara = V.siktarmar(V.D.Q, s => [["r", v(-.19, s.y - .3, .44), v(-1, -.6, 0)], ["l", v(.19, s.y - .3, .44), v(1, -.6, 0)]]);
+    armar.lyft = V.siktarmar(V.D.Q, s => [["r", v(-.2, s.y + .34, .34), v(-1, -.2, 0)], ["l", v(.2, s.y + .34, .34), v(1, -.2, 0)]]);
+    armar.hang = V.siktarmar(V.D.Q, s => [["r", v(-.05, s.y + .62, .1), v(-1, .1, .2)], ["l", v(.05, s.y + .54, .1), v(1, .1, .2)]]);
+    armar.sikta = V.D.arm; } return ok; });
 
   function bygg(ram, { svag, skuggyta = 60 }) {
     const { T, D, M, farg, ihop, lagg } = V, Q = D.Q, slask = [], eget = x => { slask.push(x); return x; };
@@ -41,6 +45,10 @@ window.Scen3D = (function () {
       const o = { grupp, lut, ben, markring, rot: new Float32Array(Q.n * 4), fas: Math.random(), lugn: Math.random(), fart: 0, arm: {}, traff: 1, kast: 1, fall: -1, rull: -1, bort() { scen.remove(grupp); figurer.splice(figurer.indexOf(o), 1); } };
       figurer.push(o); return o;
     }
+    // Ger figuren ett vapen i händerna (samma som i Laserstriden), eller tar bort det.
+    function vapen(o, i) { if (o.vapNr === i) return; o.vapNr = i; if (o.vap) { o.vap.removeFromParent(); o.vap = null; } if (i == null) return; o.vap = new T.Mesh(D.vapen[i], D.lam); D.arm.vapen.decompose(o.vap.position, o.vap.quaternion, o.vap.scale); o.vap.frustumCulled = false; o.ben[Q.nr.spine_03].add(o.vap); }
+    // Solen följer med där man är på en lång bana, annars tar skuggorna slut.
+    const sol0 = new T.Vector3(); let solSatt = false; function solfoljer(x, z) { if (!solSatt) { sol0.copy(sol.position); solSatt = true; } const q = skuggyta / 256; x = Math.round(x / q) * q; z = Math.round(z / q) * q; sol.position.set(sol0.x + x, sol0.y, sol0.z + z); sol.target.position.set(x, 0, z); }
     // Ställer kroppen: fart 0–1,6, gang = benens riktning (-1 bakåt), arm = { knuff, rep, jubel, flax } 0–1, hukar = böjda knän
     function stall(o, dt, { fart = 0, gang = 1, arm = {}, huka = 0, vrid = 0 }) {
       const R = o.rot, upp = i => !Q.ned[i];
@@ -77,7 +85,7 @@ window.Scen3D = (function () {
       kam.updateMatrixWorld(true); rend.render(scen, kam);
     }
     return {
-      T, scen, kam, sol, himmel, V, D, M, farg, ihop, eget, sken, hop, O, F, gnistor, ring, boll, tillf, figur, stall, hand, storlek, rita, svag,
+      T, scen, kam, sol, himmel, V, D, M, farg, ihop, eget, sken, hop, O, F, gnistor, ring, boll, tillf, figur, stall, hand, vapen, solfoljer, storlek, rita, svag,
       skaka(v) { skak = Math.max(skak, v); },
       utanSkuggor() { if (!skuggor) return false; skuggor = false; sol.castShadow = false; scen.traverse(x => { if (x.material) [].concat(x.material).forEach(m => { m.needsUpdate = true; }); }); rend.shadowMap.enabled = false; return true; },
       skarm(x, y, z) { V3.set(x, y, z).project(kam); return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H, V3.z < 1]; },

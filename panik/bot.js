@@ -175,13 +175,104 @@ window.Botar = function (A) {
     const kvar = aktiva().filter(p => p.id !== id && K.liv[p.id] > 0); if (t > m.da && kvar.length) spela({ id, t: "kasta", till: slump(kvar).id, uppg: K.uppg });
   };
 
+  /* ---------- Samarbetsspelen ---------- */
+  const SAM = window.Sam, folk = () => aktiva().filter(p => !p.bot).map(p => p.id);
+  const spak = (id, a, k, s) => spela({ id, t: "spak", x: a === null ? 0 : Math.cos(a) * k, y: a === null ? 0 : Math.sin(a) * k, s: s ? 1 : 0 });
+
+  // Botarna i Bär ägget går dit människorna drar. De lyfter sin sida när ägget rullar mot dem.
+  B.bar = (b, id, t, sjalv) => {
+    const J = S.sam, G = SAM.bar, m = b.m, F = SPEL.bar.fys, w = SPEL.bar.pos()[0], p = J.plats[id]; b.nasta = t + mellan(70, 130); if (J.fas !== "spel" || t < J.start || !p) return;
+    const ex = w[3], ey = w[4], l = Math.hypot(ex, ey), mot = l ? (ex * p[0] + ey * p[1]) / l : 0, in_ = ex * p[0] + ey * p[1], fart = in_ - (m.forra || 0); m.forra = in_;
+    if (l > 3.3 && mot > .45) { if (!m.lyft) m.lyft = t + mellan(130, 420) * (1.7 - b.vass); } else if (l < 1.6 || mot < 0) m.lyft = 0;
+    if (fart < -.25 && l < 6.5) m.lyft = 0; // ägget är redan på väg tillbaka
+    const lyfter = m.lyft && t > m.lyft, hj = folk().filter(i => i !== id && F[i]); let ix = 0, iy = 0;
+    if (!sjalv && hj.length) { hj.forEach(i => { ix += F[i].ix / hj.length; iy += F[i].iy / hj.length; }); m.ix = (m.ix || 0) + (ix - (m.ix || 0)) * .5; m.iy = (m.iy || 0) + (iy - (m.iy || 0)) * .5; ix = m.ix; iy = m.iy; }
+    else {
+      const C = SAM.bana("bar", J.fro), sek = (t - J.start) / 1000, r = Math.round(-w[2] / SAM.DY), mal = C.mitt[Math.min(C.mitt.length - 1, r + 2)]; let gar = l > 5 ? .25 : .8;
+      for (const h of C.hinder) { const d = w[2] - h.y; if (d < 15 || d > 29) continue; for (let s = 0; s < 2.3; s += .25) { const q = G.hinder(h, sek + s), yy = w[2] - s * 15; if (Math.abs(yy - h.y) < 15 && q.h < 12 && q.h > -6 && Math.abs(q.x + Math.sign(q.v) * 2 - w[1]) < 17) gar = 0; } }
+      if (!gar) { m.vant = m.vant || t; if (t - m.vant > 5500) { gar = .9; if (t - m.vant > 8500) m.vant = 0; } } else if (!(t - m.vant < 8500)) m.vant = 0;
+      const a = Math.atan2(-2 * SAM.DY, mal - w[1]); ix = Math.cos(a) * gar; iy = Math.sin(a) * gar; if (!gar) ix = klamp((mal - w[1]) / 20, -.4, .4);
+    }
+    spela({ id, t: "spak", x: ix, y: iy, s: lyfter ? 1 : 0 });
+  };
+
+  // Ihopknutna: håll dig nära människorna, hoppa över luckorna och dra upp den som hänger.
+  B.rep = (b, id, t, sjalv) => {
+    const J = S.sam, G = SAM.rep, m = b.m, F = SPEL.rep.fys, f = F[id]; b.nasta = t + mellan(60, 110); if (J.fas !== "spel" || t < J.start || !f) return;
+    const C = SAM.bana("rep", J.fro), sek = (t - J.start) / 1000, ok = om => i => G.faller(J, C, i) > sek + om, tryck = () => { spela({ id, t: "spak", x: 0, y: 0, s: 1 }); spela({ id, t: "spak", x: 0, y: 0, s: 0 }); };
+    if (f.hang) { if (t > (m.tr || 0)) { m.tr = t + mellan(300, 700); tryck(); } return; }
+    if (f.tung) { if (t > (m.tr || 0)) { m.tr = t + mellan(260, 560) * (1.6 - b.vass); tryck(); } if (SAM.mark(C, f.x, f.y, ok(1.6)) >= 0) return; }
+    const r = Math.max(0, Math.round(-f.y / SAM.DY)), ids = J.kedja.filter(i => F[i]), i0 = ids.indexOf(id), hang = ids.some(i => F[i].hang), andra = (sjalv ? ids : folk()).filter(i => i !== id && F[i] && !F[i].hang); let rr = Math.min(r + 2, C.rad.length - 1); while (rr < C.rad.length - 2 && !C.rad[rr].length) rr++;
+    const sidan = (i0 - (ids.length - 1) / 2) * (C.rad[rr].length > 3 ? 7 : 1.5), mal = [C.mitt[rr] + sidan, -rr * SAM.DY], a0 = Math.atan2(mal[1] - f.y, mal[0] - f.x), stressad = SAM.mark(C, f.x, f.y, ok(2.2)) < 0;
+    const ledaren = andra.length ? Math.min(...andra.map(i => F[i].y)) : f.y, sist = andra.length ? Math.max(...andra.map(i => F[i].y)) : f.y;
+    const vantar = !stressad && (hang || (sjalv ? sist - f.y > 17 : ledaren - f.y > 7) || (r >= C.malRad + 1 + (i0 % 2)));
+    if (vantar) { spak(id, null, 0, false); return; }
+    const a = a0, cx = Math.cos(a), cy = Math.sin(a), fram = s => SAM.mark(C, f.x + cx * s, f.y + cy * s, ok(.35)) >= 0, iLuft = t < (f.hopp || 0) + G.hopp.tid;
+    const hoppa = !iLuft && !fram(5.5) && (fram(15) || fram(20) || fram(24)), smal = hall((v, x, y) => Math.cos(v - a) - (SAM.mark(C, f.x + x * 7, f.y + y * 7, ok(.4)) < 0 ? 1.4 : 0) - (SAM.mark(C, f.x + x * 12, f.y + y * 12, ok(.5)) < 0 ? .25 : 0));
+    const v = iLuft || hoppa ? a : smal; spak(id, v, 1, false); if (hoppa) { spak(id, v, 1, true); m.sl = 1; }
+  };
+
+  B.forsvar = (b, id, t) => {
+    const J = S.sam, G = SAM.forsvar, m = b.m, F = SPEL.forsvar.fys, f = F[id]; b.nasta = t + mellan(90, 160); if (J.fas !== "spel" || t < J.start || !f) return;
+    if (J.val) { if (!m.rost) m.rost = t + mellan(1500, 4800); else if (t > m.rost && !J.rost[id]) { const hr = folk().map(i => J.rost[i]).filter(Boolean); spela({ id, t: "rosta", pa: hr.length && r() < .6 ? slump(hr) : slump(J.val) }); } } else m.rost = 0;
+    if (f.hj <= 0) return; const w = SPEL.forsvar.pos()[0], mon = w[2].map(q => ({ x: q[1], y: q[2], typ: q[3], r: G.monster[q[3]].r })), v = window.Strid.vapen[f.vapen], bot_ = Object.keys(F).sort(), nr = bot_.indexOf(id);
+    const nara = mon.map(q => [Math.hypot(q.x - f.x, q.y - f.y) - q.r, q]).sort((a, c) => a[0] - c[0]), hot = mon.map(q => [Math.hypot(q.x, q.y) + Math.abs(((Math.atan2(q.y, q.x) - nr * 1.1) % TAU + TAU) % TAU - Math.PI) * 15, q]).sort((a, c) => a[0] - c[0])[0];
+    let mal = null; const nere = Object.keys(F).map(i => F[i]).find(o => o.hj <= 0 && !mon.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 15)), lada = w[4].map(q => [Math.hypot(q[0] - f.x, q[1] - f.y), q]).sort((a, c) => a[0] - c[0])[0];
+    if (nere) mal = [nere.x, nere.y, 5]; else if (lada && !f.vapen && lada[0] < 48 * b.vass) mal = [lada[1][0], lada[1][1], 1]; else { const a = hot ? Math.atan2(hot[1].y, hot[1].x) + (nr % 3 - 1) * .35 : nr / bot_.length * TAU; mal = [Math.cos(a) * 21, Math.sin(a) * 21, 5]; }
+    let mx = mal[0] - f.x, my = mal[1] - f.y; const d = Math.hypot(mx, my); if (d < mal[2]) mx = my = 0; else { mx /= d; my /= d; } const fara = nara[0]; if (fara && fara[0] < 11 && t > f.skydd - 300) { const q = fara[1], k = (11 - fara[0]) / 6, dd = Math.hypot(f.x - q.x, f.y - q.y) || 1; mx += (f.x - q.x) / dd * k; my += (f.y - q.y) / dd * k; }
+    if (t > (m.sl || 0)) { m.eld = !m.eld; m.sl = t + (m.eld ? mellan(700, 2000) * b.vass : mellan(120, 480)); } const l = Math.hypot(mx, my); spak(id, l > .25 ? Math.atan2(my, mx) : null, 1, m.eld && fara && fara[0] < Math.min(v.rackv, 62));
+  };
+
+  B.lacker = (b, id, t) => {
+    const J = S.sam, G = SAM.lacker, m = b.m, F = SPEL.lacker.fys, f = F[id]; b.nasta = t + mellan(100, 190); if (J.fas !== "spel" || t < J.start || !f) return;
+    const w = SPEL.lacker.pos()[0], bransle = w[2], saker = w[4], eldar = w[5], hal_ = w[6], min = saker.find(s => s[0] === f.har), typ = min ? min[1] : -1, d = (x, y) => Math.hypot(x - f.x, y - f.y), tagna = Object.keys(minne).filter(i => i !== id && F[i]).map(i => minne[i].m.jobb).filter(Boolean);
+    const bast = (l, n) => l.map(q => [d(q.x, q.y) + (tagna.includes(n + q.k) ? 70 : 0), q]).sort((a, c) => a[0] - c[0])[0]; let mal = null, gor = "";
+    const H = hal_.map(h => ({ x: G.hal[h[0]][0] - G.hal[h[0]][2] * 8, y: G.hal[h[0]][1] - G.hal[h[0]][3] * 8, k: h[0] })), E = eldar.map(e => ({ x: e[1], y: e[2], k: e[0] })), T = saker.filter(s => s[1] === 2 && s[4] < 2).map(s => ({ x: s[2], y: s[3], k: s[0], n: s[4] })), SL = saker.filter(s => s[1] === 1 && s[4] === 0).map(s => ({ x: s[2], y: s[3], k: s[0] }));
+    if (typ === 2) { mal = { x: G.motor.x + 10, y: G.motor.y }; m.jobb = "t"; }
+    else if (typ === 0 && H.length) { const q = bast(H, "h")[1]; mal = q; gor = d(q.x, q.y) < 6 ? "hall" : ""; m.jobb = "h" + q.k; }
+    else if (typ === 1 && E.length) { const q = bast(E, "e")[1]; mal = q; if (d(q.x, q.y) < 17) { gor = "hall"; mal = null; } m.jobb = "e" + q.k; }
+    else {
+      // Välj det som brådskar mest: en tom tank, en kompis som släpar ensam, bränder eller hål.
+      const val = [], bar_ = saker.some(s => s[1] === 2 && s[4] > 0), ensam = T.filter(q => q.n === 1).map(q => [d(q.x, q.y), q]).sort((a, c) => a[0] - c[0])[0];
+      if (T.length && !bar_ && !tagna.includes("t")) val.push([bransle * 1.1 - 22 + d(T[0].x, T[0].y) * .2, () => { const q = T.slice().sort((a, c) => d(a.x, a.y) - d(c.x, c.y))[0]; m.jobb = "t"; return q; }, 9]);
+      if (ensam && !tagna.includes("tt")) val.push([ensam[0] * .5 - 15, () => { m.jobb = "tt"; return ensam[1]; }, 9]);
+      if (E.length && typ !== 1 && SL.length && !tagna.includes("e" + bast(E, "e")[1].k)) val.push([bast(SL, "s")[0] * .4 - 14, () => { m.jobb = "e" + bast(E, "e")[1].k; return bast(SL, "s")[1]; }, 8]);
+      if (H.length && typ !== 0 && !tagna.includes("h" + bast(H, "h")[1].k)) val.push([d(G.platar.x, G.platar.y) * .4 - 10, () => { m.jobb = "h" + bast(H, "h")[1].k; return { x: G.platar.x, y: G.platar.y + 11 }; }, 3.6]);
+      const v = val.sort((a, c) => a[0] - c[0])[0]; if (v) { mal = v[1](); if (d(mal.x, mal.y) < v[2]) gor = "tryck"; } else { m.jobb = null; if (!m.vilo || r() < .02) m.vilo = { x: mellan(-14, 14), y: mellan(-14, 14) }; mal = m.vilo; if (d(mal.x, mal.y) < 5) mal = null; }
+    }
+    if (gor === "tryck") { if (t > (m.tr || 0)) { m.tr = t + mellan(350, 800); spak(id, null, 0, true); spak(id, null, 0, false); } return; }
+    let a = null; if (mal) { const zon = x => x < -22 ? -1 : x > 24 ? 1 : 0; let px = mal.x, py = mal.y; if (zon(f.x) !== zon(px)) { const ver = (zon(f.x) === -1 || (zon(f.x) === 0 && zon(px) === -1)) ? -22 : 24, ho = Math.sign(px - f.x); if (Math.abs(f.y) > 13 && Math.abs(f.x - ver) < 20) { px = ver - ho * 6; py = klamp(f.y, -10, 10); } else { px = ver + ho * 6; py = klamp(f.y, -11, 11); } } const vill = Math.atan2(py - f.y, px - f.x); a = d(px, py) < 3 ? null : hall((v, cx, cy) => { let p = Math.cos(v - vill); for (const [q, R] of [[G.motor, 12], [G.platar, 9]]) if (Math.hypot(f.x + cx * 6 - q.x, f.y + cy * 6 - q.y) < R) p -= .8; return p; }); }
+    spak(id, a, 1, gor === "hall");
+  };
+
+  B.grotta = (b, id, t, sjalv) => {
+    const J = S.sam, G = SAM.grotta, m = b.m, F = SPEL.grotta.fys, f = F[id]; b.nasta = t + mellan(90, 160); if (J.fas !== "spel" || t < J.start || !f || f.tagen) return;
+    const w = SPEL.grotta.pos()[0], lx = w[1], ly = w[2], R = w[3], av = w[4], C = G.karta(J.fro), d = (x, y) => Math.hypot(x - f.x, y - f.y), dl = d(lx, ly), ids = Object.keys(F), fast = ids.filter(i => F[i].tagen).map(i => F[i]); let mal = null, k = 1, rusa = false; void sjalv;
+    const kr = J.kr.map(i => C.kr[i]);
+    if (av === id) {
+      const efter = ids.filter(i => i !== id && !F[i].tagen && Math.hypot(F[i].x - f.x, F[i].y - f.y) > R - 3).length, q = fast.length ? fast.map(o => [d(o.x, o.y), [o.x, o.y]]).sort((p, q) => p[0] - q[0])[0][1] : J.port ? [C.ut.x, C.ut.y] : kr.length ? kr.map(o => [d(o[0], o[1]), o]).sort((p, q) => p[0] - q[0])[0][1] : null;
+      if (efter && !(m.vant > 25)) { m.vant = (m.vant || 0) + 1; } else { m.vant = 0; if (q && d(q[0], q[1]) > (fast.length ? R * .5 : J.port ? 6 : 1)) mal = q; }
+    } else {
+      const led = ids.filter(i => !F[i].tagen).sort((p, q) => Math.hypot(F[p].x - lx, F[p].y - ly) - Math.hypot(F[q].x - lx, F[q].y - ly));
+      if (!av && !w[5] && led[0] === id) mal = [lx, ly]; else if (dl > R - 5) { mal = [lx, ly]; rusa = dl > R + 2; }
+      else if (J.port && Math.hypot(lx - C.ut.x, ly - C.ut.y) < R + 14) mal = d(C.ut.x, C.ut.y) > 11 ? [C.ut.x, C.ut.y] : null;
+      else { const tag_ = Object.keys(minne).filter(i => i !== id).map(i => minne[i].m.kr), n = kr.filter(q => Math.hypot(q[0] - lx, q[1] - ly) < R + 1 && !tag_.includes(q.join())).map(q => [d(q[0], q[1]), q]).sort((p, q) => p[0] - q[0])[0]; m.kr = n ? n[1].join() : null; if (n) mal = n[1]; else { const a = ids.indexOf(id) / ids.length * TAU, px = lx + Math.cos(a) * R * .42, py = ly + Math.sin(a) * R * .42; if (d(px, py) > 6) mal = [px, py]; } }
+    }
+    let a = null; if (mal) { const vill = Math.atan2(mal[1] - f.y, mal[0] - f.x); a = hall((v, cx, cy) => { let p = Math.cos(v - vill); for (const s of C.sten) for (const l of [6, 13]) if (Math.hypot(f.x + cx * l - s[0], f.y + cy * l - s[1]) < s[2] + 4.6) p -= l < 8 ? .9 : .45; return p; }); if (d(mal[0], mal[1]) < 2) a = null; }
+    // En rusning rakt på en skugga skrämmer bort den.
+    if (av !== id && t > f.vila && !rusa) { const s = w[6].find(s => d(s[0], s[1]) < 21 && dl > R - 14); if (s && r() < .3 * b.vass) { a = Math.atan2(s[1] - f.y, s[0] - f.x); rusa = true; } }
+    spak(id, a, k, rusa && t > f.vila);
+  };
+
   return {
+    // För provkörning: låter en människas figur styras av samma regler som botarna.
+    prova(id) { const t = nu(), b = bot(id), spel = S[S.spel] || S.sam; if (S.fas !== "spel" || !spel) return; if (b.spel !== spel) { b.spel = spel; b.m = {}; b.nasta = 0; } if (t >= b.nasta) { b.nasta = t + 100; B[S.spel](b, id, t, true); } },
     tick() {
       const t = nu(), fn = B[S.spel]; if (!fn) return;
       for (const p of blanda(aktiva().filter(q => q.bot))) {
-        const b = bot(p.id), spel = S[S.spel]; if (!spel) return;
+        const b = bot(p.id), spel = S[S.spel] || S.sam; if (!spel) return;
         if (b.spel !== spel) { b.spel = spel; b.m = {}; b.nasta = 0; }
-        if (t >= b.nasta) { b.nasta = t + 100; fn(b, p.id, t); if (S.fas !== "spel" || S[S.spel] !== spel) return; }
+        if (t >= b.nasta) { b.nasta = t + 100; fn(b, p.id, t); if (S.fas !== "spel" || (S[S.spel] || S.sam) !== spel) return; }
       }
     },
     // En bot som hör en lagkompis rycka i repet försöker rycka samtidigt.

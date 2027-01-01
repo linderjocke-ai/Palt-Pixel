@@ -20,9 +20,9 @@ window.Vyer = function (H) {
   const medlemmar = S => S.spelare.map(p => p.id + p.borta).join();
 
   const strid = window.StridVy(H, { spelare, senare, upprepa });
-  const on = window.OnVy(H, { spelare, senare, upprepa }), drag = window.DragVy(H, { spelare, senare, upprepa, strid }), LAGSPEL = ["strid", "drag"];
+  const on = window.OnVy(H, { spelare, senare, upprepa }), drag = window.DragVy(H, { spelare, senare, upprepa, strid }), sam = window.SamVy(H, { spelare, senare, upprepa }), LAGSPEL = ["strid", "drag"];
   // Händelser från spelledaren går till det spel som är igång.
-  const handelse = e => { const S = H.S(); (S && S.on ? on : S && S.drag ? drag : strid).handelse(e); };
+  const handelse = e => { const S = H.S(); (S && S.on ? on : S && S.drag ? drag : S && S.sam ? sam : strid).handelse(e); };
 
   /* ---------- Regler före spelet ---------- */
   function intro(S) {
@@ -388,6 +388,7 @@ window.Vyer = function (H) {
   function rubrik(S) {
     const s = S.slut, vinnare = s.placering.filter(x => x.plats === 1);
     if (s.spel === "panik") return [s.raddat ? "Skeppet är räddat!" : "Skeppet gick sönder", `Nivå ${s.niva} · ${s.poang} poäng tillsammans`, Bild.raket(s.raddat ? "" : "trasig")];
+    if (s.sam) return [s.vann ? "Ni klarade det!" : { bar: "Ägget gick sönder", rep: "Repet höll inte", forsvar: "Reaktorn föll", lacker: "Skeppet sprack", grotta: "Mörkret vann" }[s.spel], esc(s.text), `<div class="samres">${Bild[s.spel === "rep" ? "knutna" : s.spel](s.vann ? "vann" : "forlorat")}</div>`];
     if (s.spel === "strid") return [`${strid.lagNamn(s.vann)} vann!`, `${s.poang[s.vann]}–${s.poang[1 - s.vann]}${s.basta.length ? " · Bästa skytt: " + s.basta.map(x => namn(S, x)).join(", ") : ""}`, `<div class="vinnarrad">${s.placering.filter(x => x.lag === s.vann).map(() => Bild.gubbe(strid.LAG[s.vann].farg, "vinnare")).join("")}</div>`];
     if (s.spel === "drag") return [`${strid.lagNamn(s.vann)} vann!`, `${s.poang[s.vann]}–${s.poang[1 - s.vann]} i dragkamp · Starkast: ${s.basta.map(x => namn(S, x)).join(", ")}`, `<div class="vinnarrad">${s.placering.filter(x => x.lag === s.vann).map(() => Bild.gubbe(strid.LAG[s.vann].farg, "vinnare")).join("")}</div>`];
     if (s.spel === "jakt") {
@@ -409,7 +410,7 @@ window.Vyer = function (H) {
           : led ? (X ? `<button class="gron" id="nasta">${X.nasta ? "Nästa: " + Info.spel[X.nasta].namn : "Till prispallen"}</button>` : `<button class="gron" id="igen">Spela ${esc(Info.spel[s.spel].namn)} igen</button><button class="tyst" id="byt">Välj annat spel</button>`)
           : `<p>${namn(S, S.ledare)} väljer vad som händer nu.</p>`}</section>`;
     }, () => {
-      if (H.firat !== S.nr) { H.firat = S.nr; if (s.spel !== "panik" || s.raddat) { konfetti(); if (har()) { ljud("seger", { stor: true }); ljud("jubel", { stor: true }); H.damp(.35, 3000); } } else if (har()) { ljud("forlust", { stor: true }); H.damp(.3, 1800); } }
+      if (H.firat !== S.nr) { H.firat = S.nr; if (s.sam ? s.vann : s.spel !== "panik" || s.raddat) { konfetti(); if (har()) { ljud("seger", { stor: true }); ljud("jubel", { stor: true }); H.damp(.35, 3000); } } else if (har()) { ljud("forlust", { stor: true }); H.damp(.3, 1800); } }
       knapp("#nasta", () => send({ t: "nasta" }));
       knapp("#igen", () => send({ t: "starta", spel: s.spel }));
       knapp("#byt", () => send({ t: "lobby" }));
@@ -436,5 +437,5 @@ window.Vyer = function (H) {
       knapp("#byt", () => send({ t: "lobby" }));
     });
   }
-  return { intro, stopp, klotter, jakt, resultat, final, strid: strid.vy, on: on.vy, drag: drag.vy, handelse };
+  return { intro, stopp, klotter, jakt, resultat, final, strid: strid.vy, on: on.vy, drag: drag.vy, bar: sam.vy, rep: sam.vy, forsvar: sam.vy, lacker: sam.vy, grotta: sam.vy, handelse };
 };

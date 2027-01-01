@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 17;
+  const VERSION = 18;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -135,7 +135,7 @@
     }
     vyer = window.Vyer({
       app, id: somTv ? "tv" : id, tv: !!somTv, vard: arVard, esc, satt, knapp, ljud, damp: Musik.damp, slinga: Musik.slinga, vibrera, effekt, konfetti, send: skickaTillVard, skaka: skakaOm,
-      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && p[0].length === (S.strid ? 9 : S.on ? 10 : S.drag ? 4 : 6) ? p : null; }, // annars gamla positioner från förra spelet
+      S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && (S.sam ? p[0][0] === S.sam.spel : p[0].length === (S.strid ? 9 : S.on ? 10 : S.drag ? 4 : 6)) ? p : null; }, // annars gamla positioner från förra spelet
       posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.filter(p => !p.bot).length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
     if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt, folkrad, valda }); }
@@ -228,12 +228,13 @@
     ritad = nyckel; app.innerHTML = typeof html === "function" ? html() : html; if (efter) efter(); return true;
   }
 
+  const HELSKARM = ["strid", "on", "drag", "bar", "rep", "forsvar", "lacker", "grotta"]; // ritas över hela skärmen
   let forraSkrov = 5, forraPoang = 0;
   function rita() {
     const nya = { intro: () => vyer.intro(S), slut: () => vyer.resultat(S), final: () => vyer.final(S) };
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
-    document.body.classList.toggle("lugn", S.fas === "spel" && ["jakt", "strid", "on", "drag"].includes(S.spel));
-    document.body.classList.toggle("strid", S.fas === "spel" && ["strid", "on", "drag"].includes(S.spel));
+    document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || HELSKARM.includes(S.spel)));
+    document.body.classList.toggle("strid", S.fas === "spel" && HELSKARM.includes(S.spel));
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));
@@ -285,7 +286,7 @@
       <div class="trangt"><div class="spelare" id="folk"></div></div>
       ${arVard() ? `<div class="botrad">${Bild.robot}<div><b>Botar</b><small>Fyller på upp till sex</small></div><button id="farre" aria-label="Ta bort en bot">−</button><em id="botantal">0</em><button id="fler" aria-label="Lägg till en bot">+</button></div>
         <div class="valrad"><h2>Välj spel</h2><button class="liten" id="alla">Välj alla</button></div>
-        <div class="spelval">${Info.ordning.map(k => { const I = Info.spel[k]; return `<button data-s="${k}" style="--f:${I.farg}"><i>${I.bild()}</i><b>${I.namn}</b><small>${I.kort}</small><em></em></button>`; }).join("")}</div>
+        ${[["Tillsammans", true], ["Mot varandra", false]].map(([rub, s]) => `<h3 class="valgrupp">${rub}</h3><div class="spelval">${Info.ordning.filter(k => !!Info.spel[k].sam === s).map(k => { const I = Info.spel[k]; return `<button data-s="${k}" style="--f:${I.farg}"><i>${I.bild()}</i><b>${I.namn}</b><small>${I.kort}</small><em></em></button>`; }).join("")}</div>`).join("")}
         <p id="nathjalp"></p><div class="startrad"><button class="gron" id="kor"></button></div>`
         : `<p>${led ? esc(led.namn) : "Värden"} väljer spel …</p><div class="valda" id="valda"></div><p id="nathjalp"></p>`}`, () => {
       folkNyckel = valdNyckel = ""; valTid = 0;
