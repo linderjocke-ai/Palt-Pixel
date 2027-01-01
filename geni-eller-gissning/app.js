@@ -311,7 +311,7 @@ function installningar(spel) {
   steg("Hur ska spelarna svara?");
   const sv = el(`<div class="val"></div>`);
   [["tur", "Turbaserat", "Lagen väljer och svarar i tur och ordning"], ["buzzer", "Buzzer", "Telefon, surfplatta eller dator blir buzzer"], ["ropa", "Ropa namnet", "Först att ropa får svara"]].forEach(([id, t, info]) => {
-    const b = el(`<button class="knapp ${satt === id ? "vald" : ""}" data-id="${id}">${t}<small>${info}</small></button>`);
+    const b = el(`<button class="knapp ${satt === id ? "vald" : ""}" data-id="${id}"><img class="satticon" src="/geni-eller-gissning/ikoner/${id}.png" alt="">${t}<small>${info}</small></button>`);
     b.onclick = () => { satt = id; spara("satt", id); [...sv.children].forEach(c => c.classList.toggle("vald", c === b)); hint(); };
     sv.appendChild(b);
   });

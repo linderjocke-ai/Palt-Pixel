@@ -171,3 +171,6 @@ span.kikon{display:inline-flex;align-items:center;justify-content:center;border-
 .sida .val.kategorier .knapp small{grid-column:2}
 .rubrik-kat{display:inline-flex;align-items:center;gap:10px;--ik:46px}
 .flik{display:inline-flex;align-items:center;gap:7px;--ik:24px}
+
+.sida .val .knapp .satticon{display:block;width:96px;height:96px;margin:0 auto 8px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.sida .val .knapp:has(.satticon){text-align:center}
