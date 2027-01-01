@@ -28,7 +28,7 @@ window.Scen3D = (function () {
     const O = new T.Object3D(), F = new T.Color(), VIT = new T.Color("#ffffff"), MAXS = svag ? 80 : 220;
     const hop = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, VIT); scen.add(m); slask.push(m); return m; };
     const smul = hop(eget(new T.IcosahedronGeometry(1, 0)), eget(new T.MeshLambertMaterial({ emissive: "#ffffff", emissiveIntensity: .12 })), MAXS); smul.count = 0;
-    const blob = hop(D.skiva, eget(new T.MeshBasicMaterial({ color: "#0a0520", transparent: true, opacity: .34, depthWrite: false })), 16); blob.count = 0; blob.renderOrder = 2;
+    const blob = hop(D.skiva, eget(new T.MeshBasicMaterial({ color: "#0a0520", transparent: true, opacity: .34, depthWrite: false })), 30); blob.count = 0; blob.renderOrder = 2;
     let smulor = [], effekter = [], skak = 0;
     const gnistor = (x, y, z, f, n, v, upp = 1, s = .8, g = 60) => { const c = new T.Color(f); for (let i = 0; i < (svag ? Math.ceil(n / 2) : n) && smulor.length < MAXS; i++) { const a = Math.random() * 6.28, q = v * (.3 + Math.random() * .7); smulor.push({ x, y, z, vx: Math.cos(a) * q, vz: Math.sin(a) * q, vy: (5 + Math.random() * v * .8) * upp, l: 1, s: s * (.6 + Math.random()), g, c }); } };
     const tillf = (o, liv, fn) => { scen.add(o); effekter.push({ o, liv, t: 0, fn }); };
@@ -80,7 +80,7 @@ window.Scen3D = (function () {
       for (const p of smulor) { p.vy -= p.g * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; O.position.set(p.x, p.y, p.z); O.rotation.set(p.l * 6, p.l * 5, 0); O.scale.setScalar(p.s * Math.min(1, p.l * 1.6)); O.updateMatrix(); smul.setMatrixAt(n, O.matrix); smul.setColorAt(n, p.c); n++; }
       smul.count = n; smul.instanceMatrix.needsUpdate = true; if (smul.instanceColor) smul.instanceColor.needsUpdate = true;
       for (let i = effekter.length; i--;) { const e = effekter[i]; e.t += dt; if (e.t >= e.liv) { scen.remove(e.o); if (e.o.material && e.o.material.dispose) e.o.material.dispose(); effekter.splice(i, 1); } else e.fn(e.t / e.liv); }
-      let b = 0; O.rotation.set(0, 0, 0); if (!skuggor && skuggor_) for (const s of skuggor_) if (b < 16) { O.position.set(s[0], s[1], s[2]); O.scale.set(s[3], 1, s[3]); O.updateMatrix(); blob.setMatrixAt(b++, O.matrix); } blob.count = b; blob.instanceMatrix.needsUpdate = true;
+      let b = 0; O.rotation.set(0, 0, 0); if (!skuggor && skuggor_) for (const s of skuggor_) if (b < 30) { O.position.set(s[0], s[1], s[2]); O.scale.set(s[3], 1, s[3]); O.updateMatrix(); blob.setMatrixAt(b++, O.matrix); } blob.count = b; blob.instanceMatrix.needsUpdate = true;
       skak = Math.max(0, skak - dt * 2.6); const s = skak * skak; if (s) kam.position.add(A3.set((Math.random() - .5) * 5 * s, (Math.random() - .5) * 4 * s, (Math.random() - .5) * 5 * s));
       kam.updateMatrixWorld(true); rend.render(scen, kam);
     }

@@ -9,7 +9,7 @@ window.Musik = (function () {
   // Den vanliga låten hörs överallt utom i två spel som har en egen. Allt går genom samma spelare,
   // för en iPhone låter bara den spelare låta som startades av ett tryck.
   const LATAR = { vanlig: "latmusik.mp3?v=1", lacker: "lat-skeppet.mp3?v=1", grotta: "lat-grottan.mp3?v=1" }, hamtade = {};
-  const lat = new Audio(LATAR.vanlig); let vald = "vanlig", inne = "vanlig", plats = 0, tona = 1;
+  const lat = new Audio(LATAR.vanlig); let vald = "vanlig", inne = "vanlig", plats = 0, tona = 1, iTakt = false, nastaHopp = 0;
   lat.loop = true; lat.preload = "auto"; lat.volume = GRUND;
   const volym = () => { lat.volume = Math.max(0, Math.min(1, GRUND * dampning * tona)); };
   // Hämtar låten i förväg, så att bytet sker utan paus.
@@ -95,6 +95,11 @@ window.Musik = (function () {
   }
   return {
     spela, slinga, damp, byt,
+    // Låter låten följa spelets takt: sek är var i låten man ska vara, fart hur fort den går. null = som vanligt igen.
+    takt(sek, fart) {
+      if (sek === null) { if (iTakt) { iTakt = false; lat.playbackRate = 1; } return; } if (lat.paused || inne !== "vanlig" || !lat.duration) return; if (!iTakt) { iTakt = true; [["preservesPitch", false], ["mozPreservesPitch", false], ["webkitPreservesPitch", false]].forEach(([n, v]) => { if (n in lat) lat[n] = v; }); }
+      const fel = ((sek % lat.duration) + lat.duration) % lat.duration - lat.currentTime, nu = performance.now(); if (Math.abs(fel) > .16 && nu > nastaHopp) { nastaHopp = nu + 1500; try { lat.currentTime = Math.max(0, sek % lat.duration) + .03; } catch (e) {} } const r = fart * (Math.abs(fel) < .012 || Math.abs(fel) > .2 ? 1 : 1 + Math.max(-.04, Math.min(.04, fel * .5))); if (Math.abs(lat.playbackRate - r) > .002) lat.playbackRate = r;
+    },
     get lat() { return inne; },
     tystaSlingor() { for (const n in slingor) slinga(n, "", 0); },
     // När en TV visar spelet spelas låten bara där, annars hörs den i otakt från alla telefoner.

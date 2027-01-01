@@ -48,9 +48,15 @@ window.SamScen = (function () {
   // En taggig kula i en kedja, högt upp i luften. Används i Bär ägget och Ihopknutna.
   function kulpendel(C, h, lag = 15) {
     const { T, scen, M, farg, ihop, eget, D } = C, kula = new T.Mesh(eget(ihop([{ geo: new T.SphereGeometry(5.4, 16, 12), m: M(0, 0, 0), f: farg("#4b4470") }].concat(Array.from({ length: 14 }, (_, i) => { const y = 1 - (i + .5) / 7, a = i * 2.4, q = Math.sqrt(1 - y * y), v = new T.Vector3(Math.cos(a) * q, y, Math.sin(a) * q), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v)); return { geo: new T.ConeGeometry(1.1, 3.4, 6), m: M(v.x * 6.3, v.y * 6.3, v.z * 6.3, 1, 1, 1, e.x, e.y, e.z), f: farg("#ff5470") }; })))), D.lam), lina = new T.Mesh(eget(new T.CylinderGeometry(.5, .5, 1, 6).translate(0, -.5, 0)), eget(new T.MeshLambertMaterial({ color: "#8f86c0" }))), faste = new T.Mesh(eget(new T.SphereGeometry(2, 10, 8)), D.klotlam || (D.klotlam = new T.MeshLambertMaterial({ color: "#ffc53d" })));
-    kula.castShadow = true; faste.position.set(h.x, 92, h.y); lina.position.copy(faste.position); scen.add(kula, lina, faste); const alla = [kula, lina, faste]; alla.forEach(m => { m.visible = false; });
+    kula.castShadow = true; faste.position.set(h.x, 92 + (h.z0 || 0), h.y); lina.position.copy(faste.position); scen.add(kula, lina, faste); const alla = [kula, lina, faste]; alla.forEach(m => { m.visible = false; });
     // Det som hamnar bakom kameran göms, annars skymmer det hela bilden.
-    return (q, R) => { const syns = h.y - R.fokus.y < 26; alla.forEach(m => { m.visible = syns; }); if (!syns) return; const d = q.x - h.x, y = lag + d * d * .0062; kula.position.set(q.x, y, h.y); kula.rotation.z = -d * .012; lina.scale.y = Math.hypot(d, 92 - y); lina.rotation.z = Math.atan2(d, 92 - y); };
+    return (q, R) => { const syns = h.y - R.fokus.y < 26; alla.forEach(m => { m.visible = syns; }); if (!syns) return; const d = q.x - h.x, y = lag + d * d * .0062; kula.position.set(q.x, y + (h.z0 || 0), h.y); kula.rotation.z = -d * .012; lina.scale.y = Math.hypot(d, 92 - y); lina.rotation.z = Math.atan2(d, 92 - y); };
+  }
+  // Kulor i kedjor, stockar som rullar och bommar som snurrar. bas säger hur högt marken ligger.
+  function hindret(C, h, bas = () => 0) {
+    const { T, scen, eget, M, farg, ihop, D, gnistor } = C; if (h.typ === "pendel") { h.z0 = bas(h.x, h.y); return { h, rita: kulpendel(C, h, 9) }; }
+    if (h.typ === "stock") { const w = h.hw * 2, c = (x, r, l, f, n = 12) => ({ geo: new T.CylinderGeometry(r, r, l, n), m: M(x, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), f: farg(f) }), d = [c(0, 4, w, "#a8683c"), c(-h.hw, 3.3, .6, "#ffdca0"), c(h.hw, 3.3, .6, "#ffdca0"), c(-h.hw * .6, 4.35, 3, "#ffd166"), c(h.hw * .6, 4.35, 3, "#ffd166"), c(0, 4.35, 3, "#ff5470")]; for (let i = 0; i < 18; i++) { const a = i * 2.4, x = -h.hw + 2 + i / 17 * (w - 4); d.push({ geo: new T.BoxGeometry(4.5, .7, 1), m: M(x, Math.cos(a) * 3.9, Math.sin(a) * 3.9, 1, 1, 1, a), f: farg(i % 2 ? "#8a5230" : "#c48450") }); } const m = new T.Mesh(eget(ihop(d)), D.lam); m.castShadow = true; scen.add(m); return { h, rita(q, R, dt) { m.position.set(h.x, 4.6 + q.h + bas(h.x, q.y), q.y); m.rotation.x += q.v * dt / 4; m.visible = q.h > -40; if (q.h === 0 && slump() < dt * 14 && Math.abs(q.y - R.fokus.y) < 80) gnistor(h.x + mel(-h.hw, h.hw), .8 + bas(h.x, q.y), q.y - 4, "#cbb7ff", 1, 7, .9, 1); } }; }
+    const g = new T.Group(), a = new T.Mesh(eget(ihop([{ geo: new T.CylinderGeometry(3, 3.8, 9, 12), m: M(0, 4.5, 0), f: farg("#ffc53d") }, { geo: new T.SphereGeometry(3.3, 12, 8), m: M(0, 9.4, 0), f: farg("#fff6e9") }].concat(Array.from({ length: 14 }, (_, i) => { const u = (i + .5) / 14 * 2 - 1; return { geo: new T.BoxGeometry(h.R / 7, 2.8, 2.8), m: M(u * h.R, 4.4, 0), f: farg(i % 2 ? "#ff5470" : "#fff6e9") }; })).concat([-1, 1].map(s => ({ geo: new T.SphereGeometry(2.6, 10, 8), m: M(s * h.R, 4.4, 0), f: farg("#ff5470") }))))), D.lam); a.castShadow = true; g.add(a); g.position.set(h.x, .4 + bas(h.x, h.y), h.y); scen.add(g); return { h, rita(q) { g.rotation.y = -q.a; } };
   }
   const MF = ["#8be85f", "#ff9f43", "#c77dff", "#ff4d6d", "#35d6e8", "#ffe14d"];
   // Slemmonster: en kropp och ett ansikte som ritas många på en gång.
@@ -121,11 +127,7 @@ window.SamScen = (function () {
     // Portalen i mål
     const po = new T.Group(), pr = new T.Mesh(eget(new T.TorusGeometry(13, 1.7, 10, 32)), eget(new T.MeshLambertMaterial({ color: "#ffd166", emissive: "#ffb000", emissiveIntensity: .5 }))), ps = new T.Mesh(eget(new T.CircleGeometry(12.4, 30)), eget(C.sken("#7df9ff", .5))); po.add(pr, ps); po.position.set(B.mal.x, 15, B.mal.y - 26); scen.add(po); const P = {};
     // Stockar som rullar mot er, en bom som snurrar och kulor i kedjor
-    const { M, farg, ihop, D } = C, hin = B.hinder.map(h => {
-      if (h.typ === "pendel") return { h, rita: kulpendel(C, h, 9) };
-      if (h.typ === "stock") { const w = h.hw * 2, c = (x, r, l, f, n = 12) => ({ geo: new T.CylinderGeometry(r, r, l, n), m: M(x, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), f: farg(f) }), d = [c(0, 4, w, "#a8683c"), c(-h.hw, 3.3, .6, "#ffdca0"), c(h.hw, 3.3, .6, "#ffdca0"), c(-h.hw * .6, 4.35, 3, "#ffd166"), c(h.hw * .6, 4.35, 3, "#ffd166"), c(0, 4.35, 3, "#ff5470")]; for (let i = 0; i < 18; i++) { const a = i * 2.4, x = -h.hw + 2 + i / 17 * (w - 4); d.push({ geo: new T.BoxGeometry(4.5, .7, 1), m: M(x, Math.cos(a) * 3.9, Math.sin(a) * 3.9, 1, 1, 1, a), f: farg(i % 2 ? "#8a5230" : "#c48450") }); } const m = new T.Mesh(eget(ihop(d)), D.lam); m.castShadow = true; scen.add(m); return { h, rita(q, R, dt) { m.position.set(h.x, 4.6 + q.h, q.y); m.rotation.x += q.v * dt / 4; m.visible = q.h > -40; if (q.h === 0 && slump() < dt * 14 && Math.abs(q.y - R.fokus.y) < 80) gnistor(h.x + mel(-h.hw, h.hw), .8, q.y - 4, "#cbb7ff", 1, 7, .9, 1); } }; }
-      const g = new T.Group(), a = new T.Mesh(eget(ihop([{ geo: new T.CylinderGeometry(3, 3.8, 9, 12), m: M(0, 4.5, 0), f: farg("#ffc53d") }, { geo: new T.SphereGeometry(3.3, 12, 8), m: M(0, 9.4, 0), f: farg("#fff6e9") }].concat(Array.from({ length: 14 }, (_, i) => { const u = (i + .5) / 14 * 2 - 1; return { geo: new T.BoxGeometry(h.R / 7, 2.8, 2.8), m: M(u * h.R, 4.4, 0), f: farg(i % 2 ? "#ff5470" : "#fff6e9") }; })).concat([-1, 1].map(s => ({ geo: new T.SphereGeometry(2.6, 10, 8), m: M(s * h.R, 4.4, 0), f: farg("#ff5470") }))))), D.lam); a.castShadow = true; g.add(a); g.position.set(h.x, .4, h.y); scen.add(g); return { h, rita(q) { g.rotation.y = -q.a; } };
-    });
+    const hin = B.hinder.map(h => hindret(C, h));
     return {
       fart: G.FART,
       pose(g, p, dt, R) {
@@ -325,5 +327,5 @@ window.SamScen = (function () {
       }, bort() {}
     };
   };
-  return Object.assign(S, { monster, MF, FF, brus });
+  return Object.assign(S, { terrang, molnhav, stjarnor, rep_: rep, kulpendel, hindret, monster, MF, FF, brus });
 })();

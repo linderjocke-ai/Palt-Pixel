@@ -62,12 +62,12 @@ window.DragVard = function (A) {
 
 /* Skakningar och drag på skärmen blir en styrka mellan 0 och 1. */
 window.Skak = (function () {
-  let ryck = 0, lp = null, pa = false, sett = false, fraga = false;
+  let ryck = 0, mest = 0, lp = null, pa = false, sett = false, fraga = false;
   function las(e) {
     const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
     sett = true; if (!lp) lp = [a.x, a.y, a.z];
     const d = Math.hypot(a.x - lp[0], a.y - lp[1], a.z - lp[2]); lp = [lp[0] + (a.x - lp[0]) * .12, lp[1] + (a.y - lp[1]) * .12, lp[2] + (a.z - lp[2]) * .12];
-    ryck = Math.max(ryck, Math.max(0, d - 1.6) / 11);
+    ryck = Math.max(ryck, Math.max(0, d - 1.6) / 11); mest = Math.max(mest, d);
   }
   return {
     // Iphone och iPad kräver att man trycker först, därför frågas det när man säger att man är redo.
@@ -75,8 +75,10 @@ window.Skak = (function () {
       if (fraga) return; fraga = true;
       const D = window.DeviceMotionEvent; if (!D) return;
       const lyssna = () => { if (!pa) { pa = true; window.addEventListener("devicemotion", las); } };
-      if (typeof D.requestPermission === "function") D.requestPermission().then(s => { if (s === "granted") lyssna(); }).catch(() => { fraga = false; }); else lyssna();
+      if (typeof D.requestPermission === "function") D.requestPermission().then(s => { if (s !== "granted") fraga = false; lyssna(); }).catch(() => { fraga = false; lyssna(); }); else lyssna();
     },
+    // Hur mycket telefonen har rört sig sedan man frågade senast. Används för att se om den hålls stilla.
+    rorelse() { const v = mest; mest = 0; return v; },
     kanske: () => pa, funkar: () => sett,
     styrka(dt) { const v = Math.min(1, ryck); ryck *= Math.exp(-dt * 3.2); return v; }
   };

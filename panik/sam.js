@@ -173,5 +173,5 @@ window.Sam = (function () {
     },
     ut(J, g, R) { for (const q of grotta.karta(J.fro).sten) { const a = g.x - q[0], b = g.y - q[1], d = Math.hypot(a, b) || .01; if (d < q[2] + R) { g.x = q[0] + a / d * (q[2] + R); g.y = q[1] + b / d * (q[2] + R); } } g.x = klamp(g.x, -grotta.B / 2 + R, grotta.B / 2 - R); g.y = klamp(g.y, -grotta.H / 2 + R, grotta.H / 2 - R); }
   };
-  return { HS, DX, DY, TAU, klamp, fro, bana, mark, hojd, lutning, bar, rep, forsvar, lacker, grotta, spel: ["bar", "rep", "forsvar", "lacker", "grotta"] };
+  return { nyBana, rad, blanda, HS, DX, DY, TAU, klamp, fro, bana, mark, hojd, lutning, bar, rep, forsvar, lacker, grotta, spel: ["bar", "rep", "forsvar", "lacker", "grotta"] };
 })();

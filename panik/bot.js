@@ -231,8 +231,8 @@ window.Botar = function (A) {
   };
 
   B.lacker = (b, id, t) => {
-    const J = S.sam, G = SAM.lacker, m = b.m, F = SPEL.lacker.fys, f = F[id]; b.nasta = t + mellan(100, 190); if (J.fas !== "spel" || t < J.start || !f) return;
-    const w = SPEL.lacker.pos()[0], bransle = w[2], saker = w[4], eldar = w[5], hal_ = w[6], min = saker.find(s => s[0] === f.har), typ = min ? min[1] : -1, d = (x, y) => Math.hypot(x - f.x, y - f.y), tagna = Object.keys(minne).filter(i => i !== id && F[i]).map(i => minne[i].m.jobb).filter(Boolean);
+    const J = S.sam, G = SAM.lacker, m = b.m, F = SPEL[J.spel].fys, f = F[id]; b.nasta = t + mellan(100, 190); if (J.fas !== "spel" || t < J.start || !f) return;
+    const w = SPEL[J.spel].pos()[0], bransle = w[2], saker = w[4], eldar = w[5], hal_ = w[6], min = saker.find(s => s[0] === f.har), typ = min ? min[1] : -1, d = (x, y) => Math.hypot(x - f.x, y - f.y), tagna = Object.keys(minne).filter(i => i !== id && F[i]).map(i => minne[i].m.jobb).filter(Boolean);
     const bast = (l, n) => l.map(q => [d(q.x, q.y) + (tagna.includes(n + q.k) ? 70 : 0), q]).sort((a, c) => a[0] - c[0])[0]; let mal = null, gor = "";
     const H = hal_.map(h => ({ x: G.hal[h[0]][0] - G.hal[h[0]][2] * 8, y: G.hal[h[0]][1] - G.hal[h[0]][3] * 8, k: h[0] })), E = eldar.map(e => ({ x: e[1], y: e[2], k: e[0] })), T = saker.filter(s => s[1] === 2 && s[4] < 2).map(s => ({ x: s[2], y: s[3], k: s[0], n: s[4] })), SL = saker.filter(s => s[1] === 1 && s[4] === 0).map(s => ({ x: s[2], y: s[3], k: s[0] }));
     if (typ === 2) { mal = { x: G.motor.x + 10, y: G.motor.y }; m.jobb = "t"; }
@@ -274,6 +274,8 @@ window.Botar = function (A) {
     if (av !== id && t > f.vila && !rusa) { const s = w[6].find(s => d(s[0], s[1]) < 20 && (dl > R - 14 || s[2] === 2)); if (s && r() < .22 * b.vass) { a = Math.atan2(s[1] - f.y, s[0] - f.x); rusa = true; } }
     spak(id, a, k, rusa && t > f.vila);
   };
+
+  if (window.KulBotar) window.KulBotar(B, { S, SPEL, spela, spak, hall, mellan, slump, klamp, folk, aktiva, r });
 
   return {
     // För provkörning: låter en människas figur styras av samma regler som botarna.

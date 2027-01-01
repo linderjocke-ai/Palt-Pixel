@@ -9,7 +9,7 @@ window.SamVard = function (A) {
 
   /* Det som är lika i alla fem: start, styrning, tid, slut och stjärnor. */
   function spel(namn, tid, R) {
-    const slut = (J, t, vann, text) => { J.fas = "slut"; J.vann = vann; J.sluttext = text; J.vantar = t + 4200; handelse(vann ? "vinst" : "forlust"); };
+    const slut = (J, t, vann, text) => { J.fas = "slut"; J.vann = vann; J.sluttext = text; J.vantar = t + (R.slutvila || 4200); handelse(vann ? "vinst" : "forlust"); };
     const med = () => aktiva().map(p => p.id).filter(i => fys[i]);
     const sjalv = {
       get fys() { return fys; },
@@ -25,7 +25,7 @@ window.SamVard = function (A) {
         let l = Math.hypot(m.x, m.y); if (!isFinite(l)) return false;
         // I Bär ägget spelar det roll hur långt man drar spaken. Annars springer man för fullt.
         const k = l < .12 ? 0 : R.mjuk ? Math.min(1, l) / l : l > .2 ? 1 / l : 0; f.ix = m.x * k; f.iy = m.y * k; f.sett = t; if (m.n > 0) { f.n = m.n; f.nTid = t; }
-        const s = !!m.s; if (s && !f.s && t > J.start && J.fas === "spel") { f.tryck = t; if (R.tryck && R.tryck(J, m.id, f, t)) { f.s = s; return true; } } f.s = s; return false;
+        f.val = +m.s; const s = !!m.s; if (s && !f.s && t > J.start && J.fas === "spel") { f.tryck = t; if (R.tryck && R.tryck(J, m.id, f, t)) { f.s = s; return true; } } f.s = s; return false;
       },
       steg() {
         const J = S.sam, t = nu(); let dt = Math.min(.12, (t - senast) / 1000), andrat = false; senast = t;
@@ -35,10 +35,11 @@ window.SamVard = function (A) {
         for (const id of Object.keys(fys)) { const f = fys[id]; f.saknas = m.includes(id) ? 0 : f.saknas || t; if (f.saknas && t - f.saknas > 3000) { if (R.bort) R.bort(J, id); delete fys[id]; andrat = true; } else if (t - f.sett > 2500) { f.ix = f.iy = 0; f.s = false; } }
         const n = Math.ceil(dt / .02); dt /= n; const sek = (t - J.start) / 1000, kvar = Object.keys(fys);
         for (let i = 0; i < n && J.fas === "spel"; i++) { const u = R.steg(J, dt, t, sek, kvar); if (u === true) andrat = true; else if (u) { slut(J, t, u.vann, u.text); return true; } }
-        if (J.fas === "spel" && t > J.slutar) { slut(J, t, false, "Tiden tog slut"); return true; }
+        if (J.fas === "spel" && t > J.slutar) { const u = R.tidslut && R.tidslut(J, t); if (u === true) return true; slut(J, t, u ? u.vann : false, u ? u.text : "Tiden tog slut"); return true; }
         return andrat;
       },
       klart() {
+        if (R.resultat) return avsluta(R.resultat(S.sam));
         const J = S.sam, rader = aktiva().filter(p => J.stat[p.id]).map(p => ({ id: p.id, v: Math.round(J.stat[p.id].r * 10), text: R.rad(J.stat[p.id]) })), mest = Math.max(1, ...rader.map(r => r.v));
         // Alla får lika många stjärnor. Den som hjälpte till mest får en extra.
         avsluta({ spel: namn, sam: true, vann: J.vann, text: J.sluttext, basta: rader.filter(r => r.v === mest).map(r => r.id), placering: rang(rader), stjarnor: r => (J.vann ? 4 : R.andel(J) > .6 ? 2 : 1) + (r.v === mest ? 1 : 0) });
@@ -46,7 +47,7 @@ window.SamVard = function (A) {
       tick() { return false; },
       tomHandelser() { const h = handelser; handelser = []; return h; },
       // Först världen, sedan [id, x, y, flaggor, riktning 0–63, spelets eget tal, spelarens klocka, höjd]
-      pos() { const J = S.sam, t = nu(); return [[namn].concat(R.varld(J, t))].concat(Object.keys(fys).map(id => { const f = fys[id]; return [id, t1(f.x), t1(f.y), R.flaggor(J, f, t, id) | (f.s ? 16 : 0) | (t < f.skydd ? 2 : 0), Math.round(((f.a / TAU) % 1 + 1) % 1 * 64) % 64, R.tal ? R.tal(J, f, t, id) : 0, f.n ? Math.round(f.n + t - f.nTid) : 0, R.hojd ? R.hojd(f, t) : 0]; })); }
+      pos() { const J = S.sam, t = nu(); return [[namn].concat(R.varld(J, t))].concat(Object.keys(fys).map(id => { const f = fys[id]; return [id, R.dold ? 0 : t1(f.x), R.dold ? 0 : t1(f.y), R.flaggor(J, f, t, id) | (f.s ? 16 : 0) | (t < f.skydd ? 2 : 0), Math.round(((f.a / TAU) % 1 + 1) % 1 * 64) % 64, R.tal ? R.tal(J, f, t, id) : 0, f.n ? Math.round(f.n + t - f.nTid) : 0, R.hojd ? R.hojd(f, t) : 0]; })); }
     };
     return sjalv;
   }
@@ -251,12 +252,12 @@ window.SamVard = function (A) {
   })();
 
   /* ---------- Skeppet läcker ---------- */
-  const lacker = (function () {
+  function lackerSpel(namn, X) {
     const G = K.lacker; let saker = [], eldar = [], hal = [], skrov = 100, bransle = 70, fyll = 0, dist = 0, nasta = 0, nyTunna = 0, v = [];
     const sak = n => saker.find(s => s.nr === n), slapp = (f) => { const s = sak(f.har); if (s) { s.av = s.av.filter(x => fys[x] && fys[x] !== f); if (s.typ === 0 && !s.av.length) saker.splice(saker.indexOf(s), 1); } f.har = -1; }, typ = f => { const s = sak(f.har); return s ? s.typ : -1; };
     const varld = () => v = ["lacker", Math.max(0, Math.round(skrov)), Math.round(bransle), t2(dist * 1) < 1 ? Math.round(dist * 1000) / 1000 : 1, saker.map(s => [s.nr, s.typ, t1(s.x), t1(s.y), s.av.length]), eldar.map(e => [e.nr, t1(e.x), t1(e.y), t2(e.s)]), hal.map(h => [h.i, t2(h.p)])];
     function eld(x, y, s = .5) { if (eldar.length >= G.maxeld) return; const e = { nr: ++nr, x: klamp(x, -G.B / 2 + 8, G.B / 2 - 8), y: klamp(y, -G.H / 2 + 8, G.H / 2 - 8), s, sprid: 0, slackt: 0 }; if (Math.hypot(e.x - G.motor.x, e.y) < 15 || eldar.some(q => Math.hypot(q.x - e.x, q.y - e.y) < 9)) return; eldar.push(e); handelse("b", e.nr, t1(e.x), t1(e.y)); }
-    return spel("lacker", G.tid, {
+    const R = {
       start(J, ids, t) {
         saker = G.slackare.map(p => ({ nr: ++nr, typ: 1, x: p.x, y: p.y, av: [] })); saker.push({ nr: ++nr, typ: 2, x: G.tunnor.x, y: G.tunnor.y, av: [] }, { nr: ++nr, typ: 2, x: G.tunnor.x - 1, y: G.tunnor.y - 13, av: [] }); eldar = []; hal = []; skrov = 100; bransle = 78; fyll = 0; dist = 0; nasta = t + 3200; nyTunna = 0;
         ids.forEach((id, i) => { const a = i / ids.length * TAU; Object.assign(fys[id], { x: Math.cos(a) * 11, y: 2 + Math.sin(a) * 11, a, har: -1 }); }); varld();
@@ -286,7 +287,7 @@ window.SamVard = function (A) {
         for (const e of eldar.slice()) { if (t - e.slackt < 500) continue; e.s = Math.min(1.3, e.s + dt * .085); if (e.s > .75) { e.sprid += dt * (.6 + e.s * .5); if (e.sprid > 5.2) { e.sprid = 0; const a = Math.random() * TAU; for (let i = 0; i < 6; i++) { const m = eldar.length, v = a + i; eld(e.x + Math.cos(v) * 13, e.y + Math.sin(v) * 13, .32); if (eldar.length > m) break; } } } }
         for (const h of hal) if (t - (h.tid || 0) > 300) h.p = Math.max(0, h.p - dt * .12);
         if (fyll > 0) { const d = Math.min(fyll, dt * 34); fyll -= d; bransle = Math.min(100, bransle + d); }
-        if (t > nasta) { nasta = t + Math.max(850, (4300 - 2100 * dist) / Math.min(1.8, .5 + .235 * n)) * mellan(.75, 1.25); const fri = G.hal.map((h, i) => i).filter(i => !hal.some(h => h.i === i)); if (fri.length && hal.length < 8 && (Math.random() < .56 || eldar.length > 6)) { const i = slump(fri); hal.push({ i, p: 0 }); handelse("o", i); } else eld(mellan(-50, 52), mellan(-30, 30)); }
+        if (t > nasta) { nasta = t + (X ? 1.3 : 1) * Math.max(850, (4300 - 2100 * dist) / Math.min(1.8, .5 + .235 * n)) * mellan(.75, 1.25); const fri = G.hal.map((h, i) => i).filter(i => !hal.some(h => h.i === i)); if (fri.length && hal.length < 8 && (Math.random() < .56 || eldar.length > 6)) { const i = slump(fri); hal.push({ i, p: 0 }); handelse("o", i); } else eld(mellan(-50, 52), mellan(-30, 30)); }
         skrov -= (hal.reduce((a, h) => a + .8 * (1 - h.p * .7), 0) + eldar.reduce((a, e) => a + e.s * .5, 0)) * dt; const gar = bransle > 0; bransle = Math.max(0, bransle - (2.3 + .27 * n) * dt); if (gar) dist += dt / G.farden; J.d = dist;
         if (skrov <= 0) return { vann: false, text: `Skeppet sprack ${Math.round(dist * 100)} % av vägen hem` }; if (dist >= 1) return { vann: true, text: `Ni kom hem med ${Math.round(skrov)} % av skrovet kvar` };
         return andrat;
@@ -294,8 +295,14 @@ window.SamVard = function (A) {
       varld: () => varld().slice(1),
       flaggor: (J, f) => { const s = sak(f.har); return (s ? 32 : 0) | (s && s.typ === 2 ? (s.av.length > 1 ? 512 : 256) : 0) | (f.arb ? 1024 : 0); }, tal: (J, f) => typ(f) + 1,
       andel: () => dist, rad: s => `${antal(s.n, "sak", "saker")} fixade`
-    });
-  })();
+    };
+    // Det här använder Sabotören: fel som dyker upp på beställning, och ett skepp som står stilla under ett möte.
+    return spel(namn, G.tid, X ? X(R, {
+      hal() { const fri = G.hal.map((h, i) => i).filter(i => !hal.some(h => h.i === i)); if (!fri.length) return; const i = slump(fri); hal.push({ i, p: 0 }); handelse("o", i); }, eld() { eld(mellan(-50, 52), mellan(-30, 30), .6); },
+      skrov(d) { skrov = klamp(skrov + d, 1, 100); }, bransle(d) { bransle = klamp(bransle + d, 0, 100); }, andel: () => dist, skjut(ms) { nasta += ms; if (nyTunna) nyTunna += ms; eldar.forEach(e => { e.slackt += ms; }); hal.forEach(h => { if (h.tid) h.tid += ms; }); }
+    }) : R);
+  }
+  const lacker = lackerSpel("lacker");
 
   /* ---------- Ljuset i grottan ---------- */
   const grotta = (function () {
@@ -364,5 +371,6 @@ window.SamVard = function (A) {
       andel: J => J.samlade / J.mal, rad: s => antal(s.n, "kristall", "kristaller")
     });
   })();
-  return { bar, rep, forsvar, lacker, grotta };
+  const ut = { bar, rep, forsvar, lacker, grotta };
+  return window.KulVard ? Object.assign(ut, window.KulVard(A, { spel, lackerSpel, vand, handelse, t1, t2, mellan, avst, antal, nr: () => ++nr })) : ut;
 };
