@@ -1,0 +1,50 @@
+@font-face { font-family: Fredoka; font-weight: 500; font-display: swap; src: url(/assets/fonts/fredoka-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(/assets/fonts/fredoka-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 700; font-display: swap; src: url(/assets/fonts/fredoka-latin-700-normal.woff2) format("woff2"); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font: 500 17px/1.4 Fredoka, system-ui, sans-serif; color: #fff; background: #160b33 radial-gradient(120% 80% at 50% 0, #4b1f8c, #160b33 70%) fixed; overflow: hidden; }
+body.start { overflow: auto; }
+#duk { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+body.start #duk { opacity: .45; pointer-events: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+#meny { position: relative; min-height: 100%; width: min(100%, 560px); margin: auto; padding: max(32px, 6svh) 20px 32px; }
+body:not(.start) #meny { display: none; }
+h1 { font-size: clamp(54px, 15vw, 92px); line-height: .95; font-weight: 700; text-shadow: 0 5px 0 #a84dff; }
+#ingress { font-size: 20px; margin: 14px 0 22px; max-width: 32ch; }
+section { display: grid; gap: 14px; }
+h2 { font-size: 22px; font-weight: 600; margin-top: 6px; }
+.stor, .andra { min-height: 64px; border-radius: 32px; padding: 10px 28px; font-size: 23px; font-weight: 700; }
+.stor { background: #ffd21f; color: #2a1c00; box-shadow: 0 6px 0 #b98600; }
+.andra { background: #ffffff1f; font-size: 19px; }
+.stor:active { transform: translateY(4px); box-shadow: 0 2px 0 #b98600; }
+.stor:disabled { background: #ffffff2b; color: #d9d0f0; box-shadow: none; }
+#tips:empty { display: none; }
+#tips { background: #0d0620; border-radius: 16px; padding: 12px 16px; }
+.hur { list-style: none; padding: 16px 18px; background: #0d0620aa; border-radius: 22px; display: grid; gap: 8px; }
+.hur b { color: #37f0ff; font-weight: 600; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; background: #0d0620aa; border-radius: 22px; padding: 16px 18px; }
+dd { font-weight: 700; text-align: right; }
+#lagesknappar { display: grid; gap: 12px; }
+#lagesknappar button { text-align: left; background: #37f0ff; color: #06242a; border-radius: 22px; padding: 14px 20px; font-size: 23px; font-weight: 700; box-shadow: 0 5px 0 #1595a3; }
+#lagesknappar button small { display: block; font-size: 15px; font-weight: 600; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+#vanster { position: absolute; left: 14px; top: max(12px, env(safe-area-inset-top)); display: grid; }
+#liv { font-size: 30px; color: #ff4d79; letter-spacing: 2px; }
+#krafter { font-size: 15px; font-weight: 600; white-space: pre-line; text-shadow: 0 2px 4px #000; }
+#mitten { position: absolute; left: 0; right: 0; top: max(56px, env(safe-area-inset-top)); text-align: center; text-shadow: 0 2px 6px #000; }
+#poang { display: block; font-size: 40px; line-height: 1; font-weight: 700; }
+#stang { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); width: 52px; height: 52px; border-radius: 50%; background: #ffffff2b; pointer-events: auto; display: grid; place-items: center; }
+#stang svg { width: 24px; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+#rop { position: absolute; left: 12px; right: 12px; top: 22%; text-align: center; font-size: clamp(30px, 8vw, 54px); font-weight: 700; color: #ffd21f; text-shadow: 0 3px 0 #16072f, 0 0 12px #000; }
+#bomb { position: absolute; right: 18px; bottom: max(24px, env(safe-area-inset-bottom)); width: 100px; height: 100px; border-radius: 50%; background: #c78bff; color: #21063f; font-weight: 700; font-size: 20px; pointer-events: auto; box-shadow: 0 6px 0 #7a3fc0; touch-action: none; }
+#bomb b { display: block; font-size: 30px; line-height: 1; }
+#ruta { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: #0d062099; }
+.kort { background: #23114a; border-radius: 30px; padding: 28px; text-align: center; display: grid; gap: 12px; width: min(100%, 380px); }
+.kort b { font-size: 76px; line-height: 1; }
+.kort b:empty { display: none; }
+#ont { position: fixed; inset: 0; }
+body.aj::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px #ff1f4f; }

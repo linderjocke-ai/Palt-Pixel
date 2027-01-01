@@ -297,6 +297,45 @@
       "utveckling": true
     },
     {
+      "id": "rymdrevan",
+      "namn": "Rymdrevan",
+      "text": "Mixed reality för Quest 3: revor öppnas i ditt rum. Skjut, kasta bomber och överlev vågorna.",
+      "typ": "spel",
+      "kategori": "Action",
+      "ikon": "spel",
+      "storlek": "bred",
+      "farg": "alvbla",
+      "bild": "assets/img/rymdrevan.webp",
+      "alt": "Rymdrevan: rymdmonster och en boss väller ut ur en lila reva",
+      "lank": "/rymdrevan/",
+      "ar": 2027,
+      "genre": "Mixed reality-spel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "Revor öppnas i ditt eget rum. Skjut, kasta bomber och överlev vågorna.",
+      "beskrivning": [
+        "Rymdrevan är ett mixed reality-spel för Quest 3. Revor öppnas i luften runt dig och fiender väller ut. Skjut med avtryckarna, kasta bomber med riktiga kaströrelser och flytta på dig för att ducka.",
+        "Spela så länge du orkar i oändliga vågor, eller försök överleva 5, 10 eller 15 vågor. Varje läge har ett eget rekord att slå. Går även att prova på skärmen."
+      ],
+      "hojdpunkter": [
+        "Sju sorters fiender och en boss var femte våg",
+        "Nio power-ups, från trippelskott till hjälpdrönare",
+        "Oändliga vågor eller överlev 5, 10 eller 15",
+        "Egna rekord i varje läge"
+      ],
+      "poster": "/assets/video/rymdrevan-poster.jpg",
+      "sida": "/projekt/rymdrevan/",
+      "format": "bred",
+      "skarmbild": "/assets/video/rymdrevan-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": true,
+      "ikonbild": "/assets/ikoner/rymdrevan.png",
+      "spelgenre": "Reaktion"
+    },
+    {
       "id": "sudoku",
       "namn": "Sudoku",
       "text": "Avskalat sudoku i fem nivåer, från barn till medel.",

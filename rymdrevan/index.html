@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#160b33">
+<meta name="description" content="Mixed reality-spel för Quest 3: revor öppnas i ditt rum. Skjut, kasta bomber och överlev vågorna.">
+<title>Rymdrevan</title>
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css?v=1">
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js" data-spel="rymdrevan" data-nycklar="^rymdrevan"></script>
+</head>
+<body class="start">
+<canvas id="duk"></canvas>
+
+<main id="meny">
+  <h1>Rymd<wbr>revan</h1>
+  <p id="ingress">Revor öppnas i ditt rum. Skjut, kasta bomber och överlev vågorna.</p>
+
+  <section id="forsta">
+    <button id="start" type="button" class="stor" disabled>Kollar headsetet …</button>
+    <button id="skarm" type="button" class="andra">Spela på skärmen</button>
+    <p id="tips" role="status"></p>
+    <ul class="hur">
+      <li><b>Avtryckaren</b> skjuter</li>
+      <li><b>Håll greppknappen, kasta och släpp</b> för en bomb</li>
+      <li><b>Rör eller skjut bubblorna</b> för power-ups</li>
+      <li><b>Flytta på dig</b> för att ducka för skotten</li>
+    </ul>
+    <h2>Dina rekord</h2>
+    <dl id="rekord"></dl>
+  </section>
+
+  <section id="lagen" hidden>
+    <h2>Välj spelläge</h2>
+    <div id="lagesknappar"></div>
+    <button id="tillbaka" type="button" class="andra">Tillbaka</button>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div id="vanster"><b id="liv"></b><span id="krafter"></span></div>
+  <div id="mitten"><b id="poang">0</b><span id="vagtext"></span></div>
+  <button id="stang" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="rop" role="status"></div>
+  <button id="bomb" type="button">Bomb<b></b></button>
+</div>
+
+<div id="ruta" hidden>
+  <div class="kort"><h2></h2><b></b><p></p>
+    <button id="ja" type="button" class="stor"></button>
+    <button id="hem" type="button" class="andra">Till menyn</button></div>
+</div>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
