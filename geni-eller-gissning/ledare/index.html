@@ -35,7 +35,7 @@
     if (S.fas === "lobby") return visa("✅ Kopplad! Tryck ”Starta!” på tv:n.");
     if (f) {
       const aktiv = f.forst || (S.svarssatt === "tur" ? S.tur : null);
-      app.appendChild(el('<strong>' + esc(f.kat) + ' · ' + f.varde + ' poäng</strong>'));
+      app.appendChild(el('<strong class="rubrik-kat">' + window.Lank.katIkon(f.kat) + '<span>' + esc(f.kat) + ' · ' + f.varde + ' poäng</span></strong>'));
       app.appendChild(el('<div class="fraga liten">' + esc(f.q) + '</div>'));
       app.appendChild(el('<div class="svar liten"><small class="dim">FACIT (syns bara här)</small><br>' + esc(f.a) + '</div>'));
       app.appendChild(el('<div class="notis">' + (f.vann ? "🎉 " + namn(f.vann) : f.forst ? "🔔 " + namn(f.forst) + " svarar" : "") + '</div>'));
@@ -48,7 +48,7 @@
     } else {
       app.appendChild(el('<h2>Välj fråga</h2>'));
       const p = el('<div class="miniplan" style="grid-template-columns:repeat(' + S.plan.length + ',1fr)"></div>');
-      S.plan.forEach(k => p.appendChild(el('<div class="kat">' + esc(k.namn) + '</div>')));
+      S.plan.forEach(k => p.appendChild(el('<div class="kat">' + window.Lank.katIkon(k.namn) + '<span>' + esc(k.namn) + '</span></div>')));
       [0, 1, 2, 3, 4].forEach(r => S.plan.forEach((k, i) => p.appendChild(el('<button class="tile" data-g="oppna" data-k="' + i + '" data-r="' + r + '" ' + (k.rutor[r].spelad ? "disabled" : "") + '>' + k.rutor[r].varde + '</button>'))));
       app.appendChild(p);
       app.appendChild(el('<div class="panel">' + S.lag.map(l => '<div class="rad mellan"><span>' + (S.svarssatt === "tur" && l.id === S.tur ? "👉 " : "") + esc(l.namn) + '</span><strong>' + l.poang + '</strong></div>').join("") + '</div>'));

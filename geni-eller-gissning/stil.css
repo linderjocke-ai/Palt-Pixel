@@ -160,3 +160,14 @@ input[type=text],textarea,select{background:rgba(0,0,0,.28);border:1px solid rgb
 .lobby{justify-content:center;min-height:100vh}
 .ruta{background:linear-gradient(180deg,#1b1d3a,#121429)}
 .musiktips{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-size:.9rem;pointer-events:none;z-index:20}
+
+/* ---------- Kategoriikoner ---------- */
+.kikon{width:var(--ik,2em);height:var(--ik,2em);object-fit:contain;flex:none;vertical-align:middle;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+span.kikon{display:inline-flex;align-items:center;justify-content:center;border-radius:28%;background:linear-gradient(150deg,#ffe08a,#f2a91d);color:#241600;font-weight:900;font-size:1em;width:1.7em;height:1.7em;width:calc(var(--ik,2em)*.8);height:calc(var(--ik,2em)*.8);margin:calc(var(--ik,2em)*.1)}
+.plan .kat{flex-direction:column;gap:2px;--ik:clamp(30px,7.5vh,92px);line-height:1.1;padding:4px 6px}
+.miniplan .kat{display:flex;flex-direction:column;align-items:center;justify-content:center;--ik:28px}
+.sida .val.kategorier .knapp{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-content:center;align-items:center;--ik:52px}
+.sida .val.kategorier .knapp .kikon{grid-row:span 2}
+.sida .val.kategorier .knapp small{grid-column:2}
+.rubrik-kat{display:inline-flex;align-items:center;gap:10px;--ik:46px}
+.flik{display:inline-flex;align-items:center;gap:7px;--ik:24px}

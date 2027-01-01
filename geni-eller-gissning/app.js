@@ -300,10 +300,10 @@ function installningar(spel) {
   const kv = el(`<div class="val kategorier"></div>`);
   spel.kategorier.forEach(k => {
     const ospelade = (bank()[k.namn] || []).flat().filter(f => !spelade.has(fid(f.q))).length;
-    const b = el(`<button class="knapp ${valda.has(k.namn) ? "vald" : ""}">${valda.has(k.namn) ? "✓ " : ""}${esc(k.namn)}<small>${bank()[k.namn] ? ospelade + " ospelade i banken" : "egen kategori"}</small></button>`);
+    const b = el(`<button class="knapp ${valda.has(k.namn) ? "vald" : ""}">${window.Lank.katIkon(k.namn)}<span class="knamn">${valda.has(k.namn) ? "✓ " : ""}${esc(k.namn)}</span><small>${bank()[k.namn] ? ospelade + " ospelade i banken" : "egen kategori"}</small></button>`);
     b.onclick = () => {
       if (valda.has(k.namn)) valda.delete(k.namn); else if (valda.size < 6) valda.add(k.namn);
-      const pa = valda.has(k.namn); b.classList.toggle("vald", pa); b.firstChild.textContent = (pa ? "✓ " : "") + k.namn; start.disabled = !valda.size;
+      const pa = valda.has(k.namn); b.classList.toggle("vald", pa); b.querySelector(".knamn").textContent = (pa ? "✓ " : "") + k.namn; start.disabled = !valda.size;
     };
     kv.appendChild(b);
   });
@@ -388,7 +388,7 @@ function spelplan() {
     <strong>${parti.svarssatt === "tur" ? "Turen: " + esc(parti.lag[parti.tur]?.namn) : parti.svarssatt === "ropa" ? "Ropa ditt namn för att svara!" : "Tryck på din buzzer för att svara!"}</strong>
     <button class="knapp liten guld" data-g="vinnare">🏆 Utse vinnare</button></div></div>`);
   const plan = s.querySelector(".plan");
-  parti.kategorier.forEach(k => plan.appendChild(el(`<div class="kat">${esc(k.namn)}</div>`)));
+  parti.kategorier.forEach(k => plan.appendChild(el(`<div class="kat">${window.Lank.katIkon(k.namn)}<span>${esc(k.namn)}</span></div>`)));
   NIVAER.forEach((v, r) => parti.kategorier.forEach((k, i) => {
     const t = el(`<button class="tile" ${k.rutor[r].spelad ? "disabled" : ""}>${v}</button>`);
     t.onclick = () => oppna(i, r);
@@ -451,7 +451,7 @@ function visaFraga() {
   // Bygg bara om rutan när något ändrats, så att video inte börjar om
   let s = lager.querySelector(`[data-qid="${f.qid}"]`);
   if (!s) {
-    s = el(`<div class="skarm" data-qid="${f.qid}"><div class="ruta"><div class="rad mellan"><strong>${esc(f.kat)} · ${f.varde} poäng</strong>
+    s = el(`<div class="skarm" data-qid="${f.qid}"><div class="ruta"><div class="rad mellan"><strong class="rubrik-kat">${window.Lank.katIkon(f.kat)}<span>${esc(f.kat)} · ${f.varde} poäng</span></strong>
       <div class="rad"><button class="knapp liten gra" data-g="paus"></button><button class="knapp liten gra" data-g="stang">✕ Stäng</button></div></div>
       <div class="tid"><i></i></div><div class="notis"></div><div class="fraga">${esc(f.q)}</div><div class="media">${media(f.qm)}</div>
       <div class="rad mitt"><button class="knapp" data-g="visa">👁 Visa svar</button></div><div class="facit"></div><div class="domar"></div></div></div>`);
@@ -508,7 +508,7 @@ function visaBank(vald) {
   vald = vald || kats[0];
   const s = sida("Frågebank");
   const flikar = el(`<div class="rad"></div>`);
-  kats.forEach(k => { const t = el(`<button class="knapp liten ${k === vald ? "guld" : "gra"}">${esc(k)}</button>`); t.onclick = () => visaBank(k); flikar.appendChild(t); });
+  kats.forEach(k => { const t = el(`<button class="knapp liten flik ${k === vald ? "guld" : "gra"}">${window.Lank.katIkon(k)}${esc(k)}</button>`); t.onclick = () => visaBank(k); flikar.appendChild(t); });
   s.appendChild(flikar);
   const nytt = el(`<button class="knapp liten gron">Nollställ ”spelad” i ${esc(vald)}</button>`);
   nytt.onclick = () => { b[vald].flat().forEach(f => spelade.delete(fid(f.q))); spara("spelade", [...spelade]); visaBank(vald); };
