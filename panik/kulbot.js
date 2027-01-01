@@ -50,7 +50,7 @@ window.KulBotar = function (B, A) {
     const J = S.sam, G = K.forkl, m = b.m, F = SPEL.forkl.fys, f = F[id]; b.nasta = t + mellan(110, 210); if (!igang(J, t) || !f || J.visa || J.ute[id]) return; const q = f.rob; if (q.ner) return;
     if (m.runda !== J.runda) { m.runda = J.runda; m.mal = null; m.vant = t + mellan(200, 1600); }
     if (m.vant > t) return spak(id, null, 0, false);
-    if (!m.mal) { const kvar = G.pelare.map((p, i) => i).filter(i => !f.pel.includes(i)), p = kvar.length && r() < .5 ? G.pelare[slump(kvar)] : null; m.mal = p ? [p[0] + mellan(-3, 3), p[1] + mellan(-3, 3), 9] : [mellan(-G.B / 2 + 8, G.B / 2 - 8), mellan(-G.H / 2 + 8, G.H / 2 - 8), 3]; m.slut = t + 9000; }
+    if (!m.mal) { const kvar = G.pelare.map((p, i) => i).filter(i => !f.pel.includes(i)), p = kvar.length && r() < .5 ? G.pelare[slump(kvar)] : null; m.mal = p ? [p[0] + mellan(-3, 3), p[1] + mellan(-3, 3), 9] : [mellan(-G.B / 2 + 8, G.B / 2 - 8), mellan(-G.H / 2 + 8, G.H / 2 - 8), 3]; m.slut = t + 12000; }
     const dx = m.mal[0] - q.x, dy = m.mal[1] - q.y, d = Math.hypot(dx, dy); if (d < m.mal[2] || t > m.slut || r() < .012) { m.mal = null; m.vant = t + mellan(300, 2200); return spak(id, null, 0, false); }
     const a = Math.atan2(dy, dx); spak(id, a, 1, false); if (t < f.vila) return;
     for (const i in F) { const o = F[i].rob; if (i === id || J.ute[i] || !o) continue; const e = Math.hypot(o.x - q.x, o.y - q.y); if (e < G.slag * .85 && skilj(Math.atan2(o.y - q.y, o.x - q.x), a) < .8 && r() < .04 + .05 * F[i].pel.length) { spak(id, a, 1, true); spak(id, a, 1, false); return; } } if (r() < .0016) { spak(id, a, 1, true); spak(id, a, 1, false); }

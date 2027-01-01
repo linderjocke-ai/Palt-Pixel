@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 21;
+  const VERSION = 22;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */

@@ -65,7 +65,7 @@
   };
 
   /* ---------- Förklädda ---------- */
-  const forkl = { B: 156, H: 92, N: 24, GANG: 17, tid: 75, rundor: 3, slag: 12.5, vila: 2300, pelare: [[-58, -28], [58, -28], [0, 2], [-58, 30], [58, 30]], stolpe: 4.5,
+  const forkl = { B: 196, H: 132, N: 24, GANG: 20, tid: 75, rundor: 3, slag: 12.5, vila: 2300, pelare: [[-73, -41], [73, -41], [0, 2], [-73, 43], [73, 43]], stolpe: 4.5, NX: 19, NY: 13,
     ut(g) { g.x = klamp(g.x, -forkl.B / 2 + 5, forkl.B / 2 - 5); g.y = klamp(g.y, -forkl.H / 2 + 5, forkl.H / 2 - 5); for (const p of forkl.pelare) runt(g, p[0], p[1], forkl.stolpe + 3.5); } };
 
   /* ---------- Frys! ---------- */
