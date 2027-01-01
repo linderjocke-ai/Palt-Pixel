@@ -21,6 +21,8 @@ function bank() {
   const b = {};
   for (const [kat, nivaer] of Object.entries(window.GENI_BANK))
     b[kat] = nivaer.map(l => l.map(([q, a]) => ({ q, a })));
+  for (const [kat, grupper] of Object.entries(window.GENI_ALDER || {}))
+    b[kat] = NIVAER.map((_, i) => ["b", "t", "v"].flatMap(g => grupper[g][i].map(([q, a]) => ({ q, a, alder: g }))));
   for (const f of egnaFragor) {
     b[f.kat] = b[f.kat] || NIVAER.map(() => []);
     b[f.kat][f.niva].push({ q: f.q, a: f.a, egen: true });
@@ -37,15 +39,22 @@ function fardiga() {
   ];
 }
 
+const ALDER = { b: "Barn", t: "Tonåring", v: "Vuxen" };
+const SALLSKAP = [["blandat", "Blandat sällskap", "Frågor för alla åldrar i varje kategori"], ["b", "Barn", "Lite enklare och barnvänligt"], ["t", "Tonåringar", "Populärkultur och skolkunskaper"], ["v", "Vuxna", "Allmänbildning och nostalgi"]];
+const passar = (f, grupp) => !grupp || !f.alder || f.alder === grupp;
+
 // Väljer frågor så att redan spelade inte kommer tillbaka så länge det finns ospelade.
-function byggPlan(spel, valda) {
+function byggPlan(spel, valda, sallskap = "blandat") {
   const b = bank(); let upprepade = 0;
   const kategorier = spel.kategorier.filter(k => valda.includes(k.namn)).map(k => {
     const tagna = new Set(k.fragor.filter(f => f && f.q).map(f => fid(f.q)));
+    // I blandat sällskap får varje kategori frågor till alla tre åldersgrupperna
+    const mix = blanda(["b", "t", "v", blanda(["b", "t"])[0], blanda(["t", "v"])[0]]);
     return { namn: k.namn, rutor: NIVAER.map((varde, i) => {
+      const grupp = sallskap === "blandat" ? mix[i] : sallskap;
       let f = k.fragor[i] && k.fragor[i].q ? k.fragor[i] : null;
       if (!f || spelade.has(fid(f.q))) {
-        const pool = (b[k.namn] ? b[k.namn][i] : []).filter(x => !tagna.has(fid(x.q)));
+        const pool = (b[k.namn] ? b[k.namn][i] : []).filter(x => passar(x, grupp) && !tagna.has(fid(x.q)));
         const nya = pool.filter(x => !spelade.has(fid(x.q)));
         if (nya.length) f = blanda(nya)[0];
         else { f = f || blanda(pool)[0]; if (f && spelade.has(fid(f.q))) upprepade++; }
@@ -269,10 +278,25 @@ function nyttSpel() {
 
 function installningar(spel) {
   const s = sida(spel.namn);
-  const valda = new Set(spel.kategorier.slice(0, 6).map(k => k.namn));
+  const forval = ["Tv-serier & filmer", "Musik", "Sport", "Natur & djur", "Geografi & resor", "Blandat"];
+  const valda = new Set(spel.id === "slump" ? forval : spel.kategorier.slice(0, 6).map(k => k.namn));
   let satt = las("satt", "tur");
+  let sallskap = las("sallskap", "blandat");
+  // Sällskapet styr bara vilka frågor som lottas fram, så valet visas för slumpade spel
+  const slumpat = spel.id === "slump";
   const namn = las("lagnamn", ["Lag 1", "Lag 2", "Lag 3"]);
-  s.appendChild(el(`<h3 class="steg"><span>1</span>Välj kategorier <small>högst 6</small></h3>`));
+  let nr = 0; const steg = (t, extra = "") => s.appendChild(el(`<h3 class="steg"><span>${++nr}</span>${t}${extra}</h3>`));
+  if (slumpat) {
+    steg("Vilka ska spela?");
+    const av = el(`<div class="val"></div>`);
+    SALLSKAP.forEach(([id, t, info]) => {
+      const b = el(`<button class="knapp ${sallskap === id ? "vald" : ""}" data-s="${id}">${t}<small>${info}</small></button>`);
+      b.onclick = () => { sallskap = id; spara("sallskap", id); [...av.children].forEach(c => c.classList.toggle("vald", c === b)); };
+      av.appendChild(b);
+    });
+    s.appendChild(av);
+  }
+  steg("Välj kategorier", " <small>högst 6</small>");
   const kv = el(`<div class="val kategorier"></div>`);
   spel.kategorier.forEach(k => {
     const ospelade = (bank()[k.namn] || []).flat().filter(f => !spelade.has(fid(f.q))).length;
@@ -284,7 +308,7 @@ function installningar(spel) {
     kv.appendChild(b);
   });
   s.appendChild(kv);
-  s.appendChild(el(`<h3 class="steg"><span>2</span>Hur ska spelarna svara?</h3>`));
+  steg("Hur ska spelarna svara?");
   const sv = el(`<div class="val"></div>`);
   [["tur", "Turbaserat", "Lagen väljer och svarar i tur och ordning"], ["buzzer", "Buzzer", "Telefon, surfplatta eller dator blir buzzer"], ["ropa", "Ropa namnet", "Först att ropa får svara"]].forEach(([id, t, info]) => {
     const b = el(`<button class="knapp ${satt === id ? "vald" : ""}" data-id="${id}">${t}<small>${info}</small></button>`);
@@ -292,7 +316,7 @@ function installningar(spel) {
     sv.appendChild(b);
   });
   s.appendChild(sv);
-  s.appendChild(el(`<h3 class="steg"><span>3</span>Lag eller spelare</h3>`));
+  steg("Lag eller spelare");
   const not = el(`<p class="dim">Vid buzzer skriver spelarna sina namn på sina egna enheter. Du behöver inte lägga till dem här.</p>`);
   const hint = () => not.hidden = satt !== "buzzer";
   s.appendChild(not); hint();
@@ -317,7 +341,7 @@ function installningar(spel) {
     // Vid buzzer skapas lagen när telefonerna går med, så standardnamnen hoppas över
     if (satt === "buzzer") lag = lag.filter(n => !/^Lag \d+$/.test(n));
     if (!lag.length && satt !== "buzzer") return alert("Lägg till minst ett lag.");
-    const plan = byggPlan(spel, [...valda]);
+    const plan = byggPlan(spel, [...valda], slumpat ? sallskap : "blandat");
     if (plan.upprepade) alert(plan.upprepade + " fråga/frågor har spelats förut, eftersom det inte finns fler ospelade. Nollställ i Frågebank om du vill börja om.");
     stang_lankar();
     parti = { namn: spel.namn, kategorier: plan.kategorier, svarssatt: satt, fas: "lobby", tur: 0, fraga: null, ledare: null, kod: null, hemlig: null,
@@ -494,7 +518,7 @@ function visaBank(vald) {
     s.appendChild(el(`<h3>${v} poäng</h3>`));
     b[vald][i].forEach(f => {
       const r = el(`<div class="panel rad mellan" style="flex-wrap:nowrap"><div><div>${esc(f.q)}</div><strong style="color:var(--gold)" hidden>${esc(f.a)}</strong>
-        <div class="dim">${spelade.has(fid(f.q)) ? "✓ Spelad" : ""}${f.egen ? " · Din fråga" : ""}</div></div>
+        <div class="dim">${spelade.has(fid(f.q)) ? "✓ Spelad" : ""}${f.alder ? " " + ALDER[f.alder] : ""}${f.egen ? " · Din fråga" : ""}</div></div>
         <div class="rad" style="flex-wrap:nowrap"><button class="knapp liten gra" data-v>Svar</button>${f.egen ? `<button class="knapp liten rod" data-x>✕</button>` : ""}</div></div>`);
       r.querySelector("[data-v]").onclick = () => { const a = r.querySelector("strong"); a.hidden = !a.hidden; };
       r.querySelector("[data-x]")?.addEventListener("click", () => { if (!confirm("Ta bort frågan?")) return; egnaFragor = egnaFragor.filter(x => !(x.q === f.q && x.kat === vald)); spara("extra", egnaFragor); visaBank(); });
