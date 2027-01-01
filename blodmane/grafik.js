@@ -1,6 +1,8 @@
 // Blodmåne – allt som syns: monster, vapen, sprickor, stänk och skyltar.
 import * as T from "./three.min.js";
+import { MDATA as D } from "./monsterdata.js";
 import { PILAR } from "./spel.js";
+import { TAK, byggMonster, losDel, kappa } from "./monster.js";
 
 // Månljus: kall kant bakifrån, varmt sken framifrån. Inga riktiga lampor behövs.
 const VS = `varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y;
@@ -13,8 +15,6 @@ const FS = `uniform vec3 uF, uTon; uniform float uBlink, uGlod, uTonA, uTak; var
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
   }`;
-// Det som är ovanför taket syns inte förrän det kommit ner genom hålet.
-const TAK = { value: 99 };
 export const material = (farg, glod = 0) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS,
   uniforms: { uF: { value: new T.Color(farg) }, uTon: { value: new T.Color("#000") }, uTonA: { value: 0 }, uBlink: { value: 0 }, uGlod: { value: glod }, uTak: TAK } });
 const platt = (farg, opacity = 1, extra = {}) => new T.MeshBasicMaterial({ color: farg, transparent: opacity < 1 || extra.blending !== undefined, opacity, depthWrite: opacity >= 1, ...extra });
@@ -37,91 +37,23 @@ const M = {
 };
 
 // ---------- Monstren ----------
-const HUD_FARG = ["#7f9a63", "#8b9a78", "#6f8a70", "#9aa06a"], TROJA = ["#5b3a3a", "#39485c", "#55503a", "#46334f"];
-
+// Kroppen kommer från monster.js. Här sätts stumpar och vampyrens kappa, krage och krona dit.
 function zombie(f) {
-  const g = new T.Group(), s = f.hojd / 1.35, bred = f.typ === "bjasse" ? 1.55 : f.typ === "springare" ? 0.85 : 1;
-  const v = f.id % 4;
-  const hud = material(f.typ === "springare" ? "#a7b39a" : f.typ === "bjasse" ? "#5f7350" : HUD_FARG[v]);
-  const troja = material(f.typ === "bjasse" ? "#3f3428" : TROJA[v]);
-  const inre = grupp(g); inre.scale.setScalar(s);
-  const ben = [-1, 1].map(sida => {
-    const b = grupp(inre, sida * 0.1 * bred, 0.62, 0);
-    del(b, "avsmal", M.byxor, 0.075 * bred, 0.58, 0.075 * bred, 0, -0.29, 0, Math.PI);
-    del(b, "lada", M.sko, 0.11 * bred, 0.07, 0.19, 0, -0.58, 0.04);
-    return b;
+  return byggMonster(f, (bal, huvud, stumpar) => {
+    for (const x of stumpar) { x.position.x *= 0.88; del(x, "klot", M.kott, 0.044, 0.044, 0.034); del(x, "cyl", M.ben, 0.014, 0.07, 0.014, 0, 0, 0.045, Math.PI / 2); }
   });
-  const bal = grupp(inre, 0, 0.62, 0); bal.rotation.x = 0.18;
-  del(bal, "avsmal", troja, 0.17 * bred, 0.46, 0.12 * bred, 0, 0.24, 0, Math.PI);
-  del(bal, "klot", troja, 0.2 * bred, 0.13, 0.13 * bred, 0, 0.44, 0);
-  del(bal, "klot", M.kott, 0.055, 0.08, 0.03, 0.06 * bred, 0.22, 0.115 * bred);
-  for (let i = 0; i < 3; i++) del(bal, "lada", M.ben, 0.09, 0.012, 0.012, 0.06 * bred, 0.19 + i * 0.035, 0.14 * bred, 0, 0, 0.15);
-  const huvud = grupp(bal, 0, 0.6, 0.06);
-  del(huvud, "klot", hud, 0.115, 0.13, 0.115, 0, 0.04, 0);
-  del(huvud, "lada", hud, 0.13, 0.05, 0.1, 0, -0.075, 0.04, 0.3);
-  del(huvud, "lada", M.svart, 0.09, 0.035, 0.02, 0, -0.045, 0.108);
-  for (let i = -2; i <= 2; i++) if ((i + v) % 3) del(huvud, "lada", M.tand, 0.012, 0.022, 0.012, i * 0.018, -0.032, 0.116);
-  for (const sida of [-1, 1]) {
-    del(huvud, "klot", M.svart, 0.034, 0.028, 0.02, sida * 0.046, 0.045, 0.1);
-    del(huvud, "klot", v === 3 && sida < 0 ? M.svart : M.oga, 0.015, 0.015, 0.015, sida * 0.046, 0.045, 0.116);
-  }
-  if (v !== 1) for (let i = 0; i < 7; i++) del(huvud, "kon", M.har, 0.025, 0.08, 0.025, Math.sin(i * 2.4) * 0.07, 0.15 + (i % 2) * 0.01, Math.cos(i * 1.7) * 0.06 - 0.02, Math.cos(i) * 0.6, 0, Math.sin(i * 3) * 0.6);
-  const armar = [-1, 1].map(sida => {
-    const a = grupp(bal, sida * (bred > 1 ? 0.3 : 0.2), 0.4, 0.02);
-    const hel = grupp(a);
-    del(hel, "cyl", troja, 0.05 * bred, 0.2, 0.05 * bred, 0, 0, 0.1, Math.PI / 2);
-    del(hel, "cyl", hud, 0.036 * bred, 0.24, 0.036 * bred, 0, -0.02, 0.3, Math.PI / 2);
-    hand(hel, hud, 0, -0.03, 0.45, bred);
-    const stump = grupp(a); del(stump, "klot", M.kott, 0.055 * bred, 0.055 * bred, 0.055 * bred); del(stump, "cyl", M.ben, 0.016, 0.07, 0.016, 0, 0, 0.05, Math.PI / 2); stump.visible = false;
-    return { hel, stump };
-  });
-  g.userData = { inre, ben, bal, huvud, armar, mat: [hud, troja] };
-  return g;
-}
-function hand(far, hud, x, y, z, s = 1) {
-  del(far, "lada", hud, 0.06 * s, 0.03 * s, 0.06 * s, x, y, z);
-  for (let i = -1.5; i <= 1.5; i++) del(far, "lada", hud, 0.012 * s, 0.014 * s, 0.07 * s, x + i * 0.015 * s, y - 0.008, z + 0.055 * s, 0.35);
 }
 function vampyr(f) {
-  const g = new T.Group(), boss = f.typ === "greve", s = f.hojd / 1.48;
-  const hud = material("#d9d3e0"), drakt = material(boss ? "#1d0f22" : "#17121f"), cape = material("#100a14"), foder = material(boss ? "#b80f2e" : "#7a0d24");
-  const inre = grupp(g); inre.scale.setScalar(s);
-  const bal = grupp(inre, 0, 0.7, 0);
-  del(bal, "kon", cape, 0.34, 1.1, 0.2, 0, -0.1, -0.08);
-  del(bal, "avsmal", drakt, 0.15, 0.55, 0.1, 0, 0.18, 0.02, Math.PI);
-  del(bal, "klot", drakt, 0.2, 0.1, 0.11, 0, 0.44, 0);
-  del(bal, "kon", M.tand, 0.05, 0.2, 0.02, 0, 0.32, 0.12, Math.PI);
-  del(bal, "okta", M.rodoga, 0.025, 0.035, 0.015, 0, 0.4, 0.14);
-  // Hög krage och vingar av tyg.
-  for (const sida of [-1, 1]) del(bal, "kon", foder, 0.09, 0.3, 0.03, sida * 0.12, 0.57, -0.07, 0, 0, -sida * 0.5);
-  const vingar = [-1, 1].map(sida => {
-    const v = grupp(bal, sida * 0.17, 0.42, -0.08);
-    del(v, "kon", cape, 0.16, 0.85, 0.025, sida * 0.14, -0.38, 0, 0, 0, sida * 0.33);
-    del(v, "kon", foder, 0.11, 0.7, 0.012, sida * 0.14, -0.38, 0.026, 0, 0, sida * 0.33);
-    return v;
+  const boss = f.typ === "greve", mantel = kappa(boss), foder = material(boss ? "#b80f2e" : "#7a0d24");
+  const g = byggMonster(f, (bal, huvud) => {
+    bal.add(mantel);
+    for (const sida of [-1, 1]) del(bal, "kon", foder, 0.085, 0.26, 0.022, sida * 0.125, 1.53, -0.09, 0.15, 0, -sida * 0.45);
+    del(bal, "okta", M.rodoga, 0.022, 0.032, 0.014, 0, 1.36, 0.135);
+    const h = grupp(huvud, 0, D.oga[1], D.oga[2]);
+    for (const sida of [-1, 1]) del(h, "kon", M.tand, 0.007, 0.034, 0.007, sida * 0.018, -0.068, 0.008, Math.PI);
+    if (boss) { for (let i = -2; i <= 2; i++) del(h, "kon", M.guld, 0.018, 0.08 - Math.abs(i) * 0.012, 0.018, i * 0.036, 0.15, -0.04); del(h, "cyl", M.guld, 0.085, 0.022, 0.085, 0, 0.115, -0.08); }
   });
-  const huvud = grupp(bal, 0, 0.64, 0.02);
-  del(huvud, "klot", hud, 0.095, 0.125, 0.1);
-  del(huvud, "kon", hud, 0.06, 0.08, 0.06, 0, -0.1, 0.02, Math.PI);
-  del(huvud, "klot", M.har, 0.105, 0.08, 0.11, 0, 0.07, -0.02);
-  del(huvud, "kon", M.har, 0.03, 0.07, 0.02, 0, 0.095, 0.085, Math.PI);
-  for (const sida of [-1, 1]) {
-    del(huvud, "klot", M.svart, 0.03, 0.018, 0.015, sida * 0.038, 0.02, 0.086);
-    del(huvud, "klot", M.rodoga, 0.014, 0.01, 0.01, sida * 0.038, 0.02, 0.099);
-    del(huvud, "lada", M.har, 0.05, 0.01, 0.015, sida * 0.04, 0.048, 0.095, 0, 0, sida * 0.35);
-    del(huvud, "kon", M.tand, 0.009, 0.035, 0.009, sida * 0.022, -0.072, 0.09, Math.PI);
-    del(huvud, "kon", hud, 0.022, 0.09, 0.012, sida * 0.1, 0.03, 0, 0, 0, -sida * 0.6);
-  }
-  del(huvud, "lada", M.kott, 0.06, 0.016, 0.01, 0, -0.052, 0.095);
-  const armar = [-1, 1].map(sida => {
-    const a = grupp(bal, sida * 0.2, 0.4, 0.04);
-    del(a, "cyl", drakt, 0.035, 0.3, 0.035, sida * 0.03, -0.04, 0.13, Math.PI / 2.3);
-    hand(a, hud, sida * 0.03, -0.1, 0.3);
-    for (let i = -1; i <= 1; i++) del(a, "kon", M.svart, 0.006, 0.05, 0.006, sida * 0.03 + i * 0.018, -0.13, 0.4, Math.PI / 2);
-    return a;
-  });
-  if (boss) { for (let i = -2; i <= 2; i++) del(huvud, "kon", M.guld, 0.018, 0.07 - Math.abs(i) * 0.01, 0.018, i * 0.038, 0.16, 0.01); del(huvud, "cyl", M.guld, 0.085, 0.02, 0.085, 0, 0.12, 0); }
-  g.userData = { inre, bal, huvud, vingar, vArmar: armar, mat: [hud, drakt, cape, foder] };
+  g.userData.kappa = mantel.userData.uni; g.userData.mat.push(foder);
   return g;
 }
 function fladder() {
@@ -178,7 +110,7 @@ function bomb(g, x = 0, y = 0, z = 0) {
   del(g, "klot", M.morkmetall, 0.048, 0.048, 0.048, x, y, z); del(g, "cyl", M.metall, 0.015, 0.025, 0.015, x, y + 0.055, z);
   del(g, "klot", material("#ffb020", 1), 0.011, 0.011, 0.011, x, y + 0.08, z); del(g, "ring", M.kott, 0.05, 0.05, 0.05, x, y, z, Math.PI / 2);
 }
-export function byggSak(sort, hudfarg) {
+export function byggSak(sort) {
   const g = new T.Group();
   if (sort === "flaska") { del(g, "cyl", M.grön, 0.032, 0.13, 0.032); del(g, "avsmal", M.grön, 0.032, 0.035, 0.032, 0, 0.082, 0); del(g, "cyl", M.grön, 0.012, 0.055, 0.012, 0, 0.125, 0); }
   else if (sort === "glas") { del(g, "avsmal", M.glas, 0.034, 0.1, 0.034, 0, 0, 0, Math.PI); del(g, "ring", M.glas, 0.034, 0.034, 0.034, 0, 0.05, 0, Math.PI / 2); }
@@ -189,10 +121,8 @@ export function byggSak(sort, hudfarg) {
   else if (sort === "bok") { del(g, "lada", material("#8a2f3a"), 0.13, 0.04, 0.18); del(g, "lada", M.vax, 0.12, 0.028, 0.172, 0.008, 0, 0); }
   else if (sort === "arm") {
     // En avsliten arm. Samma arm blir värre för varje slag.
-    const hud = material(hudfarg || "#7f9a63");
     del(g, "cyl", M.kott, 0.046, 0.03, 0.046, 0, 0, 0.05, Math.PI / 2); del(g, "cyl", M.ben, 0.014, 0.08, 0.014, 0, 0, 0.08, Math.PI / 2);
-    del(g, "cyl", hud, 0.044, 0.22, 0.044, 0, 0, -0.07, Math.PI / 2); del(g, "cyl", hud, 0.034, 0.22, 0.034, 0, -0.01, -0.28, Math.PI / 2);
-    hand(g, hud, 0, -0.01, -0.42, 1.15); g.children.slice(-5).forEach(m => { m.position.z = -0.84 - m.position.z; });
+    g.add(...losDel("arm").children);
     g.userData.mos = [];
     for (let i = 0; i < 18; i++) { const m = del(g, "kristall", M.kott, 0.028, 0.028, 0.028, Math.sin(i * 7) * 0.035, Math.cos(i * 11) * 0.035, -0.06 - (i % 9) * 0.042, i, i * 2); m.visible = false; g.userData.mos.push(m); }
   }
@@ -352,8 +282,8 @@ export class Grafik {
     }
   }
   huvudFlyger(f, pos) {
-    const g = this.monster.get(f.id)?.userData.huvud; if (!g) return;
-    const kopia = g.clone(); kopia.scale.multiplyScalar(f.hojd / 1.35);
+    const u = this.monster.get(f.id)?.userData; if (!u?.skala) return;
+    const kopia = losDel("huvud", u.typ, u.v); kopia.scale.setScalar(u.skala);
     this.bit(kopia, pos, { x: (Math.random() - 0.5) * 1.5, y: 2 + Math.random(), z: (Math.random() - 0.5) * 1.5 }, 5);
   }
   smallBoll(pos, radie, farg = "#ffb13a") {
@@ -453,22 +383,9 @@ export class Grafik {
     }
     if (f.brinner > 0 && Math.random() < dt * 30) this.puff({ x: f.x + (Math.random() - 0.5) * 0.25, y: f.y + Math.random() * f.hojd, z: f.z + (Math.random() - 0.5) * 0.25 }, Math.random() < 0.5 ? "#ff8a1a" : "#ffd21f", 2, { kraft: 0.1, liv: 0.6, tyngd: -2.5, storlek: 0.025 });
     if (f.typ === "fladder") { u.vingar.forEach((v, i) => { v.rotation.z = Math.sin(t * 28) * 0.7 * (i ? 1 : -1); }); return; }
-    const anfall = f.sla > 0 ? Math.min(1, f.sla / 0.8) : 0, vinglar = f.skakad > 0 ? Math.sin(this.tid * 40) * 0.12 : 0;
-    if (u.ben) {
-      const gang = f.sla > 0 || f.skakad > 0 || f.fryst > 0 ? 0 : t * (f.typ === "springare" ? 11 : f.typ === "bjasse" ? 3.5 : 5);
-      u.ben[0].rotation.x = Math.sin(gang) * 0.5; u.ben[1].rotation.x = -Math.sin(gang) * 0.5;
-      u.bal.rotation.set(0.18 + (f.typ === "springare" ? 0.25 : 0) - anfall * 0.25 + (f.skakad > 0 ? -0.3 : 0), vinglar, Math.sin(gang * 0.5) * 0.07);
-      u.huvud.rotation.set(Math.sin(t * 2.3 + f.fas) * 0.1, Math.sin(t * 1.1 + f.fas) * 0.25, 0.18 * Math.sin(t * 0.9 + f.fas) + vinglar);
-      u.armar.forEach((a, i) => {
-        a.hel.visible = f.armar[i]; a.stump.visible = !f.armar[i];
-        a.hel.rotation.x = Math.sin(t * 3 + i * 2) * 0.1 - anfall * 1.1 + (f.sla > 0.65 ? 1.5 : 0);
-      });
-    } else {
-      u.bal.position.y = 0.7 + Math.sin(this.tid * 2.5 + f.fas) * 0.02;
-      u.bal.rotation.set(0.12 + anfall * 0.3, vinglar, vinglar);
-      u.vingar.forEach((v, i) => { v.rotation.z = (i ? 1 : -1) * (0.15 + Math.sin(this.tid * 3) * 0.1 + anfall * 1.2 + (f.intag ? 1 : 0)); });
-      u.vArmar.forEach(a => { a.rotation.x = -anfall * 1.2 + (f.intag ? -0.3 : 0); });
-    }
+    u.posera(f, this.tid, this.golv);
+    const anfall = f.sla > 0 ? Math.min(1, f.sla / 0.8) : 0;
+    if (u.kappa) { u.kappa.uTid.value = this.tid + f.fas; u.kappa.uUt.value = Math.min(1, anfall + (f.intag ? 0.8 : 0)); }
   }
   rensa() {
     for (const k of [this.monster, this.ingangar, this.skott, this.saker]) { for (const [, m] of k) this.rot.remove(m); k.clear(); }
