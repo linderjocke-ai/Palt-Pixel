@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 19;
+  const VERSION = 20;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -32,6 +32,26 @@
   const vibrera = m => { try { navigator.vibrate && navigator.vibrate(m); } catch (e) {} };
   let las_;
   async function hallVaken() { try { las_ = await navigator.wakeLock.request("screen"); } catch (e) {} }
+
+  /* helskärm på TV:n */
+  // Sidan går till helskärm av samma tryck som startar TV-läget. Försvinner helskärmen finns knappen kvar att trycka på.
+  const rot = document.documentElement, helknapp = document.getElementById("hel"), begar = rot.requestFullscreen || rot.webkitRequestFullscreen, lamna = document.exitFullscreen || document.webkitExitFullscreen;
+  const arHel = () => !!(document.fullscreenElement || document.webkitFullscreenElement), utanRam = () => navigator.standalone === true || ["fullscreen", "standalone"].some(d => window.matchMedia(`(display-mode: ${d})`).matches);
+  const arPad = navigator.maxTouchPoints > 1 && /Mac|iPad/.test(navigator.platform || "");
+  function helskarm(pa) {
+    if (pa === arHel() || (pa && (!begar || utanRam()))) return;
+    try { const r = pa ? begar.call(rot, { navigationUI: "hide" }) : lamna.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+  function visaHel() {
+    const pa = arHel(); helknapp.hidden = !tv || !begar || (!pa && utanRam());
+    helknapp.setAttribute("aria-label", pa ? "Lämna helskärm" : "Visa i helskärm"); document.body.classList.toggle("hel", pa); document.body.classList.toggle("padhel", pa && arPad); // iPaden lägger ett kryss uppe till vänster
+  }
+  helknapp.onclick = () => helskarm(!arHel());
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(h => document.addEventListener(h, () => { visaHel(); setTimeout(() => window.dispatchEvent(new Event("resize")), 250); }));
+  // På TV:n göms knappar och muspekare när ingen har rört något på en stund.
+  let vila = null;
+  const vaken = () => { if (!tv) return; document.body.classList.remove("vilar"); clearTimeout(vila); vila = setTimeout(() => document.body.classList.add("vilar"), 3000); };
+  ["pointermove", "pointerdown", "keydown"].forEach(h => document.addEventListener(h, vaken, { passive: true }));
 
   /* nätverk */
   // Snabba styrsignaler går i en egen kanal per telefon, så att de inte skickas ut till alla andra.
@@ -138,7 +158,7 @@
       S: () => S, pos: () => { const p = vard ? vard.pos() : pos; return p && p.length && (S.sam ? p[0][0] === S.sam.spel : p[0].length === (S.strid ? 9 : S.on ? 10 : S.drag ? 4 : 6)) ? p : null; }, // annars gamla positioner från förra spelet
       posTid: () => posTid, takt: () => vard || oppen(direkt) ? 32 : S.spelare.filter(p => !p.bot).length > 4 ? 200 : 125, vidStad: f => stada.push(f), ritaOm: () => rita()
     });
-    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt, folkrad, valda }); }
+    if (somTv) { document.body.classList.add("tv"); tv = window.Tv(app, { gubbe, raket, bombbild, esc, effekt, konfetti, ljud, damp: Musik.damp, H3, satt, folkrad, valda }); visaHel(); vaken(); }
     app.innerHTML = '<p class="laddar">Ansluter …</p>';
     senastSvar = Date.now();
     setTimeout(() => window.Strid3D.ladda(), 2500);
@@ -210,7 +230,7 @@
       const stang = () => { d.remove(); Musik.baraEffekter(false); }; d.querySelector("button").onclick = stang; d.querySelector("video").onended = stang;
     };
     const somTv = app.querySelector("#somtv");
-    if (somTv) somTv.onclick = () => anslut(nyKod(), true, true);
+    if (somTv) somTv.onclick = () => { helskarm(true); anslut(nyKod(), true, true); };
     app.querySelector("#med").onclick = () => {
       const v = k.value.trim().toUpperCase();
       if (!harNamn()) return;

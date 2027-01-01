@@ -178,7 +178,7 @@ window.SamVy = function (H, V) {
     if (namn === "bar") return { x: w[1] * .85, y: w[2] - (tv ? 13 : 15), h: K.hojd(K.bana("bar", R.J.fro), w[1], w[2] - 6) * .8, zx: tv ? 62 : 34, zy: tv ? 41 : 49, v: tv ? .78 : .86 };
     if (namn === "rep") { const ut = Math.max(12, ...l.map(g => Math.hypot(g.x - mx, g.y - my))); return tv || !e ? { x: mx, y: my - 14, zx: 64, zy: Math.max(38, ut + 14), v: .8 } : { x: e.x * .55 + mx * .45, y: e.y * .55 + my * .45 - 13, zx: Math.max(31, Math.min(40, ut + 9)), zy: 46, v: .88 }; }
     if (namn === "forsvar") { if (tv || !e) return { x: 0, y: 2, zx: 64, zy: 57, v: .86 }; const z = 51, k = Math.min(1, (70 - z) / (Math.hypot(e.x, e.y) || 1)); return { x: e.x * k, y: e.y * k, zx: z, zy: z + 4, v: .96 }; }
-    if (namn === "lacker") return tv || !e ? { x: 0, y: -8, zx: 76, zy: 56, v: .9 } : { x: K.klamp(e.x, -43, 43), y: K.klamp(e.y * .5, -8, 8) - 7, zx: 38, zy: 52, v: .96 };
+    if (namn === "lacker") return tv || !e ? { x: 0, y: -8, zx: 86, zy: 56, v: .9 } : { x: K.klamp(e.x, -43, 43), y: K.klamp(e.y * .5, -8, 8) - 7, zx: 38, zy: 52, v: .96 };
     return tv || !e ? { x: w[1] * .6 + mx * .4, y: w[2] * .6 + my * .4, zx: 86, zy: 47, v: .92 } : { x: e.x * .62 + w[1] * .38, y: e.y * .62 + w[2] * .38 - 2, zx: 37, zy: 46, v: .97 };
   }
   const hj = n => "♥".repeat(Math.max(0, n));

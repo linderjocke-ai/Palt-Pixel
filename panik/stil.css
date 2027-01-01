@@ -473,3 +473,11 @@ body:not(.tv) .s-bar .sliv svg{filter:drop-shadow(0 1px 2px #0008)}
 .utpil{position:absolute;left:0;top:0;width:0;height:0;z-index:3;will-change:transform}.utpil[hidden]{display:none}.utpil svg{position:absolute;left:-29px;top:-29px;width:58px;height:58px;filter:drop-shadow(0 0 10px #3ddc97) drop-shadow(0 3px 4px #0008);overflow:visible}.utpil b{position:absolute;top:32px;left:-70px;width:140px;text-align:center;font-size:14px;color:#d6ffe9;text-shadow:0 1px 3px #000,0 0 6px #000}
 body.tv .utpil svg{left:-6.5vh;top:-6.5vh;width:13vh;height:13vh}body.tv .utpil b{top:7vh;left:-20vh;width:40vh;font-size:3.4vh}
 .samfull #bonusnamn{top:21%}
+/* ---- Helskärm på TV:n ---- */
+body.tv #app{height:100dvh}
+#hel{position:fixed;z-index:6;top:10px;right:calc(22px + max(6vh,42px));width:auto;height:6vh;min-height:42px;padding:0 2vh;border-radius:99px;display:flex;align-items:center;font-size:max(2.6vh,15px);background:var(--gron);color:#0c2a1c;box-shadow:none}#hel[hidden]{display:none}
+#hel svg{display:block;width:3.4vh;height:3.4vh;min-width:22px;min-height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#hel span{margin-left:1vh}#hel .in{display:none}
+body.hel #hel{width:6vh;min-width:42px;padding:0;justify-content:center;background:#ffffff22;color:var(--text)}body.hel #hel span,body.hel #hel .ut{display:none}body.hel #hel .in{display:inline}
+body.tv #hel,body.tv #ljud{transition:opacity .4s}body.tv.vilar{cursor:none}body.tv.vilar.hel #hel,body.tv.vilar.hel #ljud,body.tv.vilar.lugn #hel,body.tv.vilar.lugn #ljud{opacity:0}
+body.padhel .samtopp,body.padhel .onlista{margin-left:64px}body.padhel .stridfull .tavlan{margin:0 64px}
+body.tv .onlista>div{display:grid;grid-auto-flow:column;justify-content:start;grid-gap:1vh}
