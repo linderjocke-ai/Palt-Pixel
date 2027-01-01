@@ -10,7 +10,7 @@
   let namn = ""; try { namn = localStorage.getItem("pp-panik-namn") || ""; } catch (e) {}
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
-  const VERSION = 18;
+  const VERSION = 19;
   let klient, kanal, vard = null, kod = "", S = null, senastSvar = 0, ritad = "", tidSlut = 0, tidTotal = 1, uppgift = null, forraOrder = 0, tv = null, vyer = null, stada = [], pos = null;
 
   /* ljud och vibration */
@@ -235,6 +235,7 @@
     if (S.fas === "spel" && vyer[S.spel]) nya.spel = () => vyer[S.spel](S);
     document.body.classList.toggle("lugn", S.fas === "spel" && (S.spel === "jakt" || HELSKARM.includes(S.spel)));
     document.body.classList.toggle("strid", S.fas === "spel" && HELSKARM.includes(S.spel));
+    Musik.byt((S.fas === "intro" || S.fas === "spel") && (S.spel === "lacker" || S.spel === "grotta") ? S.spel : "vanlig");
     if (tv) return nya[S.fas] ? nya[S.fas]() : tv(S);
     Musik.baraEffekter(S.tv);
     document.body.classList.toggle("kan-avsluta", arVard() && (S.fas === "intro" || S.fas === "spel"));

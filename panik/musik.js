@@ -1,4 +1,4 @@
-/* Låten (latmusik.mp3) i loop och alla ljudeffekter (effekter.bin) på alla skärmar. */
+/* Låtarna i loop och alla ljudeffekter (effekter.bin) på alla skärmar. */
 "use strict";
 window.Musik = (function () {
   const GRUND = 0.5, MAX = 22, C = window.AudioContext || window.webkitAudioContext;
@@ -6,11 +6,30 @@ window.Musik = (function () {
   const klara = {}, senast = {}, slingor = {};
   try { av = localStorage.getItem("pp-panik-tyst") === "1"; } catch (e) {}
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} // hörs även när en iPhone står på ljudlöst
-  const lat = new Audio("latmusik.mp3?v=1");
+  // Den vanliga låten hörs överallt utom i två spel som har en egen. Allt går genom samma spelare,
+  // för en iPhone låter bara den spelare låta som startades av ett tryck.
+  const LATAR = { vanlig: "latmusik.mp3?v=1", lacker: "lat-skeppet.mp3?v=1", grotta: "lat-grottan.mp3?v=1" }, hamtade = {};
+  const lat = new Audio(LATAR.vanlig); let vald = "vanlig", inne = "vanlig", plats = 0, tona = 1;
   lat.loop = true; lat.preload = "auto"; lat.volume = GRUND;
+  const volym = () => { lat.volume = Math.max(0, Math.min(1, GRUND * dampning * tona)); };
+  // Hämtar låten i förväg, så att bytet sker utan paus.
+  const hamta = n => hamtade[n] || (hamtade[n] = fetch(LATAR[n]).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(new Blob([b], { type: "audio/mpeg" }))).catch(() => LATAR[n]));
+  function byt(namn) {
+    if (!LATAR[namn]) namn = "vanlig"; if (namn === vald) return; vald = namn;
+    (namn === "vanlig" || utanLat ? Promise.resolve(LATAR[namn]) : hamta(namn)).then(url => {
+      const steg = setInterval(() => {
+        if (vald !== namn) return clearInterval(steg); tona = lat.paused ? 0 : tona - .09; if (tona > 0) return volym();
+        clearInterval(steg); if (inne === "vanlig") plats = lat.currentTime || 0; inne = namn; lat.src = url; tona = 1; volym();
+        if (namn === "vanlig" && plats) lat.addEventListener("loadedmetadata", () => { try { lat.currentTime = plats; } catch (e) {} }, { once: true });
+        if (ac) start();
+      }, 40);
+    });
+  }
+  // Går den hämtade filen inte att spela används den vanliga adressen.
+  lat.addEventListener("error", () => { if (String(lat.src).startsWith("blob:")) { lat.src = LATAR[inne]; if (ac) start(); } });
 
   /* effekterna ligger i en enda fil: först en innehållsförteckning, sedan ljuden på rad */
-  fetch("effekter.bin?v=3").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { radata = b; packaUpp(); }).catch(() => {});
+  fetch("effekter.bin?v=4").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { radata = b; packaUpp(); }).catch(() => {});
   const avkoda = b => new Promise((ja, nej) => { const p = ac.decodeAudioData(b, ja, nej); if (p && p.catch) p.catch(nej); });
   async function packaUpp() {
     if (!ac || !radata || lista) return;
@@ -44,8 +63,8 @@ window.Musik = (function () {
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b && !b.disabled && !b.closest(".styr") && b.id !== "ljud") spela("klick", { v: 0.55 }); }, true);
 
   // Musiken sänks en stund när något stort händer.
-  function damp(niva, ms) { dampning = Math.min(dampning, niva); dampTill = Math.max(dampTill, performance.now() + ms); lat.volume = GRUND * dampning; }
-  setInterval(() => { if (dampning < 1 && performance.now() > dampTill) { dampning = Math.min(1, dampning + 0.07); lat.volume = GRUND * dampning; } }, 60);
+  function damp(niva, ms) { dampning = Math.min(dampning, niva); dampTill = Math.max(dampTill, performance.now() + ms); volym(); }
+  setInterval(() => { if (dampning < 1 && performance.now() > dampTill) { dampning = Math.min(1, dampning + 0.07); volym(); } }, 60);
 
   const redo = () => ac && !av && ac.state === "running" && !document.hidden;
   function koppla(kalla, v, pan) {
@@ -75,7 +94,8 @@ window.Musik = (function () {
     if (Math.abs(s.v - v) > 0.03) { s.v = v; s.g.gain.setTargetAtTime(v, ac.currentTime, 0.05); }
   }
   return {
-    spela, slinga, damp,
+    spela, slinga, damp, byt,
+    get lat() { return inne; },
     tystaSlingor() { for (const n in slingor) slinga(n, "", 0); },
     // När en TV visar spelet spelas låten bara där, annars hörs den i otakt från alla telefoner.
     baraEffekter(ja) { if (ja === utanLat) return; utanLat = ja; if (ja) lat.pause(); else start(); },

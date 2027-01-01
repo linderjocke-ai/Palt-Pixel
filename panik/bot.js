@@ -182,14 +182,14 @@ window.Botar = function (A) {
   // Botarna i Bär ägget går dit människorna drar. De lyfter sin sida när ägget rullar mot dem.
   B.bar = (b, id, t, sjalv) => {
     const J = S.sam, G = SAM.bar, m = b.m, F = SPEL.bar.fys, w = SPEL.bar.pos()[0], p = J.plats[id]; b.nasta = t + mellan(70, 130); if (J.fas !== "spel" || t < J.start || !p) return;
-    const ex = w[3], ey = w[4], l = Math.hypot(ex, ey), mot = l ? (ex * p[0] + ey * p[1]) / l : 0, in_ = ex * p[0] + ey * p[1], fart = in_ - (m.forra || 0); m.forra = in_;
-    if (l > 3.3 && mot > .45) { if (!m.lyft) m.lyft = t + mellan(130, 420) * (1.7 - b.vass); } else if (l < 1.6 || mot < 0) m.lyft = 0;
-    if (fart < -.25 && l < 6.5) m.lyft = 0; // ägget är redan på väg tillbaka
+    const ex = w[3], ey = w[4], l = Math.hypot(ex, ey), in_ = ex * p[0] + ey * p[1], fart = in_ - (m.forra || 0), bor = F[id].bor; m.forra = in_;
+    if (bor && !m.lyft) m.lyft = t + mellan(140, 430) * (1.7 - b.vass); else if (!bor && m.lyft && t > m.lyft) m.lyft = 0;
+    if (fart < -.45 && in_ < 1 && l < 6.5) m.lyft = 0; // ägget är redan på väg tillbaka
     const lyfter = m.lyft && t > m.lyft, hj = folk().filter(i => i !== id && F[i]); let ix = 0, iy = 0;
     if (!sjalv && hj.length) { hj.forEach(i => { ix += F[i].ix / hj.length; iy += F[i].iy / hj.length; }); m.ix = (m.ix || 0) + (ix - (m.ix || 0)) * .5; m.iy = (m.iy || 0) + (iy - (m.iy || 0)) * .5; ix = m.ix; iy = m.iy; }
     else {
       const C = SAM.bana("bar", J.fro), sek = (t - J.start) / 1000, r = Math.round(-w[2] / SAM.DY), mal = C.mitt[Math.min(C.mitt.length - 1, r + 2)]; let gar = l > 5 ? .25 : .8;
-      for (const h of C.hinder) { const d = w[2] - h.y; if (d < 15 || d > 29) continue; for (let s = 0; s < 2.3; s += .25) { const q = G.hinder(h, sek + s), yy = w[2] - s * 15; if (Math.abs(yy - h.y) < 15 && q.h < 12 && q.h > -6 && Math.abs(q.x + Math.sign(q.v) * 2 - w[1]) < 17) gar = 0; } }
+      for (const h of C.hinder) { const d = w[2] - h.y; if (h.typ === "staket" || d < 15 || d > 31) continue; for (let s = 0; s < 2.7; s += .2) { const q = G.hinder(h, sek + s), yy = w[2] - s * 15; if (h.typ === "hammare" ? Math.abs(yy - h.y) < 20 && q.h < .5 : Math.abs(yy - h.y) < 15 && q.h < 12 && q.h > -6 && Math.abs(q.x + Math.sign(q.v) * 2 - w[1]) < 17) gar = 0; } }
       if (!gar) { m.vant = m.vant || t; if (t - m.vant > 5500) { gar = .9; if (t - m.vant > 8500) m.vant = 0; } } else if (!(t - m.vant < 8500)) m.vant = 0;
       const a = Math.atan2(-2 * SAM.DY, mal - w[1]); ix = Math.cos(a) * gar; iy = Math.sin(a) * gar; if (!gar) ix = klamp((mal - w[1]) / 20, -.4, .4);
     }
@@ -199,14 +199,21 @@ window.Botar = function (A) {
   // Ihopknutna: håll dig nära människorna, hoppa över luckorna och dra upp den som hänger.
   B.rep = (b, id, t, sjalv) => {
     const J = S.sam, G = SAM.rep, m = b.m, F = SPEL.rep.fys, f = F[id]; b.nasta = t + mellan(60, 110); if (J.fas !== "spel" || t < J.start || !f) return;
-    const C = SAM.bana("rep", J.fro), sek = (t - J.start) / 1000, ok = om => i => G.faller(J, C, i) > sek + om, tryck = () => { spela({ id, t: "spak", x: 0, y: 0, s: 1 }); spela({ id, t: "spak", x: 0, y: 0, s: 0 }); };
+    const C = SAM.bana("rep", J.fro), sek = (t - J.start) / 1000, ok = om => i => G.finns(J, C, i, sek + om) && G.faller(J, C, i) > sek + om, tryck = () => { spela({ id, t: "spak", x: 0, y: 0, s: 1 }); spela({ id, t: "spak", x: 0, y: 0, s: 0 }); };
     if (f.hang) { if (t > (m.tr || 0)) { m.tr = t + mellan(300, 700); tryck(); } return; }
     if (f.tung) { if (t > (m.tr || 0)) { m.tr = t + mellan(260, 560) * (1.6 - b.vass); tryck(); } if (SAM.mark(C, f.x, f.y, ok(1.6)) >= 0) return; }
     const r = Math.max(0, Math.round(-f.y / SAM.DY)), ids = J.kedja.filter(i => F[i]), i0 = ids.indexOf(id), hang = ids.some(i => F[i].hang), andra = (sjalv ? ids : folk()).filter(i => i !== id && F[i] && !F[i].hang); let rr = Math.min(r + 2, C.rad.length - 1); while (rr < C.rad.length - 2 && !C.rad[rr].length) rr++;
     const sidan = (i0 - (ids.length - 1) / 2) * (C.rad[rr].length > 3 ? 7 : 1.5), mal = [C.mitt[rr] + sidan, -rr * SAM.DY], a0 = Math.atan2(mal[1] - f.y, mal[0] - f.x), stressad = SAM.mark(C, f.x, f.y, ok(2.2)) < 0;
     const ledaren = andra.length ? Math.min(...andra.map(i => F[i].y)) : f.y, sist = andra.length ? Math.max(...andra.map(i => F[i].y)) : f.y;
     const vantar = !stressad && (hang || (sjalv ? sist - f.y > 17 : ledaren - f.y > 7) || (r >= C.malRad + 1 + (i0 % 2)));
-    if (vantar) { spak(id, null, 0, false); return; }
+    // Något på väg? En stock eller bom hoppar man över, en kula väntar man ut.
+    const uppe = t < (f.hopp || 0) + G.hopp.tid; let hoppNu = false, stanna = false;
+    if (t > f.skydd) for (const h of C.hinder) {
+      if (h.typ === "pendel") { const d = f.y - h.y; if (d < 7 || d > 21) continue; for (let s = .1; s < .9; s += .1) { const q = G.hinder(h, sek + s), yy = f.y - s * 30; if (Math.abs(yy - h.y) < 9 && Math.abs(q.x - f.x) < 12) stanna = true; } }
+      else if (h.typ !== "stock" && Math.abs(h.y - f.y) > 36) continue; else if (!uppe) for (let s = .16; s < .34; s += .06) if (G.traff(h, sek + s, f.x + f.vx * s * .6, f.y + f.vy * s * .6, false)) hoppNu = true;
+    }
+    if (hoppNu && Math.random() < .55 + .4 * b.vass) { spak(id, vantar ? null : a0, 1, false); spak(id, vantar ? null : a0, 1, true); m.sl = 1; return; }
+    if (vantar || (stanna && !uppe && !stressad)) { spak(id, null, 0, false); return; }
     const a = a0, cx = Math.cos(a), cy = Math.sin(a), fram = s => SAM.mark(C, f.x + cx * s, f.y + cy * s, ok(.35)) >= 0, iLuft = t < (f.hopp || 0) + G.hopp.tid;
     const hoppa = !iLuft && !fram(5.5) && (fram(15) || fram(20) || fram(24)), smal = hall((v, x, y) => Math.cos(v - a) - (SAM.mark(C, f.x + x * 7, f.y + y * 7, ok(.4)) < 0 ? 1.4 : 0) - (SAM.mark(C, f.x + x * 12, f.y + y * 12, ok(.5)) < 0 ? .25 : 0));
     const v = iLuft || hoppa ? a : smal; spak(id, v, 1, false); if (hoppa) { spak(id, v, 1, true); m.sl = 1; }
@@ -258,9 +265,13 @@ window.Botar = function (A) {
       else if (J.port && Math.hypot(lx - C.ut.x, ly - C.ut.y) < R + 14) mal = d(C.ut.x, C.ut.y) > 11 ? [C.ut.x, C.ut.y] : null;
       else { const tag_ = Object.keys(minne).filter(i => i !== id).map(i => minne[i].m.kr), n = kr.filter(q => Math.hypot(q[0] - lx, q[1] - ly) < R + 1 && !tag_.includes(q.join())).map(q => [d(q[0], q[1]), q]).sort((p, q) => p[0] - q[0])[0]; m.kr = n ? n[1].join() : null; if (n) mal = n[1]; else { const a = ids.indexOf(id) / ids.length * TAU, px = lx + Math.cos(a) * R * .42, py = ly + Math.sin(a) * R * .42; if (d(px, py) > 6) mal = [px, py]; } }
     }
-    let a = null; if (mal) { const vill = Math.atan2(mal[1] - f.y, mal[0] - f.x); a = hall((v, cx, cy) => { let p = Math.cos(v - vill); for (const s of C.sten) for (const l of [6, 13]) if (Math.hypot(f.x + cx * l - s[0], f.y + cy * l - s[1]) < s[2] + 4.6) p -= l < 8 ? .9 : .45; return p; }); if (d(mal[0], mal[1]) < 2) a = null; }
+    // Siktar en skugga in sig på boten springer den mot lampan, och rusar undan om det är bråttom.
+    const jagad = f.jagad; if (jagad && av !== id) { if (!m.radd) m.radd = t + mellan(180, 620) * (1.6 - b.vass); if (t > m.radd) { mal = dl > 5 ? [lx, ly] : null; if (dl > R * .55 && r() < .25) rusa = true; } } else m.radd = 0;
+    // Kommer den inte närmare, till exempel för att en sten är i vägen, går den runt en stund.
+    if (mal && d(mal[0], mal[1]) > 7) { if (!m.kollT || t - m.kollT > 1600) { if (m.kollT && t - m.kollT < 2600 && Math.hypot(f.x - m.kollX, f.y - m.kollY) < 9) { m.runt = t + mellan(900, 1700); m.sida = r() < .5 ? -1.35 : 1.35; } m.kollT = t; m.kollX = f.x; m.kollY = f.y; } } else m.kollT = 0;
+    let a = null; if (mal) { const vill = Math.atan2(mal[1] - f.y, mal[0] - f.x) + (t < (m.runt || 0) ? m.sida : 0); a = hall((v, cx, cy) => { let p = Math.cos(v - vill); for (const s of C.sten) for (const l of [6, 13]) if (Math.hypot(f.x + cx * l - s[0], f.y + cy * l - s[1]) < s[2] + 4.6) p -= l < 8 ? .9 : .45; return p; }); if (d(mal[0], mal[1]) < 2) a = null; }
     // En rusning rakt på en skugga skrämmer bort den.
-    if (av !== id && t > f.vila && !rusa) { const s = w[6].find(s => d(s[0], s[1]) < 21 && dl > R - 14); if (s && r() < .3 * b.vass) { a = Math.atan2(s[1] - f.y, s[0] - f.x); rusa = true; } }
+    if (av !== id && t > f.vila && !rusa) { const s = w[6].find(s => d(s[0], s[1]) < 20 && (dl > R - 14 || s[2] === 2)); if (s && r() < .22 * b.vass) { a = Math.atan2(s[1] - f.y, s[0] - f.x); rusa = true; } }
     spak(id, a, k, rusa && t > f.vila);
   };
 
