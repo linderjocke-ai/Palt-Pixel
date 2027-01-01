@@ -297,7 +297,47 @@
       "utveckling": true
     },
     {
+      "id": "blodmane",
+      "namn": "Blodmåne",
+      "text": "Skräck i mixed reality för Quest 3: vampyrer och zombier tar sig in i ditt hem.",
+      "typ": "spel",
+      "kategori": "Action",
+      "ikon": "spel",
+      "storlek": "bred",
+      "farg": "alvbla",
+      "bild": "assets/img/blodmane.webp",
+      "alt": "Blodmåne: zombier och vampyrer under en röd måne",
+      "lank": "/blodmane/",
+      "ar": 2027,
+      "genre": "Mixed reality-spel",
+      "knapp": "Spela",
+      "spelare": "1 spelare",
+      "ingress": "De kommer genom dörrarna, fönstren och sprickorna i väggarna. I ditt eget hem.",
+      "beskrivning": [
+        "Blodmåne är ett skräckspel i mixed reality för Quest 3. Spelet läser av väggar, dörrar, fönster och möbler i ditt skannade hem, och monstren tar sig in den vägen. Inte för små barn.",
+        "Försvara dig med pistol, hagelgevär, pilbåge, svärd, lasersvärd, kaststjärnor och bomber. Kasta lösa saker, eller slit loss en zombiearm. Mellan vågorna handlar du i butiken."
+      ],
+      "hojdpunkter": [
+        "Zombier, vampyrer och Greven själv",
+        "Fem sorters pilar: trä, is, eld, bomb och el",
+        "Butik mellan vågorna",
+        "Oändliga vågor eller överlev 5, 10 eller 15"
+      ],
+      "poster": "/assets/video/blodmane-poster.jpg",
+      "sida": "/projekt/blodmane/",
+      "format": "bred",
+      "skarmbild": "/assets/video/blodmane-stod.jpg",
+      "malgrupp": "För dig själv",
+      "amne": [
+        "Fritid"
+      ],
+      "mobil": false,
+      "ikonbild": "/assets/ikoner/blodmane.png",
+      "spelgenre": "Reaktion"
+    },
+    {
       "id": "rymdrevan",
+      "dold": true,
       "namn": "Rymdrevan",
       "text": "Mixed reality för Quest 3: revor öppnas i ditt rum. Skjut, kasta bomber och överlev vågorna.",
       "typ": "spel",

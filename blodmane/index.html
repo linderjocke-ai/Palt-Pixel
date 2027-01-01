@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0305">
+<title>Blodmåne – skräckspel i mixed reality för Quest 3</title>
+<meta name="description" content="Vampyrer och zombier tar sig in i ditt hem genom dörrar, fönster och sprickor. Skräckspel i mixed reality för Meta Quest 3. Inte för små barn.">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css?v=1">
+<script src="/assets/js/konfig.js"></script>
+<script src="/assets/js/konto.js" data-spel="blodmane" data-nycklar="^blodmane"></script>
+</head>
+<body>
+<canvas id="duk"></canvas>
+<main>
+  <h1>Blodmåne</h1>
+  <p class="ingress">Det är natt. De kommer in genom dörrarna, fönstren och sprickorna i väggarna. I ditt eget hem.</p>
+  <button id="start" type="button" hidden>Gå in i natten</button>
+  <p id="utan">Öppna <b>paltpixel.se/blodmane</b> i webbläsaren på en Meta Quest 3 för att spela.</p>
+  <p id="tips" role="status"></p>
+  <p class="varning">Skräck med blod och hoppskrämmor. Inte för små barn. Blodet går att stänga av i spelets meny.</p>
+  <section>
+    <h2>Före första natten</h2>
+    <ul>
+      <li>Skanna rummen: <b>Inställningar → Fysiskt utrymme → Rumsskanning</b> i headsetet. Lägg gärna till dörrar, fönster och möbler.</li>
+      <li>Röj golvet. Slå i riktiga väggar gör ondare än vampyrerna.</li>
+      <li>Använd handkontrollerna, med handledsbanden på.</li>
+    </ul>
+    <h2>Så spelar du</h2>
+    <ul>
+      <li><b>Skjut</b> med avtryckaren. <b>Svinga</b> armen för att hugga.</li>
+      <li><b>Båge:</b> för andra handen till bågen, håll avtryckaren, dra bak och släpp.</li>
+      <li><b>Grepp:</b> ta lösa saker och kasta dem, eller slit loss en zombiearm och slå med den.</li>
+      <li><b>A/X</b> byter vapen, <b>B/Y</b> byter pil, <b>tryck in spaken</b> för paus.</li>
+      <li>Mellan vågorna öppnar butiken.</li>
+    </ul>
+    <h2>Dina rekord</h2>
+    <dl id="rekord"></dl>
+  </section>
+  <p><a href="/">← Palt &amp; pixel</a></p>
+</main>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
