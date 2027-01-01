@@ -18,6 +18,6 @@ window.Lank = (() => {
 
 // Ikon per kategori. Kategorier utan egen bild får spelets frågetecken.
 window.Lank.katIkon = namn => {
-  const fil = { "Tv-serier & filmer": "film", "Musik": "musik", "Tv-spel": "tvspel", "VR": "vr", "YouTubers": "youtube", "Memes": "memes", "Manga & anime": "manga", "Geografi & resor": "geografi", "Historia": "historia", "Natur & djur": "natur", "Cuphead": "cuphead" }[namn];
+  const fil = { "Tv-serier & filmer": "film", "Musik": "musik", "Tv-spel": "tvspel", "VR": "vr", "YouTubers": "youtube", "Memes": "memes", "Manga & anime": "manga", "Geografi & resor": "geografi", "Historia": "historia", "Natur & djur": "natur" }[namn];
   return fil ? `<img class="kikon" src="/geni-eller-gissning/ikoner/${fil}.png" alt="">` : `<span class="kikon">?</span>`;
 };
